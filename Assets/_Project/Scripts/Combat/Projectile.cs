@@ -4,9 +4,11 @@ using UnityEngine;
 namespace Game.Combat
 {
     /// <summary>
-    /// A bullet. Whoever fires it calls Launch with the hit to deal, its velocity and lifetime.
-    /// Damages the first IDamageable of another team it touches; stops on solid (non-trigger) colliders
-    /// such as walls; passes through its own team and through other triggers.
+    /// A bullet. Get one from ProjectilePool.Spawn, then call Launch with the hit to deal, its velocity
+    /// and lifetime. Damages the first IDamageable of another team it touches; stops on solid
+    /// (non-trigger) colliders such as walls; passes through its own team and through other triggers.
+    /// When it is used up or its lifetime ends it goes back to the pool (or is destroyed if it was
+    /// Instantiated directly).
     /// Prefab needs: Rigidbody2D (Dynamic, Gravity Scale 0) and a Collider2D with Is Trigger on.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
@@ -16,14 +18,23 @@ namespace Game.Combat
         [SerializeField] private bool rotateToVelocity = true;
 
         private Rigidbody2D body;
+        private TrailRenderer trail;
         private DamageInfo hit;
         private bool launched;
         private bool spent;
+        private float lifeLeft;
+        private Projectile prefab; // set when the pool made this instance
+
+        /// <summary>The team whose bullet this is (from the last Launch).</summary>
+        public Team Team => hit.SourceTeam;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
+            trail = GetComponent<TrailRenderer>();
         }
+
+        internal void SetPrefab(Projectile source) => prefab = source;
 
         /// <summary>Starts the projectile. hit.Direction is overwritten with the travel direction.</summary>
         public void Launch(DamageInfo damage, Vector2 velocity, float lifetime)
@@ -33,8 +44,20 @@ namespace Game.Combat
             body.linearVelocity = velocity;
             if (rotateToVelocity)
                 transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(hit.Direction.y, hit.Direction.x) * Mathf.Rad2Deg);
+            if (trail != null)
+                trail.Clear();
             launched = true;
-            Destroy(gameObject, Mathf.Max(0.01f, lifetime));
+            spent = false;
+            lifeLeft = Mathf.Max(0.01f, lifetime);
+        }
+
+        private void Update()
+        {
+            if (!launched || spent)
+                return;
+            lifeLeft -= Time.deltaTime;
+            if (lifeLeft <= 0f)
+                Spend();
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -63,7 +86,9 @@ namespace Game.Combat
         private void Spend()
         {
             spent = true;
-            Destroy(gameObject);
+            launched = false;
+            body.linearVelocity = Vector2.zero;
+            ProjectilePool.Release(this, prefab);
         }
     }
 }

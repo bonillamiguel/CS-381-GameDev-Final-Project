@@ -166,6 +166,11 @@ namespace Game.Enemies.EditorTools
         /// <summary>Components every enemy gets on top of the basics (hit feedback etc. are added here later).</summary>
         private static void AddExtras(GameObject root)
         {
+            var flash = root.AddComponent<DamageFlash>();
+            EditorAssetUtil.Set(flash,
+                ("health", root.GetComponent<Health>()),
+                ("renderers", new List<SpriteRenderer> { root.transform.Find("Body").GetComponent<SpriteRenderer>() }),
+                ("flashColor", Color.white));
         }
 
         /// <summary>The bullet every Level 1 enemy and the boss shoot (pooled Projectile, red-orange circle).</summary>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Bosses.EditorTools;
 using Game.Core;
 using Game.Dungeon;
 using Game.Dungeon.EditorTools;
@@ -65,6 +66,7 @@ namespace Game.Tools.EditorTools
             List<UpgradeData> upgrades = StarterUpgradeBuilder.BuildAll();
             FloorAssetBuilder.SetFields(
                 ("enemyPool", enemies),
+                ("bossPrefab", BossAssetBuilder.BuildAdamSmashed()),
                 ("techUpgrades", StarterUpgradeBuilder.Tech(upgrades)),
                 ("fragmentUpgrades", StarterUpgradeBuilder.Imagination(upgrades)));
             return floor;
@@ -84,6 +86,8 @@ namespace Game.Tools.EditorTools
 
             var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
             EditorAssetUtil.Set(generator, ("floor", floor));
+            var debugKeys = generator.gameObject.AddComponent<FloorDebugKeys>(); // F10: jump to the boss (Editor only)
+            EditorAssetUtil.Set(debugKeys, ("generator", generator));
 
             var spawner = new GameObject("WaveSpawner").AddComponent<WaveSpawner>();
             WaveSpawnerSetup.Configure(spawner, floor, null);

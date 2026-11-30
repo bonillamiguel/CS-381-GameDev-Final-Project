@@ -263,5 +263,56 @@ namespace Game.UI.EditorTools
             button.GetComponentInChildren<Text>().color = theme.function;
             return button;
         }
+        // ---------- Death and win screens (#23) ----------
+
+        public static RunEndScreen BuildRunEndScreen(UiTheme theme, string titleScene)
+        {
+            Canvas canvas = UiFactory.Canvas("RunEndScreen", MenuOrder + 5, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, theme.overlay, raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 760f));
+            UiFactory.Image(window, theme.background, raycast: true);
+
+            RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(0f, TabHeight));
+            UiFactory.Image(tabBar, theme.panel);
+            UiFactory.Label(tabBar, "Tab", "  run_log.txt", theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
+
+            var topLeft = new Vector2(0f, 1f);
+            Text title = UiFactory.Label(
+                UiFactory.Rect(window, "Title", topLeft, new Vector2(1f, 1f), topLeft, new Vector2(60f, -TabHeight - 30f), new Vector2(-120f, 70f)),
+                "Unhandled exception: PlayerDied", theme.headingSize + 8, theme.danger, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text subtitle = UiFactory.Label(
+                UiFactory.Rect(window, "Subtitle", topLeft, new Vector2(1f, 1f), topLeft, new Vector2(60f, -TabHeight - 110f), new Vector2(-120f, 70f)),
+                "// subtitle", theme.bodySize - 2, theme.comment, TextAnchor.UpperLeft);
+            Text stats = UiFactory.Label(
+                UiFactory.Rect(window, "Stats", topLeft, new Vector2(1f, 1f), topLeft, new Vector2(60f, -TabHeight - 200f), new Vector2(-120f, 330f)),
+                "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
+            stats.lineSpacing = 1.15f;
+
+            Button restart = UiFactory.Button(window, "RestartButton", "> restart();", new Vector2(0.5f, 0f), new Vector2(-220f, 70f),
+                new Vector2(400f, 72f), theme, theme.headingSize - 8);
+            restart.GetComponentInChildren<Text>().color = theme.function;
+            Button menu = UiFactory.Button(window, "MainMenuButton", "> main_menu();", new Vector2(0.5f, 0f), new Vector2(220f, 70f),
+                new Vector2(400f, 72f), theme, theme.headingSize - 8);
+            menu.GetComponentInChildren<Text>().color = theme.function;
+
+            var component = canvas.gameObject.AddComponent<RunEndScreen>();
+            EditorAssetUtil.Set(component,
+                ("root", screen.gameObject),
+                ("titleText", title),
+                ("subtitleText", subtitle),
+                ("statsText", stats),
+                ("restartButton", restart),
+                ("mainMenuButton", menu),
+                ("titleScene", titleScene),
+                ("deathColor", theme.danger),
+                ("winColor", theme.win),
+                ("keyColor", theme.keyword),
+                ("commentColor", theme.comment));
+            screen.gameObject.SetActive(false);
+            return component;
+        }
     }
 }

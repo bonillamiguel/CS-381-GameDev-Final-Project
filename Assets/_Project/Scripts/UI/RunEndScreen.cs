@@ -1,0 +1,86 @@
+using System.Text;
+using Game.Core;
+using Game.Meta;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Game.UI
+{
+    /// <summary>
+    /// Death screen and (temporary) win screen. Shows on GameEvents.RunEnded (the RunManager raises it after
+    /// the player dies, or after the Level 1 boss), with the level reached and the run's stats from
+    /// RunStats.Current. Restart reloads the level; Main Menu loads the title scene. Texts are serialized.
+    /// </summary>
+    public class RunEndScreen : MonoBehaviour
+    {
+        [Tooltip("The whole screen; switched on when the run ends. Must be a child, not this object.")]
+        [SerializeField] private GameObject root;
+        [SerializeField] private Text titleText;
+        [SerializeField] private Text subtitleText;
+        [SerializeField] private Text statsText;
+        [SerializeField] private Button restartButton;
+        [SerializeField] private Button mainMenuButton;
+        [SerializeField] private string titleScene = "Title";
+
+        [Header("Wording")]
+        [SerializeField] private string deathTitle = "Unhandled exception: PlayerDied";
+        [SerializeField] private string deathSubtitle = "// ASSIST: \"That's okay. I can just do it for you.\"";
+        [SerializeField] private string winTitle = "Build succeeded.";
+        [SerializeField] private string winSubtitle = "// Adam Smashed defeated. Temporary ending: more of the archive is coming.";
+        [SerializeField] private Color deathColor = new Color(1f, 0.3f, 0.3f);
+        [SerializeField] private Color winColor = new Color(0.45f, 0.9f, 0.5f);
+        [SerializeField] private Color keyColor = new Color(0.34f, 0.61f, 0.84f);
+        [SerializeField] private Color commentColor = new Color(0.42f, 0.6f, 0.33f);
+
+        private void Awake()
+        {
+            restartButton.onClick.AddListener(SceneFlow.ReloadCurrent);
+            mainMenuButton.onClick.AddListener(() => SceneFlow.Load(titleScene));
+            root.SetActive(false);
+        }
+
+        private void OnEnable() => GameEvents.RunEnded += HandleRunEnded;
+        private void OnDisable() => GameEvents.RunEnded -= HandleRunEnded;
+
+        private void HandleRunEnded(RunResult result)
+        {
+            bool won = result == RunResult.Won;
+            titleText.text = won ? winTitle : deathTitle;
+            titleText.color = won ? winColor : deathColor;
+            subtitleText.text = won ? winSubtitle : deathSubtitle;
+            statsText.text = StatsText(RunStats.Current);
+            root.SetActive(true);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
+        }
+
+        private string StatsText(RunStats stats)
+        {
+            var sb = new StringBuilder();
+            string level = string.IsNullOrEmpty(stats.LevelName) ? $"{stats.LevelReached}" : $"{stats.LevelReached}  {Comment(stats.LevelName)}";
+            Line(sb, "level_reached", level);
+            Line(sb, "time", stats.TimeText);
+            Line(sb, "enemies_killed", stats.EnemiesKilled.ToString());
+            Line(sb, "rooms_cleared", stats.RoomsCleared.ToString());
+            Line(sb, "damage_taken", Mathf.RoundToInt(stats.DamageTaken).ToString());
+
+            var names = new StringBuilder();
+            foreach (UpgradeData upgrade in stats.Upgrades)
+            {
+                if (names.Length > 0)
+                    names.Append(", ");
+                names.Append(upgrade.DisplayName);
+            }
+            Line(sb, "upgrades", names.Length > 0 ? $"{stats.Upgrades.Count}  {Comment(names.ToString())}" : "0");
+            if (stats.Suspicion > 0)
+                Line(sb, "suspicion", stats.Suspicion.ToString());
+            return sb.ToString();
+        }
+
+        private void Line(StringBuilder sb, string key, string value) =>
+            sb.Append($"<color=#{ColorUtility.ToHtmlStringRGB(keyColor)}>{key,-15}</color>= {value};\n");
+
+        private string Comment(string text) => $"<color=#{ColorUtility.ToHtmlStringRGB(commentColor)}>// {text}</color>";
+    }
+}

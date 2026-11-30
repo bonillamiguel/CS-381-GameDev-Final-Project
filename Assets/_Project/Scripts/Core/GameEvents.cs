@@ -40,6 +40,7 @@ namespace Game.Core
         public static event Action<GameObject> RoomCleared;               // room root
         public static event Action<FloorData> FloorStarted;
         public static event Action<FloorData> FloorCompleted;             // the level's boss is dead
+        public static event Action<GameObject> BossDefeated;              // boss object (about to be destroyed)
 
         // Upgrades and suspicion
         public static event Action<UpgradeData> UpgradePicked;            // tech or imagination
@@ -63,6 +64,7 @@ namespace Game.Core
         public static void RaiseRoomCleared(GameObject room) => RoomCleared?.Invoke(room);
         public static void RaiseFloorStarted(FloorData floor) => FloorStarted?.Invoke(floor);
         public static void RaiseFloorCompleted(FloorData floor) => FloorCompleted?.Invoke(floor);
+        public static void RaiseBossDefeated(GameObject boss) => BossDefeated?.Invoke(boss);
         public static void RaiseUpgradePicked(UpgradeData upgrade) => UpgradePicked?.Invoke(upgrade);
         public static void RaiseFragmentCollected(UpgradeData upgrade) => FragmentCollected?.Invoke(upgrade);
         public static void RaiseSuspicionChanged(int level) => SuspicionChanged?.Invoke(level);
@@ -89,6 +91,7 @@ namespace Game.Core
             RoomCleared = null;
             FloorStarted = null;
             FloorCompleted = null;
+            BossDefeated = null;
             UpgradePicked = null;
             FragmentCollected = null;
             SuspicionChanged = null;

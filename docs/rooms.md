@@ -13,11 +13,12 @@ Room_<Level>_<Name>           Room                     <- position = centre of t
     Walls                     Tilemap, TilemapRenderer (Order 1), TilemapCollider2D
   EntryTrigger                BoxCollider2D (Is Trigger), RoomEntryTrigger
   Doors
-    Door_N                    Door (Direction North)
+    Door_N                    Door (Direction North), BoxCollider2D (Is Trigger, fills the gap), DoorTransition
       Blocker                 BoxCollider2D (NOT a trigger), fills the doorway gap
       Locked                  sprite shown while locked
       Unlocked                sprite shown while open (optional)
-      EntryPoint              empty, 1-2 tiles inside the room
+      Sealed                  sprite shown when the generator walls the door off (optional)
+      EntryPoint              empty, 2-3 tiles inside the room and inside the EntryTrigger
     Door_S / Door_E / Door_W  same
   SpawnPoints
     Spawn_1 ... Spawn_n       empty Transforms
@@ -66,8 +67,24 @@ Save prefabs in `Assets/_Project/Prefabs/Dungeon/`.
   `other.GetDoor(Door.Opposite(doorA.Direction))`.
 - `door.ConnectedDoor`, `door.ConnectedRoom`, `door.IsConnected`. `door.EntryPoint` is where to put a
   player who arrives through that door.
-- Unconnected doors are left open for now. The generator decides what to do with them
-  (e.g. swap in a wall, or `Lock()` them for good).
+- Unconnected doors are **sealed** with `door.Seal()`: blocker on for good, the `Sealed` visual shows
+  (falls back to `Locked`), and Lock/Unlock no longer change them.
+
+## Floor generator (#16)
+
+`FloorGenerator` (one per level scene) builds the floor from a `FloorData` in `Awake`:
+
+1. The start room at grid cell (0,0), then `MinRooms..MaxRooms` combat rooms, then the boss room, as one chain.
+   Each next room goes in a free neighbouring grid cell, through a door the previous room has, and must
+   have the matching opposite door (East -> West, ...). A depth-first search in random order backtracks
+   when it gets stuck. Combat rooms need at least 2 doors. Least-used templates are tried first, so rooms vary.
+2. A grid cell is the biggest room size + `Room Gap`, so **rooms never touch**.
+3. Neighbours are linked with `Door.Connect`; every other door is sealed.
+4. The player is moved to the start room's centre on `PlayerSpawned`; `FloorStarted` is raised in `Start`.
+
+Walking into a connected, unlocked doorway (the door's trigger + `DoorTransition`) moves the player to the
+other door's `EntryPoint`. `CameraRoomSnap` on the camera snaps it there on the next `RoomEntered`.
+Set `Seed` to a non-zero number to get the same layout every time; the Console logs the seed of every floor.
 
 ## Testing without enemies
 

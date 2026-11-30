@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using Game.Core;
+using UnityEngine;
+
+namespace Game.Dungeon
+{
+    /// <summary>
+    /// Builds one floor from a FloorData when the scene starts: the start room, then
+    /// FloorData.MinRooms..MaxRooms combat rooms in a random order, then the boss room, as a chain on a grid.
+    /// Each room is joined to the next through matching doors (an East door to the next room's West door,
+    /// and so on), linked with Door.Connect. Every door left without a neighbour is sealed into wall.
+    /// Rooms don't touch: walking into a connected doorway moves the player to the other door's EntryPoint
+    /// (DoorTransition). The player is put in the start room on GameEvents.PlayerSpawned.
+    /// Raises GameEvents.FloorStarted(floor) in Start.
+    /// </summary>
+    public class FloorGenerator : MonoBehaviour
+    {
+        [SerializeField] private FloorData floor;
+        [Tooltip("0 = a different floor every run. Any other value always gives the same floor (for testing).")]
+        [SerializeField] private int seed = 0;
+        [Tooltip("Empty space between neighbouring rooms, in world units.")]
+        [SerializeField, Min(0f)] private float roomGap = 10f;
+        [SerializeField] private bool generateOnAwake = true;
+        [SerializeField] private bool raiseFloorStarted = true;
+
+        private readonly List<Room> rooms = new List<Room>();
+        private GameObject player;
+
+        public FloorData Floor => floor;
+        public IReadOnlyList<Room> Rooms => rooms;
+        public Room StartRoom => rooms.Count > 0 ? rooms[0] : null;
+        public Room BossRoom => rooms.Count > 1 ? rooms[rooms.Count - 1] : null;
+        /// <summary>The seed the last floor was built with (log it to reproduce a layout).</summary>
+        public int UsedSeed { get; private set; }
+
+        public event Action<FloorGenerator> Generated;
+
+        private struct Step
+        {
+            public Vector2Int Cell;
+            public GameObject Template;
+            public DoorDirection FromPrevious; // direction of travel from the previous room into this one
+        }
+
+        private void Awake()
+        {
+            if (generateOnAwake)
+                Generate();
+        }
+
+        private void OnEnable() => GameEvents.PlayerSpawned += HandlePlayerSpawned;
+        private void OnDisable() => GameEvents.PlayerSpawned -= HandlePlayerSpawned;
+
+        private void Start()
+        {
+            if (raiseFloorStarted && floor != null)
+                GameEvents.RaiseFloorStarted(floor);
+        }
+
+        private void HandlePlayerSpawned(GameObject spawned)
+        {
+            player = spawned;
+            PlacePlayerInStartRoom();
+        }
+
+        /// <summary>Destroys the current floor (if any) and builds a new one.</summary>
+        public void Generate()
+        {
+            foreach (Room old in rooms)
+                if (old != null)
+                    Destroy(old.gameObject);
+            rooms.Clear();
+
+            if (floor == null || floor.StartRoom == null || floor.RoomTemplates.Count == 0)
+            {
+                Debug.LogError("[FloorGenerator] Needs a FloorData with a Start Room and at least one Room Template.", this);
+                return;
+            }
+
+            UsedSeed = seed != 0 ? seed : Environment.TickCount;
+            var rng = new System.Random(UsedSeed);
+            int combatCount = rng.Next(floor.MinRooms, floor.MaxRooms + 1);
+
+            List<Step> path = Plan(rng, combatCount);
+            if (path == null)
+            {
+                Debug.LogError($"[FloorGenerator] Couldn't fit {combatCount} rooms with the doors the templates have. " +
+                               "Add templates with more door combinations.", this);
+                return;
+            }
+
+            Vector2 spacing = CellSize();
+            for (int i = 0; i < path.Count; i++)
+            {
+                Vector3 position = transform.position + new Vector3(path[i].Cell.x * spacing.x, path[i].Cell.y * spacing.y, 0f);
+                GameObject go = Instantiate(path[i].Template, position, Quaternion.identity, transform);
+                go.name = $"{i:00} {path[i].Template.name}";
+                rooms.Add(go.GetComponent<Room>());
+            }
+
+            for (int i = 1; i < rooms.Count; i++)
+            {
+                DoorDirection dir = path[i].FromPrevious;
+                Door exit = rooms[i - 1].GetDoor(dir);
+                Door entry = rooms[i].GetDoor(Door.Opposite(dir));
+                exit.Connect(entry);
+            }
+
+            foreach (Room room in rooms)
+                foreach (Door door in room.Doors)
+                    if (door != null && !door.IsConnected)
+                        door.Seal();
+
+            Debug.Log($"[FloorGenerator] {floor.DisplayName}: start + {combatCount} combat + boss (seed {UsedSeed}).", this);
+            PlacePlayerInStartRoom();
+            Generated?.Invoke(this);
+        }
+
+        // ---------- Planning ----------
+
+        private List<Step> Plan(System.Random rng, int combatCount)
+        {
+            int total = combatCount + 2; // start + combat + boss
+            var path = new List<Step> { new Step { Cell = Vector2Int.zero, Template = floor.StartRoom } };
+            var used = new HashSet<Vector2Int> { Vector2Int.zero };
+            var uses = new Dictionary<GameObject, int>();
+            return Extend(path, used, uses, total, rng) ? path : null;
+        }
+
+        /// <summary>Depth-first search with random order: place the next room next to the last one, or backtrack.</summary>
+        private bool Extend(List<Step> path, HashSet<Vector2Int> used, Dictionary<GameObject, int> uses, int total, System.Random rng)
+        {
+            if (path.Count == total)
+                return true;
+
+            Step last = path[path.Count - 1];
+            bool placingBoss = path.Count == total - 1;
+            Room lastRoom = last.Template.GetComponent<Room>();
+
+            foreach (DoorDirection dir in Shuffled(AllDirections, rng))
+            {
+                if (path.Count > 1 && dir == Door.Opposite(last.FromPrevious))
+                    continue; // that door is where we came in
+                if (lastRoom.GetDoor(dir) == null)
+                    continue;
+                Vector2Int cell = last.Cell + Offset(dir);
+                if (used.Contains(cell))
+                    continue;
+
+                foreach (GameObject template in Candidates(placingBoss, dir, uses, rng))
+                {
+                    path.Add(new Step { Cell = cell, Template = template, FromPrevious = dir });
+                    used.Add(cell);
+                    uses[template] = uses.TryGetValue(template, out int n) ? n + 1 : 1;
+
+                    if (Extend(path, used, uses, total, rng))
+                        return true;
+
+                    uses[template]--;
+                    used.Remove(cell);
+                    path.RemoveAt(path.Count - 1);
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Templates that have a door facing back the way we came; least-used first so rooms vary.</summary>
+        private List<GameObject> Candidates(bool boss, DoorDirection travel, Dictionary<GameObject, int> uses, System.Random rng)
+        {
+            var list = new List<GameObject>();
+            DoorDirection need = Door.Opposite(travel);
+            if (boss)
+            {
+                GameObject bossRoom = floor.BossRoom;
+                if (bossRoom != null && HasDoor(bossRoom, need))
+                    list.Add(bossRoom);
+                return list;
+            }
+
+            foreach (GameObject t in Shuffled(floor.RoomTemplates, rng))
+                if (t != null && HasDoor(t, need) && DoorCount(t) >= 2) // a combat room must lead on
+                    list.Add(t);
+            list.Sort((a, b) => Uses(uses, a).CompareTo(Uses(uses, b))); // stable for equal counts
+            return list;
+        }
+
+        private static int Uses(Dictionary<GameObject, int> uses, GameObject t) => uses.TryGetValue(t, out int n) ? n : 0;
+
+        private static bool HasDoor(GameObject template, DoorDirection dir)
+        {
+            var room = template.GetComponent<Room>();
+            return room != null && room.GetDoor(dir) != null;
+        }
+
+        private static int DoorCount(GameObject template)
+        {
+            var room = template.GetComponent<Room>();
+            int count = 0;
+            if (room != null)
+                foreach (Door d in room.Doors)
+                    if (d != null)
+                        count++;
+            return count;
+        }
+
+        private Vector2 CellSize()
+        {
+            Vector2 max = Vector2.zero;
+            void Consider(GameObject t)
+            {
+                Room r = t != null ? t.GetComponent<Room>() : null;
+                if (r != null)
+                    max = Vector2.Max(max, r.Size);
+            }
+            Consider(floor.StartRoom);
+            Consider(floor.BossRoom);
+            foreach (GameObject t in floor.RoomTemplates)
+                Consider(t);
+            return max + Vector2.one * roomGap;
+        }
+
+        private static readonly DoorDirection[] AllDirections =
+            { DoorDirection.North, DoorDirection.South, DoorDirection.East, DoorDirection.West };
+
+        private static Vector2Int Offset(DoorDirection dir)
+        {
+            switch (dir)
+            {
+                case DoorDirection.North: return Vector2Int.up;
+                case DoorDirection.South: return Vector2Int.down;
+                case DoorDirection.East: return Vector2Int.right;
+                default: return Vector2Int.left;
+            }
+        }
+
+        private static List<T> Shuffled<T>(IReadOnlyList<T> items, System.Random rng)
+        {
+            var list = new List<T>(items);
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+            return list;
+        }
+
+        // ---------- Player ----------
+
+        private void PlacePlayerInStartRoom()
+        {
+            if (player == null || StartRoom == null)
+                return;
+            Vector2 position = StartRoom.transform.position;
+            if (player.TryGetComponent(out Rigidbody2D body))
+            {
+                body.position = position;
+                body.linearVelocity = Vector2.zero;
+            }
+            player.transform.position = position;
+        }
+    }
+}

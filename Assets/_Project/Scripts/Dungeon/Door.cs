@@ -29,16 +29,21 @@ namespace Game.Dungeon
         [SerializeField] private GameObject lockedVisual;
         [Tooltip("Shown while unlocked. Optional.")]
         [SerializeField] private GameObject unlockedVisual;
+        [Tooltip("Shown when the floor generator walls this door off (no neighbour). Optional; falls back to the locked visual.")]
+        [SerializeField] private GameObject sealedVisual;
         [Tooltip("Where a player arriving through this door is placed, just inside the room. Defaults to the door itself.")]
         [SerializeField] private Transform entryPoint;
         [Tooltip("The matching door in the neighbouring room. Set by the floor generator through Connect().")]
         [SerializeField] private Door connectedDoor;
 
         private bool isLocked;
+        private bool isSealed;
         private Room room;
 
         public DoorDirection Direction => direction;
-        public bool IsLocked => isLocked;
+        public bool IsLocked => isLocked || isSealed;
+        /// <summary>Walled off for good by the floor generator: always blocked, never unlocks.</summary>
+        public bool IsSealed => isSealed;
         public Transform EntryPoint => entryPoint != null ? entryPoint : transform;
         public Door ConnectedDoor => connectedDoor;
         public bool IsConnected => connectedDoor != null;
@@ -68,6 +73,17 @@ namespace Game.Dungeon
         public void SetLocked(bool locked)
         {
             isLocked = locked;
+            ApplyState();
+        }
+
+        /// <summary>
+        /// Turns the doorway into wall for good (the generator does this to doors without a neighbour).
+        /// Lock/Unlock no longer change it.
+        /// </summary>
+        public void Seal()
+        {
+            Disconnect();
+            isSealed = true;
             ApplyState();
         }
 
@@ -115,12 +131,15 @@ namespace Game.Dungeon
 
         private void ApplyState()
         {
+            bool blocked = isLocked || isSealed;
             if (blocker != null)
-                blocker.enabled = isLocked;
+                blocker.enabled = blocked;
+            if (sealedVisual != null)
+                sealedVisual.SetActive(isSealed);
             if (lockedVisual != null)
-                lockedVisual.SetActive(isLocked);
+                lockedVisual.SetActive(isSealed ? sealedVisual == null : isLocked);
             if (unlockedVisual != null)
-                unlockedVisual.SetActive(!isLocked);
+                unlockedVisual.SetActive(!blocked);
         }
 
         private void OnDrawGizmos()

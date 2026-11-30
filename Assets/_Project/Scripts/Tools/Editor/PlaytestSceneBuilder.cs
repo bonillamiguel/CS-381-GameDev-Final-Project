@@ -23,13 +23,14 @@ namespace Game.Tools.EditorTools
 {
     /// <summary>
     /// Tools > Playtest > Build Playable Scenes. Runs every asset builder (weapons, player prefab, enemies,
-    /// rooms, floor data, ...), then builds Assets/_Project/Scenes/Level1_Cyberjunk.unity from scratch and
-    /// puts it in the build settings. See docs/playtest-scene.md for what ends up in the scene.
+    /// rooms, floor data, ...), then builds Assets/_Project/Scenes/Title.unity and Level1_Cyberjunk.unity from
+    /// scratch and sets the build settings to Title -> Level1_Cyberjunk. See docs/playtest-scene.md for what ends up in the scene.
     /// Safe to run again: the scenes are rebuilt, assets are updated in place.
     /// </summary>
     public static class PlaytestSceneBuilder
     {
         public const string ScenesFolder = "Assets/_Project/Scenes";
+        public const string TitleScenePath = ScenesFolder + "/Title.unity";
         public const string LevelScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level1SceneName + ".unity";
 
         private const float CameraSize = 8.5f;
@@ -43,7 +44,7 @@ namespace Game.Tools.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             BuildAll();
-            EditorSceneManager.OpenScene(LevelScenePath);
+            EditorSceneManager.OpenScene(TitleScenePath);
         }
 
         [MenuItem("Tools/Playtest/Build Playable Scenes", true)]
@@ -57,9 +58,10 @@ namespace Game.Tools.EditorTools
             FloorData floor = BuildLevel1Data();
 
             BuildLevelScene(playerPrefab, floor);
-            SetBuildScenes(LevelScenePath);
+            BuildTitleScene();
+            SetBuildScenes(TitleScenePath, LevelScenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[PlaytestSceneBuilder] Built {LevelScenePath} and set the build scenes.");
+            Debug.Log($"[PlaytestSceneBuilder] Built {TitleScenePath} and {LevelScenePath}; build scenes = Title, Level1_Cyberjunk.");
         }
 
         private static FloorData BuildLevel1Data()
@@ -73,6 +75,26 @@ namespace Game.Tools.EditorTools
                 ("techUpgrades", StarterUpgradeBuilder.Tech(upgrades)),
                 ("fragmentUpgrades", StarterUpgradeBuilder.Imagination(upgrades)));
             return floor;
+        }
+
+        // ---------- Title scene ----------
+
+        private static void BuildTitleScene()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var cameraGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            cameraGo.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = cameraGo.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = VoidColor;
+            cameraGo.AddComponent<AudioListener>();
+
+            UiFactory.EventSystem();
+            PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), FloorAssetBuilder.Level1SceneName);
+
+            EditorAssetUtil.EnsureFolder(ScenesFolder);
+            EditorSceneManager.SaveScene(scene, TitleScenePath);
         }
 
         // ---------- Level scene ----------

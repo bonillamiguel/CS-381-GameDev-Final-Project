@@ -192,5 +192,76 @@ namespace Game.UI.EditorTools
                 ("theme", theme));
             return view;
         }
+
+        // ---------- Title + controls (#22) ----------
+
+        private static readonly Vector2 MenuButtonSize = new Vector2(520f, 72f);
+
+        public static TitleScreen BuildTitle(UiTheme theme, string firstLevelScene)
+        {
+            Canvas canvas = UiFactory.Canvas("TitleMenu", MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, theme.background);
+            var center = new Vector2(0.5f, 0.5f);
+
+            UiFactory.Label(
+                UiFactory.Rect(screen, "Comment", center, center, center, new Vector2(0f, 300f), new Vector2(1400f, 50f)),
+                "// archive/assist/run_0.exe", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
+            UiFactory.Label(
+                UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 190f), new Vector2(1600f, 170f)),
+                $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
+                theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiFactory.Label(
+                UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 80f), new Vector2(1400f, 50f)),
+                $"<color={UiTheme.Hex(theme.stringColor)}>\"Three games. One assistant. No prompt.\"</color>",
+                theme.bodySize, theme.text, TextAnchor.MiddleCenter);
+
+            Button play = MenuButton(screen, "PlayButton", "> play();", new Vector2(0f, -40f), theme);
+            Button controls = MenuButton(screen, "ControlsButton", "> controls();", new Vector2(0f, -130f), theme);
+            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -220f), theme);
+
+            UiFactory.Label(
+                UiFactory.Rect(screen, "Footer", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(0f, 30f), new Vector2(1600f, 40f)),
+                "// playtest build. mouse or arrows + enter", theme.smallSize, theme.dimText, TextAnchor.MiddleCenter);
+
+            // Controls panel on top of the menu.
+            RectTransform panel = UiFactory.Fill(canvas.transform, "ControlsPanel");
+            UiFactory.Image(panel, theme.overlay, raycast: true);
+            RectTransform window = UiFactory.Rect(panel, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 640f));
+            UiFactory.Image(window, theme.background, raycast: true);
+            RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(0f, TabHeight));
+            UiFactory.Image(tabBar, theme.panel);
+            UiFactory.Label(tabBar, "Tab", "  controls.cfg", theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
+            Text controlsText = UiFactory.Label(
+                UiFactory.Rect(window, "ControlsText", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+                    new Vector2(60f, -TabHeight - 30f), new Vector2(-120f, 440f)),
+                "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
+            controlsText.lineSpacing = 1.2f;
+            Button back = UiFactory.Button(window, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                new Vector2(360f, 64f), theme);
+
+            var title = canvas.gameObject.AddComponent<TitleScreen>();
+            EditorAssetUtil.Set(title,
+                ("firstLevelScene", firstLevelScene),
+                ("playButton", play),
+                ("controlsButton", controls),
+                ("quitButton", quit),
+                ("controlsPanel", panel.gameObject),
+                ("controlsText", controlsText),
+                ("controlsBackButton", back));
+            panel.gameObject.SetActive(false);
+            return title;
+        }
+
+        private static Button MenuButton(Transform parent, string name, string label, Vector2 position, UiTheme theme)
+        {
+            var center = new Vector2(0.5f, 0.5f);
+            Button button = UiFactory.Button(parent, name, label, center, position, MenuButtonSize, theme, theme.headingSize - 6,
+                TextAnchor.MiddleLeft);
+            button.GetComponentInChildren<Text>().color = theme.function;
+            return button;
+        }
     }
 }

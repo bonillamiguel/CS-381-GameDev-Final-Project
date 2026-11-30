@@ -55,6 +55,7 @@ namespace Game.Tools.EditorTools
         public static void BuildAll()
         {
             PlaceholderSprites.GenerateAll();
+            PlaceholderArtBuilder.StyleDebuggerProjectile();
             GameObject playerPrefab = PlayerPrefabBuilder.Build();
             FloorData floor = BuildLevel1Data();
 

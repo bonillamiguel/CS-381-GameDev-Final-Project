@@ -19,7 +19,6 @@ namespace Game.Player.EditorTools
         public const string VariantPath = "Assets/_Project/Prefabs/Player_Playtest.prefab";
 
         // Placeholder look
-        public const int EffectSortingOrder = 20;
         private static readonly Color SlashColor = new Color(1f, 1f, 1f, 0.85f);
         private static readonly Color BlinkColor = new Color(0.3f, 0.9f, 1f, 0.5f);
         private static readonly Color LandingColor = new Color(1f, 0.85f, 0.3f, 0.7f);
@@ -53,6 +52,9 @@ namespace Game.Player.EditorTools
 
                 if (player.TryGetComponent(out Health health))
                     EditorAssetUtil.Set(health, ("team", Team.Player), ("invincibilityAfterHit", InvincibilityAfterHit));
+
+                foreach (SpriteRenderer sprite in player.GetComponentsInChildren<SpriteRenderer>(true))
+                    sprite.sortingOrder = SortingOrders.Player; // above the floor tilemap
 
                 AddCombat(player, debugger, knives);
 
@@ -99,7 +101,7 @@ namespace Game.Player.EditorTools
             var sprite = EditorAssetUtil.GetOrAdd<SpriteRenderer>(go);
             sprite.sprite = PlaceholderSprites.Get(shape);
             sprite.color = color;
-            sprite.sortingOrder = EffectSortingOrder;
+            sprite.sortingOrder = SortingOrders.Effects;
             go.SetActive(false);
             return sprite;
         }

@@ -33,6 +33,7 @@ namespace Game.Core
 
         // Combat
         public static event Action<GameObject, EnemyData> EnemyKilled;    // enemy object (about to be destroyed), its data
+        public static event Action<GameObject, DamageInfo> EnemyDamaged;  // enemy object, the hit (hit sounds, hit-stop, shake)
 
         // Dungeon
         public static event Action<GameObject> RoomEntered;               // room root
@@ -57,6 +58,7 @@ namespace Game.Core
         public static void RaisePlayerWeaponChanged(WeaponData weapon) => PlayerWeaponChanged?.Invoke(weapon);
         public static void RaisePlayerAttacked(WeaponData weapon) => PlayerAttacked?.Invoke(weapon);
         public static void RaiseEnemyKilled(GameObject enemy, EnemyData data) => EnemyKilled?.Invoke(enemy, data);
+        public static void RaiseEnemyDamaged(GameObject enemy, DamageInfo info) => EnemyDamaged?.Invoke(enemy, info);
         public static void RaiseRoomEntered(GameObject room) => RoomEntered?.Invoke(room);
         public static void RaiseRoomCleared(GameObject room) => RoomCleared?.Invoke(room);
         public static void RaiseFloorStarted(FloorData floor) => FloorStarted?.Invoke(floor);
@@ -82,6 +84,7 @@ namespace Game.Core
             PlayerWeaponChanged = null;
             PlayerAttacked = null;
             EnemyKilled = null;
+            EnemyDamaged = null;
             RoomEntered = null;
             RoomCleared = null;
             FloorStarted = null;

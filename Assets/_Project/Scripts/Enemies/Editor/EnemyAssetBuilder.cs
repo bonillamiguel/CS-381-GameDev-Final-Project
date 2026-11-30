@@ -1,0 +1,146 @@
+using System.Collections.Generic;
+using Game.Combat;
+using Game.Core;
+using Game.Tools.EditorTools;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Enemies.EditorTools
+{
+    /// <summary>
+    /// Tools > Playtest > Create Enemy Assets. Creates or updates the Level 1 enemies:
+    /// EnemyData assets in Data/Enemies/ and placeholder prefabs (tinted shapes) in Prefabs/Enemies/,
+    /// plus the shared enemy bullet. Safe to run again: assets keep their GUIDs, prefabs are rebuilt.
+    /// Numbers live here so they survive a re-run; tweak them here, or on the assets for quick tests.
+    /// </summary>
+    public static class EnemyAssetBuilder
+    {
+        public const string DataFolder = "Assets/_Project/Data/Enemies";
+        public const string PrefabFolder = "Assets/_Project/Prefabs/Enemies";
+        public const string EnemyBulletPath = PrefabFolder + "/Projectile_Enemy.prefab";
+
+        // Placeholder colours (see docs/art-placeholders.md)
+        public static readonly Color JunkDroneColor = new Color(0.62f, 0.52f, 0.85f);
+        public static readonly Color EnemyBulletColor = new Color(1f, 0.35f, 0.2f);
+
+        [MenuItem("Tools/Playtest/Create Enemy Assets")]
+        public static void BuildMenu()
+        {
+            List<GameObject> pool = BuildAll();
+            Debug.Log($"[EnemyAssetBuilder] Built {pool.Count} Level 1 enemies in {PrefabFolder}.");
+        }
+
+        /// <summary>Builds every enemy and returns the Level 1 enemy pool (prefabs).</summary>
+        public static List<GameObject> BuildAll()
+        {
+            var pool = new List<GameObject>();
+            pool.Add(BuildJunkDrone());
+            AssetDatabase.SaveAssets();
+            return pool;
+        }
+
+        public static GameObject BuildJunkDrone()
+        {
+            EnemyData data = Data("Enemy_JunkDrone",
+                ("displayName", "Junk Drone"),
+                ("role", EnemyRole.Tank),
+                ("maxHealth", 45f),
+                ("moveSpeed", 2.2f),
+                ("knockbackResistance", 0.2f),
+                ("contactDamage", 8f),
+                ("attackDamage", 15f),
+                ("attackRange", 1.8f),
+                ("attackCooldown", 1.6f),
+                ("telegraphTime", 0.6f),
+                ("preferredDistance", 0f));
+            return EnemyPrefab<MeleeEnemy>("Enemy_JunkDrone", data, PlaceholderShape.Square, JunkDroneColor, 1f);
+        }
+
+        // ---------- Shared building blocks (also used by the boss builder) ----------
+
+        public static EnemyData Data(string fileName, params (string field, object value)[] values)
+        {
+            var data = EditorAssetUtil.LoadOrCreate<EnemyData>($"{DataFolder}/{fileName}.asset");
+            EditorAssetUtil.Set(data, values);
+            return data;
+        }
+
+        /// <summary>
+        /// Root: Rigidbody2D (dynamic, no gravity), CircleCollider2D, Health (Team Enemy), the AI component.
+        /// Child "Body": the tinted placeholder sprite, so effects can scale/flash it without touching physics.
+        /// </summary>
+        public static GameObject EnemyPrefab<T>(string prefabName, EnemyData data, PlaceholderShape shape, Color color,
+                                                float size, params (string field, object value)[] aiFields)
+            where T : EnemyBase
+        {
+            var root = new GameObject(prefabName);
+            try
+            {
+                var body = root.AddComponent<Rigidbody2D>();
+                body.bodyType = RigidbodyType2D.Dynamic;
+                body.gravityScale = 0f;
+                body.freezeRotation = true;
+                body.mass = 1f + size;
+                body.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+                var collider = root.AddComponent<CircleCollider2D>();
+                collider.radius = size * 0.45f;
+
+                var health = root.AddComponent<Health>();
+                EditorAssetUtil.Set(health, ("team", Team.Enemy), ("maxHealth", data.MaxHealth), ("destroyOnDeath", false));
+
+                GameObject bodyGo = EditorAssetUtil.Child(root.transform, "Body");
+                bodyGo.transform.localScale = Vector3.one * size;
+                var sprite = bodyGo.AddComponent<SpriteRenderer>();
+                sprite.sprite = PlaceholderSprites.Get(shape);
+                sprite.color = color;
+                sprite.sortingOrder = SortingOrders.Enemies;
+
+                var ai = root.AddComponent<T>();
+                var fields = new List<(string, object)>
+                {
+                    ("data", data),
+                    ("telegraphLineSprite", PlaceholderSprites.Get(PlaceholderShape.Square)),
+                    ("telegraphAreaSprite", PlaceholderSprites.Get(PlaceholderShape.Circle)),
+                    ("telegraphSortingOrder", SortingOrders.Telegraphs),
+                };
+                fields.AddRange(aiFields);
+                EditorAssetUtil.Set(ai, fields.ToArray());
+
+                AddExtras(root);
+            }
+            catch
+            {
+                Object.DestroyImmediate(root);
+                throw;
+            }
+            return EditorAssetUtil.SavePrefab(root, $"{PrefabFolder}/{prefabName}.prefab");
+        }
+
+        /// <summary>Components every enemy gets on top of the basics (hit feedback etc. are added here later).</summary>
+        private static void AddExtras(GameObject root)
+        {
+        }
+
+        /// <summary>The bullet every Level 1 enemy and the boss shoot (pooled Projectile, red-orange circle).</summary>
+        public static Projectile EnemyBullet()
+        {
+            var root = new GameObject("Projectile_Enemy");
+            root.transform.localScale = Vector3.one * 0.35f;
+            var body = root.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Dynamic;
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            var collider = root.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 0.45f;
+            var sprite = root.AddComponent<SpriteRenderer>();
+            sprite.sprite = PlaceholderSprites.Get(PlaceholderShape.Circle);
+            sprite.color = EnemyBulletColor;
+            sprite.sortingOrder = SortingOrders.Projectiles;
+            root.AddComponent<Projectile>();
+            GameObject prefab = EditorAssetUtil.SavePrefab(root, EnemyBulletPath);
+            return prefab != null ? prefab.GetComponent<Projectile>() : null;
+        }
+    }
+}

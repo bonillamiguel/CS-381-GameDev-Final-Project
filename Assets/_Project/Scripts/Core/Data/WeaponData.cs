@@ -8,6 +8,14 @@ namespace Game.Core
         Melee
     }
 
+    /// <summary>What the right-click special does. Add new entries at the END only.</summary>
+    public enum WeaponSpecial
+    {
+        None = 0,
+        Blink = 1, // Debugger "Step Over": teleport toward the cursor, hurting enemies on the way
+        Leap = 2,  // Knives "Pounce": jump toward the cursor, hurting enemies where you land
+    }
+
     /// <summary>
     /// All tunable numbers for one weapon. Damage here is the base value;
     /// the player's Damage / RangedDamage / MeleeDamage stats multiply it.
@@ -55,6 +63,11 @@ namespace Game.Core
         [SerializeField] private string specialName;
         [SerializeField, Min(0f)] private float specialCooldown = 4f;
         [SerializeField, Min(0f)] private float specialDamage = 20f;
+        [SerializeField] private WeaponSpecial specialType = WeaponSpecial.None;
+        [Tooltip("Blink or leap distance in world units.")]
+        [SerializeField, Min(0f)] private float specialRange = 5f;
+        [Tooltip("Width of the blink path / radius of the leap landing that deals damage.")]
+        [SerializeField, Min(0f)] private float specialRadius = 1.5f;
 
         public string DisplayName => displayName;
         public string Description => description;
@@ -81,5 +94,8 @@ namespace Game.Core
         public string SpecialName => specialName;
         public float SpecialCooldown => specialCooldown;
         public float SpecialDamage => specialDamage;
+        public WeaponSpecial SpecialType => specialType;
+        public float SpecialRange => specialRange;
+        public float SpecialRadius => specialRadius;
     }
 }

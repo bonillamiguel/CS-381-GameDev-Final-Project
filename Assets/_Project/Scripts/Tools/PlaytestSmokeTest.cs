@@ -68,7 +68,7 @@ namespace Game.Tools
             var generator = FindAnyObjectByType<FloorGenerator>();
             Check(generator != null && generator.Rooms.Count >= 6, $"floor generated ({generator?.Rooms.Count} rooms)");
             Check(PlayerLocator.Player != null, "player spawned");
-            if (generator == null || PlayerLocator.Player == null)
+            if (generator == null || generator.Rooms.Count < 2 || PlayerLocator.Player == null)
             {
                 Finish();
                 yield break;

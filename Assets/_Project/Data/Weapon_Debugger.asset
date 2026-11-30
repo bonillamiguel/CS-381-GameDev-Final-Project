@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: Weapon_Debugger
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.WeaponData
   displayName: Debugger
-  description: 
+  description: Fires a 3-round burst of breakpoints. 12-shot magazine.
   icon: {fileID: 0}
   kind: 0
-  damage: 10
-  attacksPerSecond: 3
+  damage: 8
+  attacksPerSecond: 2.5
   knockback: 2
   projectilePrefab: {fileID: 3949339450271506963, guid: fbb5a787c7a5e4eba95090c461fecb92, type: 3}
-  projectileSpeed: 18
-  projectileLifetime: 1.5
-  burstCount: 1
-  burstInterval: 0.06
+  projectileSpeed: 20
+  projectileLifetime: 1.2
+  burstCount: 3
+  burstInterval: 0.07
   magazineSize: 12
   reloadTime: 1.2
   baseSpread: 2
@@ -34,6 +34,9 @@ MonoBehaviour:
   meleeArc: 120
   comboHits: 1
   comboResetTime: 0.6
-  specialName: 
-  specialCooldown: 4
-  specialDamage: 20
+  specialName: Step Over
+  specialCooldown: 3
+  specialDamage: 15
+  specialType: 1
+  specialRange: 5
+  specialRadius: 1

@@ -105,6 +105,12 @@ namespace Game.Tools.EditorTools
         private static void BuildLevelScene(GameObject playerPrefab, FloorData floor)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Opening a scene in Single mode unloads assets nothing references, which turns the objects we
+            // were handed into dead references (they'd be saved as None). Load them again by path.
+            floor = AssetDatabase.LoadAssetAtPath<FloorData>(FloorAssetBuilder.Level1Path);
+            playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabBuilder.VariantPath);
+            if (floor == null || playerPrefab == null)
+                throw new System.InvalidOperationException($"Missing {FloorAssetBuilder.Level1Path} or {PlayerPrefabBuilder.VariantPath}.");
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.transform.position = Vector3.zero;

@@ -32,6 +32,31 @@ blocked.
 | Netstroller | summoner | green circle; spawns **Pop-up Ads** (small yellow squares) |
 | Flatbread | exploder | tan circle |
 
+## Levels 2 and 3: Prefab Variants
+
+**Tools > Playtest > Create Enemy Variants (Levels 2-3)** (`EnemyVariantBuilder`, also run by Build Playable Scenes).
+Each Level 2/3 enemy is a **Prefab Variant** of the Cyberjunk enemy with the same role: same AI script and hierarchy;
+the variant overrides its `EnemyData` (its own asset in `Data/Enemies/Level2|Level3/`, a copy of the base enemy's data
+with the stat changes), the body colour and size, and a few AI numbers. Prefabs: `Prefabs/Enemies/Level2|Level3/`.
+
+| Role | Level 1: Cyberjunk 2177 | Level 2: Elden Necklace | Level 3: the Core |
+| --- | --- | --- | --- |
+| Rusher | Mild-strom Brawler | **Rotten Stray** (brown-red; longer lunge) | **Autocomplete** (blue; short wind-up, fast lunge) |
+| Ranged | Arasucka Security | **Lord-Sworn-At Archer** (ivory; fast arrows) | **Suggestion Bot** (magenta; 3-shot bursts) |
+| Tank | MinTac Officer | **Crucible Night-Shift Knight** (bronze, gold shield) | **Firewall** (red-orange, dark red shield, 150° shield) |
+| Summoner | Netstroller → Pop-up Ad | **Spirit Mailer Snail** (lavender, very slow, 5 minions) → Spirit Letter | **Content Farm** (green, 3 per summon, 6 max) → Listicle |
+| Exploder | Flatbread | **Leaky Jar** (murky yellow-green; bigger blast, **also goes off when broken**, at half strength) | **Fork Bomb** (dark purple; fastest) |
+
+Roughly: Level 2 enemies have ~1.3× the HP and ~1.25× the damage of Level 1, Level 3 ~1.6× and ~1.45×. The archer and
+Suggestion Bot shoot their own bullet variants (`Projectile_Arrow`, `Projectile_Suggestion`).
+
+The Level 1 enemy pool is the six Cyberjunk enemies (Junk Drone is the only plain melee enemy); the Level 2 and 3
+pools are their five variants.
+
+Changing a variant: edit its line in `EnemyVariantBuilder` (stat changes go in the `new[] { F(...) }` data list,
+AI numbers after it) and run the menu item again. A change to the base prefab (e.g. a new component) reaches every
+variant automatically.
+
 ## Tuning
 
 Numbers live in `EnemyAssetBuilder` (so they survive a re-run); for quick tests change the `EnemyData` asset or the

@@ -1,0 +1,204 @@
+using Game.Combat;
+using Game.Core;
+using UnityEngine;
+
+namespace Game.Enemies
+{
+    /// <summary>
+    /// Slow, heavy, shielded from the front (Level 1: "MinTac Officer").
+    /// It turns toward the player at turnSpeed, so circling round it works. Hits that come from inside the
+    /// shield arc in front of it (shieldArc degrees around where it faces) are reduced to frontDamageMultiplier
+    /// (0 = fully blocked; the shield flashes); hits from the sides and back land normally. This uses
+    /// Health.IncomingDamageFilter.
+    /// Attack (shield bash): when the player is in AttackRange and roughly in front, a red bar shows the bash
+    /// path for the telegraph time (it keeps turning for the first part, then locks), then it shoves forward
+    /// bashDistance and hits the player once for AttackDamage with big knockback.
+    /// </summary>
+    public class TankEnemy : EnemyBase
+    {
+        [Header("Shield")]
+        [Tooltip("Width of the protected front, in degrees.")]
+        [SerializeField, Range(0f, 360f)] private float shieldArc = 120f;
+        [Tooltip("Damage taken from the front, as a fraction (0 = fully blocked).")]
+        [SerializeField, Range(0f, 1f)] private float frontDamageMultiplier = 0.1f;
+        [Tooltip("Knockback taken from the front, as a fraction.")]
+        [SerializeField, Range(0f, 1f)] private float frontKnockbackMultiplier = 0.2f;
+        [Tooltip("Degrees per second it turns toward the player.")]
+        [SerializeField, Min(0f)] private float turnSpeed = 100f;
+        [Tooltip("The shield sprite. It is placed in front of the body and turned to face where the tank faces.")]
+        [SerializeField] private SpriteRenderer shieldVisual;
+        [SerializeField, Min(0f)] private float shieldOffset = 0.65f;
+        [SerializeField] private Color shieldBlockFlash = Color.white;
+        [SerializeField, Min(0.01f)] private float shieldFlashTime = 0.08f;
+
+        [Header("Shield bash")]
+        [SerializeField, Min(0f)] private float bashDistance = 2.8f;
+        [SerializeField, Min(0.1f)] private float bashSpeed = 11f;
+        [SerializeField, Min(0.1f)] private float bashWidth = 1.4f;
+        [SerializeField, Min(0f)] private float bashKnockback = 10f;
+        [Tooltip("Hit radius around the body centre during the bash.")]
+        [SerializeField, Min(0.1f)] private float bashHitRadius = 1.3f;
+        [Tooltip("Only bashes when the player is within this many degrees of where it faces.")]
+        [SerializeField, Range(0f, 180f)] private float bashAimTolerance = 35f;
+        [Tooltip("Fraction of the telegraph during which it keeps turning before the bash locks.")]
+        [SerializeField, Range(0f, 1f)] private float trackFraction = 0.5f;
+
+        private Telegraph bashLine;
+        private Vector2 facing = Vector2.down;
+        private Vector2 bashStart;
+        private float bashEndTime;
+        private bool bashHit;
+        private bool blocked;
+        private Color shieldColor = Color.white;
+        private float shieldFlashEnd;
+
+        /// <summary>Unit vector the tank (and its shield) faces.</summary>
+        public Vector2 Facing => facing;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            bashLine = CreateLineTelegraph("Bash");
+            if (shieldVisual != null)
+                shieldColor = shieldVisual.color;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            Health.IncomingDamageFilter = FilterHit;
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            if (Health.IncomingDamageFilter == (System.Func<DamageInfo, DamageInfo>)FilterHit)
+                Health.IncomingDamageFilter = null;
+        }
+
+        protected override void Start()
+        {
+            base.Start();
+            if (HasTarget && DirectionToTarget != Vector2.zero)
+                facing = DirectionToTarget;
+            UpdateShieldVisual();
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (Health.IsDead)
+                return;
+            bool turning = CurrentState == State.Chase || CurrentState == State.Idle ||
+                           (CurrentState == State.Telegraph && telegraphProgress < trackFraction);
+            if (turning && HasTarget && DirectionToTarget != Vector2.zero)
+                facing = Vector2Rotate(facing, DirectionToTarget, turnSpeed * Time.deltaTime);
+            UpdateShieldVisual();
+        }
+
+        // ---------- Shield ----------
+
+        /// <summary>True if a hit travelling in this direction comes at the shield (from the front).</summary>
+        public bool IsFrontHit(Vector2 hitDirection)
+        {
+            if (hitDirection.sqrMagnitude < 0.0001f)
+                return false; // no direction (e.g. bleed ticks): not blockable
+            float angle = Vector2.Angle(-hitDirection, facing);
+            return angle <= shieldArc * 0.5f;
+        }
+
+        private DamageInfo FilterHit(DamageInfo info)
+        {
+            if (!IsFrontHit(info.Direction))
+                return info;
+            info.Amount *= frontDamageMultiplier;
+            info.Knockback *= frontKnockbackMultiplier;
+            FlashShield();
+            return info;
+        }
+
+        private void FlashShield()
+        {
+            if (shieldVisual == null)
+                return;
+            shieldVisual.color = shieldBlockFlash;
+            shieldFlashEnd = Time.unscaledTime + shieldFlashTime;
+        }
+
+        private void UpdateShieldVisual()
+        {
+            if (shieldVisual == null)
+                return;
+            Transform t = shieldVisual.transform;
+            t.position = Position + facing * shieldOffset;
+            t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
+            if (Time.unscaledTime >= shieldFlashEnd && shieldVisual.color != shieldColor)
+                shieldVisual.color = shieldColor;
+        }
+
+        // ---------- Bash ----------
+
+        private float telegraphProgress;
+
+        protected override bool WantsToAttack(float distance) =>
+            distance <= data.AttackRange && Vector2.Angle(facing, DirectionToTarget) <= bashAimTolerance;
+
+        protected override void OnTelegraphStart() => telegraphProgress = 0f;
+
+        protected override void OnTelegraphUpdate(float progress)
+        {
+            telegraphProgress = progress;
+            bashLine.Progress = progress;
+            bashLine.ShowLine(Position, Position + facing * (bashDistance + bashHitRadius), bashWidth);
+        }
+
+        protected override void OnTelegraphEnd()
+        {
+            telegraphProgress = 0f;
+            bashLine.Hide();
+        }
+
+        protected override void OnAttackStart()
+        {
+            bashStart = Position;
+            bashHit = false;
+            blocked = false;
+            bashEndTime = Time.time + bashDistance / bashSpeed * 1.5f;
+        }
+
+        protected override Vector2 AttackVelocity() => blocked ? Vector2.zero : facing * bashSpeed;
+
+        protected override bool AttackUpdate()
+        {
+            if (!bashHit && DamagePlayerInRadius(Position, bashHitRadius, data.AttackDamage, bashKnockback))
+                bashHit = true;
+            return blocked || Time.time >= bashEndTime || Vector2.Distance(bashStart, Position) >= bashDistance;
+        }
+
+        private void OnCollisionEnter2D(Collision2D collision)
+        {
+            if (CurrentState == State.Attack && !collision.collider.isTrigger &&
+                collision.collider.GetComponentInParent<IDamageable>() == null)
+                blocked = true;
+        }
+
+        private static Vector2 Vector2Rotate(Vector2 from, Vector2 to, float maxDegrees)
+        {
+            float a = Mathf.Atan2(from.y, from.x) * Mathf.Rad2Deg;
+            float b = Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg;
+            float r = Mathf.MoveTowardsAngle(a, b, maxDegrees) * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(r), Mathf.Sin(r));
+        }
+
+        protected override void OnDrawGizmosSelected()
+        {
+            base.OnDrawGizmosSelected();
+            Gizmos.color = Color.cyan;
+            Vector3 p = transform.position;
+            Vector2 left = Quaternion.Euler(0f, 0f, shieldArc * 0.5f) * facing;
+            Vector2 right = Quaternion.Euler(0f, 0f, -shieldArc * 0.5f) * facing;
+            Gizmos.DrawLine(p, p + (Vector3)left * 1.5f);
+            Gizmos.DrawLine(p, p + (Vector3)right * 1.5f);
+        }
+    }
+}

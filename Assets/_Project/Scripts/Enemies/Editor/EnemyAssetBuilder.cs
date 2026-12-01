@@ -8,7 +8,9 @@ using UnityEngine;
 namespace Game.Enemies.EditorTools
 {
     /// <summary>
-    /// Tools > Playtest > Create Enemy Assets. Creates or updates the Level 1 enemies:
+    /// Tools > Playtest > Create Enemy Assets. Creates or updates the Level 1 (Cyberjunk) enemies, one per role:
+    /// Junk Drone (melee), Arasucka Security (ranged), Mild-strom Brawler (rusher), MinTac Officer (tank),
+    /// Netstroller (summoner, spawns Pop-up Ads) and Flatbread (exploder):
     /// EnemyData assets in Data/Enemies/ and placeholder prefabs (tinted shapes) in Prefabs/Enemies/,
     /// plus the shared enemy bullet. Safe to run again: assets keep their GUIDs, prefabs are rebuilt.
     /// Numbers live here so they survive a re-run; tweak them here, or on the assets for quick tests.
@@ -24,6 +26,12 @@ namespace Game.Enemies.EditorTools
         public static readonly Color ArasuckaColor = new Color(1f, 0.6f, 0.1f);
         public static readonly Color BrawlerColor = new Color(1f, 0.25f, 0.7f);
         public static readonly Color EnemyBulletColor = new Color(1f, 0.35f, 0.2f);
+        public static readonly Color MinTacColor = new Color(0.35f, 0.55f, 0.85f);
+        public static readonly Color ShieldColor = new Color(0.8f, 0.9f, 1f);
+        public static readonly Color NetstrollerColor = new Color(0.2f, 0.85f, 0.6f);
+        public static readonly Color PopupAdColor = new Color(1f, 0.92f, 0.3f);
+        public static readonly Color FlatbreadColor = new Color(0.95f, 0.7f, 0.4f);
+        public static readonly Color BlastColor = new Color(1f, 0.75f, 0.3f, 0.8f);
 
         [MenuItem("Tools/Playtest/Create Enemy Assets")]
         public static void BuildMenu()
@@ -40,8 +48,105 @@ namespace Game.Enemies.EditorTools
             pool.Add(BuildJunkDrone());
             pool.Add(BuildArasuckaSecurity(bullet));
             pool.Add(BuildMildstromBrawler());
+            pool.Add(BuildMinTacOfficer());
+            pool.Add(BuildNetstroller(BuildPopupAd()));
+            pool.Add(BuildFlatbread());
             AssetDatabase.SaveAssets();
             return pool;
+        }
+
+        // ---------- Tank, summoner, exploder (#33) ----------
+
+        public static GameObject BuildMinTacOfficer()
+        {
+            EnemyData data = Data("Enemy_MinTacOfficer",
+                ("displayName", "MinTac Officer"),
+                ("role", EnemyRole.Tank),
+                ("maxHealth", 90f),
+                ("moveSpeed", 1.6f),
+                ("knockbackResistance", 0.6f),
+                ("contactDamage", 8f),
+                ("attackDamage", 18f),
+                ("attackRange", 3.2f),
+                ("attackCooldown", 2.2f),
+                ("telegraphTime", 0.7f),
+                ("preferredDistance", 0f));
+            return EnemyPrefab<TankEnemy>("Enemy_MinTacOfficer", data, PlaceholderShape.Square, MinTacColor, 1.25f, AddShield,
+                ("frontDamageMultiplier", 0.1f),
+                ("turnSpeed", 100f),
+                ("bashDistance", 2.8f));
+        }
+
+        /// <summary>The small enemy the Netstroller spawns.</summary>
+        public static GameObject BuildPopupAd()
+        {
+            EnemyData data = Data("Enemy_PopupAd",
+                ("displayName", "Pop-up Ad"),
+                ("role", EnemyRole.Rusher),
+                ("maxHealth", 10f),
+                ("moveSpeed", 3.4f),
+                ("knockbackResistance", 0f),
+                ("contactDamage", 5f),
+                ("attackDamage", 6f),
+                ("attackRange", 1.2f),
+                ("attackCooldown", 1.2f),
+                ("telegraphTime", 0.45f),
+                ("preferredDistance", 0f));
+            return EnemyPrefab<MeleeEnemy>("Enemy_PopupAd", data, PlaceholderShape.Square, PopupAdColor, 0.55f, null,
+                ("spawnDelay", 0.35f));
+        }
+
+        public static GameObject BuildNetstroller(GameObject minion)
+        {
+            EnemyData data = Data("Enemy_Netstroller",
+                ("displayName", "Netstroller"),
+                ("role", EnemyRole.Summoner),
+                ("maxHealth", 35f),
+                ("moveSpeed", 2.2f),
+                ("knockbackResistance", 0f),
+                ("contactDamage", 4f),
+                ("attackDamage", 0f),
+                ("attackRange", 9f),
+                ("attackCooldown", 3.5f),
+                ("telegraphTime", 0.9f),
+                ("preferredDistance", 7f));
+            return EnemyPrefab<SummonerEnemy>("Enemy_Netstroller", data, PlaceholderShape.Circle, NetstrollerColor, 1.05f, null,
+                ("minionPrefab", minion),
+                ("minionsPerSummon", 2),
+                ("maxMinions", 4));
+        }
+
+        public static GameObject BuildFlatbread()
+        {
+            EnemyData data = Data("Enemy_Flatbread",
+                ("displayName", "Flatbread"),
+                ("role", EnemyRole.Exploder),
+                ("maxHealth", 20f),
+                ("moveSpeed", 4.6f),
+                ("knockbackResistance", 0f),
+                ("contactDamage", 0f),
+                ("attackDamage", 25f),
+                ("attackRange", 1.8f),
+                ("attackCooldown", 1f),
+                ("telegraphTime", 0.8f),
+                ("preferredDistance", 0f));
+            return EnemyPrefab<ExploderEnemy>("Enemy_Flatbread", data, PlaceholderShape.Circle, FlatbreadColor, 0.9f, null,
+                ("blastRadius", 2.4f),
+                ("blastSprite", PlaceholderSprites.Get(PlaceholderShape.Circle)),
+                ("blastColor", BlastColor),
+                ("blastSortingOrder", SortingOrders.Effects));
+        }
+
+        /// <summary>The tank's shield: a flat bar in front of the body, turned by TankEnemy.</summary>
+        private static void AddShield(GameObject root)
+        {
+            GameObject shield = EditorAssetUtil.Child(root.transform, "Shield");
+            shield.transform.localScale = new Vector3(0.3f, 1.5f, 1f);
+            var sprite = shield.AddComponent<SpriteRenderer>();
+            sprite.sprite = PlaceholderSprites.Get(PlaceholderShape.Square);
+            sprite.color = ShieldColor;
+            sprite.sortingOrder = SortingOrders.Enemies + 1;
+            EditorAssetUtil.Set(root.GetComponent<TankEnemy>(), ("shieldVisual", sprite), ("shieldBlockFlash", Color.white));
         }
 
         public static GameObject BuildJunkDrone()

@@ -28,6 +28,14 @@ namespace Game.Core
         public event Action<float, float> Changed;   // current, max
         public event Action<DamageInfo> Died;
 
+        /// <summary>
+        /// Optional hook for scripts on the same object that change or block a hit before it lands (shields,
+        /// armour), e.g. TankEnemy's front shield. Gets the hit and returns the hit to apply; return one with
+        /// Amount 0 to block it completely (TakeDamage then returns false, like an invincible target).
+        /// Not called for hits that are already ignored (dead, invincible, same team).
+        /// </summary>
+        public Func<DamageInfo, DamageInfo> IncomingDamageFilter { get; set; }
+
         private float invincibleTimer;
         private int invincibleLocks;
 
@@ -53,6 +61,12 @@ namespace Game.Core
                 return false;
             if (info.SourceTeam == team && team != Team.Neutral)
                 return false;
+            if (IncomingDamageFilter != null)
+            {
+                info = IncomingDamageFilter(info);
+                if (info.Amount <= 0f)
+                    return false;
+            }
 
             Current = Mathf.Max(0f, Current - info.Amount);
             if (invincibilityAfterHit > 0f)

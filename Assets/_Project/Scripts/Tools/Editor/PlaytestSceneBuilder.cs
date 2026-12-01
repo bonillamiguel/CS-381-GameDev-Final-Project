@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using Game.Core;
+using Game.Dungeon;
+using Game.Dungeon.EditorTools;
+using Game.Enemies;
+using Game.Enemies.EditorTools;
+using Game.Player;
+using Game.Player.EditorTools;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace Game.Tools.EditorTools
+{
+    /// <summary>
+    /// Tools > Playtest > Build Playable Scenes. Runs every asset builder (weapons, player prefab, enemies,
+    /// rooms, floor data, ...), then builds Assets/_Project/Scenes/Level1_Cyberjunk.unity from scratch and
+    /// puts it in the build settings. See docs/playtest-scene.md for what ends up in the scene.
+    /// Safe to run again: the scenes are rebuilt, assets are updated in place.
+    /// </summary>
+    public static class PlaytestSceneBuilder
+    {
+        public const string ScenesFolder = "Assets/_Project/Scenes";
+        public const string LevelScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level1SceneName + ".unity";
+
+        private const float CameraSize = 8.5f;
+        private static readonly Color VoidColor = new Color(0.03f, 0.03f, 0.06f);
+
+        [MenuItem("Tools/Playtest/Build Playable Scenes")]
+        private static void BuildMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            BuildAll();
+            EditorSceneManager.OpenScene(LevelScenePath);
+        }
+
+        [MenuItem("Tools/Playtest/Build Playable Scenes", true)]
+        private static bool CanBuild() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Builds all assets and scenes. Also used by the command-line build.</summary>
+        public static void BuildAll()
+        {
+            PlaceholderSprites.GenerateAll();
+            GameObject playerPrefab = PlayerPrefabBuilder.Build();
+            FloorData floor = BuildLevel1Data();
+
+            BuildLevelScene(playerPrefab, floor);
+            SetBuildScenes(LevelScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[PlaytestSceneBuilder] Built {LevelScenePath} and set the build scenes.");
+        }
+
+        private static FloorData BuildLevel1Data()
+        {
+            FloorData floor = FloorAssetBuilder.BuildLevel1Rooms();
+            List<GameObject> enemies = EnemyAssetBuilder.BuildAll();
+            FloorAssetBuilder.SetFields(("enemyPool", enemies));
+            return floor;
+        }
+
+        // ---------- Level scene ----------
+
+        private static void BuildLevelScene(GameObject playerPrefab, FloorData floor)
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
+            player.transform.position = Vector3.zero;
+
+            Camera camera = CreateCamera(player.transform);
+            CreateGlobalLight();
+
+            var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
+            EditorAssetUtil.Set(generator, ("floor", floor));
+
+            var spawner = new GameObject("WaveSpawner").AddComponent<WaveSpawner>();
+            WaveSpawnerSetup.Configure(spawner, floor, null);
+
+            new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
+
+            EditorAssetUtil.EnsureFolder(ScenesFolder);
+            EditorSceneManager.SaveScene(scene, LevelScenePath);
+        }
+
+        private static Camera CreateCamera(Transform target)
+        {
+            var go = new GameObject("Main Camera") { tag = "MainCamera" };
+            go.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = go.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = CameraSize;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = VoidColor;
+            go.AddComponent<AudioListener>();
+
+            var follow = go.AddComponent<CameraFollow>();
+            EditorAssetUtil.Set(follow, ("target", target), ("damping", 0.12f), ("aimLookAhead", 0.15f),
+                ("aimSource", target.GetComponent<PlayerAim>()));
+            go.AddComponent<CameraRoomSnap>();
+            return camera;
+        }
+
+        private static void CreateGlobalLight()
+        {
+            var go = new GameObject("Global Light 2D");
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Global;
+            light.intensity = 1f;
+            light.color = Color.white;
+        }
+
+        // ---------- Build settings ----------
+
+        public static void SetBuildScenes(params string[] paths)
+        {
+            var scenes = new List<EditorBuildSettingsScene>();
+            foreach (string path in paths)
+                scenes.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+    }
+}

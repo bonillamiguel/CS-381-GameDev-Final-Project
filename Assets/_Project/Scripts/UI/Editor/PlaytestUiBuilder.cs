@@ -16,6 +16,9 @@ namespace Game.UI.EditorTools
         public const int MenuOrder = 10;
 
         private const float Margin = 32f;
+        private const int AbilityRows = 4;
+        private const float AbilityRowHeight = 44f;
+        private const float SpecialWidth = 300f;
 
         // ---------- HUD (#21) ----------
 
@@ -57,13 +60,34 @@ namespace Game.UI.EditorTools
                 UiFactory.Rect(root, "ToastText", topCenter, topCenter, topCenter, new Vector2(0f, -Margin - 70f), new Vector2(1400f, 44f)),
                 "", theme.bodySize, theme.stringColor, TextAnchor.UpperCenter);
 
-            // Weapon and ammo: bottom-right.
+            // Cooldown rows under dash (flask, upgrade timers): text + thin bar each, hidden until used.
+            var abilityTexts = new List<Text>();
+            var abilityFills = new List<RectTransform>();
+            for (int i = 0; i < AbilityRows; i++)
+            {
+                float y = -Margin - 110f - i * AbilityRowHeight;
+                abilityTexts.Add(UiFactory.Label(
+                    UiFactory.Rect(root, $"AbilityText{i}", topLeft, topLeft, topLeft, new Vector2(Margin, y), new Vector2(560f, 30f)),
+                    "flask = 1/1 [E]", theme.smallSize, theme.function, TextAnchor.MiddleLeft));
+                abilityFills.Add(UiFactory.Bar(root, $"AbilityBar{i}", topLeft, topLeft, new Vector2(Margin, y - 32f),
+                    new Vector2(200f, 6f), theme.function, theme.barBack));
+            }
+
+            // Weapon and ammo: bottom-right. The special's cooldown sits right of the weapon name, the reload bar
+            // under the ammo.
             Text weaponText = UiFactory.Label(
-                UiFactory.Rect(root, "WeaponText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin, Margin + 52f), new Vector2(900f, 40f)),
+                UiFactory.Rect(root, "WeaponText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin - SpecialWidth - 20f, Margin + 52f), new Vector2(900f, 40f)),
                 "Debugger", theme.smallSize + 2, theme.function, TextAnchor.LowerRight);
+            Text specialText = UiFactory.Label(
+                UiFactory.Rect(root, "SpecialText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin, Margin + 60f), new Vector2(SpecialWidth, 34f)),
+                "special = ready", theme.smallSize + 2, theme.function, TextAnchor.LowerRight);
+            RectTransform specialFill = UiFactory.Bar(root, "SpecialBar", bottomRight, bottomRight, new Vector2(-Margin, Margin + 52f),
+                new Vector2(SpecialWidth, 6f), theme.function, theme.barBack);
             Text ammoText = UiFactory.Label(
                 UiFactory.Rect(root, "AmmoText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin, Margin), new Vector2(900f, 52f)),
                 "ammo = 12/12", theme.headingSize, Color.white, TextAnchor.LowerRight);
+            RectTransform reloadFill = UiFactory.Bar(root, "ReloadBar", bottomRight, bottomRight, new Vector2(-Margin, Margin - 18f),
+                new Vector2(SpecialWidth, 8f), theme.danger, theme.barBack);
 
             var hud = canvas.gameObject.AddComponent<HudController>();
             EditorAssetUtil.Set(hud,
@@ -73,6 +97,14 @@ namespace Game.UI.EditorTools
                 ("dashText", dashText),
                 ("weaponText", weaponText),
                 ("ammoText", ammoText),
+                ("specialText", specialText),
+                ("specialFill", specialFill),
+                ("reloadFill", reloadFill),
+                ("abilityTexts", abilityTexts),
+                ("abilityFills", abilityFills),
+                ("readyColor", theme.function),
+                ("coolingColor", theme.dimText),
+                ("activeColor", theme.dash),
                 ("normalAmmoColor", theme.text),
                 ("lowAmmoColor", theme.danger),
                 ("levelText", levelText),

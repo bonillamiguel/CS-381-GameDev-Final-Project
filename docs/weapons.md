@@ -5,6 +5,17 @@ Weapon numbers live in `WeaponData` assets (`Data/Weapon_*.asset`), built by **T
 The player swaps with **1 / 2 / Q** (`PlayerLoadout`); left click attacks (`PlayerWeapon` for ranged, `PlayerMelee` for
 melee), right click is the weapon's special (`PlayerSpecial`, shared cooldown).
 
+**Special cooldowns** (`WeaponData` > **Special Cooldown**, seconds): Debugger **3**, Mantis Butter Knives **3.5**,
+Noonveil **4.5**. Build Playable Scenes re-runs the weapon builder and resets them, so to keep a tuning change it in
+`WeaponAssetBuilder` too (`specialCooldown` in `BuildDebugger`, `BuildKnives`, `BuildNoonveil`). The HUD shows the
+cooldown next to the weapon name (`special = 2.4s`).
+
+**Walls**: melee swings, the Pounce landing and the Step Over path don't hit enemies behind a wall (`LineOfSight`,
+a `Physics2D.Linecast` from the player to each target).
+
+**Slow motion** (Sandwichvistan): the player's movement, dash, fire rate, bursts, swings, reload, special cooldowns
+and bullets run on `PlayerClock`, so they keep full speed while the rest of the game is slowed.
+
 | Weapon | Kind | Primary | Special (right click) | How you get it |
 | --- | --- | --- | --- | --- |
 | Debugger | ranged | 3-round burst, 12-shot magazine | **Step Over** (`Blink`): teleport toward the cursor, hurting enemies on the path | start |

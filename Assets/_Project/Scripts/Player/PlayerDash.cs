@@ -1,5 +1,6 @@
 using System;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,7 +10,7 @@ namespace Game.Player
     /// Dash in the movement direction (or the aim direction when standing still), with invincibility frames.
     /// Distance, charges and cooldown come from PlayerStats (DashDistance, DashCharges, DashCooldown) so
     /// upgrades change them. Charges refill one at a time; progress goes out on
-    /// GameEvents.PlayerDashCooldownChanged for the HUD.
+    /// GameEvents.PlayerDashCooldownChanged for the HUD. Runs on PlayerClock (full speed in slow motion).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerMovement))]
     public class PlayerDash : MonoBehaviour
@@ -52,6 +53,8 @@ namespace Game.Player
 
         /// <summary>Progress of the charge currently refilling, 0..1. 1 when all charges are ready.</summary>
         public float RechargeProgress => chargesReady >= MaxCharges ? 1f : Mathf.Clamp01(rechargeTimer / Cooldown);
+        /// <summary>Seconds until the next charge is back (0 when one is ready).</summary>
+        public float SecondsUntilCharge => chargesReady > 0 ? 0f : Mathf.Max(0f, Cooldown - rechargeTimer);
 
         private void Awake()
         {
@@ -97,8 +100,8 @@ namespace Game.Player
         {
             if (!IsDashing)
                 return;
-            body.linearVelocity = dashVelocity;
-            dashTimer -= Time.fixedDeltaTime;
+            body.linearVelocity = dashVelocity * PlayerClock.Multiplier;
+            dashTimer -= PlayerClock.FixedDeltaTime;
             if (dashTimer <= 0f)
                 EndDash();
         }
@@ -149,7 +152,7 @@ namespace Game.Player
                 return;
             }
 
-            rechargeTimer += Time.deltaTime;
+            rechargeTimer += PlayerClock.DeltaTime;
             if (rechargeTimer >= Cooldown)
             {
                 rechargeTimer -= Cooldown;

@@ -11,6 +11,38 @@ namespace Game.Core
     }
 
     /// <summary>
+    /// What the HUD shows for one player ability with a cooldown, charges or a running effect
+    /// (GameEvents.PlayerAbilityChanged). Raised by the thing that owns the timer, only when what's shown changes.
+    /// Id is the row's key and its label in the HUD ("special", "reload", "flask", "sandwichvistan", ...).
+    /// </summary>
+    public struct PlayerAbilityStatus
+    {
+        /// <summary>The weapon special in hand (HUD: next to the weapon name).</summary>
+        public const string SpecialId = "special";
+        /// <summary>The ranged weapon's reload (HUD: the ammo line and a bar under it).</summary>
+        public const string ReloadId = "reload";
+
+        public string Id;
+        /// <summary>Key to press, shown as "[E]"; empty for none.</summary>
+        public string KeyHint;
+        /// <summary>False = hide it (no special on this weapon, upgrade not owned, not reloading).</summary>
+        public bool Visible;
+        /// <summary>Charge-based abilities (the flask). MaxCharges 0 = it has no charges, only a timer.</summary>
+        public int Charges, MaxCharges;
+        /// <summary>Seconds until ready (or, when Active, until the running effect ends). 0 = ready.</summary>
+        public float SecondsLeft, TotalSeconds;
+        /// <summary>The effect is running right now (e.g. slow motion); SecondsLeft is the time it has left.</summary>
+        public bool Active;
+
+        /// <summary>True if the HUD would show the same thing (times compared to a tenth of a second).</summary>
+        public bool LooksLike(PlayerAbilityStatus other) =>
+            Id == other.Id && KeyHint == other.KeyHint && Visible == other.Visible && Charges == other.Charges &&
+            MaxCharges == other.MaxCharges && Active == other.Active &&
+            Mathf.CeilToInt(SecondsLeft * 10f) == Mathf.CeilToInt(other.SecondsLeft * 10f) &&
+            Mathf.Approximately(TotalSeconds, other.TotalSeconds);
+    }
+
+    /// <summary>
     /// Global events so systems never need references to each other.
     ///
     /// Listen:  void OnEnable()  { GameEvents.RoomCleared += HandleRoomCleared; }
@@ -31,6 +63,7 @@ namespace Game.Core
         public static event Action<WeaponData> PlayerWeaponChanged;       // the weapon now in hand (weapon swap)
         public static event Action<WeaponData> PlayerAttacked;            // a shot fired or a melee swing started (SFX, recoil)
         public static event Action<Vector2> PlayerDashed;                 // dash direction (SFX, trails)
+        public static event Action<PlayerAbilityStatus> PlayerAbilityChanged; // special cooldown, reload, flask charges, upgrade timers (HUD)
 
         // Combat
         public static event Action<GameObject, EnemyData> EnemyKilled;    // enemy object (about to be destroyed), its data
@@ -63,6 +96,7 @@ namespace Game.Core
         public static void RaisePlayerWeaponChanged(WeaponData weapon) => PlayerWeaponChanged?.Invoke(weapon);
         public static void RaisePlayerAttacked(WeaponData weapon) => PlayerAttacked?.Invoke(weapon);
         public static void RaisePlayerDashed(Vector2 direction) => PlayerDashed?.Invoke(direction);
+        public static void RaisePlayerAbilityChanged(PlayerAbilityStatus status) => PlayerAbilityChanged?.Invoke(status);
         public static void RaiseEnemyKilled(GameObject enemy, EnemyData data) => EnemyKilled?.Invoke(enemy, data);
         public static void RaiseEnemyDamaged(GameObject enemy, DamageInfo info) => EnemyDamaged?.Invoke(enemy, info);
         public static void RaiseRoomEntered(GameObject room) => RoomEntered?.Invoke(room);
@@ -94,6 +128,7 @@ namespace Game.Core
             PlayerWeaponChanged = null;
             PlayerAttacked = null;
             PlayerDashed = null;
+            PlayerAbilityChanged = null;
             EnemyKilled = null;
             EnemyDamaged = null;
             RoomEntered = null;

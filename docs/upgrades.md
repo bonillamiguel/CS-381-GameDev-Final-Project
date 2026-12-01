@@ -78,7 +78,7 @@ running it again resets the assets to them). Build Playable Scenes puts every Te
 | Ruin Arc | Tech | Epic | `damage *= 1.15;` | +15% damage |
 | Shard of the Jar Guy | Tech | Rare | `special.damage *= 1.3;` | +30% special damage |
 | Hot-Swap Holster | Tech | Common | `reload.time *= 0.75;` | reload 25% faster |
-| **Sandwichvistan** | Tech | Epic | `if (dashed) Time.scale = 0.5f;` | **dashing slows time** to 50% for 1.5 s; you keep your speed (`DashSlowTime`, value = time scale, duration) |
+| **Sandwichvistan** | Tech | Epic | `if (dashed) Time.scale = 0.5f;` | **dashing slows time** to 50% for 1.5 s; you don't slow down: movement, attacks, reload, specials and your bullets keep full speed (`PlayerClock`) (`DashSlowTime`, value = time scale, duration) |
 | **Mono-Wi-Fi** | Tech | Rare | `hit.Chain(targets: 2);` | **hits chain** to 2 more enemies within 4 units for 50% damage (`ChainHit`, value = targets) |
 | **Smart-ish Link** | Tech | Rare | `bullets.homing += 0.5;` | **bullets home** in on the nearest enemy (`ProjectileHoming` stat) |
 | Overclocked Trigger Finger | Tech | Common | `attackSpeed *= 1.2;` | +20% attack speed |
@@ -103,7 +103,7 @@ up (e.g. two Mono-Wi-Fi = 4 chain targets); Sandwichvistan uses the strongest si
 | Effect | Run by | How |
 | --- | --- | --- |
 | `ChainHit`, `BuildBleed`, `HealOnCrit` | `PlayerUpgradeEffects` (on the player) | **on-hit**: listens to `GameEvents.EnemyDamaged` for hits whose Source is the player, so it works with every weapon and special. Chain hits and bleed ticks use another Source, so they never set off more effects. Bleed is a `BleedStatus` added to the enemy. |
-| `DashSlowTime`, `DashHidden` | `PlayerUpgradeEffects` | on `PlayerDash.Dashed`. Slow motion goes through `GamePause.SetNormalTimeScale` (hit-stop and pausing return to it); hiding through `PlayerLocator.HideFor` (enemies only target the player when `PlayerTargetable`). |
+| `DashSlowTime`, `DashHidden` | `PlayerUpgradeEffects` | on `PlayerDash.Dashed`. Slow motion goes through `GamePause.SetNormalTimeScale` (hit-stop and pausing return to it); player scripts and the player's bullets run on `PlayerClock` (1 / time scale faster), so only the world slows down. Hiding goes through `PlayerLocator.HideFor` (enemies only target the player when `PlayerTargetable`). |
 | `HealCharges` stat | `PlayerFlask` (on the player) | Interact (E) drinks a charge. |
 | `ProjectileHoming` stat | `PlayerWeapon` → `Projectile.SetHoming` | the bullet turns toward the nearest enemy within 7 units (360°/s × strength). |
 

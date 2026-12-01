@@ -308,17 +308,7 @@ namespace Game.Enemies
         /// <summary>True if no wall (solid collider that can't be damaged) is between this enemy and the target.</summary>
         protected bool HasLineOfSight()
         {
-            if (!HasTarget)
-                return false;
-            foreach (RaycastHit2D hit in Physics2D.LinecastAll(Position, TargetPosition))
-            {
-                Collider2D col = hit.collider;
-                if (col.isTrigger || col.transform.IsChildOf(transform) || col.transform.IsChildOf(Target))
-                    continue;
-                if (col.GetComponentInParent<IDamageable>() == null)
-                    return false;
-            }
-            return true;
+            return HasTarget && LineOfSight.Clear(Position, TargetPosition, transform, Target);
         }
 
         /// <summary>A red line telegraph owned (and destroyed) by this enemy.</summary>
@@ -335,10 +325,15 @@ namespace Game.Enemies
             return telegraph;
         }
 
-        /// <summary>Deals damage to the player if they are within radius of the point.</summary>
-        protected bool DamagePlayerInRadius(Vector2 center, float radius, float damage, float knockback)
+        /// <summary>
+        /// Deals damage to the player if they are within radius of the point and no wall is between the point and
+        /// the player (LineOfSight). Explosions pass throughWalls = true.
+        /// </summary>
+        protected bool DamagePlayerInRadius(Vector2 center, float radius, float damage, float knockback, bool throughWalls = false)
         {
             if (!HasTarget || Vector2.Distance(center, TargetPosition) > radius)
+                return false;
+            if (!throughWalls && !LineOfSight.Clear(center, TargetPosition, transform, Target))
                 return false;
             var target = Target.GetComponentInParent<IDamageable>();
             if (target == null)

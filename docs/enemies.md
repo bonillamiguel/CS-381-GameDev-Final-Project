@@ -21,6 +21,15 @@ The tank's shield uses `Health.IncomingDamageFilter` (a hook added to the shared
 same object can change or block a hit before it lands. Hits with no direction (e.g. damage over time) are never
 blocked.
 
+**Walls**: area attacks (`EnemyBase.DamagePlayerInRadius`: melee slam, rusher lunge, tank bash, Godrick's slam and
+sweep, Adam's charge) need a clear line from the attack's centre to the player (`LineOfSight`); explosions
+(`ExploderEnemy`) still go through walls on purpose.
+
+**Colour effects are per enemy**: shield flash (`TankEnemy`), hit flash (`DamageFlash`), fuse flash and phase tints
+all set `SpriteRenderer.color` on that enemy's own renderers; nothing uses a shared material or static colour. Two
+shields lighting up at once means both tanks were really hit (a wide swing, the Noonlight wave, or a Mono-Wi-Fi chain
+hit that reaches the second tank's front).
+
 ## Level 1 (Cyberjunk 2177)
 
 | Enemy | Role | Shape / colour |

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Game.Combat;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,7 +13,10 @@ namespace Game.Player
     /// Spread blooms by spreadPerShot each shot up to maxSpread and recovers once you stop firing.
     /// Player stats scale it: Damage x RangedDamage, FireRate, ReloadTime, CritChance/CritMultiplier, Knockback,
     /// ProjectileHoming (bullets curve toward enemies).
-    /// Ammo changes go out on GameEvents.PlayerAmmoChanged.
+    /// Ammo changes go out on GameEvents.PlayerAmmoChanged; reload progress on GameEvents.PlayerAbilityChanged
+    /// (Id "reload": seconds left and total).
+    /// Timing (fire rate, bursts, reload, spread) runs on PlayerClock, so slow motion doesn't slow the player's
+    /// shooting; the bullets themselves keep full speed too (Projectile, player team).
     /// </summary>
     public class PlayerWeapon : MonoBehaviour
     {
@@ -34,9 +38,10 @@ namespace Game.Player
         private float lastShotTime = float.NegativeInfinity;
         private float currentSpread;
         private bool firingBurst;
-        private Coroutine reloadRoutine;
+        private bool reloading; // set before the reload coroutine starts, so IsReloading is already true inside it
         private float reloadStartTime;
         private float reloadDuration;
+        private readonly AbilityStatusSender reloadStatus = new AbilityStatusSender();
 
         /// <summary>Raised for every projectile fired, with its direction. For muzzle flash, sound, recoil.</summary>
         public event Action<Vector2> Fired;
@@ -45,9 +50,12 @@ namespace Game.Player
 
         public WeaponData Weapon => weapon;
         public int Ammo => ammo;
-        public bool IsReloading => reloadRoutine != null;
+        public bool IsReloading => reloading;
         public float CurrentSpread => currentSpread;
-        public float ReloadProgress => IsReloading ? Mathf.Clamp01((Time.time - reloadStartTime) / reloadDuration) : 0f;
+        public float ReloadProgress => IsReloading ? Mathf.Clamp01((PlayerClock.Time - reloadStartTime) / reloadDuration) : 0f;
+        /// <summary>Seconds until the reload finishes (0 when not reloading).</summary>
+        public float ReloadSecondsLeft => IsReloading ? Mathf.Max(0f, reloadStartTime + reloadDuration - PlayerClock.Time) : 0f;
+        public float ReloadDuration => reloadDuration;
         private bool InfiniteAmmo => weapon != null && weapon.MagazineSize <= 0;
         private bool IsDead => health != null && health.IsDead;
         private bool CanUseWeapon => weapon != null && weapon.Kind == WeaponKind.Ranged && !IsDead;
@@ -75,15 +83,16 @@ namespace Game.Player
         private void OnDisable()
         {
             StopAllCoroutines();
-            reloadRoutine = null;
+            reloading = false;
             firingBurst = false;
+            reloadStatus.Hide(PlayerAbilityStatus.ReloadId);
         }
 
         /// <summary>Equips a weapon with a full magazine. Melee weapons are handled by another component.</summary>
         public void SetWeapon(WeaponData newWeapon)
         {
             StopAllCoroutines();
-            reloadRoutine = null;
+            reloading = false;
             firingBurst = false;
             weapon = newWeapon;
             if (weapon != null && weapon.Kind != WeaponKind.Ranged)
@@ -92,10 +101,12 @@ namespace Game.Player
             currentSpread = weapon != null ? weapon.BaseSpread : 0f;
             nextFireTime = 0f;
             SendAmmo();
+            SendReload();
         }
 
         private void Update()
         {
+            SendReload();
             if (!CanUseWeapon)
                 return;
 
@@ -111,7 +122,7 @@ namespace Game.Player
         /// <summary>Fires one shot (or burst) if able. Starts a reload when the magazine is empty.</summary>
         public bool TryFire()
         {
-            if (!CanUseWeapon || firingBurst || IsReloading || Time.time < nextFireTime)
+            if (!CanUseWeapon || firingBurst || IsReloading || PlayerClock.Time < nextFireTime)
                 return false;
             if (!InfiniteAmmo && ammo <= 0)
             {
@@ -119,7 +130,7 @@ namespace Game.Player
                 return false;
             }
 
-            nextFireTime = Time.time + 1f / Mathf.Max(0.01f, weapon.AttacksPerSecond * Stat(StatType.FireRate, 1f));
+            nextFireTime = PlayerClock.Time + 1f / Mathf.Max(0.01f, weapon.AttacksPerSecond * Stat(StatType.FireRate, 1f));
             if (weapon.BurstCount > 1)
                 StartCoroutine(FireBurst());
             else
@@ -131,7 +142,8 @@ namespace Game.Player
         {
             if (!CanUseWeapon || InfiniteAmmo || IsReloading || firingBurst || ammo >= weapon.MagazineSize)
                 return false;
-            reloadRoutine = StartCoroutine(Reload());
+            reloading = true;
+            StartCoroutine(Reload());
             return true;
         }
 
@@ -144,7 +156,7 @@ namespace Game.Player
                     break;
                 FireOne();
                 if (i < weapon.BurstCount - 1)
-                    yield return new WaitForSeconds(weapon.BurstInterval);
+                    yield return WaitPlayerSeconds(weapon.BurstInterval);
             }
             firingBurst = false;
             if (!InfiniteAmmo && ammo <= 0)
@@ -153,16 +165,35 @@ namespace Game.Player
 
         private IEnumerator Reload()
         {
-            reloadStartTime = Time.time;
+            reloadStartTime = PlayerClock.Time;
             reloadDuration = Mathf.Max(0.01f, weapon.ReloadTime * Stat(StatType.ReloadTime, 1f));
             ReloadStarted?.Invoke();
             SendAmmo();
-            yield return new WaitForSeconds(reloadDuration);
+            SendReload();
+            yield return WaitPlayerSeconds(reloadDuration);
             ammo = weapon.MagazineSize;
-            reloadRoutine = null;
+            reloading = false;
             ReloadFinished?.Invoke();
             SendAmmo();
+            SendReload();
         }
+
+        /// <summary>Like WaitForSeconds, but on PlayerClock (not slowed by slow motion).</summary>
+        private static IEnumerator WaitPlayerSeconds(float seconds)
+        {
+            float end = PlayerClock.Time + seconds;
+            while (PlayerClock.Time < end)
+                yield return null;
+        }
+
+        private void SendReload() => reloadStatus.Send(new PlayerAbilityStatus
+        {
+            Id = PlayerAbilityStatus.ReloadId,
+            KeyHint = "R",
+            Visible = IsReloading,
+            SecondsLeft = ReloadSecondsLeft,
+            TotalSeconds = IsReloading ? reloadDuration : 0f,
+        });
 
         private void FireOne()
         {
@@ -194,7 +225,7 @@ namespace Game.Player
 
             if (!InfiniteAmmo)
                 ammo--;
-            lastShotTime = Time.time;
+            lastShotTime = PlayerClock.Time;
             currentSpread = Mathf.Min(weapon.MaxSpread, currentSpread + weapon.SpreadPerShot);
             Fired?.Invoke(dir);
             SendAmmo();
@@ -207,8 +238,8 @@ namespace Game.Player
         private void RecoverSpread()
         {
             float interval = 1f / Mathf.Max(0.01f, weapon.AttacksPerSecond * Stat(StatType.FireRate, 1f));
-            if (Time.time - lastShotTime > interval)
-                currentSpread = Mathf.MoveTowards(currentSpread, weapon.BaseSpread, weapon.SpreadRecovery * Time.deltaTime);
+            if (PlayerClock.Time - lastShotTime > interval)
+                currentSpread = Mathf.MoveTowards(currentSpread, weapon.BaseSpread, weapon.SpreadRecovery * PlayerClock.DeltaTime);
         }
 
         private float Stat(StatType stat, float fallback) =>

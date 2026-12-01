@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 
 namespace Game.Combat
@@ -10,6 +11,7 @@ namespace Game.Combat
     /// passes through its own team and through other triggers.
     /// SetHoming(strength) after Launch makes it curve toward the nearest enemy of another team
     /// (the player's ProjectileHoming stat, e.g. the Smart-ish Link upgrade).
+    /// Player-team shots run on PlayerClock: in slow motion they keep their full speed and range (enemy shots slow down).
     /// When it is used up or its lifetime ends it goes back to the pool (or is destroyed if it was
     /// Instantiated directly).
     /// Prefab needs: Rigidbody2D (Dynamic, Gravity Scale 0) and a Collider2D with Is Trigger on.
@@ -33,6 +35,8 @@ namespace Game.Combat
         private bool launched;
         private bool spent;
         private float lifeLeft;
+        private float baseSpeed;
+        private float appliedScale = 1f;
         private Projectile prefab; // set when the pool made this instance
         private readonly System.Collections.Generic.HashSet<IDamageable> hitTargets = new System.Collections.Generic.HashSet<IDamageable>();
         private int hitsLeft;
@@ -42,6 +46,9 @@ namespace Game.Combat
 
         /// <summary>The team whose bullet this is (from the last Launch).</summary>
         public Team Team => hit.SourceTeam;
+
+        /// <summary>How fast this shot's time runs: PlayerClock's for the player's shots, else game time.</summary>
+        private float ClockScale => hit.SourceTeam == Team.Player ? PlayerClock.Multiplier : 1f;
 
         private void Awake()
         {
@@ -56,7 +63,9 @@ namespace Game.Combat
         {
             hit = damage;
             hit.Direction = velocity.sqrMagnitude > 0f ? velocity.normalized : Vector2.right;
-            body.linearVelocity = velocity;
+            baseSpeed = velocity.magnitude;
+            appliedScale = ClockScale;
+            body.linearVelocity = velocity * appliedScale;
             if (rotateToVelocity)
                 transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(hit.Direction.y, hit.Direction.x) * Mathf.Rad2Deg);
             if (trail != null)
@@ -79,8 +88,20 @@ namespace Game.Combat
 
         private void FixedUpdate()
         {
-            if (!launched || spent || homing <= 0f)
+            if (!launched || spent)
                 return;
+            float scale = ClockScale;
+            if (homing > 0f)
+                Steer(scale);
+            else if (Mathf.Approximately(scale, appliedScale))
+                return;
+            // Slow motion started or ended (player shots), or the shot turned: set the velocity again.
+            appliedScale = scale;
+            body.linearVelocity = hit.Direction * baseSpeed * scale;
+        }
+
+        private void Steer(float clockScale)
+        {
             if (Time.time >= nextRetarget)
             {
                 nextRetarget = Time.time + homingRetargetInterval;
@@ -88,16 +109,14 @@ namespace Game.Combat
             }
             if (homingTarget == null)
                 return;
-            Vector2 velocity = body.linearVelocity;
             Vector2 to = (Vector2)homingTarget.position - body.position;
-            if (velocity.sqrMagnitude < 0.0001f || to.sqrMagnitude < 0.0001f)
+            if (to.sqrMagnitude < 0.0001f)
                 return;
-            float current = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
+            float current = Mathf.Atan2(hit.Direction.y, hit.Direction.x) * Mathf.Rad2Deg;
             float wanted = Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg;
-            float angle = Mathf.MoveTowardsAngle(current, wanted, homingTurnSpeed * homing * Time.fixedDeltaTime) * Mathf.Deg2Rad;
-            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            body.linearVelocity = dir * velocity.magnitude;
-            hit.Direction = dir;
+            float step = homingTurnSpeed * homing * Time.fixedDeltaTime * clockScale;
+            float angle = Mathf.MoveTowardsAngle(current, wanted, step) * Mathf.Deg2Rad;
+            hit.Direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             if (rotateToVelocity)
                 transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
         }
@@ -127,7 +146,7 @@ namespace Game.Combat
         {
             if (!launched || spent)
                 return;
-            lifeLeft -= Time.deltaTime;
+            lifeLeft -= Time.deltaTime * ClockScale;
             if (lifeLeft <= 0f)
                 Spend();
         }

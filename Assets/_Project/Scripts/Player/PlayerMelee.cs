@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Game.Combat;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +10,8 @@ namespace Game.Player
 {
     /// <summary>
     /// Swings the equipped melee WeaponData (Mantis Butter Knives). Hold Attack to keep swinging.
-    /// Each swing hits every enemy inside meleeRange and within meleeArc of the aim direction, once.
+    /// Each swing hits every enemy inside meleeRange and within meleeArc of the aim direction, once, unless a wall
+    /// is in the way (LineOfSight). Timing runs on PlayerClock, so slow motion doesn't slow the swings.
     /// Swings chain into a combo of comboHits; the last hit of the combo is the finisher (more damage and
     /// knockback, slightly longer recovery). The combo resets after comboResetTime without swinging.
     /// Player stats scale it: Damage x MeleeDamage, FireRate (swing speed), CritChance/CritMultiplier, Knockback.
@@ -78,16 +81,16 @@ namespace Game.Player
 
         private void Update()
         {
-            if (slashVisual != null && slashVisual.gameObject.activeSelf && Time.time >= hideSlashTime)
+            if (slashVisual != null && slashVisual.gameObject.activeSelf && PlayerClock.Time >= hideSlashTime)
                 slashVisual.gameObject.SetActive(false);
 
             if (weapon == null || weapon.Kind != WeaponKind.Melee || (health != null && health.IsDead))
                 return;
 
-            if (Time.time - lastSwingTime > weapon.ComboResetTime)
+            if (PlayerClock.Time - lastSwingTime > weapon.ComboResetTime)
                 comboStep = 0;
 
-            if (InputLookup.Held(attack) && Time.time >= nextSwingTime)
+            if (InputLookup.Held(attack) && PlayerClock.Time >= nextSwingTime)
                 Swing();
         }
 
@@ -97,8 +100,8 @@ namespace Game.Player
             int hits = Mathf.Max(1, weapon.ComboHits);
             bool finisher = hits > 1 && comboStep == hits - 1;
             float interval = 1f / Mathf.Max(0.01f, weapon.AttacksPerSecond * Stat(StatType.FireRate, 1f));
-            nextSwingTime = Time.time + interval * (finisher ? finisherRecoveryMultiplier : 1f);
-            lastSwingTime = Time.time;
+            nextSwingTime = PlayerClock.Time + interval * (finisher ? finisherRecoveryMultiplier : 1f);
+            lastSwingTime = PlayerClock.Time;
 
             Vector2 origin = transform.position;
             Vector2 dir = aim != null ? aim.AimDirection : Vector2.right;
@@ -125,6 +128,8 @@ namespace Game.Player
                 Vector2 toTarget = col.ClosestPoint(origin) - origin;
                 if (toTarget.sqrMagnitude > 0.0001f && Vector2.Angle(dir, toTarget) > halfArc)
                     continue;
+                if (!LineOfSight.CanReach(origin, col, transform))
+                    continue; // behind a wall
 
                 hitThisSwing.Add(target);
                 bool crit = UnityEngine.Random.value < Stat(StatType.CritChance, 0f);
@@ -154,7 +159,7 @@ namespace Game.Player
             t.localScale = new Vector3(size / Mathf.Max(0.01f, parentScale.x),
                                        (flipSlash ? size : -size) / Mathf.Max(0.01f, parentScale.y), 1f);
             slashVisual.gameObject.SetActive(true);
-            hideSlashTime = Time.time + slashShowTime;
+            hideSlashTime = PlayerClock.Time + slashShowTime;
         }
 
         private float Stat(StatType stat, float fallback) =>

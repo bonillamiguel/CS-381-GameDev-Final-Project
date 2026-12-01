@@ -563,6 +563,9 @@ MonoBehaviour:
   chainFlashColor: {r: 0.4, g: 0.9, b: 1, a: 0.8}
   bleedDamagePerStack: 4
   hiddenAlpha: 0.35
+  slowTimeLabel: sandwichvistan
+  hiddenLabel: bloodhoundsShuffle
+  dashKeyHint: Space
   flashSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
   flashSortingOrder: 20
 --- !u!114 &8525039645915332957
@@ -580,3 +583,5 @@ MonoBehaviour:
   drinkAction: {fileID: 1781555164194001046, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   healFraction: 0.35
   drinkCooldown: 0.5
+  hudLabel: flask
+  keyHint: E

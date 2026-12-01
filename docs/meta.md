@@ -18,7 +18,7 @@ Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
 - JSON at `Application.persistentDataPath/save.json` (Windows: `%USERPROFILE%\AppData\LocalLow\<company>\<product>\`).
   The playtest uses `playtest.json` in the same folder. With `-smoketest`, both live in a `smoketest` subfolder.
 - Fields: `credits`, `upgradeLevels` (permanent upgrade id -> level), `highestUnlockedLevel`, `runCount`,
-  `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`.
+  `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`, `firstPurchaseSeen`.
 - Every change is written straight away (`SaveSystem.Save()`), so quitting never loses credits.
 
 ## Credits
@@ -45,8 +45,11 @@ entry per level. The RunManager applies the owned levels as stat modifiers every
 
 His apartment, placeholder shapes: hazy brown-gray room, orange glow from the data centers through the window.
 Walk with WASD (`HubWalker`); stand at the **desk** (starts a run) or the **terminal** (upgrade shop) and press **E**.
+**Esc** opens the Hub's menu (`PauseMenu` without `build()` and `quit_to_hub()`): `resume()`, `controls()`,
+`settings()`, `quit_to_title()`.
 Coming back from a run, ASSIST says `hub-first-return` once per save, then rotates `hub-return-1..4`.
-Buying an upgrade plays `shop-buy-1..3` in turn.
+Buying an upgrade plays his line for that upgrade (`shop-buy-<upgrade id>`, e.g. `shop-buy-meta-max-hp`); after the
+very first purchase ever (save flag `firstPurchaseSeen`), ASSIST follows with `shop-first-purchase`.
 
 ## Opening (`Scenes/Opening.unity`, `OpeningSequence`)
 
@@ -94,7 +97,10 @@ flask (E), build screen (Tab), pause (Esc). Doing the last one, or leaving the r
 Everything is in `Scripts/Playtest` (`PlaytestMode`, `PlaytestConfig`) and `Data/Meta/PlaytestConfig.asset`
 (**Enabled** is the one toggle). `playtest()` switches to the playtest save (wiped each time; the real save file is
 never opened for writing), plays the same flow as a new game with a `skip_opening()` button, and wins the run after
-the Level 1 boss with the `playtest-thanks` card and the run's stats; its button goes back to the Hub.
+the Level 1 boss with the `playtest-thanks` card and the run's stats; its button goes back to the Hub. In the Hub the desk
+only starts Level 1: once the playtest's boss is beaten, the level select shows `level_2()` and `level_3()` locked
+("// full game only", `PlaytestConfig.Locked Level Note`) and won't start them. The playtest save is its own file, so
+nothing it unlocks ever reaches the real save.
 
 ## Debug
 

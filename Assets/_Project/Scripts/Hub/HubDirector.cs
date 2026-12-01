@@ -29,6 +29,12 @@ namespace Game.Hub
         [SerializeField] private Button levelSelectBack;
         [SerializeField] private Text levelSelectNote;
         [SerializeField] private string levelSelectNoteFormat = "// starting later: +{0} free upgrade picks per level skipped";
+        [Tooltip("Label of a level that can't be started here: {0} = level number, {1} = the reason (e.g. full game only).")]
+        [SerializeField] private string lockedLevelFormat = "<color=#6E6E6E>> level_{0}();  // {1}</color>";
+
+        private int levelCap = int.MaxValue;
+        private string lockedNote = "";
+        private readonly List<string> levelLabels = new List<string>();
 
         [Header("UI")]
         [SerializeField] private GameObject promptPanel;
@@ -54,6 +60,8 @@ namespace Game.Hub
             for (int i = 0; i < levelButtons.Count; i++)
             {
                 int level = i + 1;
+                Text label = levelButtons[i] != null ? levelButtons[i].GetComponentInChildren<Text>() : null;
+                levelLabels.Add(label != null ? label.text : "");
                 if (levelButtons[i] != null)
                     levelButtons[i].onClick.AddListener(() => StartRun(level, fromLevelSelect: true));
             }
@@ -67,6 +75,39 @@ namespace Game.Hub
 
         /// <summary>Levels the desk offers: 1 up to the save's highest unlocked level.</summary>
         public int UnlockedLevels => Mathf.Clamp(SaveSystem.Data.highestUnlockedLevel, 1, progression != null ? progression.LevelCount : 1);
+
+        /// <summary>
+        /// Levels above maxLevel show in the level select as locked (with the note) and can't be started, whatever the save
+        /// has unlocked. Used by the playtest (Level 1 only).
+        /// </summary>
+        public void LockLevelsAbove(int maxLevel, string note)
+        {
+            levelCap = Mathf.Max(1, maxLevel);
+            lockedNote = note ?? "";
+        }
+
+        public bool IsLevelLocked(int level) => level > levelCap;
+
+        /// <summary>How many level buttons can be started right now.</summary>
+        public int PlayableLevelChoices
+        {
+            get
+            {
+                int n = 0;
+                foreach (Button b in levelButtons)
+                    if (b != null && b.gameObject.activeSelf && b.interactable)
+                        n++;
+                return n;
+            }
+        }
+
+        /// <summary>The label shown on a level's button (smoke test).</summary>
+        public string LevelLabel(int level)
+        {
+            Button b = level >= 1 && level <= levelButtons.Count ? levelButtons[level - 1] : null;
+            Text t = b != null ? b.GetComponentInChildren<Text>() : null;
+            return t != null ? t.text : "";
+        }
 
         /// <summary>How many level buttons are showing.</summary>
         public int LevelChoices
@@ -85,9 +126,21 @@ namespace Game.Hub
         {
             if (levelSelect == null || LevelSelectOpen)
                 return;
+            bool capped = levelCap < int.MaxValue;
             for (int i = 0; i < levelButtons.Count; i++)
-                if (levelButtons[i] != null)
-                    levelButtons[i].gameObject.SetActive(i < UnlockedLevels);
+            {
+                Button b = levelButtons[i];
+                if (b == null)
+                    continue;
+                int level = i + 1;
+                bool locked = IsLevelLocked(level);
+                // Capped (playtest): every level shows, the ones above the cap locked. Otherwise only unlocked levels show.
+                b.gameObject.SetActive(capped || level <= UnlockedLevels);
+                b.interactable = !locked;
+                Text label = b.GetComponentInChildren<Text>();
+                if (label != null)
+                    label.text = locked ? string.Format(lockedLevelFormat, level, lockedNote) : levelLabels[i];
+            }
             if (levelSelectNote != null && progression != null)
                 levelSelectNote.text = string.Format(levelSelectNoteFormat, progression.FreePicksPerSkippedLevel);
             levelSelect.SetActive(true);
@@ -191,7 +244,7 @@ namespace Game.Hub
         /// <summary>Starts a run at a level (only an unlocked one). From the level select the tutorial is skipped.</summary>
         public void StartRun(int level, bool fromLevelSelect)
         {
-            if (level < 1 || level > UnlockedLevels)
+            if (level < 1 || level > UnlockedLevels || IsLevelLocked(level))
                 return;
             if (LevelSelectOpen)
             {

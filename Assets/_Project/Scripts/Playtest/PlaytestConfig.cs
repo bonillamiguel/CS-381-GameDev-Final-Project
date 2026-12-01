@@ -18,10 +18,13 @@ namespace Game.Playtest
         [SerializeField, Min(1)] private int endAfterLevel = 1;
         [Tooltip("The card after that boss: line 1 = title, line 2 = subtitle (docs/story.md `playtest-thanks`).")]
         [SerializeField] private DialogueData thanksCard;
+        [Tooltip("Shown on the desk's later levels during a playtest (they can't be started).")]
+        [SerializeField] private string lockedLevelNote = "full game only";
 
         public bool Enabled => enabled;
         public string SlotName => slotName;
         public int EndAfterLevel => endAfterLevel;
         public DialogueData ThanksCard => thanksCard;
+        public string LockedLevelNote => lockedLevelNote;
     }
 }

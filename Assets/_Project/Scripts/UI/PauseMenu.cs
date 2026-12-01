@@ -8,7 +8,8 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// The pause menu (#51), one per level scene. Esc opens it, but never on the same press that closed something else
+    /// The pause menu (#51), in every level scene and in the Hub. The Hub's has no build() or quit_to_hub() (those buttons
+    /// are left empty there). Esc opens it, but never on the same press that closed something else
     /// (build screen, Java editor, dialogue): it only opens if the game wasn't paused on the previous frame either.
     ///   resume()       closes it (Esc too);
     ///   build()        closes it and opens the build screen (the same BuildScreen panel as Tab);
@@ -52,14 +53,21 @@ namespace Game.UI
         public bool ControlsShown => controlsPanel != null && controlsPanel.activeSelf;
         public bool SettingsShown => settingsPanel != null && settingsPanel.activeSelf;
         public string ControlsText => controlsText != null ? controlsText.text : "";
+        /// <summary>build() is on this menu (not in the Hub).</summary>
+        public bool HasBuild => buildButton != null && buildButton.gameObject.activeInHierarchy;
+        /// <summary>quit_to_hub() is on this menu (not in the Hub).</summary>
+        public bool HasQuitToHub => quitToHubButton != null && quitToHubButton.gameObject.activeInHierarchy;
+        public bool HasQuitToTitle => quitToTitleButton != null && quitToTitleButton.gameObject.activeInHierarchy;
 
         private void Awake()
         {
             resumeButton.onClick.AddListener(Close);
-            buildButton.onClick.AddListener(OpenBuild);
+            if (buildButton != null)
+                buildButton.onClick.AddListener(OpenBuild);
             controlsButton.onClick.AddListener(() => ShowPanel(controlsPanel, controlsBackButton));
             settingsButton.onClick.AddListener(() => ShowPanel(settingsPanel, settingsBackButton));
-            quitToHubButton.onClick.AddListener(QuitToHub);
+            if (quitToHubButton != null)
+                quitToHubButton.onClick.AddListener(QuitToHub);
             quitToTitleButton.onClick.AddListener(QuitToTitle);
             controlsBackButton.onClick.AddListener(ShowMain);
             settingsBackButton.onClick.AddListener(ShowMain);
@@ -199,8 +207,8 @@ namespace Game.UI
 
         private void Leave(string scene)
         {
-            if (!RunStats.Current.Ended)
-                RunStats.Current.Result = RunResult.Quit;
+            if (RunStats.Current.Started && !RunStats.Current.Ended)
+                RunStats.Current.Result = RunResult.Quit; // leaving a run (in the Hub there's none going)
             Close();
             SceneFlow.Load(scene);
         }

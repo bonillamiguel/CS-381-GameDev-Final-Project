@@ -166,7 +166,7 @@ namespace Game.Tools.EditorTools
             RectTransform creditsPanel = UiFactory.Panel(canvas.transform, "CreditsPanel", new Vector2(0f, 1f), new Vector2(20f, -20f),
                 vertical: true, TextAnchor.UpperLeft, theme);
             Text credits = UiFactory.LayoutLabel(creditsPanel, "CreditsText", "credits = 0;", theme.bodySize, theme.function, TextAnchor.UpperLeft);
-            UiFactory.LayoutLabel(creditsPanel, "Hint", "// WASD to move, E to use", theme.smallSize, theme.comment, TextAnchor.UpperLeft);
+            UiFactory.LayoutLabel(creditsPanel, "Hint", "// WASD to move, E to use, Esc for menu", theme.smallSize, theme.comment, TextAnchor.UpperLeft);
             RectTransform promptPanel = UiFactory.Panel(canvas.transform, "PromptPanel", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 vertical: false, TextAnchor.MiddleCenter, theme);
             Text prompt = UiFactory.LayoutLabel(promptPanel, "PromptText", "[E] use", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
@@ -174,6 +174,8 @@ namespace Game.Tools.EditorTools
 
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
             UpgradeShopScreen shop = BuildShop(theme, progression, runner);
+            // Esc: resume, controls, settings, quit to title (no build screen or quit to hub here).
+            PauseMenuBuilder.Build(theme, null, progression, StoryImporter.Get("controls"), inHub: true);
             BuildLevelSelect(theme, out GameObject levelSelect, out List<Button> levelButtons, out Button back, out Text note);
 
             var director = new GameObject("HubDirector").AddComponent<HubDirector>();
@@ -183,6 +185,8 @@ namespace Game.Tools.EditorTools
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
                 ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
+
+            PlaytestModeBuilder.AddToHub(director); // PLAYTEST ONLY: Level 1 only at the desk
 
             EditorSceneManager.SaveScene(scene, HubScenePath);
         }
@@ -228,7 +232,9 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(shop,
                 ("root", screen.gameObject), ("progression", progression), ("rowTexts", texts), ("rowButtons", buttons),
                 ("creditsText", credits), ("closeButton", close), ("runner", runner),
-                ("buyLines", StoryImporter.GetAll("shop-buy-1", "shop-buy-2", "shop-buy-3")));
+                ("buyLines", StoryImporter.GetAll("shop-buy-meta-max-hp", "shop-buy-meta-damage", "shop-buy-meta-dash",
+                    "shop-buy-meta-flask", "shop-buy-meta-reroll")),
+                ("firstPurchase", StoryImporter.Get("shop-first-purchase")));
             screen.gameObject.SetActive(false);
             return shop;
         }

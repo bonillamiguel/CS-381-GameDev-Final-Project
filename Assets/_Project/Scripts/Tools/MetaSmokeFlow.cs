@@ -262,8 +262,30 @@ namespace Game.Tools
             bool bought = shop.Buy(maxHp);
             check(bought && PermanentUpgrades.LevelOf(maxHp) == 1 && SaveSystem.Data.credits == credits - cost,
                 $"bought {maxHp?.DisplayName} level 1 for {cost} ({credits} -> {SaveSystem.Data.credits})");
-            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("shop-buy")), 3f);
-            check(dialogues.Exists(d => d.StartsWith("shop-buy")), "ASSIST comments on the purchase");
+            yield return WaitFor(() => dialogues.Contains("shop-first-purchase"), 5f);
+            int his = dialogues.IndexOf("shop-buy-meta-max-hp"), assist = dialogues.IndexOf("shop-first-purchase");
+            check(his >= 0 && assist > his && SaveSystem.Data.firstPurchaseSeen,
+                $"first purchase ever: his Ergonomic Chair line, then ASSIST's ({string.Join(",", dialogues)})");
+            yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying, 5f);
+
+            // A second purchase: only his line for that upgrade.
+            MetaUpgradeData second = null;
+            foreach (MetaUpgradeData u in shop.Upgrades)
+                if (u != null && u.Id == "meta-damage")
+                    second = u;
+            if (second != null && SaveSystem.Data.credits < PermanentUpgrades.NextCost(second))
+                SaveSystem.AddCredits(PermanentUpgrades.NextCost(second) - SaveSystem.Data.credits); // smoke only
+            dialogues.Clear();
+            check(second != null && shop.Buy(second), "bought a second permanent upgrade (Mechanical Keyboard)");
+            yield return WaitFor(() => dialogues.Contains("shop-buy-meta-damage"), 3f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            check(dialogues.Contains("shop-buy-meta-damage") && !dialogues.Contains("shop-first-purchase"),
+                $"later purchases: only his line for that upgrade ({string.Join(",", dialogues)})");
+            int withLines = 0;
+            foreach (MetaUpgradeData u in shop.Upgrades)
+                if (shop.LineFor(u) != null && shop.LineFor(u).Lines.Count > 0 && shop.LineFor(u).Lines[0].speaker == "4471")
+                    withLines++;
+            check(withLines == shop.Upgrades.Count, $"every permanent upgrade has his reaction line ({withLines}/{shop.Upgrades.Count})");
             yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying, 5f);
             shop.Close();
             check(!shop.IsOpen && Time.timeScale > 0f, "shop closes");
@@ -390,6 +412,36 @@ namespace Game.Tools
             menu?.Open();
             menu?.QuitToHub();
             yield return WaitScene(HubScene);
+            yield return HubMenu();
+        }
+
+        /// <summary>The Hub's Esc menu: resume, controls, settings, quit to title; no build() or quit_to_hub(). Ends on the Title.</summary>
+        public IEnumerator HubMenu()
+        {
+            yield return WaitFor(() => !GamePause.IsPaused, 5f); // the arrival line
+            yield return null;
+            yield return null;
+            var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
+            check(menu != null && menu.CanOpen, "Hub: Esc can open the menu");
+            if (menu == null)
+                yield break;
+            check(menu.Open() && menu.IsOpen && Time.timeScale == 0f, "Hub: Esc opens the menu (paused)");
+            check(!menu.HasBuild && !menu.HasQuitToHub && menu.HasQuitToTitle,
+                $"Hub menu: no build() or quit_to_hub(), has quit_to_title() (build {menu.HasBuild}, hub {menu.HasQuitToHub})");
+            yield return Screenshot("hub_menu");
+            menu.ShowControls();
+            check(menu.ControlsShown && menu.ControlsText.Contains("Hub"), "Hub menu: controls()");
+            menu.ShowMain();
+            menu.ShowSettings();
+            check(menu.SettingsShown, "Hub menu: settings()");
+            menu.ShowMain();
+            menu.Close();
+            check(!menu.IsOpen && !GamePause.IsPaused, "Hub menu: resume()");
+            yield return null;
+            yield return null;
+            menu.Open();
+            menu.QuitToTitle();
+            yield return WaitScene(TitleScene);
         }
 
         private static IEnumerator Screenshot(string name) => PlaytestSmokeTest.Screenshot(name);
@@ -514,6 +566,21 @@ namespace Game.Tools
             yield return Screenshot("playtest_thanks");
             end?.Restart();
             yield return WaitScene(HubScene);
+
+            // Playtest stays Level 1 only: later levels show as locked and don't start.
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            HubDirector hub = Hub;
+            hub.UseDesk();
+            check(hub.LevelSelectOpen && hub.LevelChoices == 3 && hub.PlayableLevelChoices == 1 &&
+                  hub.LevelLabel(2).Contains("full game only") && hub.LevelLabel(3).Contains("full game only"),
+                $"playtest level select: only Level 1 playable ({hub.PlayableLevelChoices}/{hub.LevelChoices}), the rest '// full game only'");
+            yield return Screenshot("playtest_level_select");
+            hub.StartRun(2, fromLevelSelect: true);
+            hub.StartRun(3, fromLevelSelect: true);
+            yield return null;
+            yield return null;
+            check(ActiveScene == HubScene && hub != null && hub.LevelSelectOpen, "playtest: level_2() and level_3() don't start");
+            hub.CloseLevelSelect();
             byte[] realAfter = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;
             check(realBefore != null && realAfter != null && Convert.ToBase64String(realBefore) == Convert.ToBase64String(realAfter),
                 "playtest never touched the real save");

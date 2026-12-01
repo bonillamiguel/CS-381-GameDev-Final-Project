@@ -190,6 +190,7 @@ namespace Game.Tools
             Check(endScreen != null && endScreen.IsShown, "end screen present");
             string winStats = endScreen != null ? endScreen.ShownStats : "";
             Check(winStats.Contains("tier"), "victory screen shows the suspicion tier");
+            CheckStatsFit(endScreen, winStats);
             Check(RunStats.Current.DamageDealt > 0f && winStats.Contains("damage_dealt") && winStats.Contains("credits_earned") &&
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
@@ -733,6 +734,24 @@ namespace Game.Tools
             }
         }
 
+        /// <summary>Every stats line fits the window (no wrapping); upgrades show whole names then "+N more", never cut.</summary>
+        private void CheckStatsFit(RunEndScreen screen, string stats)
+        {
+            string plain = System.Text.RegularExpressions.Regex.Replace(stats, "<[^>]+>", "");
+            int longest = 0;
+            string upgradesLine = "";
+            foreach (string line in plain.Split('\n'))
+            {
+                longest = Mathf.Max(longest, line.Length);
+                if (line.StartsWith("upgrades"))
+                    upgradesLine = line;
+            }
+            int max = screen != null ? screen.MaxStatsLineChars : 70;
+            Check(longest <= max, $"run end stats: every line fits ({longest} <= {max} chars)");
+            Check(upgradesLine.Contains("more") && !upgradesLine.Contains("...") && upgradesLine.TrimEnd().EndsWith("more;"),
+                $"upgrades line: whole names, then '+N more' ('{upgradesLine}')");
+        }
+
         /// <summary>
         /// Fragment rooms (#40): 1-2 side rooms off the main path; normal offers never include imagination upgrades; entering
         /// one offers 2 imagination upgrades as human lines; picking raises suspicion and FragmentCollected (tier 1 line),
@@ -1235,8 +1254,9 @@ namespace Game.Tools
         {
             Vector2 target = room.transform.position;
             foreach (Door door in room.Doors)
-                if (door != null && door.IsConnected)
-                    target = door.EntryPoint.position;
+                if (door != null && door.IsConnected && (room.Type == RoomType.Reward || door.ConnectedRoom == null ||
+                                                         door.ConnectedRoom.Type != RoomType.Reward))
+                    target = door.EntryPoint.position; // a main-path door, so clearing the room never walks into a fragment room
             GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
                 body.position = target;

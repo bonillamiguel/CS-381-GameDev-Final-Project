@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18876dc9172164b71a18b0d041943770, type: 3}
+  m_Name: Floor_L1_Cyberjunk
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.FloorData
+  displayName: Cyberjunk 2177
+  levelNumber: 1
+  sceneName: Level1_Cyberjunk
+  levelCardText: Welcome to Night-ish City
+  currencyName: Teddies
+  currencySprite: {fileID: 0}
+  startRoom: {fileID: 8899452399056927489, guid: d9c39cc33a9bddb4cbfc2fb6f5378093, type: 3}
+  roomTemplates:
+  - {fileID: 9198216143382443066, guid: b7d0fdbd1bcd6434ea7a0fcb449dc821, type: 3}
+  - {fileID: 5796408623816158727, guid: 07497a4f3b524e247a7f4c87dc5c9217, type: 3}
+  - {fileID: 4046413767895848528, guid: 31e5c180ce2167c41991d2820dac5017, type: 3}
+  - {fileID: 3627105769302426507, guid: e8a5e0659f4e2b043bf9b394c5f5479b, type: 3}
+  - {fileID: 1796540213202448212, guid: c95565a5999e80b41b2625a56ff08de7, type: 3}
+  - {fileID: 4348502871914640652, guid: a5589116cc7a32b488cf399b964027b3, type: 3}
+  fragmentRoom: {fileID: 0}
+  bossRoom: {fileID: 4741188597531045978, guid: 609e69e30deeaa149b05a089b94a498c, type: 3}
+  minRooms: 4
+  maxRooms: 6
+  enemyPool:
+  - {fileID: 8604373163628577589, guid: c917b0b59057d4c44ab9d10761b851fa, type: 3}
+  - {fileID: 2681790768294548733, guid: 598aa75c53fa8784589eaf813906a4ce, type: 3}
+  - {fileID: 6845779024723497549, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
+  eliteEnemyPool: []
+  bossPrefab: {fileID: 1868950507345837370, guid: 161c5618d9af6564b852df5b30905324, type: 3}
+  techUpgrades:
+  - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}
+  - {fileID: 11400000, guid: 3f84ec284a71752409a75ccbb7195b39, type: 2}
+  - {fileID: 11400000, guid: f1a01e89da99951488cc0d853d99cfbb, type: 2}
+  - {fileID: 11400000, guid: 500e5604cafa8b84cb0f1132d56e2714, type: 2}
+  - {fileID: 11400000, guid: 855802e1befe4044fb17b354eea0c91b, type: 2}
+  - {fileID: 11400000, guid: 7d8919cf1ec891a4ab0abd7f02cfb90c, type: 2}
+  - {fileID: 11400000, guid: 48a34789f1ad31446b709d5bd4be23ea, type: 2}
+  - {fileID: 11400000, guid: 211a916ba57f5684f981151ff5c028a8, type: 2}
+  fragmentUpgrades:
+  - {fileID: 11400000, guid: 9ecd21b4aa7bb3f4e9987855bcf10fed, type: 2}
+  - {fileID: 11400000, guid: 37ce1cbebb3c608499bc130a86e39985, type: 2}
+  music: {fileID: 0}
+  bossMusic: {fileID: 0}
+  nextFloor: {fileID: 0}

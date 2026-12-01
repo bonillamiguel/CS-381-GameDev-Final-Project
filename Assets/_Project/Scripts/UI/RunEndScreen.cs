@@ -8,9 +8,10 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// Death screen and (temporary) win screen. Shows on GameEvents.RunEnded (the RunManager raises it after
-    /// the player dies, or after the Level 1 boss), with the level reached and the run's stats from
-    /// RunStats.Current. Restart reloads the level; Main Menu loads the title scene. Texts are serialized.
+    /// Death screen and win screen. Shows on GameEvents.RunEnded (the RunManager raises it after the player
+    /// dies, or after the final boss), with the level reached and the run's stats from RunStats.Current.
+    /// Restart starts a fresh run from Restart Scene (the first level; empty = reload this scene);
+    /// Main Menu loads the title scene. Texts are serialized.
     /// </summary>
     public class RunEndScreen : MonoBehaviour
     {
@@ -22,12 +23,14 @@ namespace Game.UI
         [SerializeField] private Button restartButton;
         [SerializeField] private Button mainMenuButton;
         [SerializeField] private string titleScene = "Title";
+        [Tooltip("Scene Restart loads: the first level, so a death in Level 2 or 3 starts a new run. Empty = reload this scene.")]
+        [SerializeField] private string restartScene = "";
 
         [Header("Wording")]
         [SerializeField] private string deathTitle = "Unhandled exception: PlayerDied";
         [SerializeField] private string deathSubtitle = "// ASSIST: \"That's okay. I can just do it for you.\"";
         [SerializeField] private string winTitle = "Build succeeded.";
-        [SerializeField] private string winSubtitle = "// Adam Smashed defeated. Temporary ending: more of the archive is coming.";
+        [SerializeField] private string winSubtitle = "// ASSIST defeated. The archive is quiet. For now.";
         [SerializeField] private Color deathColor = new Color(1f, 0.3f, 0.3f);
         [SerializeField] private Color winColor = new Color(0.45f, 0.9f, 0.5f);
         [SerializeField] private Color keyColor = new Color(0.34f, 0.61f, 0.84f);
@@ -35,9 +38,17 @@ namespace Game.UI
 
         private void Awake()
         {
-            restartButton.onClick.AddListener(SceneFlow.ReloadCurrent);
+            restartButton.onClick.AddListener(Restart);
             mainMenuButton.onClick.AddListener(() => SceneFlow.Load(titleScene));
             root.SetActive(false);
+        }
+
+        private void Restart()
+        {
+            if (string.IsNullOrEmpty(restartScene))
+                SceneFlow.ReloadCurrent();
+            else
+                SceneFlow.Load(restartScene);
         }
 
         private void OnEnable() => GameEvents.RunEnded += HandleRunEnded;

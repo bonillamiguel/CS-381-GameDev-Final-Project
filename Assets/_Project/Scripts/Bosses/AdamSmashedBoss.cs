@@ -16,7 +16,7 @@ namespace Game.Bosses
     /// and Radial joins the rotation.
     /// On death: removes its turrets, raises GameEvents.BossDefeated and RoomCleared for its room.
     /// </summary>
-    public class AdamSmashedBoss : EnemyBase
+    public class AdamSmashedBoss : EnemyBase, IPhasedBoss
     {
         private enum Attack
         {
@@ -87,6 +87,7 @@ namespace Game.Bosses
         private Vector2 turretSpot;
 
         public bool InPhase2 => phase2;
+        public float Phase2Threshold => phase2Threshold;
 
         protected override void Awake()
         {

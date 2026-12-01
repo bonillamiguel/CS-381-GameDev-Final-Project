@@ -265,7 +265,7 @@ namespace Game.UI.EditorTools
         }
         // ---------- Death and win screens (#23) ----------
 
-        public static RunEndScreen BuildRunEndScreen(UiTheme theme, string titleScene)
+        public static RunEndScreen BuildRunEndScreen(UiTheme theme, string titleScene, string restartScene = "")
         {
             Canvas canvas = UiFactory.Canvas("RunEndScreen", MenuOrder + 5, theme);
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
@@ -307,6 +307,7 @@ namespace Game.UI.EditorTools
                 ("restartButton", restart),
                 ("mainMenuButton", menu),
                 ("titleScene", titleScene),
+                ("restartScene", restartScene ?? ""),
                 ("deathColor", theme.danger),
                 ("winColor", theme.win),
                 ("keyColor", theme.keyword),

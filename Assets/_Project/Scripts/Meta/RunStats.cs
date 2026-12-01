@@ -28,6 +28,25 @@ namespace Game.Meta
         public bool Ended => Result.HasValue;
         public RunResult? Result { get; set; }
 
+        /// <summary>
+        /// The player's HP when they left the last level, as a fraction of max HP (null = start at full HP).
+        /// Set by the RunManager before it loads the next level, applied when the next player spawns.
+        /// </summary>
+        public float? CarriedHealthFraction { get; set; }
+
+        private readonly List<WeaponData> weapons = new List<WeaponData>();
+        /// <summary>Weapons the player carried when leaving the last level (pickups carry over to the next level).</summary>
+        public IReadOnlyList<WeaponData> Weapons => weapons;
+
+        public void SetWeapons(IEnumerable<WeaponData> carried)
+        {
+            weapons.Clear();
+            if (carried != null)
+                foreach (WeaponData w in carried)
+                    if (w != null && !weapons.Contains(w))
+                        weapons.Add(w);
+        }
+
         private readonly List<UpgradeData> upgrades = new List<UpgradeData>();
         /// <summary>Every upgrade picked this run, in order (re-applied when a new player spawns).</summary>
         public IReadOnlyList<UpgradeData> Upgrades => upgrades;

@@ -1,6 +1,6 @@
 # Playtest scenes
 
-Both scenes are **generated**. Don't edit them by hand: run **Tools > Playtest > Build Playable Scenes** again
+All scenes (Title and the three levels) are **generated**. Don't edit them by hand: run **Tools > Playtest > Build Playable Scenes** again
 after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/PlaytestSceneBuilder.cs`)
 
 ## What the menu item does
@@ -14,18 +14,19 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Weapons | Tools > Playtest > Create Weapon Assets | `Data/Weapon_Debugger`, `Data/Weapon_MantisButterKnives` |
    | Player | Tools > Playtest > Build Player Prefab | `Prefabs/Player_Playtest.prefab` (variant of `Player.prefab`) |
    | Rooms | Tools > Dungeon > Generate Level 1 Rooms | `Prefabs/Dungeon/Level1/Room_L1_*.prefab` (8) |
-   | Floor | Tools > Dungeon > Create Level 1 Floor Data | `Data/Floors/Floor_L1_Cyberjunk.asset` |
+   | Floors | Tools > Dungeon > Create Floor Data (Levels 1-3) | `Data/Floors/Floor_L1_Cyberjunk`, `Floor_L2_EldenNecklace`, `Floor_L3_Core` (chained through Next Floor) |
    | Enemies | Tools > Playtest > Create Enemy Assets | `Data/Enemies/*`, `Prefabs/Enemies/*` |
    | Boss | Tools > Playtest > Create Boss Assets | `Boss_AdamSmashed`, `Enemy_AdamTurret` |
    | Upgrades | Tools > Upgrades > Create Starter Upgrades | `Data/Upgrades/Upgrade_*.asset` (10) |
    | UI theme | (created on first use) | `Data/UI/UiTheme.asset` |
 
-   The floor asset is then filled in: rooms, enemy pool, boss prefab, tech and fragment upgrades.
+   Each floor asset is then filled in: rooms, enemy pool, boss prefab, tech and fragment upgrades.
 
 2. **`Scenes/Title.unity`**: Main Camera, `EventSystem` (Input System UI module), `AudioManager` (music),
    `TitleMenu` canvas (`TitleScreen`).
 
-3. **`Scenes/Level1_Cyberjunk.unity`**:
+3. **`Scenes/Level1_Cyberjunk.unity`, `Level2_EldenNecklace.unity`, `Level3_Core.unity`** (same objects, each
+   pointing at its own FloorData):
 
    | Object | Components | Job |
    | --- | --- | --- |
@@ -35,7 +36,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Dungeon | `FloorGenerator` (Floor_L1_Cyberjunk), `FloorDebugKeys` | builds the floor in Awake; F10 jumps to the boss (Editor only) |
    | WaveSpawner | `WaveSpawner` | spawns waves on `RoomEntered`, raises `RoomCleared` |
    | RoomDebug | `RoomDebugClear` | F9 clears the current room (Editor only) |
-   | RunManager | `RunManager` | run start/stats, death, win after the Level 1 boss |
+   | RunManager | `RunManager` | run start (Level 1 only), stats, death, next level after a boss, win after the Level 3 boss |
    | HitStop | `HitStop` | short freeze on hits |
    | AudioManager | `AudioManager` | placeholder SFX + music |
    | UpgradeManager | `UpgradeManager` | upgrade offers (#19 API) |
@@ -47,11 +48,27 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    Nothing references anything else by name: systems talk through `GameEvents`. The only scene references are the
    ones set by the builder (camera → player, upgrade screen → upgrade manager, generator/spawner → floor data).
 
-4. **Build settings** (File > Build Profiles): `Title` (0) → `Level1_Cyberjunk` (1).
+4. **Build settings** (File > Build Profiles): `Title` (0) → `Level1_Cyberjunk` (1) → `Level2_EldenNecklace` (2) →
+   `Level3_Core` (3).
+
+## One run, three levels
+
+- Beating a boss raises `FloorCompleted`. If the floor has a **Next Floor**, the RunManager turns the controls off
+  (and makes the player invincible), waits `Next Level Delay` (2.5 s), then loads the next floor's `Scene Name`.
+  The last floor (no Next Floor) ends the run as a win instead.
+- What carries over (`RunStats.Current`, which survives scene loads): every upgrade (re-applied when the new player
+  spawns), the run's stats and suspicion, the weapons carried (pickups too), and HP: the fraction you had, plus
+  `Heal Between Levels` (35% of max HP).
+- Only Level 1's RunManager has `Start New Run` ticked. Restart on the death screen loads Level 1 (a fresh run) from
+  any level.
+- Playing `Level2_EldenNecklace` or `Level3_Core` directly in the Editor works too: it starts with no upgrades.
+- Set `End Run After Level` on a RunManager (e.g. 1) to win after that level's boss, like the first playtest.
 
 ## Building the game
 
 - **Tools > Playtest > Build Windows** → `Builds/Windows/Unprompted.exe` (`Builds/` is git-ignored).
+- To build somewhere else (e.g. to keep the playtest build in `Builds/` untouched), add `-buildOutput <folder>` to the
+  command line below.
 - Command line, from the project folder (builds the scenes too, exit code 0 = success):
 
   ```
@@ -59,8 +76,9 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
       -executeMethod Game.Tools.EditorTools.PlaytestBuild.BuildFromCommandLine -logFile build.log
   ```
 
-- **Smoke test** of a build (no window; plays a combat room, the upgrade screen and the boss by itself and checks
-  the events; exit code 0 = all passed):
+- **Smoke test** of a build (no window; plays a whole run by itself: on each of the three levels a combat room, the
+  upgrade screen and the boss (phase 2, then dead), then the level change, and the win after Level 3; checks the
+  events; exit code 0 = all passed):
 
   ```
   Builds\Windows\Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log
@@ -71,8 +89,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
 ## Before you commit after a rebuild
 
 - **Build Playable Scenes rewrites the scenes and the room/enemy/player prefabs with new internal object IDs every
-  time, even when nothing changed.** Git shows thousands of changed lines in `Title.unity`, `Level1_Cyberjunk.unity`
-  and `Prefabs/Dungeon/Level1/*.prefab`. Only commit them when a builder or a data asset actually changed; otherwise
+  time, even when nothing changed.** Git shows thousands of changed lines in `Title.unity`, the `Level*.unity` scenes
+  and `Prefabs/Dungeon/Level*/*.prefab`. Only commit them when a builder or a data asset actually changed; otherwise
   discard them: `git checkout -- Assets/_Project/Scenes Assets/_Project/Prefabs`.
 - **A player build rewrites the URP settings** (shader-filtering flags in `Assets/Settings/UniversalRP.asset` and
   `UniversalRenderPipelineGlobalSettings.asset`). Always discard that after a build:

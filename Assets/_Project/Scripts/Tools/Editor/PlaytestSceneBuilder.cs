@@ -24,8 +24,9 @@ namespace Game.Tools.EditorTools
 {
     /// <summary>
     /// Tools > Playtest > Build Playable Scenes. Runs every asset builder (weapons, player prefab, enemies,
-    /// rooms, floor data, ...), then builds Assets/_Project/Scenes/Title.unity and Level1_Cyberjunk.unity from
-    /// scratch and sets the build settings to Title -> Level1_Cyberjunk. See docs/playtest-scene.md for what ends up in the scene.
+    /// rooms, floor data, ...), then builds Assets/_Project/Scenes/Title.unity and one scene per level
+    /// (Level1_Cyberjunk, Level2_EldenNecklace, Level3_Core) from scratch and sets the build settings to
+    /// Title -> Level 1 -> Level 2 -> Level 3. See docs/playtest-scene.md for what ends up in the scenes.
     /// Safe to run again: the scenes are rebuilt, assets are updated in place.
     /// </summary>
     public static class PlaytestSceneBuilder
@@ -33,11 +34,15 @@ namespace Game.Tools.EditorTools
         public const string ScenesFolder = "Assets/_Project/Scenes";
         public const string TitleScenePath = ScenesFolder + "/Title.unity";
         public const string LevelScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level1SceneName + ".unity";
+        public const string Level2ScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level2SceneName + ".unity";
+        public const string Level3ScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level3SceneName + ".unity";
 
         private const float CameraSize = 8.5f;
         private static readonly Color VoidColor = new Color(0.03f, 0.03f, 0.06f);
         // 0: the death/win screen offers Restart instead of reloading by itself.
         private const float AutoRestartDelay = 0f;
+
+        public static string ScenePath(FloorAssetBuilder.Level level) => $"{ScenesFolder}/{level.SceneName}.unity";
 
         [MenuItem("Tools/Playtest/Build Playable Scenes")]
         private static void BuildMenu()
@@ -56,27 +61,38 @@ namespace Game.Tools.EditorTools
         {
             PlaceholderSprites.GenerateAll();
             PlaceholderArtBuilder.StyleDebuggerProjectile();
-            GameObject playerPrefab = PlayerPrefabBuilder.Build();
-            FloorData floor = BuildLevel1Data();
+            PlayerPrefabBuilder.Build();
+            BuildLevelData();
 
-            BuildLevelScene(playerPrefab, floor);
+            var paths = new List<string> { TitleScenePath };
+            foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
+            {
+                BuildLevelScene(level);
+                paths.Add(ScenePath(level));
+            }
             BuildTitleScene();
-            SetBuildScenes(TitleScenePath, LevelScenePath);
+            SetBuildScenes(paths.ToArray());
             AssetDatabase.SaveAssets();
-            Debug.Log($"[PlaytestSceneBuilder] Built {TitleScenePath} and {LevelScenePath}; build scenes = Title, Level1_Cyberjunk.");
+            Debug.Log($"[PlaytestSceneBuilder] Built {string.Join(", ", paths)} (build scenes in that order).");
         }
 
-        private static FloorData BuildLevel1Data()
+        /// <summary>Rooms, enemies, bosses and upgrades of every level, written into the three FloorData assets.</summary>
+        private static void BuildLevelData()
         {
-            FloorData floor = FloorAssetBuilder.BuildLevel1Rooms();
+            FloorAssetBuilder.BuildAllRooms();
             List<GameObject> enemies = EnemyAssetBuilder.BuildAll();
+            GameObject adam = BossAssetBuilder.BuildAdamSmashed();
             List<UpgradeData> upgrades = StarterUpgradeBuilder.BuildAll();
-            FloorAssetBuilder.SetFields(
-                ("enemyPool", enemies),
-                ("bossPrefab", BossAssetBuilder.BuildAdamSmashed()),
-                ("techUpgrades", StarterUpgradeBuilder.Tech(upgrades)),
-                ("fragmentUpgrades", StarterUpgradeBuilder.Imagination(upgrades)));
-            return floor;
+            List<UpgradeData> tech = StarterUpgradeBuilder.Tech(upgrades);
+            List<UpgradeData> imagination = StarterUpgradeBuilder.Imagination(upgrades);
+
+            // Levels 2 and 3 use the Level 1 enemies and boss until their own exist (#34, #30, #31).
+            foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
+                FloorAssetBuilder.SetFields(level,
+                    ("enemyPool", enemies),
+                    ("bossPrefab", adam),
+                    ("techUpgrades", tech),
+                    ("fragmentUpgrades", imagination));
         }
 
         // ---------- Title scene ----------
@@ -100,22 +116,22 @@ namespace Game.Tools.EditorTools
             EditorSceneManager.SaveScene(scene, TitleScenePath);
         }
 
-        // ---------- Level scene ----------
+        // ---------- Level scenes ----------
 
-        private static void BuildLevelScene(GameObject playerPrefab, FloorData floor)
+        private static void BuildLevelScene(FloorAssetBuilder.Level level)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            // Opening a scene in Single mode unloads assets nothing references, which turns the objects we
-            // were handed into dead references (they'd be saved as None). Load them again by path.
-            floor = AssetDatabase.LoadAssetAtPath<FloorData>(FloorAssetBuilder.Level1Path);
-            playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabBuilder.VariantPath);
+            // Opening a scene in Single mode unloads assets nothing references, which turns objects loaded
+            // earlier into dead references (they'd be saved as None). Load them by path after NewScene.
+            var floor = AssetDatabase.LoadAssetAtPath<FloorData>(level.Path);
+            var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabBuilder.VariantPath);
             if (floor == null || playerPrefab == null)
-                throw new System.InvalidOperationException($"Missing {FloorAssetBuilder.Level1Path} or {PlayerPrefabBuilder.VariantPath}.");
+                throw new System.InvalidOperationException($"Missing {level.Path} or {PlayerPrefabBuilder.VariantPath}.");
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.transform.position = Vector3.zero;
 
-            Camera camera = CreateCamera(player.transform);
+            CreateCamera(player.transform);
             CreateGlobalLight();
 
             var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
@@ -134,13 +150,18 @@ namespace Game.Tools.EditorTools
             var upgradeManager = new GameObject("UpgradeManager").AddComponent<UpgradeManager>();
             EditorAssetUtil.Set(upgradeManager, ("floor", floor));
 
+            // Only Level 1 starts a new run; the later levels continue it (upgrades, stats, HP, weapons).
             var run = new GameObject("RunManager").AddComponent<RunManager>();
-            EditorAssetUtil.Set(run, ("startNewRun", true), ("finalLevel", 1), ("autoRestartDelay", AutoRestartDelay));
+            EditorAssetUtil.Set(run,
+                ("startNewRun", level.Number == 1),
+                ("firstLevelScene", FloorAssetBuilder.Level1SceneName),
+                ("endRunAfterLevel", 0),
+                ("autoRestartDelay", AutoRestartDelay));
 
             BuildLevelUi(UiFactory.Theme(), upgradeManager);
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
-            EditorSceneManager.SaveScene(scene, LevelScenePath);
+            EditorSceneManager.SaveScene(scene, ScenePath(level));
         }
 
         private static void BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
@@ -148,7 +169,8 @@ namespace Game.Tools.EditorTools
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
             PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
-            PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath));
+            PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
+                FloorAssetBuilder.Level1SceneName);
         }
 
         private static Camera CreateCamera(Transform target)

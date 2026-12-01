@@ -11,6 +11,8 @@ using Game.Player;
 using Game.Player.EditorTools;
 using Game.Upgrades;
 using Game.Upgrades.EditorTools;
+using Game.UI;
+using Game.UI.EditorTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -103,8 +105,15 @@ namespace Game.Tools.EditorTools
             var run = new GameObject("RunManager").AddComponent<RunManager>();
             EditorAssetUtil.Set(run, ("startNewRun", true), ("finalLevel", 1), ("autoRestartDelay", AutoRestartDelay));
 
+            BuildLevelUi(UiFactory.Theme());
+
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, LevelScenePath);
+        }
+
+        private static void BuildLevelUi(UiTheme theme)
+        {
+            PlaytestUiBuilder.BuildHud(theme);
         }
 
         private static Camera CreateCamera(Transform target)

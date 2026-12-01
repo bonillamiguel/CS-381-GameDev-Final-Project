@@ -121,15 +121,17 @@ Restyle: colours come from the theme (`background`, `panel`, `panelHover`, `gutt
 while something else has paused the game (upgrade screen, later the code editor and dialogue), while a text field has
 focus, or after the run ended.
 
-`BuildScreen` (Tab, pause) hosts a `BuildPanel`, which draws three columns, each on a HUD-style dark panel (theme
-`hudBacking`) over the dimmed game:
+`BuildScreen` (Tab, pause) covers the game and the HUD with the editor-dark background (theme `background`), so
+nothing shows through on any floor, and hosts a `BuildPanel`, which draws three columns, each on a HUD-style dark
+panel (theme `hudBacking`):
 
 - **weapons**: every weapon carried, the one in hand marked `>` and `// in hand`, with damage, rate (attacks per
   second and seconds between), ammo and reload (ranged) or reach and combo (melee), and the special's damage and
   cooldown. Each number is the `WeaponData` value after the player's stats (`Damage` x `RangedDamage` / `MeleeDamage`,
   `FireRate`, `ReloadTime`, `SpecialDamage`), shown `10 -> 12.5` (highlighted) when a modifier changed it.
 - **upgrades**: every owned upgrade once, in the order taken: name (rarity colour; imagination ones orange), stacks
-  `2/3` (bright at max) or `unique`, and the first line of its description.
+  `2/3` (bright at max) or `unique`, and the first line of its description. Past `Upgrades Per Column` (10)
+  different upgrades, the list is split over two halves of the column.
 - **stats**: every `StatType` as `base -> current`; changed ones are highlighted.
 
 Nothing is copied: it reads `PlayerLocator.Player` (its `PlayerStatsHolder` and `PlayerLoadout`), each `WeaponData`,

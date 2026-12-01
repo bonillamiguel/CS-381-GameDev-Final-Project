@@ -248,19 +248,20 @@ namespace Game.UI.EditorTools
 
         // ---------- Build screen (#108) ----------
 
-        private static readonly Vector2 BuildWindowSize = new Vector2(1820f, 980f);
+        private static readonly Vector2 BuildWindowSize = new Vector2(1860f, 980f);
         private const float BuildColumnGap = 24f;
-        private static readonly float[] BuildColumnWidths = { 560f, 640f, 520f };
+        private static readonly float[] BuildColumnWidths = { 560f, 820f, 420f }; // weapons, upgrades (2 halves), stats
 
         /// <summary>
-        /// Tab screen: dims the game and shows a BuildPanel. Sorted just under the other menus, so an upgrade screen
-        /// that opens on top of it stays visible.
+        /// Tab screen: covers the game and the HUD with the editor-dark background (so nothing shows through, on any
+        /// floor) and shows a BuildPanel. Sorted just under the other menus, so an upgrade screen that opens on top of it
+        /// stays visible.
         /// </summary>
         public static BuildScreen BuildBuildScreen(UiTheme theme)
         {
             Canvas canvas = UiFactory.Canvas("BuildScreen", MenuOrder - 1, theme);
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
-            UiFactory.Image(screen, theme.overlay, raycast: true); // dims the game and blocks clicks
+            UiFactory.Image(screen, theme.background, raycast: true); // hides the game and HUD, blocks clicks
             BuildPanel panel = BuildBuildPanel(screen, theme);
 
             var component = canvas.gameObject.AddComponent<BuildScreen>();
@@ -272,9 +273,9 @@ namespace Game.UI.EditorTools
         }
 
         /// <summary>
-        /// The reusable build panel (weapons | upgrades | stats), centred in the parent. Each column is a dark
-        /// see-through panel like the HUD's (theme hudBacking). Another screen (e.g. the pause menu, #51) can call this
-        /// to show the same panel.
+        /// The reusable build panel (weapons | upgrades in two halves | stats), centred in the parent. Each column is a
+        /// dark see-through panel like the HUD's (theme hudBacking). Another screen (e.g. the pause menu, #51) can call
+        /// this to show the same panel.
         /// </summary>
         public static BuildPanel BuildBuildPanel(Transform parent, UiTheme theme)
         {
@@ -291,7 +292,7 @@ namespace Game.UI.EditorTools
                 TextAnchor.MiddleRight, inset: 16f);
 
             string[] titles = { "weapons", "upgrades", "stats" };
-            var texts = new Text[3];
+            var bodies = new RectTransform[3];
             float total = BuildColumnGap * (BuildColumnWidths.Length - 1);
             foreach (float w in BuildColumnWidths)
                 total += w;
@@ -300,7 +301,7 @@ namespace Game.UI.EditorTools
             for (int i = 0; i < 3; i++)
             {
                 RectTransform column = UiFactory.Rect(window, $"Column_{titles[i]}", new Vector2(0f, 0f), new Vector2(0f, 1f),
-                    new Vector2(0f, 1f), new Vector2(x, top), new Vector2(BuildColumnWidths[i], top));
+                    new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
                 column.offsetMin = new Vector2(x, 0f);
                 column.offsetMax = new Vector2(x + BuildColumnWidths[i], top);
                 UiFactory.Image(column, theme.hudBacking);
@@ -311,23 +312,40 @@ namespace Game.UI.EditorTools
                 RectTransform body = UiFactory.Fill(column, "Body");
                 body.offsetMin = new Vector2(16f, 16f);
                 body.offsetMax = new Vector2(-16f, -64f);
-                Text text = UiFactory.Label(body, "", theme.smallSize, theme.text, TextAnchor.UpperLeft);
-                text.lineSpacing = 1.1f;
-                text.verticalOverflow = VerticalWrapMode.Truncate;
-                text.resizeTextForBestFit = true; // long builds shrink to fit
-                text.resizeTextMinSize = 12;
-                text.resizeTextMaxSize = theme.smallSize;
-                texts[i] = text;
+                bodies[i] = body;
                 x += BuildColumnWidths[i] + BuildColumnGap;
             }
 
+            Text weapons = BuildText(bodies[0], theme.smallSize, theme);
+            Text stats = BuildText(bodies[2], theme.smallSize, theme);
+            // Upgrades: two halves side by side (a long list is split between them).
+            RectTransform leftHalf = UiFactory.Rect(bodies[1], "Left", Vector2.zero, new Vector2(0.5f, 1f), center, Vector2.zero, Vector2.zero);
+            leftHalf.offsetMax = new Vector2(-8f, 0f);
+            RectTransform rightHalf = UiFactory.Rect(bodies[1], "Right", new Vector2(0.5f, 0f), Vector2.one, center, Vector2.zero, Vector2.zero);
+            rightHalf.offsetMin = new Vector2(8f, 0f);
+            Text upgradesLeft = BuildText(leftHalf, theme.smallSize - 2, theme);
+            Text upgradesRight = BuildText(rightHalf, theme.smallSize - 2, theme);
+
             var panel = window.gameObject.AddComponent<BuildPanel>();
             EditorAssetUtil.Set(panel,
-                ("weaponsText", texts[0]),
-                ("upgradesText", texts[1]),
-                ("statsText", texts[2]),
+                ("weaponsText", weapons),
+                ("upgradesText", upgradesLeft),
+                ("upgradesTextRight", upgradesRight),
+                ("statsText", stats),
                 ("theme", theme));
             return panel;
+        }
+
+        /// <summary>A rich-text block on the rect that shrinks (best fit) rather than run off its panel.</summary>
+        private static Text BuildText(RectTransform rt, int size, UiTheme theme)
+        {
+            Text text = UiFactory.Label(rt, "", size, theme.text, TextAnchor.UpperLeft);
+            text.lineSpacing = 1.1f;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 12;
+            text.resizeTextMaxSize = size;
+            return text;
         }
 
         // ---------- Title + controls (#22) ----------

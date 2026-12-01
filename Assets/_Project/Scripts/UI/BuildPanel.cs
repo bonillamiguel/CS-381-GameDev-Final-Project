@@ -26,6 +26,8 @@ namespace Game.UI
     {
         [SerializeField] private Text weaponsText;
         [SerializeField] private Text upgradesText;
+        [Tooltip("Optional second upgrades column: long lists are split between the two.")]
+        [SerializeField] private Text upgradesTextRight;
         [SerializeField] private Text statsText;
         [SerializeField] private UiTheme theme;
 
@@ -40,6 +42,8 @@ namespace Game.UI
         [SerializeField] private string arrow = " -> ";
         [Tooltip("Upgrade descriptions are cut to their first line and this many characters.")]
         [SerializeField, Min(10)] private int maxDescriptionLength = 70;
+        [Tooltip("With more different upgrades than this, the list is split over both upgrade columns.")]
+        [SerializeField, Min(1)] private int upgradesPerColumn = 10;
 
         private static readonly StatType[] AllStats = (StatType[])Enum.GetValues(typeof(StatType));
 
@@ -73,8 +77,12 @@ namespace Game.UI
 
             if (weaponsText != null)
                 weaponsText.text = WeaponsText(loadout, stats);
+            List<string> entries = UpgradeEntries();
+            int split = upgradesTextRight != null && entries.Count > upgradesPerColumn ? (entries.Count + 1) / 2 : entries.Count;
             if (upgradesText != null)
-                upgradesText.text = UpgradesText();
+                upgradesText.text = entries.Count == 0 ? Dim(noUpgradesText) : string.Join("\n", entries.GetRange(0, split));
+            if (upgradesTextRight != null)
+                upgradesTextRight.text = string.Join("\n", entries.GetRange(split, entries.Count - split));
             if (statsText != null)
                 statsText.text = StatsText(stats);
         }
@@ -137,28 +145,27 @@ namespace Game.UI
 
         // ---------- Upgrades ----------
 
-        private string UpgradesText()
+        /// <summary>One entry per different upgrade owned, in the order taken: name + stacks, then the description.</summary>
+        private List<string> UpgradeEntries()
         {
-            IReadOnlyList<UpgradeData> owned = RunStats.Current.Upgrades;
-            if (owned.Count == 0)
-                return Dim(noUpgradesText);
-
+            var entries = new List<string>();
             var seen = new HashSet<UpgradeData>();
-            var sb = new StringBuilder();
-            foreach (UpgradeData u in owned)
+            foreach (UpgradeData u in RunStats.Current.Upgrades)
             {
+                var sb = new StringBuilder();
                 if (u == null || !seen.Add(u))
                     continue;
                 int count = RunStats.Current.CountOf(u);
                 string stacks = u.IsUnique ? uniqueText : $"{count}/{u.MaxStacks}";
                 Color nameColor = u.Pool == UpgradePool.Imagination ? theme.stringColor : theme.RarityColor(u.Rarity);
                 sb.Append(Paint(u.DisplayName, nameColor)).Append("  ")
-                  .Append(Paint(stacks, count >= u.MaxStacks ? theme.function : theme.number)).Append('\n');
+                  .Append(Paint(stacks, count >= u.MaxStacks ? theme.function : theme.number));
                 string description = ShortDescription(u.Description);
                 if (description.Length > 0)
-                    sb.Append("  ").Append(Paint("// " + description, theme.comment)).Append('\n');
+                    sb.Append("\n  ").Append(Paint("// " + description, theme.comment));
+                entries.Add(sb.ToString());
             }
-            return sb.ToString().TrimEnd('\n');
+            return entries;
         }
 
         private string ShortDescription(string description)

@@ -11,7 +11,7 @@ namespace Game.Dungeon.EditorTools
     /// Tools > Dungeon > Generate Level 1 Rooms. Builds the Level 1 room prefabs from the test tiles
     /// (Art/Tiles/Floor and Wall) into Prefabs/Dungeon/Level1/, following docs/rooms.md:
     /// a start room, six combat rooms with different obstacles and door combinations, and a boss room.
-    /// Safe to run again: prefabs are overwritten in place (GUIDs kept), so FloorData references survive.
+    /// Safe to run again: only missing room prefabs are created; existing ones are kept (Reset Assets to Defaults rebuilds them in place, GUIDs kept).
     /// To add a room, add a RoomSpec to Specs() and run it again. The building itself is in RoomPrefabBuilder.
     /// </summary>
     public static class Level1RoomBuilder

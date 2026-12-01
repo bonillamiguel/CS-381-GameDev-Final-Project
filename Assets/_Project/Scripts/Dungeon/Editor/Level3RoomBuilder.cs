@@ -12,7 +12,7 @@ namespace Game.Dungeon.EditorTools
     /// a start room, six combat rooms (server racks, data bus, cache, kernel, queue, sandbox) and an open boss
     /// arena (ASSIST builds its own walls), painted with placeholder tiles: pale gray floor, white walls and
     /// cold blue circuit lines (tiles in Art/Tiles/Level3/). Every combat room has spawn points and its own
-    /// wave config. Safe to run again (GUIDs kept). Change a room in Specs() and run it again.
+    /// wave config. Safe to run again: only missing rooms are created. After changing a room in Specs(), run Reset Assets to Defaults (or delete that prefab) to rebuild it.
     /// </summary>
     public static class Level3RoomBuilder
     {

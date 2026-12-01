@@ -56,6 +56,27 @@ namespace Game.Tools.EditorTools
         [MenuItem("Tools/Playtest/Build Playable Scenes", true)]
         private static bool CanBuild() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
+        /// <summary>
+        /// Like Build Playable Scenes, but every builder-made asset that already exists is overwritten with the
+        /// builders' default values (weapons, enemies, variants, bosses, upgrades, floors, rooms, tiles, player prefab,
+        /// Debugger bullet colour). Asks first. Normal builds only create missing assets.
+        /// </summary>
+        [MenuItem("Tools/Playtest/Reset Assets to Defaults (overwrites tuning)")]
+        private static void ResetMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (EditorAssetUtil.ResetToDefaults(ResetScope, BuildAll))
+                EditorSceneManager.OpenScene(TitleScenePath);
+        }
+
+        [MenuItem("Tools/Playtest/Reset Assets to Defaults (overwrites tuning)", true)]
+        private static bool CanReset() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        public const string ResetScope =
+            "every builder-made asset (weapons, enemies and variants, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
+            "player prefab, Debugger bullet colour)";
+
         /// <summary>Builds all assets and scenes. Also used by the command-line build.</summary>
         public static void BuildAll()
         {
@@ -74,6 +95,8 @@ namespace Game.Tools.EditorTools
             SetBuildScenes(paths.ToArray());
             AssetDatabase.SaveAssets();
             Debug.Log($"[PlaytestSceneBuilder] Built {string.Join(", ", paths)} (build scenes in that order).");
+            if (!EditorAssetUtil.OverwriteExisting)
+                EditorAssetUtil.EndRun(); // logs which existing assets were kept
         }
 
         /// <summary>Rooms, enemies, bosses and upgrades of every level, written into the three FloorData assets.</summary>

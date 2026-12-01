@@ -13,7 +13,8 @@ namespace Game.Player.EditorTools
     ///   Mantis Butter Knives: 3-hit melee combo; special Pounce (leap).
     ///   Noonveil: wide, slow katana slash; special Transient Noonlight (a glowing wave that passes through
     ///   enemies). Not carried at the start: it's a pickup (Prefabs/Pickup_Noonveil) in the Level 2 start room.
-    /// Running it again resets the numbers to the values below, so change them here if a tuning should stick.
+    /// Running it again only creates missing weapons: numbers tuned on the WeaponData assets are kept. The values below
+    /// are the defaults for new assets and for Tools > Playtest > Reset Assets to Defaults.
     /// </summary>
     public static class WeaponAssetBuilder
     {

@@ -17,17 +17,19 @@ namespace Game.Tools.EditorTools
         public static readonly Color PlayerGunColor = new Color(0.85f, 0.95f, 1f);   // near white
         public static readonly Color PlayerBulletColor = new Color(1f, 0.95f, 0.45f); // pale yellow
 
+        /// <summary>An explicit "apply" command: it always restyles the bullet (it's a reset of those two values).</summary>
         [MenuItem("Tools/Art/Apply Placeholder Colors")]
         public static void Apply()
         {
-            StyleDebuggerProjectile();
-            Debug.Log("[PlaceholderArtBuilder] Updated the Debugger bullet. The player colour is set by Tools > Playtest > Build Player Prefab.");
+            EditorAssetUtil.ResetToDefaults("the Debugger bullet's placeholder colour", StyleDebuggerProjectile);
         }
 
         public static void StyleDebuggerProjectile()
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(DebuggerProjectilePath) == null)
                 return;
+            if (!EditorAssetUtil.MayWrite(DebuggerProjectilePath))
+                return; // hand-made prefab that exists: only restyled by Reset Assets to Defaults
             GameObject root = PrefabUtility.LoadPrefabContents(DebuggerProjectilePath);
             try
             {

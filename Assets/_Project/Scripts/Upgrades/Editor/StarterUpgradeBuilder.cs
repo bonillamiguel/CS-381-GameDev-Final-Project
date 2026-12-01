@@ -14,8 +14,8 @@ namespace Game.Upgrades.EditorTools
     /// a healing flask, homing bullets). Effects are run by PlayerUpgradeEffects / PlayerFlask / Projectile homing;
     /// their numbers are the asset's Effect Value / Effect Duration. See docs/upgrades.md.
     /// Every upgrade sets its Max Stacks (.Stacks(n); 1 = unique; Imagination upgrades are always unique).
-    /// Tech upgrades show a line of code; Imagination ones a short human line. Safe to run again
-    /// (assets keep their GUIDs, values reset to the ones below).
+    /// Tech upgrades show a line of code; Imagination ones a short human line. Safe to run again: only missing
+    /// upgrades are created; tuned assets are kept (Reset Assets to Defaults writes the values below).
     /// </summary>
     public static class StarterUpgradeBuilder
     {
@@ -164,6 +164,8 @@ namespace Game.Upgrades.EditorTools
 
         private static void SetModifiers(UpgradeData asset, StatModifier[] modifiers)
         {
+            if (!EditorAssetUtil.MayWrite(asset))
+                return; // existing upgrade: keep its (possibly tuned) modifiers
             var so = new SerializedObject(asset);
             SerializedProperty list = EditorAssetUtil.Prop(so, "modifiers");
             list.arraySize = modifiers.Length;

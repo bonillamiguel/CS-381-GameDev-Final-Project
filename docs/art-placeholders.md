@@ -42,7 +42,8 @@ Floor 0, walls 1, doors 2, telegraphs 3, enemies 10, player 15, bullets 18, effe
 
 - **Enemies/boss:** each prefab has its sprite on a child called `Body`. Swap its sprite (and set the colour back to
   white), or replace `Body` with an animated child. The collider is on the root, so physics doesn't change.
-  To keep the change after re-running the builder, change the sprite in `EnemyAssetBuilder`/`BossAssetBuilder`.
+  Re-running the builder keeps the change (existing prefabs aren't rebuilt); only Reset Assets to Defaults would undo
+  it, so for a permanent default change the sprite in `EnemyAssetBuilder`/`BossAssetBuilder` too.
 - **Player:** change Miguel's `Player.prefab`; the `Player_Playtest` variant only overrides colour and sorting.
 - **Rooms:** paint with real tiles by changing the tile paths in `Level1RoomBuilder`, or the palettes in
   `Level2RoomBuilder` / `Level3RoomBuilder` (`CreatePalette`).

@@ -1,13 +1,15 @@
 # Weapons
 
 Weapon numbers live in `WeaponData` assets (`Data/Weapon_*.asset`), built by **Tools > Playtest > Create Weapon Assets**
-(`WeaponAssetBuilder`; re-running resets them to the values in the builder). Scripts: `Scripts/Player/`.
+(`WeaponAssetBuilder` creates them if missing; re-running keeps tuned assets, and Reset Assets to Defaults writes the
+builder's values back). Scripts: `Scripts/Player/`.
 The player swaps with **1 / 2 / Q** (`PlayerLoadout`); left click attacks (`PlayerWeapon` for ranged, `PlayerMelee` for
 melee), right click is the weapon's special (`PlayerSpecial`, shared cooldown).
 
 **Special cooldowns** (`WeaponData` > **Special Cooldown**, seconds): Debugger **3**, Mantis Butter Knives **3.5**,
-Noonveil **4.5**. Build Playable Scenes re-runs the weapon builder and resets them, so to keep a tuning change it in
-`WeaponAssetBuilder` too (`specialCooldown` in `BuildDebugger`, `BuildKnives`, `BuildNoonveil`). The HUD shows the
+Noonveil **4.5**. Tune them on the `WeaponData` assets: Build Playable Scenes keeps them. Change `specialCooldown`
+in `WeaponAssetBuilder` (`BuildDebugger`, `BuildKnives`, `BuildNoonveil`) too if the new value should also be the default
+after a Reset Assets to Defaults. The HUD shows the
 cooldown next to the weapon name (`special = 2.4s`).
 
 **Walls**: melee swings, the Pounce landing and the Step Over path don't hit enemies behind a wall (`LineOfSight`,

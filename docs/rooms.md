@@ -40,9 +40,10 @@ Each level's rooms come from a builder (all share `RoomPrefabBuilder`, which fol
 | Tools > Dungeon > Generate Level 3 Rooms (Core) | `Prefabs/Dungeon/Level3/Room_L3_*` (8): Start, ServerRacks, DataBus, Cache, Kernel, Queue, Sandbox, Boss | `Art/Tiles/Level3/L3_Floor`, `L3_Circuit`, `L3_Wall` |
 
 To change a room, edit its `RoomSpec` in the level's builder (size, doors, obstacle rectangles, accent rectangles,
-spawn points, `Waves`) and run the menu item again; prefabs keep their GUIDs. The builder warns in the Console if a
+spawn points, `Waves`) and run **Tools > Playtest > Reset Assets to Defaults** (or delete that room's prefab and run the
+menu item again): builders only create missing prefabs, and a reset rebuilds them in place (GUIDs kept). The builder warns in the Console if a
 spawn point is inside a wall. Level 2 and 3 combat rooms all have a `RoomWaves`; Level 1 rooms use the spawner's
-defaults. Tiles are flat-colour placeholders (`PlaceholderTiles`); swap the tile assets for real art and re-run.
+defaults. Tiles are flat-colour placeholders (`PlaceholderTiles`); swap the tile assets for real art (existing tile assets are kept by the builders).
 
 ## Rules
 

@@ -65,7 +65,8 @@ at the top of the screen: `vitals = 2:59;`. It turns red and blinks under 30 s (
   It counts game time, so it stops while the game is paused (upgrade screen, hit-stop).
 - **Data**: `Data/Bosses/Vitals_Assist.asset` (`VitalsTimerData`, Create > Unprompted > Vitals Timer):
   `Duration Seconds` (180), `On Expiry` (**Kill Player**, or **Damage Over Time** at `Damage Per Second`).
-  `BossAssetBuilder.BuildVitalsData` resets it on a re-run, so change the numbers there to keep them.
+  Tune it on the asset: re-running the builders keeps it. `BossAssetBuilder.BuildVitalsData` holds the defaults
+  (used for a new asset and by Reset Assets to Defaults).
 - **Events**: `GameEvents.VitalsTimerChanged(secondsLeft, totalSeconds, running)` ~10 times a second (the HUD listens),
   and `GameEvents.VitalsExpired` once at zero. The death screen then says `Unhandled exception: VitalsExpired`.
 - Editor only: **F11** during the fight sets the timer to 10 s, to test the ending.

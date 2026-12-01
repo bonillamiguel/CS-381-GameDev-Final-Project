@@ -9,7 +9,8 @@ using UnityEngine;
 namespace Game.Bosses.EditorTools
 {
     /// <summary>
-    /// Tools > Playtest > Create Boss Assets. Builds the bosses, in Data/Enemies and Prefabs/Enemies. Safe to run again.
+    /// Tools > Playtest > Create Boss Assets. Builds the bosses, in Data/Enemies and Prefabs/Enemies. Safe to run again: only missing assets are created
+    /// (existing ones keep their tuned values; Tools > Playtest > Reset Assets to Defaults overwrites them).
     ///   Level 1: "Adam Smashed" (big gold square with a health bar) and its turret.
     ///   Level 2: "Godrick the Glued" (big olive circle with mismatched glued-on limbs), its necklace bullets and fire.
     ///   Level 3: "ASSIST" (big near-black diamond with a cyan eye), its bullets and partition walls.
@@ -142,7 +143,7 @@ namespace Game.Bosses.EditorTools
                 }, fields.ToArray());
         }
 
-        /// <summary>Data/Bosses/Vitals_Assist: about 3 minutes, then the player dies. Values reset on a re-run.</summary>
+        /// <summary>Data/Bosses/Vitals_Assist: about 3 minutes, then the player dies. Created once; tune it on the asset.</summary>
         public static VitalsTimerData BuildVitalsData()
         {
             var vitals = EditorAssetUtil.LoadOrCreate<VitalsTimerData>(VitalsPath);

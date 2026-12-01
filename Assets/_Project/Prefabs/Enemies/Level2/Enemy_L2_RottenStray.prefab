@@ -37,16 +37,20 @@ PrefabInstance:
       value: Enemy_L2_RottenStray
       objectReference: {fileID: 0}
     - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1758931904, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_Color.b
-      value: 0.25
+      value: 0.36
       objectReference: {fileID: 0}
     - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_Color.g
-      value: 0.33
+      value: 0.68
       objectReference: {fileID: 0}
     - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_Color.r
-      value: 0.62
+      value: 0.55
       objectReference: {fileID: 0}
     - target: {fileID: 8460368961162121066, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_LocalScale.x

@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using System.Linq;
+using Game.Tools.EditorTools;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Art.EditorTools
+{
+    /// <summary>
+    /// Tools > Art > Create Art Library. Creates Data/Art/ArtLibrary.asset with the default art: cells of the Kenney
+    /// 1-Bit Pack sheet (KenneyPack.Cell) tinted with each place's palette (docs/art.md has the same table, with
+    /// readability rules). Create-only like the other builders: keys missing from the asset are added, existing entries
+    /// (someone's swapped-in art) are kept. Tools > Playtest > Reset Assets to Defaults puts these defaults back.
+    /// </summary>
+    public static class ArtLibraryBuilder
+    {
+        public const string LibraryPath = "Assets/_Project/Data/Art/ArtLibrary.asset";
+
+        /// <summary>One default entry: a sheet cell (column, row; -1 = no sprite, or the placeholder shape) and a tint.</summary>
+        private readonly struct Default
+        {
+            public readonly string Key;
+            public readonly int Column, Row;
+            public readonly PlaceholderShape? Placeholder;
+            public readonly Color Tint;
+            public readonly bool FlipX;
+            public readonly string Note;
+
+            public Default(string key, int column, int row, Color tint, string note, bool flipX = false, PlaceholderShape? placeholder = null)
+            {
+                Key = key; Column = column; Row = row; Tint = tint; Note = note; FlipX = flipX; Placeholder = placeholder;
+            }
+        }
+
+        private static Default D(string key, int column, int row, Color tint, string note, bool flipX = false) =>
+            new Default(key, column, row, tint, note, flipX);
+        private static Default C(string key, Color tint, string note) => new Default(key, -1, -1, tint, note);
+        private static Default P(string key, PlaceholderShape shape, Color tint, string note) => new Default(key, -1, -1, tint, note, false, shape);
+        private static Color Rgb(float r, float g, float b, float a = 1f) => new Color(r, g, b, a);
+
+        // Readability colours, the same on every level (docs/art.md).
+        public static readonly Color PlayerGreen = Rgb(0.25f, 1f, 0.4f);   // brightest, most saturated thing on screen
+        public static readonly Color PlayerShot = Rgb(0.7f, 1f, 0.45f);    // player projectiles: pale lime
+        public static readonly Color EnemyShot = Rgb(1f, 0.55f, 0.12f);    // every enemy projectile: orange
+        public static readonly Color TelegraphRed = Rgb(1f, 0.12f, 0.12f, 0.55f); // every enemy telegraph
+        public static readonly Color RewardGold = Rgb(1f, 0.9f, 0.45f);    // pickups and fragments
+
+        private static IEnumerable<Default> Defaults()
+        {
+            // ---- Readability (every level) ----
+            yield return D("player.body", 25, 0, PlayerGreen, "Player (Employee 4471): plain human");
+            yield return D("player.gun", 37, 9, Rgb(0.8f, 1f, 0.85f), "Player's gun on the aim pivot: pistol (drawn pointing left)", flipX: true);
+            yield return D("player.bullet", 42, 2, PlayerShot, "Debugger bullets: bullet pointing right");
+            yield return P("player.wave", PlaceholderShape.Slash, Rgb(0.75f, 1f, 0.6f, 0.9f),
+                "Noonveil's Noonlight wave: placeholder crescent kept (the pack's crescents are diagonal and projectiles turn to face +X)");
+            yield return C("outline", Rgb(0.03f, 0.03f, 0.05f, 0.85f), "Dark outline around the player, enemies and bosses");
+            yield return C("telegraph", TelegraphRed, "Every enemy telegraph and spawn warning (alpha pulses)");
+            yield return D("enemy.bullet", 43, 12, EnemyShot, "Enemy bullets (Level 1 enemies, Adam Smashed, turrets): orb");
+            yield return D("pickup.noonveil", 36, 9, RewardGold, "Noonveil weapon pickup (Level 2 start room): sword");
+            yield return D("pickup.ring", 39, 13, Rgb(1f, 0.9f, 0.45f, 0.5f), "Ring under weapon pickups");
+            yield return C("pickup.glow", Rgb(1f, 0.9f, 0.45f, 0.5f), "Pulsing halo of pickups");
+            yield return D("fragment", 32, 10, RewardGold, "Fragment floating in fragment rooms: gem");
+            yield return C("fragment.glow", Rgb(1f, 0.9f, 0.45f, 0.55f), "Pulsing halo of fragments");
+            yield return D("door.icon.combat", 30, 11, Rgb(0.92f, 0.9f, 0.85f, 0.95f), "Door icon: combat room behind (crossed swords)");
+            yield return D("door.icon.fragment", 32, 10, Rgb(1f, 0.9f, 0.45f, 0.95f), "Door icon: fragment room behind (gem)");
+            yield return D("door.icon.boss", 34, 12, Rgb(0.85f, 0.4f, 1f, 0.95f), "Door icon: boss room behind (skull)");
+            yield return D("elite.marker", 39, 13, Rgb(1f, 0.82f, 0.2f, 0.95f), "Gold ring around elite enemies");
+            yield return D("fx.blast", 27, 12, Color.white, "Explosion / boss impact flash (colour comes from the attack)");
+
+            // ---- Level 1: Cyberjunk 2177 (neon magenta and cyan on near-black) ----
+            yield return C("l1.void", Rgb(0.04f, 0.03f, 0.07f), "Camera background; shows through the floor pattern");
+            yield return D("l1.floor", 19, 12, Rgb(0.13f, 0.06f, 0.17f), "Floor: metal grate, dim magenta");
+            yield return D("l1.wall", 5, 13, Rgb(0.16f, 0.5f, 0.58f), "Walls (and sealed doorways): framed panel, cyan");
+            yield return D("l1.locked", 16, 5, Rgb(0.85f, 0.25f, 0.7f), "Locked door: bars, neon magenta");
+            yield return D("l1.enemy.melee", 30, 6, Rgb(0.55f, 0.72f, 0.8f), "Junk Drone: boxy robot");
+            yield return D("l1.enemy.ranged", 28, 1, Rgb(0.85f, 0.35f, 0.7f), "Arasucka Security: masked guard");
+            yield return D("l1.enemy.ranged.weapon", 37, 9, Rgb(0.95f, 0.65f, 0.85f), "Arasucka's (and the turret's) gun: pistol", flipX: true);
+            yield return D("l1.enemy.rusher", 25, 9, Rgb(0.82f, 0.3f, 0.58f), "Mild-strom Brawler: big brawler");
+            yield return D("l1.enemy.tank", 26, 4, Rgb(0.35f, 0.6f, 0.85f), "MinTac Officer: helmeted officer");
+            yield return C("l1.enemy.tank.shield", Rgb(0.75f, 0.9f, 1f), "MinTac's shield bar (placeholder bar kept)");
+            yield return D("l1.enemy.summoner", 31, 1, Rgb(0.35f, 0.78f, 0.72f), "Netstroller: helmet with antenna");
+            yield return D("l1.enemy.minion", 36, 13, Rgb(0.92f, 0.72f, 0.92f), "Pop-up Ad: \"!\" pop-up");
+            yield return D("l1.enemy.exploder", 34, 19, Rgb(0.88f, 0.62f, 0.85f), "Flatbread: flat loaf");
+            yield return D("l1.boss", 24, 9, Rgb(0.88f, 0.32f, 0.72f), "Adam Smashed: hulking hooded heavy");
+            yield return D("l1.boss.turret", 28, 9, Rgb(0.4f, 0.75f, 0.85f), "Adam's turret: small sentry robot");
+
+            // ---- Level 2: Elden Necklace (mossy green and muted gold on gray stone) ----
+            yield return C("l2.void", Rgb(0.12f, 0.12f, 0.11f), "Camera background; shows through the floor pattern");
+            yield return D("l2.floor", 4, 0, Rgb(0.34f, 0.34f, 0.32f), "Floor: gray cobblestones");
+            yield return D("l2.accent", 4, 0, Rgb(0.27f, 0.39f, 0.2f), "Moss patches: the same cobbles, mossy green");
+            yield return D("l2.wall", 10, 17, Rgb(0.58f, 0.56f, 0.48f), "Walls (and sealed doorways): stone bricks");
+            yield return D("l2.locked", 16, 5, Rgb(0.8f, 0.66f, 0.3f), "Locked door: bars, muted gold");
+            yield return D("l2.enemy.rusher", 31, 7, Rgb(0.55f, 0.68f, 0.36f), "Rotten Stray: dog");
+            yield return D("l2.enemy.ranged", 29, 6, Rgb(0.86f, 0.83f, 0.7f), "Lord-Sworn-At Archer: skeleton");
+            yield return D("l2.enemy.ranged.weapon", 29, 20, Rgb(0.86f, 0.75f, 0.45f), "Archer's aim: arrow pointer");
+            yield return D("l2.enemy.tank", 27, 3, Rgb(0.82f, 0.68f, 0.36f), "Crucible Night-Shift Knight: knight");
+            yield return C("l2.enemy.tank.shield", Rgb(0.95f, 0.82f, 0.45f), "Knight's shield bar (placeholder bar kept)");
+            yield return D("l2.enemy.summoner", 31, 8, Rgb(0.62f, 0.78f, 0.58f), "Spirit Mailer Snail: snail");
+            yield return D("l2.enemy.minion", 27, 8, Rgb(0.8f, 0.9f, 0.86f), "Spirit Letter: ghost");
+            yield return D("l2.enemy.exploder", 40, 11, Rgb(0.62f, 0.74f, 0.36f), "Leaky Jar: flask");
+            yield return D("l2.arrow", 29, 21, EnemyShot, "Archer's arrows");
+            yield return D("l2.boss", 30, 8, Rgb(0.8f, 0.68f, 0.36f), "Godrick the Glued: ogre");
+            yield return D("l2.boss.limb.1", 41, 0, Rgb(0.72f, 0.62f, 0.48f), "Godrick's glued-on limb 1: glove");
+            yield return D("l2.boss.limb.2", 42, 0, Rgb(0.55f, 0.6f, 0.42f), "Godrick's glued-on limb 2: other glove");
+            yield return D("l2.boss.limb.3", 39, 0, Rgb(0.66f, 0.64f, 0.58f), "Godrick's glued-on limb 3: greaves");
+            yield return D("l2.boss.limb.4", 40, 1, Rgb(0.78f, 0.7f, 0.45f), "Godrick's glued-on limb 4: boots");
+            yield return D("l2.boss.necklace", 43, 7, Rgb(1f, 0.85f, 0.35f), "Godrick's orbiting necklaces");
+            yield return D("l2.boss.bullet", 43, 6, EnemyShot, "Godrick's necklace bullets: ring");
+            yield return D("l2.boss.fire", 27, 11, EnemyShot, "Godrick's fire breath: burst");
+
+            // ---- Level 3: the Core (white and pale gray, cold blue accent) ----
+            yield return C("l3.void", Rgb(0.7f, 0.73f, 0.78f), "Camera background; shows through the floor pattern");
+            yield return D("l3.floor", 11, 1, Rgb(0.93f, 0.94f, 0.96f), "Floor: white slabs");
+            yield return D("l3.accent", 13, 15, Rgb(0.7f, 0.79f, 0.97f), "Circuit lines: chip, pale cold blue");
+            yield return D("l3.wall", 11, 1, Rgb(0.62f, 0.66f, 0.72f), "Walls (and sealed doorways): solid pale gray block");
+            yield return D("l3.locked", 16, 5, Rgb(0.3f, 0.5f, 0.95f), "Locked door: bars, cold blue");
+            yield return D("l3.enemy.rusher", 35, 10, Rgb(0.2f, 0.32f, 0.75f), "Autocomplete: mouse cursor");
+            yield return D("l3.enemy.ranged", 27, 9, Rgb(0.3f, 0.36f, 0.5f), "Suggestion Bot: robot");
+            yield return D("l3.enemy.ranged.weapon", 29, 20, Rgb(0.3f, 0.5f, 0.95f), "Suggestion Bot's aim: arrow pointer");
+            yield return D("l3.enemy.tank", 26, 3, Rgb(0.25f, 0.3f, 0.42f), "Firewall: grille-faced robot");
+            yield return C("l3.enemy.tank.shield", Rgb(0.35f, 0.55f, 0.95f), "Firewall's shield bar (placeholder bar kept)");
+            yield return D("l3.enemy.summoner", 29, 7, Rgb(0.32f, 0.38f, 0.55f), "Content Farm: cow");
+            yield return D("l3.enemy.minion", 33, 15, Rgb(0.3f, 0.45f, 0.7f), "Listicle: list");
+            yield return D("l3.enemy.exploder", 45, 9, Rgb(0.18f, 0.2f, 0.32f), "Fork Bomb: bomb");
+            yield return D("l3.bullet", 39, 13, EnemyShot, "Suggestion Bot's shots: ring");
+            yield return D("l3.boss", 38, 15, Rgb(0.1f, 0.12f, 0.18f), "ASSIST: smiling chat bubble");
+            yield return D("l3.boss.eye", 27, 20, Rgb(0.3f, 0.7f, 1f), "ASSIST's status light");
+            yield return D("l3.boss.bullet", 43, 12, EnemyShot, "ASSIST's bullets: orb");
+            yield return D("l3.boss.copied", 42, 2, EnemyShot, "ASSIST's copies of your bullets: your bullet's shape, enemy colour");
+            yield return C("l3.boss.partition", Rgb(0.3f, 0.5f, 0.95f, 0.95f), "ASSIST's partition walls");
+
+            // ---- Hub: his apartment (hazy brown-gray, orange glow) ----
+            yield return C("hub.void", Rgb(0.3f, 0.27f, 0.25f), "Camera background; shows through the floorboards");
+            yield return D("hub.floor", 13, 16, Rgb(0.47f, 0.4f, 0.35f), "Floor: floorboards");
+            yield return D("hub.wall", 10, 17, Rgb(0.2f, 0.17f, 0.15f), "Walls: bricks");
+            yield return D("hub.window", 17, 7, Rgb(0.16f, 0.12f, 0.1f), "Window frames along the top wall (the glow shows through)");
+            yield return C("hub.glow", Rgb(1f, 0.55f, 0.18f), "Orange glow of the data centers outside");
+            yield return D("hub.skyline", 3, 21, Rgb(0.1f, 0.08f, 0.08f), "Data-center silhouettes in the window");
+            yield return C("hub.haze", Rgb(1f, 0.55f, 0.2f, 0.07f), "Orange haze over the room");
+            yield return D("hub.desk", 16, 10, Rgb(0.55f, 0.4f, 0.28f), "Desk (starts a run)");
+            yield return D("hub.monitor", 17, 10, Rgb(0.45f, 0.65f, 0.95f), "Monitor on the desk");
+            yield return D("hub.terminal", 11, 6, Rgb(0.35f, 0.7f, 0.55f), "Terminal (permanent upgrades)");
+            yield return D("hub.bed", 5, 8, Rgb(0.6f, 0.52f, 0.55f), "Bed");
+        }
+
+        [MenuItem("Tools/Art/Create Art Library")]
+        private static void BuildMenu()
+        {
+            ArtLibrary library = Build();
+            Debug.Log($"[ArtLibraryBuilder] {LibraryPath}: {library.Entries.Count} entries.", library);
+        }
+
+        /// <summary>The library asset (null if it doesn't exist yet).</summary>
+        public static ArtLibrary Load() => AssetDatabase.LoadAssetAtPath<ArtLibrary>(LibraryPath);
+
+        /// <summary>Loads the library, creating it (or adding missing keys) first.</summary>
+        public static ArtLibrary LoadOrBuild() => Load() is ArtLibrary lib && Defaults().All(d => lib.Has(d.Key)) ? lib : Build();
+
+        /// <summary>Creates the library or adds the keys it's missing; existing entries are kept unless resetting.</summary>
+        public static ArtLibrary Build()
+        {
+            KenneyPack.Configure();
+            var library = EditorAssetUtil.LoadOrCreate<ArtLibrary>(LibraryPath, out bool created);
+            var order = new List<string>();
+            int added = 0;
+            foreach (Default d in Defaults())
+            {
+                order.Add(d.Key);
+                if (library.Has(d.Key) && !created && !EditorAssetUtil.OverwriteExisting)
+                    continue;
+                Sprite sprite = d.Placeholder.HasValue ? PlaceholderSprites.Get(d.Placeholder.Value)
+                    : d.Column >= 0 ? KenneyPack.Cell(d.Column, d.Row) : null;
+                if (d.Column >= 0 && sprite == null)
+                    Debug.LogWarning($"[ArtLibraryBuilder] No sprite {KenneyPack.CellName(d.Column, d.Row)} for '{d.Key}'.");
+                string note = d.Column >= 0 ? $"{d.Note} [Kenney 1-Bit {KenneyPack.CellName(d.Column, d.Row)}]" : d.Note;
+                library.Put(new ArtLibrary.Entry(d.Key, sprite, d.Tint, d.FlipX, note));
+                added++;
+            }
+            if (added > 0)
+            {
+                library.SortBy(order);
+                EditorUtility.SetDirty(library);
+                AssetDatabase.SaveAssets();
+            }
+            return library;
+        }
+    }
+}

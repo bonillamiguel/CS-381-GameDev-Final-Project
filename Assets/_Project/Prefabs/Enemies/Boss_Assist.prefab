@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3926937544180090597}
   - component: {fileID: 1413422076822862181}
+  - component: {fileID: 4348441188729268381}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -81,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 40da28d6a30890a4995f058c05502b8d, type: 3}
-  m_Color: {r: 0.08, g: 0.1, b: 0.14, a: 1}
+  m_Sprite: {fileID: 1663990994, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  m_Color: {r: 0.1, g: 0.12, b: 0.18, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -92,6 +93,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &4348441188729268381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 877080794509813877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bcb3814a551e4e42925a0ff0cb073c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.SpriteOutline
+  color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
+  pixels: 1
 --- !u!1 &1527833748719282695
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,7 +299,7 @@ MonoBehaviour:
   contactKnockback: 4
   telegraphLineSprite: {fileID: 21300000, guid: 1eb6798bf265b6e4c88a69f7f841d8ef, type: 3}
   telegraphAreaSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
-  telegraphColor: {r: 1, g: 0.1, b: 0.1, a: 0.55}
+  telegraphColor: {r: 1, g: 0.12, b: 0.12, a: 0.55}
   telegraphSortingOrder: 3
   phase2Threshold: 0.5
   phase2TelegraphMultiplier: 0.8
@@ -293,7 +308,7 @@ MonoBehaviour:
   phase2Tint: {r: 0.45, g: 0.08, b: 0.12, a: 1}
   phaseChangeShake: 0.45
   keepDistance: 6
-  effectSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
+  effectSprite: {fileID: 273946115, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   effectSortingOrder: 20
   bulletPrefab: {fileID: 2701252662588732317, guid: 50c9ecf3fb23c4e44987a501b1e021f8, type: 3}
   copiedBulletPrefab: {fileID: 2237272859156739410, guid: fc84516abb8d605449d531bcb55b7abc, type: 3}
@@ -311,7 +326,7 @@ MonoBehaviour:
   wallGap: 3.2
   wallClearance: 1.8
   wallSprite: {fileID: 21300000, guid: 1eb6798bf265b6e4c88a69f7f841d8ef, type: 3}
-  wallColor: {r: 0.25, g: 0.55, b: 0.95, a: 0.95}
+  wallColor: {r: 0.3, g: 0.5, b: 0.95, a: 0.95}
   wallSortingOrder: 1
   ringTelegraph: 0.9
   ringTelegraphRadius: 2.8
@@ -321,6 +336,13 @@ MonoBehaviour:
   copyCount: 3
   healPerMaxHp: 4
   bulletLifetime: 3
+  patternsPerTier: 1
+  spiralShots: 20
+  spiralInterval: 0.06
+  spiralTurn: 26
+  fanShots: 7
+  fanSpread: 60
+  secondRingSpeed: 0.7
 --- !u!114 &1355436138425043543
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -380,8 +402,8 @@ Transform:
   m_GameObject: {fileID: 3084065251889905235}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalPosition: {x: 0, y: 1.55, z: 0}
+  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4894562060040059013}
@@ -435,8 +457,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 11
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
-  m_Color: {r: 0.3, g: 0.9, b: 1, a: 1}
+  m_Sprite: {fileID: -471968744, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  m_Color: {r: 0.3, g: 0.7, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

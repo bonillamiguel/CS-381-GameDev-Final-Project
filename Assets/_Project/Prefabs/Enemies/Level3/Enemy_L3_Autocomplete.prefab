@@ -29,12 +29,16 @@ PrefabInstance:
       value: Enemy_L3_Autocomplete
       objectReference: {fileID: 0}
     - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1265749176, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_Color.b
-      value: 0.8
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_Color.g
-      value: 0.35
+      value: 0.32
       objectReference: {fileID: 0}
     - target: {fileID: 7819339265780057276, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
       propertyPath: m_Color.r

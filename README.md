@@ -133,3 +133,4 @@ Add a row here for every asset you import into `Assets/ThirdParty/`.
 | Asset | Author | License | Link |
 | ----- | ------ | ------- | ---- |
 | Eclipse Temurin 21 (JDK, bundled at runtime) | Eclipse Adoptium | GPLv2 with Classpath Exception | [adoptium.net](https://adoptium.net/temurin/) |
+| 1-Bit Pack 1.2 (all world sprites, `Assets/ThirdParty/kenney_1-bit-pack`; see [`docs/art.md`](docs/art.md)) | Kenney | CC0 | [kenney.nl](https://kenney.nl/assets/1-bit-pack) |

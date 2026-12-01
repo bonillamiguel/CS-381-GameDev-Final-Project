@@ -10,6 +10,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Step | Menu item | Output |
    | --- | --- | --- |
    | Placeholder shapes | Tools > Art > Generate Placeholder Sprites | `Art/Placeholders/*.png` |
+   | Kenney pack + art library | Tools > Art > Import Kenney 1-Bit Pack, Tools > Art > Create Art Library | pack import settings and slicing, `Data/Art/ArtLibrary.asset` (see `docs/art.md`) |
    | Bullet colour | Tools > Art > Apply Placeholder Colors | `Prefabs/Projectile_Debugger.prefab` |
    | Weapons | Tools > Playtest > Create Weapon Assets | `Data/Weapon_Debugger`, `Data/Weapon_MantisButterKnives` |
    | Player | Tools > Playtest > Build Player Prefab | `Prefabs/Player_Playtest.prefab` (variant of `Player.prefab`) |
@@ -21,6 +22,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | UI theme | (created on first use) | `Data/UI/UiTheme.asset` |
 
    Each floor asset is then filled in: rooms, enemy pool, boss prefab, tech and fragment upgrades.
+   Then **Tools > Art > Apply Art Library** puts the library's sprites and tints on the tiles, rooms, player, enemies,
+   bosses, projectiles and pickups (looks only; see `docs/art.md`).
 
 2. **`Scenes/Title.unity`**: Main Camera, `EventSystem` (Input System UI module), `AudioManager` (music),
    `TitleMenu` canvas (`TitleScreen`).

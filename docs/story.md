@@ -175,6 +175,7 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **Rooms, floors, progression, LeetGrind, save data:** Harrison
 - **UI, upgrade menus, tutorial, story, art and audio:** Santiago
 - **Bundled Java runtime:** Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
+- **Sprites:** 1-Bit Pack by Kenney (kenney.nl, CC0)
 - **Thanks for playing:** Unprompted
 
 ---

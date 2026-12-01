@@ -227,6 +227,7 @@ namespace Game.Tools
             }
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
+            CheckLevelArt(tag, generator);
             if (level <= 2)
                 yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
             CheckHudBacking(tag);
@@ -272,6 +273,10 @@ namespace Game.Tools
                 yield return TestUpgradeEffects(tag);
                 CheckDoorIconsAndMinimap(tag, generator, before: false);
             }
+            yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
+            yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
+            CheckEnemyArt(tag);
+            yield return Screenshot($"level{level}_combat");
             float deadline = Time.realtimeSinceStartup + 40f;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
             {
@@ -326,6 +331,8 @@ namespace Game.Tools
                 done(false);
                 yield break;
             }
+            CheckEnemyArt(tag);
+            yield return Screenshot($"level{level}_boss");
 
             var health = boss.GetComponent<Health>();
             var phased = boss as IPhasedBoss;
@@ -1140,6 +1147,64 @@ namespace Game.Tools
         }
 
         /// <summary>Every HUD text sits on a dark, mostly opaque backing (so it reads on any floor).</summary>
+        // ---------- Art (docs/art.md) ----------
+
+        private static readonly HashSet<string> PlaceholderTextures = new HashSet<string>
+            { "Square", "Circle", "Ring", "Triangle", "Diamond", "Slash" };
+
+        private static bool IsArt(Sprite sprite) => sprite != null && !PlaceholderTextures.Contains(sprite.texture.name);
+
+        /// <summary>The player, the floor and walls, and the fragment in a fragment room use real sprites, not placeholder shapes.</summary>
+        private void CheckLevelArt(string tag, FloorGenerator generator)
+        {
+            GameObject player = PlayerLocator.Player;
+            var body = player != null ? player.GetComponent<SpriteRenderer>() : null;
+            Check(body != null && IsArt(body.sprite) && player.GetComponent<Game.Art.SpriteOutline>() != null,
+                $"{tag} player drawn with a real sprite and outlined ({(body != null && body.sprite != null ? body.sprite.name : "none")})");
+
+            Room start = generator.Rooms[0];
+            var floor = start.transform.Find("Grid/Floor")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var walls = start.transform.Find("Grid/Walls")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            Vector3Int corner = walls != null ? walls.cellBounds.min : Vector3Int.zero;
+            Check(floor != null && walls != null && IsArt(floor.GetSprite(Vector3Int.zero)) && IsArt(walls.GetSprite(corner)),
+                $"{tag} floor and wall tiles drawn with real sprites");
+
+            if (generator.SideRooms.Count > 0)
+            {
+                var fragment = generator.SideRooms[0].GetComponentInChildren<Game.Art.FragmentVisual>(true);
+                var sprite = fragment != null ? fragment.GetComponent<SpriteRenderer>() : null;
+                Check(sprite != null && IsArt(sprite.sprite) && fragment.GetComponent<Game.Art.GlowBob>() != null,
+                    $"{tag} fragment room has a glowing, bobbing fragment");
+            }
+        }
+
+        /// <summary>Every live enemy has a real sprite, and every enemy telegraph uses the same colour.</summary>
+        private void CheckEnemyArt(string tag)
+        {
+            List<EnemyBase> enemies = LiveEnemies();
+            var placeholders = new List<string>();
+            var colours = new HashSet<Color>();
+            foreach (EnemyBase enemy in enemies)
+            {
+                Transform body = enemy.transform.Find("Body");
+                if (body == null || !body.TryGetComponent(out SpriteRenderer sprite) || !IsArt(sprite.sprite))
+                    placeholders.Add(enemy.name);
+                colours.Add(enemy.TelegraphColor);
+            }
+            Check(enemies.Count > 0 && placeholders.Count == 0,
+                $"{tag} {enemies.Count} enemies drawn with real sprites{(placeholders.Count > 0 ? " (placeholder: " + string.Join(", ", placeholders) + ")" : "")}");
+            Check(colours.Count <= 1, $"{tag} every enemy telegraph is the same colour ({colours.Count} colours)");
+        }
+
+        private static List<EnemyBase> LiveEnemies()
+        {
+            var list = new List<EnemyBase>();
+            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>())
+                if (enemy.TryGetComponent(out Health h) && !h.IsDead)
+                    list.Add(enemy);
+            return list;
+        }
+
         private void CheckHudBacking(string tag)
         {
             var hud = FindAnyObjectByType<HudController>();
@@ -1180,6 +1245,8 @@ namespace Game.Tools
             Check(pickup != null, $"{tag} Noonveil pickup in the start room");
             if (pickup == null)
                 yield break;
+            Check(pickup.GetComponentInChildren<Game.Art.GlowBob>() != null, $"{tag} Noonveil pickup glows");
+            yield return Screenshot("level2_pickup");
             GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
                 body.position = pickup.transform.position;

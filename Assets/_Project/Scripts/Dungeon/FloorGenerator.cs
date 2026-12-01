@@ -25,10 +25,15 @@ namespace Game.Dungeon
         [SerializeField] private bool raiseFloorStarted = true;
 
         private readonly List<Room> rooms = new List<Room>();
+        private readonly Dictionary<Room, Vector2Int> cells = new Dictionary<Room, Vector2Int>();
         private GameObject player;
 
         public FloorData Floor => floor;
         public IReadOnlyList<Room> Rooms => rooms;
+        /// <summary>Every room of the floor (the main path; side rooms too). The minimap and door icons use this.</summary>
+        public IReadOnlyList<Room> AllRooms => rooms;
+        /// <summary>The room's cell on the floor grid (start room = 0,0).</summary>
+        public Vector2Int CellOf(Room room) => room != null && cells.TryGetValue(room, out Vector2Int c) ? c : Vector2Int.zero;
         public Room StartRoom => rooms.Count > 0 ? rooms[0] : null;
         public Room BossRoom => rooms.Count > 1 ? rooms[rooms.Count - 1] : null;
         /// <summary>The seed the last floor was built with (log it to reproduce a layout).</summary>
@@ -71,6 +76,7 @@ namespace Game.Dungeon
                 if (old != null)
                     Destroy(old.gameObject);
             rooms.Clear();
+            cells.Clear();
 
             if (floor == null || floor.StartRoom == null || floor.RoomTemplates.Count == 0)
             {
@@ -97,6 +103,7 @@ namespace Game.Dungeon
                 GameObject go = Instantiate(path[i].Template, position, Quaternion.identity, transform);
                 go.name = $"{i:00} {path[i].Template.name}";
                 rooms.Add(go.GetComponent<Room>());
+                cells[rooms[i]] = path[i].Cell;
             }
 
             for (int i = 1; i < rooms.Count; i++)

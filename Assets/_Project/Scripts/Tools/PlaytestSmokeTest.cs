@@ -218,6 +218,7 @@ namespace Game.Tools
                 meta?.CheckNoTutorial();
             }
             CheckRoomsWalkable(tag, generator);
+            CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckHudBacking(tag);
             if (level == 1)
             {
@@ -257,7 +258,10 @@ namespace Game.Tools
             upgradePicked = false;
             MovePlayerInto(generator.Rooms[1]);
             if (level == 1)
+            {
                 yield return TestUpgradeEffects(tag);
+                CheckDoorIconsAndMinimap(tag, generator, before: false);
+            }
             float deadline = Time.realtimeSinceStartup + 40f;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
             {
@@ -690,6 +694,29 @@ namespace Game.Tools
             foreach (string b in bad)
                 Log($"{tag} unreachable: {b}");
             Check(bad.Count == 0, $"{tag} all {generator.Rooms.Count} rooms walkable by the player's collider (radius {radius:0.00}): every door, entry point and spawn reachable ({bad.Count} problems)");
+        }
+
+        /// <summary>
+        /// Door icons on every connected door (one pointing at the boss room); the minimap shows the start room and its known
+        /// neighbours only, until the Hand-Drawn Map (RevealFloor) is taken, then every room.
+        /// </summary>
+        private void CheckDoorIconsAndMinimap(string tag, FloorGenerator generator, bool before)
+        {
+            var minimap = FindAnyObjectByType<MinimapView>();
+            var icons = FindAnyObjectByType<DoorIcons>();
+            Check(icons != null && icons.IconCount >= generator.Rooms.Count - 1 && icons.CountOf(RoomType.Boss) == 1 &&
+                  icons.CountOf(RoomType.Combat) > 0, $"{tag} door icons show the room type behind each door ({icons?.IconCount} icons)");
+            if (before)
+            {
+                Check(minimap != null && minimap.CellCount == generator.AllRooms.Count && minimap.ShownCount >= 2 &&
+                      minimap.ShownCount < minimap.CellCount && !minimap.RevealAll,
+                    $"{tag} minimap: current room and known neighbours only ({minimap?.ShownCount}/{minimap?.CellCount})");
+            }
+            else
+            {
+                Check(minimap != null && minimap.RevealAll && minimap.ShownCount == minimap.CellCount,
+                    $"{tag} Hand-Drawn Map reveals every room on the minimap ({minimap?.ShownCount}/{minimap?.CellCount})");
+            }
         }
 
         /// <summary>Uniques and maxed upgrades are never offered and can't be applied again; stackables can, up to their max.</summary>

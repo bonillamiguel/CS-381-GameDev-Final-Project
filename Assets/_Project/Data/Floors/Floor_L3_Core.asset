@@ -63,6 +63,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 37ce1cbebb3c608499bc130a86e39985, type: 2}
   - {fileID: 11400000, guid: 1b821b072f5f6214881276d0827b7165, type: 2}
   - {fileID: 11400000, guid: 93d0967c0294d374fb4344089727db13, type: 2}
+  - {fileID: 11400000, guid: 513085ba7b4ad3842813051a4d678a6b, type: 2}
   music: {fileID: 0}
   bossMusic: {fileID: 0}
   nextFloor: {fileID: 0}

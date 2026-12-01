@@ -118,6 +118,9 @@ namespace Game.Upgrades.EditorTools
             yield return Imagination("ColdPizzaAt3AM", "Cold Pizza at 3 A.M.",
                 "The best code you ever wrote, you wrote at 3 a.m.", "+15% attack speed and +10% move speed.",
                 UpgradeRarity.Rare, 1, Mod(StatType.FireRate, ModifierType.PercentAdd, 0.15f), Mod(StatType.MoveSpeed, ModifierType.PercentAdd, 0.1f));
+            yield return Imagination("HandDrawnMap", "Hand-Drawn Map",
+                "Someone drew every room of this place by hand. For fun.", "The minimap shows every room of each floor.",
+                UpgradeRarity.Rare, 1).With(UpgradeEffect.RevealFloor, 1f);
         }
 
         private static Spec Tech(string file, string name, string code, string desc, UpgradeRarity rarity, params StatModifier[] mods) =>

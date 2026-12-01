@@ -455,6 +455,23 @@ namespace Game.UI.EditorTools
             button.GetComponentInChildren<Text>().color = theme.function;
             return button;
         }
+        // ---------- Minimap (#43) ----------
+
+        /// <summary>Bottom-left: a dark panel with one square per room (MinimapView).</summary>
+        public static MinimapView BuildMinimap(UiTheme theme, Game.Dungeon.FloorGenerator generator)
+        {
+            Canvas canvas = UiFactory.Canvas("Minimap", HudOrder, theme);
+            var bottomLeft = new Vector2(0f, 0f);
+            RectTransform panel = UiFactory.Rect(canvas.transform, "MinimapPanel", bottomLeft, bottomLeft, bottomLeft,
+                new Vector2(Margin, Margin), new Vector2(340f, 260f));
+            UiFactory.Image(panel, theme.hudBacking);
+            RectTransform container = UiFactory.Fill(panel, "Rooms", 12f);
+            var minimap = canvas.gameObject.AddComponent<MinimapView>();
+            EditorAssetUtil.Set(minimap, ("generator", generator), ("container", container),
+                ("currentColor", theme.dash), ("bossColor", theme.epic), ("fragmentColor", theme.function));
+            return minimap;
+        }
+
         // ---------- Tutorial prompts (#50) ----------
 
         /// <summary>One prompt at a time, bottom centre above the weapon panel's height, on a dark panel.</summary>

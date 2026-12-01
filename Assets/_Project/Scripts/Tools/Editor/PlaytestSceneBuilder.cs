@@ -35,8 +35,8 @@ namespace Game.Tools.EditorTools
 
         private const float CameraSize = 8.5f;
         private static readonly Color VoidColor = new Color(0.03f, 0.03f, 0.06f);
-        // No death/win screen yet, so the level reloads by itself after a run ends.
-        private const float AutoRestartDelay = 2.5f;
+        // 0: the death/win screen offers Restart instead of reloading by itself.
+        private const float AutoRestartDelay = 0f;
 
         [MenuItem("Tools/Playtest/Build Playable Scenes")]
         private static void BuildMenu()
@@ -138,6 +138,7 @@ namespace Game.Tools.EditorTools
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
             PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
+            PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath));
         }
 
         private static Camera CreateCamera(Transform target)

@@ -14,6 +14,7 @@ in `Level1_Cyberjunk` or `Title` are lost. Restyle through the theme or the buil
 | --- | --- | --- | --- |
 | HUD | Level1_Cyberjunk | `HudController` | 0 |
 | UpgradeScreen | Level1_Cyberjunk | `UpgradeScreen`, `UpgradeChoiceView` x3 | 10 |
+| RunEndScreen | Level1_Cyberjunk | `RunEndScreen` (death + win) | 15 |
 | TitleMenu | Title | `TitleScreen` (menu + controls panel) | 10 |
 
 The level scene also has an `EventSystem` with the Input System UI module (the project uses the new Input
@@ -91,3 +92,12 @@ Restyle: colours come from the theme (`background`, `panel`, `panelHover`, `gutt
 `Level1_Cyberjunk`), **controls();** (opens the `controls.cfg` panel; **Esc** or **< back** closes it) and **quit();**.
 The controls text is the serialized `Controls` field on `TitleScreen` (data, not code); edit it there, or change the
 default in the script so a rebuild keeps it. Layout: `BuildTitle` in `PlaytestUiBuilder`.
+
+## Death and win screens (#23)
+
+`RunEndScreen` shows a `run_log.txt` window on `GameEvents.RunEnded`: **Died** gives `Unhandled exception: PlayerDied`
+(danger colour), **Won** (after the Level 1 boss) gives `Build succeeded.` (win colour) with the temporary-ending line.
+Below: level reached (+ name), time, enemies killed, rooms cleared, damage taken, upgrades (names), suspicion,
+from `RunStats.Current`. **> restart();** reloads the level (a fresh run); **> main_menu();** loads `Title`.
+The game stays paused behind it (the RunManager pauses on RunEnded; loading a scene unpauses).
+Titles and subtitles are serialized on `RunEndScreen` (Wording); layout is `BuildRunEndScreen` in `PlaytestUiBuilder`.

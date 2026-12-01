@@ -29,6 +29,8 @@ namespace Game.UI
         [Header("Wording")]
         [SerializeField] private string deathTitle = "Unhandled exception: PlayerDied";
         [SerializeField] private string deathSubtitle = "// ASSIST: \"That's okay. I can just do it for you.\"";
+        [SerializeField] private string vitalsTitle = "Unhandled exception: VitalsExpired";
+        [SerializeField] private string vitalsSubtitle = "// ASSIST: \"You were away from your desk for too long. I finished it for you.\"";
         [SerializeField] private string winTitle = "Build succeeded.";
         [SerializeField] private string winSubtitle = "// ASSIST defeated. The archive is quiet. For now.";
         [SerializeField] private Color deathColor = new Color(1f, 0.3f, 0.3f);
@@ -51,15 +53,29 @@ namespace Game.UI
                 SceneFlow.Load(restartScene);
         }
 
-        private void OnEnable() => GameEvents.RunEnded += HandleRunEnded;
-        private void OnDisable() => GameEvents.RunEnded -= HandleRunEnded;
+        private bool vitalsExpired;
+
+        private void OnEnable()
+        {
+            GameEvents.RunEnded += HandleRunEnded;
+            GameEvents.VitalsExpired += HandleVitalsExpired;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.RunEnded -= HandleRunEnded;
+            GameEvents.VitalsExpired -= HandleVitalsExpired;
+        }
+
+        private void HandleVitalsExpired() => vitalsExpired = true;
 
         private void HandleRunEnded(RunResult result)
         {
             bool won = result == RunResult.Won;
-            titleText.text = won ? winTitle : deathTitle;
+            bool timedOut = !won && vitalsExpired;
+            titleText.text = won ? winTitle : timedOut ? vitalsTitle : deathTitle;
             titleText.color = won ? winColor : deathColor;
-            subtitleText.text = won ? winSubtitle : deathSubtitle;
+            subtitleText.text = won ? winSubtitle : timedOut ? vitalsSubtitle : deathSubtitle;
             statsText.text = StatsText(RunStats.Current);
             root.SetActive(true);
             if (EventSystem.current != null)

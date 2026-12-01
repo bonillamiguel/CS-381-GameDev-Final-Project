@@ -37,6 +37,8 @@ namespace Game.Bosses.EditorTools
         public static readonly Color CopiedBulletColor = new Color(1f, 0.95f, 0.6f); // like the player's Debugger bullets
         public static readonly Color PartitionColor = new Color(0.25f, 0.55f, 0.95f, 0.95f);
         private const float AssistSize = 2.6f;
+        public const string VitalsPath = "Assets/_Project/Data/Bosses/Vitals_Assist.asset";
+        private const float VitalsSeconds = 180f; // about 3 minutes for the whole ASSIST fight
 
         [MenuItem("Tools/Playtest/Create Boss Assets")]
         private static void BuildMenu()
@@ -135,7 +137,20 @@ namespace Game.Bosses.EditorTools
                     sprite.color = AssistEyeColor;
                     sprite.sortingOrder = SortingOrders.Enemies + 1;
                     AddHealthBar(root, AssistSize);
+                    // The vitals timer starts with the fight and stops when ASSIST dies (#32).
+                    EditorAssetUtil.Set(root.AddComponent<VitalsTimer>(), ("settings", BuildVitalsData()));
                 }, fields.ToArray());
+        }
+
+        /// <summary>Data/Bosses/Vitals_Assist: about 3 minutes, then the player dies. Values reset on a re-run.</summary>
+        public static VitalsTimerData BuildVitalsData()
+        {
+            var vitals = EditorAssetUtil.LoadOrCreate<VitalsTimerData>(VitalsPath);
+            EditorAssetUtil.Set(vitals,
+                ("durationSeconds", VitalsSeconds),
+                ("onExpiry", VitalsExpiry.KillPlayer),
+                ("damagePerSecond", 20f));
+            return vitals;
         }
 
         /// <summary>Mismatched limbs glued on at odd angles (placeholder art; they don't collide).</summary>

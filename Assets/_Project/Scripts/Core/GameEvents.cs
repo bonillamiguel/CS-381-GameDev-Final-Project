@@ -43,6 +43,8 @@ namespace Game.Core
         public static event Action<FloorData> FloorCompleted;             // the level's boss is dead
         public static event Action<GameObject> BossDefeated;              // boss object (about to be destroyed)
         public static event Action<GameObject, System.Collections.Generic.IReadOnlyList<UpgradeData>> BossCopiedUpgrades; // boss, the player's upgrades it copied (ASSIST phase 2)
+        public static event Action<float, float, bool> VitalsTimerChanged; // seconds left, total seconds, running (false = stopped: hide it)
+        public static event Action VitalsExpired;                          // the final fight's timer ran out
 
         // Upgrades and suspicion
         public static event Action<UpgradeData> UpgradePicked;            // tech or imagination
@@ -68,6 +70,8 @@ namespace Game.Core
         public static void RaiseFloorStarted(FloorData floor) => FloorStarted?.Invoke(floor);
         public static void RaiseFloorCompleted(FloorData floor) => FloorCompleted?.Invoke(floor);
         public static void RaiseBossDefeated(GameObject boss) => BossDefeated?.Invoke(boss);
+        public static void RaiseVitalsTimerChanged(float secondsLeft, float totalSeconds, bool running) => VitalsTimerChanged?.Invoke(secondsLeft, totalSeconds, running);
+        public static void RaiseVitalsExpired() => VitalsExpired?.Invoke();
         public static void RaiseBossCopiedUpgrades(GameObject boss, System.Collections.Generic.IReadOnlyList<UpgradeData> copied) => BossCopiedUpgrades?.Invoke(boss, copied);
         public static void RaiseUpgradePicked(UpgradeData upgrade) => UpgradePicked?.Invoke(upgrade);
         public static void RaiseFragmentCollected(UpgradeData upgrade) => FragmentCollected?.Invoke(upgrade);
@@ -98,6 +102,8 @@ namespace Game.Core
             FloorCompleted = null;
             BossDefeated = null;
             BossCopiedUpgrades = null;
+            VitalsTimerChanged = null;
+            VitalsExpired = null;
             UpgradePicked = null;
             FragmentCollected = null;
             SuspicionChanged = null;

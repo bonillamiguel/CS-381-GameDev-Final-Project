@@ -230,6 +230,7 @@ namespace Game.Tools
             if (level <= 2)
                 yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
             CheckHudBacking(tag);
+            CheckEnemyMix(tag);
             if (level == 1)
             {
                 yield return TestJavaEditor(tag);
@@ -555,6 +556,16 @@ namespace Game.Tools
             healthB.Damaged -= OnB2;
             Check(bFlashed, $"{tag} a front hit on tank B flashes B's own shield");
 
+            // The shield breaks after enough front hits; then front hits land in full and the shield is gone.
+            for (int i = 0; i < 80 && !a.ShieldBroken && !healthA.IsDead; i++) // 6x HP shield: ~54 hits of 10
+                healthA.TakeDamage(new DamageInfo(10f, Team.Player, player, -a.Facing, 0f));
+            Check(a.ShieldBroken && !healthA.IsDead, $"{tag} tank A's shield breaks from front hits (A hp {healthA.Current:0}/{healthA.Max:0})");
+            yield return new WaitForSecondsRealtime(0.3f);
+            float hpBeforeFull = healthA.Current;
+            healthA.TakeDamage(new DamageInfo(10f, Team.Player, player, -a.Facing, 0f));
+            Check(Mathf.Approximately(hpBeforeFull - healthA.Current, 10f) && (shieldA == null || !shieldA.enabled),
+                $"{tag} with its shield broken, a front hit deals full damage ({hpBeforeFull:0} -> {healthA.Current:0}) and the shield is hidden");
+
             healthA.Kill();
             healthB.Kill();
             yield return new WaitForSecondsRealtime(0.3f);
@@ -823,6 +834,78 @@ namespace Game.Tools
         {
             foreach (Room r in rooms)
                 if (r == room)
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Difficulty curve (#35): the level's WaveSpawner has an enemy mix made of the floor's enemies; the first combat
+        /// room only gets enemies allowed there, later rooms get every enemy, and per-wave limits hold.
+        /// </summary>
+        private void CheckEnemyMix(string tag)
+        {
+            var spawner = FindAnyObjectByType<WaveSpawner>();
+            EnemyMixData mix = spawner != null ? spawner.Mix : null;
+            Check(mix != null && mix.Entries.Count > 0, $"{tag} WaveSpawner has an enemy mix ({(mix != null ? mix.name : "none")})");
+            if (mix == null || startedFloor == null)
+                return;
+
+            bool allInPool = true, anyLimited = false, anyUnlimited = false;
+            var expectedLater = new HashSet<GameObject>();
+            foreach (EnemyMixData.Entry e in mix.Entries)
+            {
+                allInPool &= e.Enemy != null && ContainsPrefab(startedFloor.EnemyPool, e.Enemy);
+                if (e.Weight > 0f)
+                {
+                    expectedLater.Add(e.Enemy);
+                    anyLimited |= e.MaxPerWave > 0;
+                    anyUnlimited |= e.MaxPerWave <= 0;
+                }
+            }
+            Check(allInPool, $"{tag} every enemy in the mix is in the floor's Enemy Pool (so elites can swap in)");
+
+            bool firstRoomOk = true;
+            var seenLater = new HashSet<GameObject>();
+            for (int i = 0; i < 400; i++)
+            {
+                GameObject first = mix.Pick(1, null, () => Random.value);
+                EnemyMixData.Entry entry = EntryOf(mix, first);
+                firstRoomOk &= first != null && entry != null && entry.FromCombatRoom <= 1;
+                GameObject later = mix.Pick(99, null, () => Random.value);
+                if (later != null)
+                    seenLater.Add(later);
+            }
+            Check(firstRoomOk, $"{tag} the first combat room only spawns enemies allowed from room 1");
+            Check(seenLater.SetEquals(expectedLater), $"{tag} later rooms spawn every enemy in the mix ({seenLater.Count}/{expectedLater.Count})");
+
+            if (anyLimited && anyUnlimited)
+            {
+                var counts = new Dictionary<GameObject, int>();
+                for (int i = 0; i < 20; i++)
+                {
+                    GameObject e = mix.Pick(99, counts, () => Random.value);
+                    counts[e] = counts.TryGetValue(e, out int n) ? n + 1 : 1;
+                }
+                bool limitsOk = true;
+                foreach (EnemyMixData.Entry e in mix.Entries)
+                    if (e.MaxPerWave > 0 && counts.TryGetValue(e.Enemy, out int n) && n > e.MaxPerWave)
+                        limitsOk = false;
+                Check(limitsOk, $"{tag} a 20-enemy wave keeps every Max Per Wave limit");
+            }
+        }
+
+        private static EnemyMixData.Entry EntryOf(EnemyMixData mix, GameObject enemy)
+        {
+            foreach (EnemyMixData.Entry e in mix.Entries)
+                if (e.Enemy == enemy)
+                    return e;
+            return null;
+        }
+
+        private static bool ContainsPrefab(IReadOnlyList<GameObject> pool, GameObject prefab)
+        {
+            foreach (GameObject g in pool)
+                if (g == prefab)
                     return true;
             return false;
         }

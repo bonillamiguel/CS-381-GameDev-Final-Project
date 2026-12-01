@@ -14,8 +14,24 @@ from the floor's **Enemy Pool**.
 | Ranged | `RangedEnemy` | keeps `PreferredDistance`, strafes, shoots | aim line follows you, then locks | bullet speed, shots per attack, track fraction |
 | Rusher | `RusherEnemy` | runs in, crouches, lunges | crouch + lunge path line | lunge distance/speed, hit radius |
 | **Tank** | `TankEnemy` | slow; **shield in front** blocks 90% of damage and 80% of knockback from inside its `Shield Arc` (120°); turns toward you at `Turn Speed`, so get round it | shield-bash path bar | shield arc, front damage/knockback multiplier, turn speed, bash distance/speed/width |
-| **Summoner** | `SummonerEnemy` | hangs back at `PreferredDistance`, spawns `Minions Per Summon` minions up to `Max Minions` alive; its minions die with it | red circles where the minions will appear, body pulses | minion prefab, per summon, max alive, summon distance |
+| **Summoner** | `SummonerEnemy` | hangs back at `PreferredDistance`, spawns `Minions Per Summon` minions up to `Max Minions` alive; its minions keep fighting after it dies | red circles where the minions will appear, body pulses | minion prefab, per summon, max alive, summon distance |
 | **Exploder** | `ExploderEnemy` | sprints at you; in `AttackRange` it stops and lights a fuse, then explodes (`AttackDamage` inside `Blast Radius`) and dies | red circle the size of the blast + the body flashes faster and faster | blast radius/knockback, explode when killed (off) |
+
+**The tank's shield breaks, but not easily.** It has its own HP, `Shield Health Fraction` (6) × the tank's max HP,
+so it scales with the level, elites and the enemy mix. Every front hit takes its full damage off the shield (the tank
+itself still only takes 10%). Breaking it therefore costs far more than killing the tank from the side or back (MinTac
+Officer: 540 shield HP vs 90 body HP; about 580 damage to kill it head-on vs 90 from behind), so getting round it stays
+the best answer and breaking the shield is the slow fallback.
+
+**Summoned minions outlive their summoner.** Killing the summoner doesn't remove its minions; they keep fighting
+until the player kills them. The WaveSpawner counts every living enemy in the room before ending a wave, so the room
+stays locked until the minions are dead too. Tick `Minions Die With Summoner` on a summoner to go back to the old
+behaviour. The shield fades toward dark red as it wears down; at 0 it flashes and disappears, and from then on
+the tank takes full damage from every side. `Shield Regen Time` (0 = never) brings it back after that many seconds;
+`Shield Health Fraction` 0 makes it unbreakable again.
+
+**Speeds** (player: 6): Junk Drone (melee) **4.6** (was 2.2); exploders Flatbread **5.2** (was 4.6), Leaky Jar **4.4**
+(was 3.8), Fork Bomb **5.6** (was 5).
 
 The tank's shield uses `Health.IncomingDamageFilter` (a hook added to the shared `Health` for #33): a script on the
 same object can change or block a hit before it lands. Hits with no direction (e.g. damage over time) are never
@@ -24,6 +40,15 @@ blocked.
 **Walls**: area attacks (`EnemyBase.DamagePlayerInRadius`: melee slam, rusher lunge, tank bash, Godrick's slam and
 sweep, Adam's charge) need a clear line from the attack's centre to the player (`LineOfSight`); explosions
 (`ExploderEnemy`) still go through walls on purpose.
+
+**Going around walls**: while chasing, every enemy (and the bosses) walks along `EnemyBase.ChaseDirection`. Every
+`Path Refresh Interval` (0.3 s) it checks whether a circle its size can slide straight to the player
+(`EnemyPathfinder.PathClear`, a CircleCast against walls). If a wall, obstacle or closed door is in the way, it finds a
+path around it with A* on a half-tile grid of its room (`EnemyPathfinder.FindPath`; the grid is cached per room and
+enemy size for 1.5 s, so ASSIST's walls are picked up) and follows the waypoints. If there's no way through (the player
+is outside the room, or the gap is narrower than the enemy) it walks straight at the player as before. Ranged enemies
+and summoners use it to get back in range or in sight; their strafing and backing off are unchanged. Turn it off per
+prefab with **Avoid Walls**.
 
 **Colour effects are per enemy**: shield flash (`TankEnemy`), hit flash (`DamageFlash`), fuse flash and phase tints
 all set `SpriteRenderer.color` on that enemy's own renderers; nothing uses a shared material or static colour. Two
@@ -38,7 +63,7 @@ hit that reaches the second tank's front).
 | Arasucka Security | ranged | orange triangle |
 | Mild-strom Brawler | rusher | pink diamond |
 | MinTac Officer | tank | steel-blue square with a pale shield bar |
-| Netstroller | summoner | green circle; spawns **Pop-up Ads** (small yellow squares) |
+| Netstroller | summoner | green circle; spawns **Pop-up Ads** (small yellow squares, melee) and **Pop-up Banners** (small yellow triangles, ranged), alternating |
 | Flatbread | exploder | tan circle |
 
 ## Levels 2 and 3: Prefab Variants
@@ -53,7 +78,12 @@ with the stat changes), the body colour and size, and a few AI numbers. Prefabs:
 | Rusher | Mild-strom Brawler | **Rotten Stray** (brown-red; longer lunge) | **Autocomplete** (blue; short wind-up, fast lunge) |
 | Ranged | Arasucka Security | **Lord-Sworn-At Archer** (ivory; fast arrows) | **Suggestion Bot** (magenta; 3-shot bursts) |
 | Tank | MinTac Officer | **Crucible Night-Shift Knight** (bronze, gold shield) | **Firewall** (red-orange, dark red shield, 150° shield) |
-| Summoner | Netstroller → Pop-up Ad | **Spirit Mailer Snail** (lavender, very slow, 5 minions) → Spirit Letter | **Content Farm** (green, 3 per summon, 6 max) → Listicle |
+| Summoner | Netstroller → Pop-up Ad + Pop-up Banner | **Spirit Mailer Snail** (lavender, very slow, 5 minions) → Spirit Letter + Spirit Postcard (arrows) | **Content Farm** (green, 3 per summon, 6 max) → Listicle + Clickbait |
+
+Summoners alternate their minions: melee (`Minion Prefab`, small square), ranged (`Ranged Minion Prefab`, small
+triangle that keeps its distance and shoots), melee, ... counted across summons. The ranged minions are a
+`RangedEnemy` (`Enemy_PopupBanner`, 8 HP, 5 damage, range 8) and its Level 2-3 Prefab Variants. Build Playable Scenes
+creates them and fills `Ranged Minion Prefab` on summoners that don't have one yet.
 | Exploder | Flatbread | **Leaky Jar** (murky yellow-green; bigger blast, **also goes off when broken**, at half strength) | **Fork Bomb** (dark purple; fastest) |
 
 Roughly: Level 2 enemies have ~1.3× the HP and ~1.25× the damage of Level 1, Level 3 ~1.6× and ~1.45×. The archer and
@@ -71,6 +101,33 @@ variant automatically.
 Tune the `EnemyData` asset or the prefab directly: re-running the builders keeps existing assets as they are.
 `EnemyAssetBuilder` / `EnemyVariantBuilder` hold the defaults (used for new assets and by Reset Assets to Defaults),
 so copy a tuning there if it should survive a reset.
+
+## Difficulty curve (#35)
+
+Each level has an **enemy mix**, `Data/Enemies/Mix/EnemyMix_L1..L3.asset` (`EnemyMixData`), which the level's
+`WaveSpawner` uses (its **Mix** field; Build Playable Scenes sets it). Tune a level by editing its mix in the Inspector:
+no code changes, and re-running the builders keeps your values.
+
+| Field | What it does |
+| --- | --- |
+| Entries → **Enemy** | An enemy from the floor's Enemy Pool (keep it in the pool, so its elite can still swap in) |
+| Entries → **Weight** | How often it's picked compared to the others (3 vs 1.5 = twice as often; 0 = never) |
+| Entries → **From Combat Room** | First combat room of the level where it can appear (1 = the first) |
+| Entries → **Max Per Wave** | At most this many in one wave (0 = no limit). If every allowed enemy is at its limit, the limits are ignored |
+| **Extra Waves** / **Extra Enemies Per Wave** | Added on top of the room's own wave numbers (`RoomWaves`, or the spawner's defaults) |
+| **Health Multiplier** | Multiplies the max HP of every enemy the spawner places on the level (not bosses, not summoned minions) |
+
+Default curve (`EnemyMixBuilder`, **Tools > Playtest > Create Enemy Mixes (Levels 1-3)**):
+
+| Level | Room 1 | Later | Waves / stats |
+| --- | --- | --- | --- |
+| 1 Cyberjunk | melee, rusher, ranged (weight 3 each) | 1 tank from room 2 (1.5); 1 summoner (1) and up to 2 exploders (1.5) from room 3 | room numbers; HP ×1 |
+| 2 Elden Necklace | rusher, ranged (3), up to 2 tanks (2) | 1 summoner (1.5) and up to 2 exploders (2) from room 2 | rooms have 2-3 waves; HP ×1 (variants already ~1.3×) |
+| 3 Core | everything: rusher, ranged (3), up to 2 tanks (2), up to 2 summoners (1.5), up to 3 exploders (2.5) | — | +1 enemy per wave; HP ×1 (variants already ~1.6×) |
+
+Without a mix (or with the spawner's Enemy Pool Override, for test scenes) every pool enemy is equally likely, as
+before. The smoke test checks each level's mix: it's set, its enemies are in the pool, room 1 only gets room-1 enemies,
+later rooms get all of them, and Max Per Wave holds.
 
 ## Suspicion and elites (#36)
 

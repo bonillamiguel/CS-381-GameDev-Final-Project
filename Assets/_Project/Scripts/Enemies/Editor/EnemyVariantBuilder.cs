@@ -19,7 +19,8 @@ namespace Game.Enemies.EditorTools
     ///   tank       MinTac Officer       Crucible Night-Shift Knight   Firewall
     ///   summoner   Netstroller          Spirit Mailer Snail           Content Farm
     ///   exploder   Flatbread            Leaky Jar                     Fork Bomb
-    ///   (minions)  Pop-up Ad            Spirit Letter                 Listicle
+    ///   (minions)  Pop-up Ad            Spirit Letter                 Listicle         (melee)
+    ///              Pop-up Banner        Spirit Postcard               Clickbait        (ranged)
     ///
     /// Outputs Prefabs/Enemies/Level2|Level3/ and Data/Enemies/Level2|Level3/. Safe to run again; the base
     /// prefabs are rebuilt first, then every variant is saved again on top of them (GUIDs kept).
@@ -75,8 +76,11 @@ namespace Game.Enemies.EditorTools
             Projectile arrow = EnemyAssetBuilder.BulletVariant("Projectile_Arrow", Level2Prefabs, ArrowColor, new Vector3(0.7f, 0.22f, 1f));
             GameObject letter = Variant("Enemy_PopupAd", Level2Prefabs, Level2Data, "Enemy_L2_SpiritLetter", LetterColor, 1f,
                 new[] { F("displayName", "Spirit Letter"), F("maxHealth", 14f), F("moveSpeed", 3f), F("attackDamage", 8f) });
+            GameObject postcard = Variant("Enemy_PopupBanner", Level2Prefabs, Level2Data, "Enemy_L2_SpiritPostcard", LetterColor, 1f,
+                new[] { F("displayName", "Spirit Postcard"), F("maxHealth", 12f), F("attackDamage", 7f) },
+                F("bulletPrefab", arrow), F("bulletSpeed", 10f));
 
-            return new List<GameObject>
+            var pool = new List<GameObject>
             {
                 Variant("Enemy_MildstromBrawler", Level2Prefabs, Level2Data, "Enemy_L2_RottenStray", StrayColor, 1.05f,
                     new[] { F("displayName", "Rotten Stray"), F("maxHealth", 50f), F("moveSpeed", 4f), F("attackDamage", 22f),
@@ -92,12 +96,22 @@ namespace Game.Enemies.EditorTools
                     .WithShieldColor(KnightShieldColor),
                 Variant("Enemy_Netstroller", Level2Prefabs, Level2Data, "Enemy_L2_SpiritMailerSnail", SnailColor, 1.15f,
                     new[] { F("displayName", "Spirit Mailer Snail"), F("maxHealth", 50f), F("moveSpeed", 1.2f), F("attackCooldown", 3.2f) },
-                    F("minionPrefab", letter), F("maxMinions", 5)),
+                    F("minionPrefab", letter), F("rangedMinionPrefab", postcard), F("maxMinions", 5)),
                 Variant("Enemy_Flatbread", Level2Prefabs, Level2Data, "Enemy_L2_LeakyJar", JarColor, 1f,
-                    new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 3.8f), F("attackDamage", 30f) },
+                    new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 4.4f), F("attackDamage", 30f) }, // speed was 3.8
                     // Leaky: it goes off when broken too, at half strength.
                     F("blastRadius", 2.8f), F("explodeWhenKilled", true), F("killedBlastMultiplier", 0.5f)),
             };
+            FillSummonerMinion(pool, postcard);
+            return pool;
+        }
+
+        /// <summary>Gives the pool's summoner (an existing one too) its level's ranged minion.</summary>
+        private static void FillSummonerMinion(List<GameObject> pool, GameObject rangedMinion)
+        {
+            foreach (GameObject enemy in pool)
+                if (enemy != null && enemy.GetComponent<SummonerEnemy>() != null)
+                    EnemyAssetBuilder.FillMinionIfEmpty(enemy, rangedMinion);
         }
 
         // ---------- Level 3: Core ----------
@@ -108,8 +122,11 @@ namespace Game.Enemies.EditorTools
             Projectile suggestion = EnemyAssetBuilder.BulletVariant("Projectile_Suggestion", Level3Prefabs, SuggestionBulletColor, Vector3.one * 0.35f);
             GameObject listicle = Variant("Enemy_PopupAd", Level3Prefabs, Level3Data, "Enemy_L3_Listicle", ListicleColor, 1f,
                 new[] { F("displayName", "Listicle"), F("maxHealth", 16f), F("moveSpeed", 3.8f), F("attackDamage", 9f) });
+            GameObject clickbait = Variant("Enemy_PopupBanner", Level3Prefabs, Level3Data, "Enemy_L3_Clickbait", ListicleColor, 1f,
+                new[] { F("displayName", "Clickbait"), F("maxHealth", 14f), F("attackDamage", 8f), F("attackCooldown", 1.9f) },
+                F("bulletPrefab", suggestion), F("bulletSpeed", 9f));
 
-            return new List<GameObject>
+            var pool = new List<GameObject>
             {
                 Variant("Enemy_MildstromBrawler", Level3Prefabs, Level3Data, "Enemy_L3_Autocomplete", AutocompleteColor, 1f,
                     // It finishes your sentence: short wind-up, fast lunge.
@@ -127,12 +144,14 @@ namespace Game.Enemies.EditorTools
                     .WithShieldColor(FirewallShieldColor),
                 Variant("Enemy_Netstroller", Level3Prefabs, Level3Data, "Enemy_L3_ContentFarm", ContentFarmColor, 1.1f,
                     new[] { F("displayName", "Content Farm"), F("maxHealth", 60f), F("attackCooldown", 3f) },
-                    F("minionPrefab", listicle), F("minionsPerSummon", 3), F("maxMinions", 6)),
+                    F("minionPrefab", listicle), F("rangedMinionPrefab", clickbait), F("minionsPerSummon", 3), F("maxMinions", 6)),
                 Variant("Enemy_Flatbread", Level3Prefabs, Level3Data, "Enemy_L3_ForkBomb", ForkBombColor, 0.95f,
-                    new[] { F("displayName", "Fork Bomb"), F("maxHealth", 30f), F("moveSpeed", 5f), F("attackDamage", 34f),
+                    new[] { F("displayName", "Fork Bomb"), F("maxHealth", 30f), F("moveSpeed", 5.6f), /* was 5 */ F("attackDamage", 34f),
                             F("telegraphTime", 0.7f) },
                     F("blastRadius", 2.6f)),
             };
+            FillSummonerMinion(pool, clickbait);
+            return pool;
         }
 
         // ---------- Building blocks ----------

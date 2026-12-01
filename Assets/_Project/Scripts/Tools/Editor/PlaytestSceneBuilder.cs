@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Audio;
 using Game.Bosses.EditorTools;
 using Game.Combat;
 using Game.Core;
@@ -91,6 +92,7 @@ namespace Game.Tools.EditorTools
             cameraGo.AddComponent<AudioListener>();
 
             UiFactory.EventSystem();
+            new GameObject("AudioManager").AddComponent<AudioManager>(); // title music
             PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), FloorAssetBuilder.Level1SceneName);
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
@@ -120,6 +122,7 @@ namespace Game.Tools.EditorTools
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
 
             new GameObject("HitStop").AddComponent<HitStop>();
+            new GameObject("AudioManager").AddComponent<AudioManager>();
 
             var upgradeManager = new GameObject("UpgradeManager").AddComponent<UpgradeManager>();
             EditorAssetUtil.Set(upgradeManager, ("floor", floor));

@@ -206,7 +206,9 @@ it (speaker = the action the game checks for).
 - **pause:** // pause: Esc *(draft, for Harrison to review)*
 
 ### `controls`
-The controls panel on the Title screen and in the pause menu (speaker = action, text = keys).
+The controls panel on the Title screen and in the pause menu (speaker = action, text = keys; a line with no speaker is
+shown as a comment).
+- // mouse recommended
 - **move:** W A S D / arrows
 - **aim:** mouse
 - **attack:** left click (hold to keep firing / swinging)

@@ -15,7 +15,7 @@ tinted with each place's palette. The pack's files aren't changed; we only refer
 | Scenes | Tools > Playtest > Build Playable Scenes | Runs all three, then builds the scenes; the Hub props, door icons, camera backgrounds and spawn-warning colour are read from the library. |
 
 **Looks are tuned on the ArtLibrary, not on prefabs.** Apply only writes looks (sprites, tints, flips, the outline / glow
-/ aim-flip components, the visual "Aim" pivot of ranged enemies, the floating fragment) and the telegraph colour. It never
+/ aim-flip / per-level tint / held-weapon components, each weapon's Held Sprite, the visual "Aim" pivot of ranged enemies, the floating fragment) and the telegraph colour. It never
 touches gameplay numbers, but a sprite or tint set by hand on a prefab is replaced on the next Apply. Code:
 `Scripts/Art/` (runtime: `ArtLibrary`, `SpriteOutline`, `GlowBob`, `AimFlip`, `FragmentVisual`) and `Scripts/Art/Editor/`.
 
@@ -34,7 +34,8 @@ top at full resolution, so the HUD is unaffected. The Opening and Ending scenes 
 | The player is the brightest, most saturated thing on screen | Neon green (`player.body`), the same in every level. Every other tint is less saturated or darker. A dark 1 px outline (`SpriteOutline`, colour `outline`) is drawn around the player, enemies and bosses, so they also read on the Core's white floor. |
 | Every enemy telegraph uses the same red | `telegraph` is written into every enemy's and boss's Telegraph Color and the WaveSpawner's spawn warnings. The smoke test checks that all live enemies share one colour. Nothing else on screen uses that red. |
 | Enemies use a hue the walls don't | Each level has one enemy hue family that its walls and floor never use: magenta/pink in Cyberjunk (cyan walls), spectral blue in Elden Necklace (gold-gray walls, gray and moss floor), dark violet in the Core (gray-blue walls). Roles differ by sprite and lightness. Bosses and turrets too. Never red (telegraphs), orange (enemy shots) or green (the player). |
-| Player and enemy projectiles use different colours | Player: pale lime (`player.bullet`, `player.wave`). Enemies: orange (`enemy.bullet` and every other enemy projectile, including ASSIST's copies of your bullets, which keep your bullet's shape). |
+| Every projectile is outlined | A dark 1 px outline on every projectile, player and enemy (`SpriteOutline` with World Pixels on, so it stays one world pixel on tiny scaled sprites). |
+| Player and enemy projectiles use different colours | Player: pale lime (`player.bullet`, `player.wave`), darker green on the Core's white floor (`l3.player.bullet`, `l3.player.wave`, picked per level at runtime by `PlaceTint`). Enemies: orange (`enemy.bullet` and every other enemy projectile, including ASSIST's copies of your bullets, which keep your bullet's shape). |
 | Pickups and fragments glow and bob | `GlowBob`: a bigger, translucent copy of the sprite behind it that pulses, plus a bob (weapon pickups already bob through `WeaponPickup`). Reward gold in every level. The fragment floats in the middle of each fragment room and goes away once a fragment is taken there or the player has left. |
 
 ## Palettes
@@ -59,7 +60,10 @@ Cells are `column, row` of `monochrome-transparent_packed.png`, counted from 0 a
 | Key | Used for | Cell | Tint |
 | --- | --- | --- | --- |
 | `player.body` | Player (and "Him" in the Hub, Opening and Ending): plain human | 25, 0 | 0.25, 1, 0.4 |
-| `player.gun` | Player's gun on the aim pivot (pistol, flipped to point right; `AimFlip` keeps it upright) | 37, 9 | 0.8, 1, 0.85 |
+| `player.gun` | Tint of the held weapon on the aim pivot (`AimFlip` keeps it upright; `HeldWeaponView` swaps the sprite with the weapon) | 37, 9 | 0.8, 1, 0.85 |
+| `weapon.debugger.held` | Debugger in hand: pistol (flipped to point right). Written to the weapon's Held Sprite | 37, 9 | sprite only |
+| `weapon.knives.held` | Mantis Butter Knives in hand: knife | 35, 6 | sprite only |
+| `weapon.noonveil.held` | Noonveil in hand: sword | 36, 9 | sprite only |
 | `player.bullet` | Debugger bullets: bullet | 42, 2 | 0.7, 1, 0.45 |
 | `player.wave` | Noonveil's Noonlight wave: placeholder crescent (the pack's crescents are diagonal, projectiles turn to face +X) | placeholder Slash | 0.75, 1, 0.6 |
 | `outline` | Outline of the player, enemies, bosses | colour only | 0.03, 0.03, 0.05, a 0.85 |
@@ -142,10 +146,12 @@ window glow and haze.
 | `l3.enemy.minion` | Listicle: list | 33, 15 | 0.58, 0.36, 0.75 |
 | `l3.enemy.exploder` | Fork Bomb: bomb | 45, 9 | 0.28, 0.12, 0.34 |
 | `l3.bullet` | Suggestion Bot's shots: ring | 39, 13 | 1, 0.55, 0.12 |
-| `l3.boss` | ASSIST: smiling chat bubble | 38, 15 | 0.15, 0.08, 0.2 |
+| `l3.boss` | ASSIST: smiling face (was the chat-bubble icon, whose thick square frame read as a dark box once tinted near-black) | 35, 14 | 0.15, 0.08, 0.2 |
 | `l3.boss.eye` | ASSIST's status light (above the bubble) | 27, 20 | 0.9, 0.5, 1 |
 | `l3.boss.bullet` | ASSIST's bullets: orb | 43, 12 | 1, 0.55, 0.12 |
 | `l3.boss.copied` | ASSIST's copies of your bullets: your bullet's shape, enemy colour | 42, 2 | 1, 0.55, 0.12 |
+| `l3.player.bullet` | Your Debugger bullets on the Core (darker so they read on white) | colour only | 0.1, 0.5, 0.16 |
+| `l3.player.wave` | Noonveil's wave on the Core | colour only | 0.12, 0.55, 0.22, a 0.9 |
 | `l3.boss.partition` | ASSIST's partition walls | colour only | 0.3, 0.5, 0.95 |
 
 ### Hub

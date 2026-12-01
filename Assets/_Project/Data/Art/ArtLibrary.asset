@@ -22,7 +22,22 @@ MonoBehaviour:
     sprite: {fileID: -845403791, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 1, b: 0.85, a: 1}
     flipX: 1
-    note: 'Player''s gun on the aim pivot: pistol (drawn pointing left) [Kenney 1-Bit kenney_c37_r09]'
+    note: 'Player''s held weapon on the aim pivot: tint for every weapon; the sprite comes from weapon.*.held [Kenney 1-Bit kenney_c37_r09]'
+  - key: weapon.debugger.held
+    sprite: {fileID: -845403791, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 1
+    note: 'Debugger, held: pistol (drawn pointing left). Only sprite and flip are used (tint: player.gun) [Kenney 1-Bit kenney_c37_r09]'
+  - key: weapon.knives.held
+    sprite: {fileID: 1322084703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 0
+    note: 'Mantis Butter Knives, held: knife. Only sprite and flip are used [Kenney 1-Bit kenney_c35_r06]'
+  - key: weapon.noonveil.held
+    sprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 0
+    note: 'Noonveil, held: sword (same as its pickup). Only sprite and flip are used [Kenney 1-Bit kenney_c36_r09]'
   - key: player.bullet
     sprite: {fileID: -445636545, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.7, g: 1, b: 0.45, a: 1}
@@ -354,10 +369,10 @@ MonoBehaviour:
     flipX: 0
     note: 'Suggestion Bot''s shots: ring [Kenney 1-Bit kenney_c39_r13]'
   - key: l3.boss
-    sprite: {fileID: 1663990994, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    sprite: {fileID: 2059011445, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.15, g: 0.08, b: 0.2, a: 1}
     flipX: 0
-    note: 'ASSIST: smiling chat bubble [Kenney 1-Bit kenney_c38_r15]'
+    note: 'ASSIST: smiling face (the round face is the silhouette; a filled-frame icon tinted this dark reads as a box) [Kenney 1-Bit kenney_c35_r14]'
   - key: l3.boss.eye
     sprite: {fileID: -471968744, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.9, g: 0.5, b: 1, a: 1}
@@ -373,6 +388,16 @@ MonoBehaviour:
     tint: {r: 1, g: 0.55, b: 0.12, a: 1}
     flipX: 0
     note: 'ASSIST''s copies of your bullets: your bullet''s shape, enemy colour [Kenney 1-Bit kenney_c42_r02]'
+  - key: l3.player.bullet
+    sprite: {fileID: 0}
+    tint: {r: 0.1, g: 0.5, b: 0.16, a: 1}
+    flipX: 0
+    note: 'Your Debugger bullets on the Core: darker green so they read on the white floor'
+  - key: l3.player.wave
+    sprite: {fileID: 0}
+    tint: {r: 0.12, g: 0.55, b: 0.22, a: 0.9}
+    flipX: 0
+    note: 'Noonveil''s wave on the Core: darker green'
   - key: l3.boss.partition
     sprite: {fileID: 0}
     tint: {r: 0.3, g: 0.5, b: 0.95, a: 0.95}

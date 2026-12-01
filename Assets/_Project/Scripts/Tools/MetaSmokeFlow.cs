@@ -323,7 +323,8 @@ namespace Game.Tools
             yield return Screenshot("pause_controls");
             string controls = menu.ControlsText;
             check(menu.ControlsShown && controls.Contains("pause") && controls.Contains("Esc") && controls.Contains("flask") &&
-                  controls.Contains("build screen") && controls.Contains("Tab") && controls.Contains("swap"), "controls() lists every key");
+                  controls.Contains("build screen") && controls.Contains("Tab") && controls.Contains("swap") &&
+                  controls.Contains("// mouse recommended"), "controls() lists every key, and recommends the mouse");
             menu.ShowMain();
             menu.ShowSettings();
             yield return Screenshot("pause_settings");

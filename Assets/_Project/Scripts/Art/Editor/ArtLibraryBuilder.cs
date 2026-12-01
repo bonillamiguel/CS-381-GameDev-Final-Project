@@ -49,7 +49,10 @@ namespace Game.Art.EditorTools
         {
             // ---- Readability (every level) ----
             yield return D("player.body", 25, 0, PlayerGreen, "Player (Employee 4471): plain human");
-            yield return D("player.gun", 37, 9, Rgb(0.8f, 1f, 0.85f), "Player's gun on the aim pivot: pistol (drawn pointing left)", flipX: true);
+            yield return D("player.gun", 37, 9, Rgb(0.8f, 1f, 0.85f), "Player's held weapon on the aim pivot: tint for every weapon; the sprite comes from weapon.*.held", flipX: true);
+            yield return D("weapon.debugger.held", 37, 9, Color.white, "Debugger, held: pistol (drawn pointing left). Only sprite and flip are used (tint: player.gun)", flipX: true);
+            yield return D("weapon.knives.held", 35, 6, Color.white, "Mantis Butter Knives, held: knife. Only sprite and flip are used");
+            yield return D("weapon.noonveil.held", 36, 9, Color.white, "Noonveil, held: sword (same as its pickup). Only sprite and flip are used");
             yield return D("player.bullet", 42, 2, PlayerShot, "Debugger bullets: bullet pointing right");
             yield return P("player.wave", PlaceholderShape.Slash, Rgb(0.75f, 1f, 0.6f, 0.9f),
                 "Noonveil's Noonlight wave: placeholder crescent kept (the pack's crescents are diagonal and projectiles turn to face +X)");
@@ -123,10 +126,13 @@ namespace Game.Art.EditorTools
             yield return D("l3.enemy.minion", 33, 15, Rgb(0.58f, 0.36f, 0.75f), "Listicle: list");
             yield return D("l3.enemy.exploder", 45, 9, Rgb(0.28f, 0.12f, 0.34f), "Fork Bomb: bomb");
             yield return D("l3.bullet", 39, 13, EnemyShot, "Suggestion Bot's shots: ring");
-            yield return D("l3.boss", 38, 15, Rgb(0.15f, 0.08f, 0.2f), "ASSIST: smiling chat bubble");
+            yield return D("l3.boss", 35, 14, Rgb(0.15f, 0.08f, 0.2f),
+                "ASSIST: smiling face (the round face is the silhouette; a filled-frame icon tinted this dark reads as a box)");
             yield return D("l3.boss.eye", 27, 20, Rgb(0.9f, 0.5f, 1f), "ASSIST's status light");
             yield return D("l3.boss.bullet", 43, 12, EnemyShot, "ASSIST's bullets: orb");
             yield return D("l3.boss.copied", 42, 2, EnemyShot, "ASSIST's copies of your bullets: your bullet's shape, enemy colour");
+            yield return C("l3.player.bullet", Rgb(0.1f, 0.5f, 0.16f), "Your Debugger bullets on the Core: darker green so they read on the white floor");
+            yield return C("l3.player.wave", Rgb(0.12f, 0.55f, 0.22f, 0.9f), "Noonveil's wave on the Core: darker green");
             yield return C("l3.boss.partition", Rgb(0.3f, 0.5f, 0.95f, 0.95f), "ASSIST's partition walls");
 
             // ---- Hub: his apartment (hazy brown-gray, orange glow) ----

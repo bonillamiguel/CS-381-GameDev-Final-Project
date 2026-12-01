@@ -3,10 +3,13 @@ using Game.Core;
 
 namespace Game.UI
 {
-    /// <summary>Turns the `controls` DialogueData (speaker = action, text = keys; docs/story.md) into "action = keys;" lines.</summary>
+    /// <summary>
+    /// Turns the `controls` DialogueData (speaker = action, text = keys; docs/story.md) into "action = keys;" lines.
+    /// A line with no speaker is a note, shown as is in the comment colour (e.g. "// mouse recommended").
+    /// </summary>
     public static class ControlsFormatter
     {
-        public static string Format(DialogueData controls, string keyColorHex = "#9CDCFE")
+        public static string Format(DialogueData controls, string keyColorHex = "#9CDCFE", string noteColorHex = "#6A9955")
         {
             if (controls == null)
                 return "";
@@ -19,6 +22,11 @@ namespace Game.UI
             {
                 if (line == null)
                     continue;
+                if (string.IsNullOrEmpty(line.speaker))
+                {
+                    sb.Append($"<color={noteColorHex}>{line.text}</color>\n");
+                    continue;
+                }
                 string action = (line.speaker ?? "").PadRight(width);
                 sb.Append($"<color={keyColorHex}>{action}</color> = {line.text};\n");
             }

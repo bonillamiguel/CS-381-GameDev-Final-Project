@@ -26,7 +26,25 @@ namespace Game.UI
         [SerializeField] private Color bossColor = new Color(0.8f, 0.35f, 1f, 1f);
         [SerializeField] private Color fragmentColor = new Color(0.4f, 0.95f, 1f, 1f);
 
+        [Header("Fade when something is behind it")]
+        [Tooltip("The panel's CanvasGroup. Fades out while the player or an enemy is under the panel on screen.")]
+        [SerializeField] private CanvasGroup fadeGroup;
+        [SerializeField, Range(0f, 1f)] private float fadedAlpha = 0.25f;
+        [Tooltip("Alpha change per second.")]
+        [SerializeField, Min(0.1f)] private float fadeSpeed = 6f;
+        [Tooltip("Extra world units around the panel that also count as behind it.")]
+        [SerializeField, Min(0f)] private float fadeMargin = 0.4f;
+
         private readonly Dictionary<Room, Image> cells = new Dictionary<Room, Image>();
+        private readonly Collider2D[] behind = new Collider2D[32];
+        private static readonly ContactFilter2D solidOnly = new ContactFilter2D { useTriggers = false }; // bodies, not room/door triggers
+        private readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>True while the player or an enemy is behind the panel (it's faded).</summary>
+        public bool SomethingBehind { get; private set; }
+        public float Alpha => fadeGroup != null ? fadeGroup.alpha : 1f;
+        /// <summary>The panel that fades (smoke test: where it is on screen).</summary>
+        public RectTransform Panel => fadeGroup != null ? fadeGroup.transform as RectTransform : null;
         private readonly HashSet<Room> visited = new HashSet<Room>();
         private Room current;
         private bool revealAll;
@@ -57,6 +75,32 @@ namespace Game.UI
             if (current == null && generator != null && generator.StartRoom != null)
                 Enter(generator.StartRoom);
             Refresh();
+        }
+
+        private void LateUpdate()
+        {
+            if (fadeGroup == null)
+                return;
+            SomethingBehind = AnythingBehind();
+            float target = SomethingBehind ? fadedAlpha : 1f;
+            fadeGroup.alpha = Mathf.MoveTowards(fadeGroup.alpha, target, fadeSpeed * Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Is a damageable thing (the player or an enemy) under the panel? Checks the panel's screen rect in the world.</summary>
+        private bool AnythingBehind()
+        {
+            Camera cam = Camera.main;
+            var rect = fadeGroup.transform as RectTransform;
+            if (cam == null || rect == null)
+                return false;
+            rect.GetWorldCorners(corners); // Screen Space Overlay: these are screen pixels
+            Vector2 a = cam.ScreenToWorldPoint(corners[0]), b = cam.ScreenToWorldPoint(corners[2]);
+            var margin = new Vector2(fadeMargin, fadeMargin);
+            int n = Physics2D.OverlapArea(a - margin, b + margin, solidOnly, behind);
+            for (int i = 0; i < n; i++)
+                if (behind[i] != null && behind[i].GetComponentInParent<IDamageable>() != null)
+                    return true;
+            return false;
         }
 
         private void HandlePlayerSpawned(GameObject _) { CheckReveal(); Refresh(); } // upgrades carried over are applied

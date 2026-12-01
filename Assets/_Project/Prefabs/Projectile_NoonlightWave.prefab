@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 576634845613931313}
   - component: {fileID: 6111299735712253114}
   - component: {fileID: 824044523182624207}
+  - component: {fileID: 5317701896602763952}
+  - component: {fileID: 5177223652503546596}
   m_Layer: 0
   m_Name: Projectile_NoonlightWave
   m_TagString: Untagged
@@ -185,3 +187,34 @@ MonoBehaviour:
   homingRadius: 7
   homingRetargetInterval: 0.15
   pierce: 99
+--- !u!114 &5317701896602763952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6090444677660040838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bcb3814a551e4e42925a0ff0cb073c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.SpriteOutline
+  color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
+  pixels: 1
+  worldPixels: 1
+--- !u!114 &5177223652503546596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6090444677660040838}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5133042e938baf545851eab8c1285bdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.PlaceTint
+  levelTints:
+  - {r: 0.75, g: 1, b: 0.6, a: 0.9}
+  - {r: 0.75, g: 1, b: 0.6, a: 0.9}
+  - {r: 0.12, g: 0.55, b: 0.22, a: 0.9}

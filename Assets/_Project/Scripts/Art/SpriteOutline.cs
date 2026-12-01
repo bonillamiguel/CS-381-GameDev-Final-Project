@@ -14,6 +14,9 @@ namespace Game.Art
         [SerializeField] private Color color = new Color(0.03f, 0.03f, 0.05f, 0.85f);
         [Tooltip("Outline width in sprite pixels.")]
         [SerializeField, Min(0.1f)] private float pixels = 1f;
+        [Tooltip("Width in world pixels (1/16 unit) whatever the object's scale. On for small scaled-down sprites like " +
+                 "projectiles, so the outline stays a full pixel.")]
+        [SerializeField] private bool worldPixels;
 
         private static readonly Vector2[] Directions = { Vector2.right, Vector2.left, Vector2.up, Vector2.down };
         private SpriteRenderer source;
@@ -40,6 +43,9 @@ namespace Game.Art
                 return;
             Sprite sprite = source.sprite;
             float step = sprite != null ? pixels / sprite.pixelsPerUnit : 0f;
+            Vector3 scale = transform.lossyScale;
+            float sx = worldPixels && Mathf.Abs(scale.x) > 0.0001f ? 1f / Mathf.Abs(scale.x) : 1f;
+            float sy = worldPixels && Mathf.Abs(scale.y) > 0.0001f ? 1f / Mathf.Abs(scale.y) : 1f;
             for (int i = 0; i < copies.Length; i++)
             {
                 SpriteRenderer c = copies[i];
@@ -54,7 +60,8 @@ namespace Game.Art
                 c.color = new Color(color.r, color.g, color.b, color.a * source.color.a);
                 c.sortingLayerID = source.sortingLayerID;
                 c.sortingOrder = source.sortingOrder - 1;
-                c.transform.localPosition = (Vector3)(Directions[i] * step);
+                Vector2 d = Directions[i] * step;
+                c.transform.localPosition = new Vector3(d.x * sx, d.y * sy, 0f);
             }
         }
     }

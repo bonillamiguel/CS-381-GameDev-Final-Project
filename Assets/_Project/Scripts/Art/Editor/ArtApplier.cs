@@ -86,6 +86,14 @@ namespace Game.Art.EditorTools
             (Prefabs + "/Dungeon/Level3", "l3"),
         };
 
+        private const string WeaponData = "Assets/_Project/Data";
+        private static readonly (string weapon, string key)[] Weapons =
+        {
+            (WeaponData + "/Weapon_Debugger.asset", "weapon.debugger.held"),
+            (WeaponData + "/Weapon_MantisButterKnives.asset", "weapon.knives.held"),
+            (WeaponData + "/Weapon_Noonveil.asset", "weapon.noonveil.held"),
+        };
+
         private const string PlayerPath = Prefabs + "/Player_Playtest.prefab";
         private const string NoonveilPickupPath = Prefabs + "/Pickup_Noonveil.prefab";
         private const string ElitesFolder = Enemies + "/Elite";
@@ -109,7 +117,9 @@ namespace Game.Art.EditorTools
             foreach (string elite in PrefabsIn(ElitesFolder))
                 Edit(elite, ApplyElite);
             foreach (var (prefab, key) in ProjectilePrefabs)
-                Edit(prefab, root => ApplyRenderers(root, key));
+                Edit(prefab, root => ApplyProjectile(root, key));
+            foreach (var (weapon, key) in Weapons)
+                ApplyWeapon(weapon, key);
             Edit(PlayerPath, ApplyPlayer);
             Edit(NoonveilPickupPath, ApplyNoonveilPickup);
             foreach (var (folder, level) in RoomFolders)
@@ -154,12 +164,13 @@ namespace Game.Art.EditorTools
             return changed;
         }
 
-        /// <summary>Adds (or updates) the dark outline on a character sprite.</summary>
-        public static bool Outline(SpriteRenderer renderer)
+        /// <summary>Adds (or updates) the dark outline on a character sprite (worldPixels: 1 world pixel whatever the scale).</summary>
+        public static bool Outline(SpriteRenderer renderer, bool worldPixels = false)
         {
             bool changed = !renderer.TryGetComponent(out SpriteOutline outline);
             if (changed)
                 outline = renderer.gameObject.AddComponent<SpriteOutline>();
+            changed |= Field(outline, "worldPixels", worldPixels);
             return Field(outline, "color", TintOf("outline")) | changed;
         }
 
@@ -277,12 +288,63 @@ namespace Game.Art.EditorTools
             return marker != null && marker.TryGetComponent(out SpriteRenderer ring) && Paint(ring, "elite.marker");
         }
 
-        private static bool ApplyRenderers(GameObject root, string key)
+        /// <summary>
+        /// A projectile: its sprite and tint, a 1 px dark outline (so it reads on the Core's white floor), and for the
+        /// player's own shots a per-level tint (darker green on the Core, "l3.player.*").
+        /// </summary>
+        private static bool ApplyProjectile(GameObject root, string key)
         {
             bool changed = false;
             foreach (SpriteRenderer sprite in root.GetComponentsInChildren<SpriteRenderer>(true))
+            {
                 changed |= Paint(sprite, key);
+                changed |= Outline(sprite, worldPixels: true);
+                if (key.StartsWith("player."))
+                    changed |= LevelTints(sprite, key);
+            }
             return changed;
+        }
+
+        /// <summary>PlaceTint with one tint per level: "l{n}.key" if the library has it, else the key's own tint.</summary>
+        private static bool LevelTints(SpriteRenderer sprite, string key)
+        {
+            bool changed = !sprite.TryGetComponent(out PlaceTint place);
+            if (changed)
+                place = sprite.gameObject.AddComponent<PlaceTint>();
+            var so = new SerializedObject(place);
+            SerializedProperty tints = EditorAssetUtil.Prop(so, "levelTints");
+            if (tints.arraySize != 3)
+            {
+                tints.arraySize = 3;
+                changed = true;
+            }
+            for (int level = 1; level <= 3; level++)
+            {
+                string perLevel = $"l{level}.{key}";
+                Color tint = Library.Has(perLevel) ? TintOf(perLevel) : TintOf(key);
+                SerializedProperty p = tints.GetArrayElementAtIndex(level - 1);
+                if (p.colorValue != tint)
+                {
+                    p.colorValue = tint;
+                    changed = true;
+                }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return changed;
+        }
+
+        /// <summary>A weapon's held sprite (and flip) from the library, onto its WeaponData.</summary>
+        private static void ApplyWeapon(string path, string key)
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<Game.Core.WeaponData>(path);
+            ArtLibrary.Entry e = Library.Find(key);
+            if (weapon == null || e == null)
+                return;
+            bool changed = Field(weapon, "heldSprite", e.Sprite) | Field(weapon, "heldSpriteFlipX", e.FlipX);
+            if (!changed)
+                return;
+            EditorUtility.SetDirty(weapon);
+            saved++;
         }
 
         private static bool ApplyPlayer(GameObject root)
@@ -301,6 +363,11 @@ namespace Game.Art.EditorTools
                 if (!gun.TryGetComponent(out AimFlip _))
                 {
                     gun.gameObject.AddComponent<AimFlip>();
+                    changed = true;
+                }
+                if (!gun.TryGetComponent(out HeldWeaponView _)) // shows each weapon's own held sprite, swaps with Q
+                {
+                    gun.gameObject.AddComponent<HeldWeaponView>();
                     changed = true;
                 }
             }

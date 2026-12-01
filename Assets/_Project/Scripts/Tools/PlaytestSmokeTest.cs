@@ -237,6 +237,8 @@ namespace Game.Tools
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);
+            if (level == 1)
+                yield return TestMinimapFade(tag);
             if (level <= 2)
                 yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
             CheckHudBacking(tag);
@@ -253,7 +255,10 @@ namespace Game.Tools
                 Check(dialoguesSeen.Contains(intro), $"{tag} ASSIST's level intro `{intro}` played");
             }
             if (level == 2)
+            {
                 yield return PickUpNoonveil(tag);
+                yield return TestHeldWeapons(tag);
+            }
             if (level == 3)
             {
                 var loadout = PlayerLocator.Player.GetComponent<PlayerLoadout>();
@@ -285,6 +290,7 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
             yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
             CheckEnemyArt(tag);
+            yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
             float deadline = Time.realtimeSinceStartup + 40f;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
@@ -1203,6 +1209,108 @@ namespace Game.Tools
             Check(enemies.Count > 0 && placeholders.Count == 0,
                 $"{tag} {enemies.Count} enemies drawn with real sprites{(placeholders.Count > 0 ? " (placeholder: " + string.Join(", ", placeholders) + ")" : "")}");
             Check(colours.Count <= 1, $"{tag} every enemy telegraph is the same colour ({colours.Count} colours)");
+        }
+
+        /// <summary>
+        /// Fires a few Debugger shots, then: every live projectile has a dark outline, and the player's shots and the
+        /// enemies' shots never share a colour.
+        /// </summary>
+        private IEnumerator FireAndCheckShots(string tag)
+        {
+            var weapon = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerWeapon>() : null;
+            var loadout = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerLoadout>() : null;
+            loadout?.Equip(0); // the Debugger
+            if (weapon != null)
+                yield return FullMagazine(weapon); // earlier tests may have emptied it
+            // Sample every frame while firing: a shot that hits a nearby wall is gone within a frame or two.
+            var seen = new HashSet<Projectile>();
+            var playerColours = new HashSet<Color>();
+            var enemyColours = new HashSet<Color>();
+            int shots = 0, outlined = 0;
+            float end = Time.realtimeSinceStartup + 0.8f;
+            while (weapon != null && Time.realtimeSinceStartup < end)
+            {
+                weapon.TryFire();
+                yield return null;
+                foreach (Projectile p in FindObjectsByType<Projectile>())
+                {
+                    if (!p.isActiveAndEnabled || !p.TryGetComponent(out SpriteRenderer sprite) || !seen.Add(p))
+                        continue;
+                    shots++;
+                    if (p.GetComponent<Game.Art.SpriteOutline>() != null)
+                        outlined++;
+                    (p.Team == Team.Player ? playerColours : enemyColours).Add(sprite.color);
+                }
+            }
+            Check(shots > 0 && outlined == shots, $"{tag} every projectile on screen is outlined ({outlined}/{shots})");
+            playerColours.IntersectWith(enemyColours);
+            Check(playerColours.Count == 0, $"{tag} player and enemy shots never share a colour");
+        }
+
+        /// <summary>
+        /// The minimap is small and fades while the player is behind it: with the camera held still, the player is put
+        /// where the panel is on screen, then back.
+        /// </summary>
+        private IEnumerator TestMinimapFade(string tag)
+        {
+            var minimap = FindAnyObjectByType<MinimapView>();
+            var follow = FindAnyObjectByType<CameraFollow>();
+            Camera cam = Camera.main;
+            GameObject player = PlayerLocator.Player;
+            RectTransform panel = minimap != null ? minimap.Panel : null;
+            Check(panel != null && panel.rect.width <= 260f && panel.rect.height <= 200f,
+                $"{tag} the minimap is small ({(panel != null ? panel.rect.size.ToString() : "none")})");
+            if (panel == null || follow == null || cam == null || player == null)
+                yield break;
+            Vector3 home = player.transform.position;
+            var corners = new Vector3[4];
+            panel.GetWorldCorners(corners);
+            Vector3 behind = cam.ScreenToWorldPoint((corners[0] + corners[2]) * 0.5f);
+            behind.z = home.z;
+            follow.enabled = false;
+            Place(player, behind);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(minimap.SomethingBehind && minimap.Alpha < 0.5f,
+                $"{tag} the minimap fades while the player is behind it (alpha {minimap.Alpha:0.00})");
+            Place(player, home);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(minimap.SomethingBehind || minimap.Alpha > 0.9f, $"{tag} the minimap comes back when nothing is behind it (alpha {minimap.Alpha:0.00})");
+            follow.enabled = true;
+        }
+
+        private static void Place(GameObject player, Vector3 position)
+        {
+            if (player.TryGetComponent(out Rigidbody2D body))
+                body.position = position;
+            player.transform.position = position;
+        }
+
+        /// <summary>Each weapon in the loadout shows its own held sprite, and it swaps with the weapon.</summary>
+        private IEnumerator TestHeldWeapons(string tag)
+        {
+            GameObject player = PlayerLocator.Player;
+            var loadout = player != null ? player.GetComponent<PlayerLoadout>() : null;
+            var view = player != null ? player.GetComponentInChildren<Game.Art.HeldWeaponView>() : null;
+            Check(loadout != null && view != null, $"{tag} the player's hand shows the current weapon (HeldWeaponView)");
+            if (loadout == null || view == null)
+                yield break;
+            var sprites = new HashSet<Sprite>();
+            bool allMatch = true;
+            for (int i = 0; i < loadout.Weapons.Count; i++)
+            {
+                loadout.Equip(i);
+                yield return null;
+                WeaponData w = loadout.CurrentWeapon;
+                bool match = w != null && w.HeldSprite != null && view.Shown == w && view.Sprite == w.HeldSprite;
+                allMatch &= match;
+                sprites.Add(view.Sprite);
+                Log($"{tag} holding {w?.DisplayName}: {(view.Sprite != null ? view.Sprite.name : "none")}");
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Screenshot($"held_{i + 1}_{(w != null ? w.DisplayName.Replace(" ", "") : "none")}");
+            }
+            Check(allMatch && sprites.Count == loadout.Weapons.Count,
+                $"{tag} each of the {loadout.Weapons.Count} weapons shows its own held sprite and it swaps with the weapon");
+            loadout.Equip(0);
         }
 
         private static List<EnemyBase> LiveEnemies()

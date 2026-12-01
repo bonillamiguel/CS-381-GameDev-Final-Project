@@ -80,19 +80,28 @@ namespace Game.Tools.EditorTools
         private static void BuildLevelData()
         {
             FloorAssetBuilder.BuildAllRooms();
-            List<GameObject> enemies = EnemyAssetBuilder.BuildAll();
+            List<GameObject> cyberjunk = EnemyAssetBuilder.BuildAll();
+            List<GameObject> eldenNecklace = EnemyVariantBuilder.BuildLevel2();
+            List<GameObject> core = EnemyVariantBuilder.BuildLevel3();
             GameObject adam = BossAssetBuilder.BuildAdamSmashed();
             List<UpgradeData> upgrades = StarterUpgradeBuilder.BuildAll();
             List<UpgradeData> tech = StarterUpgradeBuilder.Tech(upgrades);
             List<UpgradeData> imagination = StarterUpgradeBuilder.Imagination(upgrades);
 
-            // Levels 2 and 3 use the Level 1 enemies and boss until their own exist (#34, #30, #31).
-            foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
-                FloorAssetBuilder.SetFields(level,
-                    ("enemyPool", enemies),
-                    ("bossPrefab", adam),
-                    ("techUpgrades", tech),
-                    ("fragmentUpgrades", imagination));
+            SetLevelData(FloorAssetBuilder.L1, cyberjunk, adam, tech, imagination);
+            // Levels 2 and 3 use Adam Smashed until their own bosses exist (#30, #31).
+            SetLevelData(FloorAssetBuilder.L2, eldenNecklace, adam, tech, imagination);
+            SetLevelData(FloorAssetBuilder.L3, core, adam, tech, imagination);
+        }
+
+        private static void SetLevelData(FloorAssetBuilder.Level level, List<GameObject> enemies, GameObject boss,
+                                         List<UpgradeData> tech, List<UpgradeData> imagination)
+        {
+            FloorAssetBuilder.SetFields(level,
+                ("enemyPool", enemies),
+                ("bossPrefab", boss),
+                ("techUpgrades", tech),
+                ("fragmentUpgrades", imagination));
         }
 
         // ---------- Title scene ----------

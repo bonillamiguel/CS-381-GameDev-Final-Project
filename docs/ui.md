@@ -13,6 +13,10 @@ in `Level1_Cyberjunk` or `Title` are lost. Restyle through the theme or the buil
 | Canvas | Scene | Script | Sort order |
 | --- | --- | --- | --- |
 | HUD | Level1_Cyberjunk | `HudController` | 0 |
+| UpgradeScreen | Level1_Cyberjunk | `UpgradeScreen`, `UpgradeChoiceView` x3 | 10 |
+
+The level scene also has an `EventSystem` with the Input System UI module (the project uses the new Input
+System only; the old `StandaloneInputModule` would throw errors).
 
 All canvases are Screen Space Overlay with a Canvas Scaler (Scale With Screen Size, 1920x1080, match 0.5),
 so layout numbers in the builder are 1920x1080 pixels.
@@ -60,3 +64,22 @@ works by moving its right anchor, so any sprite works.
 | `PlayerAmmoChanged` | `ammo = 9/12` (red at 25% or less), `reloading...`, or the melee text when magazine size is 0 |
 | `PlayerWeaponChanged` | weapon name + `[RMB] Special` |
 | `FloorStarted` | `level 1 // Cyberjunk 2177` |
+
+## Upgrade screen (#20)
+
+A code-editor window: a tab bar (`upgrades.cs`), a gutter with line numbers, a header line of "code",
+three choice cards and a `reroll();` button.
+
+- **Opens** 0.6 s (real time) after `GameEvents.RoomCleared` for a **Combat** room (not Start/Boss rooms, not after
+  the player died or the run ended).
+- **Pauses gameplay** while open through `GamePause` (time scale 0 and the player's controls off).
+- **Uses the #19 API**: `UpgradeManager.CreateOffer()` on open, `Reroll()` from the button or **R**,
+  `Pick()` from a click, **1/2/3**, or arrows + Enter. Input is ignored for 0.35 s after opening, so a held fire
+  button can't pick by accident.
+- Each card (`UpgradeChoiceView`) shows: the **code line** (Tech, numbers highlighted) or the quoted **human line**
+  (Imagination), the **name** with a rarity tag in the rarity colour (and `// imagination`), and the **effect** as a
+  comment. The stripe on the left is the rarity colour.
+
+Restyle: colours come from the theme (`background`, `panel`, `panelHover`, `gutter`, `keyword`, `number`,
+`stringColor`, `comment`, rarity colours). Window and card sizes are constants at the top of the
+"Upgrade screen" section in `PlaytestUiBuilder`. The reroll wording is on `UpgradeScreen` (`Reroll Format`).

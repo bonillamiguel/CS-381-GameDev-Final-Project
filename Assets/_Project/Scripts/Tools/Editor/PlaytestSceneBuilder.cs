@@ -105,15 +105,17 @@ namespace Game.Tools.EditorTools
             var run = new GameObject("RunManager").AddComponent<RunManager>();
             EditorAssetUtil.Set(run, ("startNewRun", true), ("finalLevel", 1), ("autoRestartDelay", AutoRestartDelay));
 
-            BuildLevelUi(UiFactory.Theme());
+            BuildLevelUi(UiFactory.Theme(), upgradeManager);
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, LevelScenePath);
         }
 
-        private static void BuildLevelUi(UiTheme theme)
+        private static void BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
         {
+            UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
+            PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
         }
 
         private static Camera CreateCamera(Transform target)

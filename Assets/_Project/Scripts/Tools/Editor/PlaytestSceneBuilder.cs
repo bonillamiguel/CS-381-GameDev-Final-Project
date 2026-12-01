@@ -137,6 +137,8 @@ namespace Game.Tools.EditorTools
                 ("bossPrefab", boss),
                 ("techUpgrades", tech),
                 ("fragmentUpgrades", imagination));
+            // New imagination upgrades (e.g. Hand-Drawn Map) also reach floors that already exist.
+            FloorAssetBuilder.AddMissing(level, "fragmentUpgrades", imagination);
         }
 
         // ---------- Title scene ----------
@@ -182,6 +184,13 @@ namespace Game.Tools.EditorTools
 
             var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
             EditorAssetUtil.Set(generator, ("floor", floor));
+            // Door reward icons (#43): what's behind each door, placeholder shapes.
+            var doorIcons = new GameObject("DoorIcons").AddComponent<DoorIcons>();
+            EditorAssetUtil.Set(doorIcons, ("generator", generator),
+                ("combatSprite", PlaceholderSprites.Get(PlaceholderShape.Square)),
+                ("fragmentSprite", PlaceholderSprites.Get(PlaceholderShape.Diamond)),
+                ("bossSprite", PlaceholderSprites.Get(PlaceholderShape.Triangle)),
+                ("sortingOrder", SortingOrders.WorldUI));
             var debugKeys = generator.gameObject.AddComponent<FloorDebugKeys>(); // F10: jump to the boss (Editor only)
             EditorAssetUtil.Set(debugKeys, ("generator", generator));
 
@@ -209,6 +218,7 @@ namespace Game.Tools.EditorTools
 
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             RunEndScreen endScreen = BuildLevelUi(UiFactory.Theme(), upgradeManager);
+            PlaytestUiBuilder.BuildMinimap(UiFactory.Theme(), generator); // #43
             PlaytestModeBuilder.AddToLevel(run, endScreen); // PLAYTEST ONLY
             if (level.Number == 1)
                 PlaytestUiBuilder.BuildTutorial(UiFactory.Theme(), StoryImporter.Get("tutorial-prompts")); // first room of the first run

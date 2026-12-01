@@ -130,6 +130,59 @@ namespace Game.Dungeon.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>
+        /// Adds the items a list field doesn't have yet. Lets new assets (e.g. a new fragment upgrade) reach floors that
+        /// already exist without overwriting anything tuned (the create-only Set does nothing on an existing floor).
+        /// </summary>
+        public static void AddMissing(Level level, string listField, IEnumerable<Object> items)
+        {
+            FloorData floor = LoadOrCreate(level);
+            var so = new SerializedObject(floor);
+            SerializedProperty list = EditorAssetUtil.Prop(so, listField);
+            var have = new HashSet<Object>();
+            for (int i = 0; i < list.arraySize; i++)
+                have.Add(list.GetArrayElementAtIndex(i).objectReferenceValue);
+            bool changed = false;
+            foreach (Object item in items)
+            {
+                if (item == null || have.Contains(item))
+                    continue;
+                list.arraySize++;
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = item;
+                have.Add(item);
+                changed = true;
+            }
+            if (!changed)
+                return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(floor);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Sets an object field (or an empty list field) only when it's empty; a value someone set is kept.</summary>
+        public static void SetIfEmpty(Level level, string field, object value)
+        {
+            FloorData floor = LoadOrCreate(level);
+            var so = new SerializedObject(floor);
+            SerializedProperty p = EditorAssetUtil.Prop(so, field);
+            bool empty = p.isArray ? p.arraySize == 0 : p.objectReferenceValue == null;
+            if (!empty)
+                return;
+            if (p.isArray && value is System.Collections.IList items)
+            {
+                p.arraySize = items.Count;
+                for (int i = 0; i < items.Count; i++)
+                    p.GetArrayElementAtIndex(i).objectReferenceValue = items[i] as Object;
+            }
+            else
+            {
+                p.objectReferenceValue = value as Object;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(floor);
+            AssetDatabase.SaveAssets();
+        }
+
         /// <summary>Level 1 only (kept for older callers).</summary>
         public static void SetFields(params (string field, object value)[] values) => SetFields(L1, values);
     }

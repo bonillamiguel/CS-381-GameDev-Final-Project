@@ -179,3 +179,11 @@ Shown on `RunEnded`, with the run's stats from `RunStats.Current`: level reached
 dealt, damage taken, upgrades taken (names), fragments, suspicion (with its tier from `Data/Meta/Suspicion.asset`),
 credits earned (already in the save) and, on a death, what killed you (the enemy that dealt the last hit, or
 "ASSIST (vitals timer)"). `return_to_hub()` goes back to the Hub; `main_menu()` to the Title.
+
+## Door icons and minimap (#43)
+
+- **Door icons** (`DoorIcons`, one per level scene): a small shape just inside every connected door showing what is
+  behind it: red square = combat, cyan diamond = fragment room, purple triangle (bigger) = boss. Placeholder shapes.
+- **Minimap** (`MinimapView`, bottom-left on a dark panel): one square per room on the floor grid. Shows the rooms
+  you've visited, the current one (highlighted) and the known neighbours of visited rooms; boss and fragment rooms
+  are coloured once known. The **Hand-Drawn Map** imagination upgrade (`RevealFloor`) shows every room.

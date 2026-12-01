@@ -69,6 +69,19 @@ Once Level 2 is unlocked, the desk opens a level select (`level_1()`, `level_2()
 later gets `Free Picks Per Skipped Level` (4, `Progression.asset`) upgrade picks per level skipped, one after another
 on the normal upgrade screen as the level starts (`FreePicksGranter`). Level-select runs never show the tutorial.
 
+## Ending (#49, `Scenes/Ending.unity`, `EndingSequence`)
+
+After ASSIST dies, the victory screen's button is `continue()` (`RunStats.FinalBossDefeated`), which loads the
+Ending: HR notifications (`ending-notifications`) pop up faster and faster until they fill the screen; he walks out
+under a skyline of data centers and says `ending-line`; the final card (`ending-card`: "Daniel Cho", then "Former
+Employee 4471"); the credits roll (`credits`: team names and roles, Eclipse Temurin); then the Title. Sets
+`gameBeaten`. Esc skips to the Title.
+
+## Debug menu (Editor only)
+
+**Tools > Unprompted Debug**: Skip the Opening, Add 500 Credits, Unlock All Levels, Set Suspicion Tier (Play mode),
+Jump to the Ending (Play mode). It works on the active save (the real one outside Play mode).
+
 ## Tutorial room (#50, `TutorialPrompts`)
 
 The first room of the first run only: Level 1's start room, while the save's `tutorialDone` is false and the run

@@ -93,10 +93,11 @@ namespace Game.Tools.EditorTools
             MetaAssetBuilder.Build();
             PlaytestModeBuilder.Config();
 
-            var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath };
+            var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath, MetaSceneBuilder.EndingScenePath };
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             MetaSceneBuilder.BuildOpening();
             MetaSceneBuilder.BuildHub();
+            MetaSceneBuilder.BuildEnding();
             foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
             {
                 BuildLevelScene(level);
@@ -259,8 +260,11 @@ namespace Game.Tools.EditorTools
             BuildScreen build = PlaytestUiBuilder.BuildBuildScreen(theme);
             PauseMenuBuilder.Build(theme, build, MetaAssetBuilder.Load(), StoryImporter.Get("controls")); // Esc (#51)
             // Death and win both go back to the Hub (credits are already saved).
-            return PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
+            RunEndScreen endScreen = PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
                 System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.HubScenePath));
+            // After ASSIST, continue() plays the ending (#49).
+            EditorAssetUtil.Set(endScreen, ("endingScene", System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.EndingScenePath)));
+            return endScreen;
         }
 
         private static Camera CreateCamera(Transform target)

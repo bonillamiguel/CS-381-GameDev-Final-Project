@@ -37,6 +37,9 @@ namespace Game.UI
         [SerializeField] private Color winColor = new Color(0.45f, 0.9f, 0.5f);
         [SerializeField] private Color keyColor = new Color(0.34f, 0.61f, 0.84f);
         [SerializeField] private Color commentColor = new Color(0.42f, 0.6f, 0.33f);
+        [Tooltip("After the final boss the restart button becomes continue() and loads this scene (the ending). Empty = no ending.")]
+        [SerializeField] private string endingScene = "";
+        [SerializeField] private string continueLabel = "> continue();";
         [SerializeField] private string killedByUnknown = "unknown";
         [SerializeField] private string killedByVitals = "ASSIST (vitals timer)";
         [SerializeField, Min(20)] private int maxUpgradeNamesChars = 90;
@@ -53,6 +56,11 @@ namespace Game.UI
         /// <summary>The restart button: loads Restart Scene (the Hub), or reloads this scene if empty.</summary>
         public void Restart()
         {
+            if (finalWin)
+            {
+                SceneFlow.Load(endingScene);
+                return;
+            }
             if (string.IsNullOrEmpty(restartScene))
                 SceneFlow.ReloadCurrent();
             else
@@ -71,6 +79,10 @@ namespace Game.UI
         public string ShownStats => statsText != null ? statsText.text : "";
 
         private bool vitalsExpired;
+        private bool finalWin;
+
+        /// <summary>This is the victory after ASSIST: the button continues to the ending.</summary>
+        public bool ContinuesToEnding => finalWin;
 
         private void OnEnable()
         {
@@ -89,6 +101,10 @@ namespace Game.UI
         private void HandleRunEnded(RunResult result)
         {
             bool won = result == RunResult.Won;
+            finalWin = won && RunStats.Current.FinalBossDefeated && !string.IsNullOrEmpty(endingScene);
+            Text restartLabel = restartButton.GetComponentInChildren<Text>();
+            if (finalWin && restartLabel != null)
+                restartLabel.text = continueLabel;
             bool timedOut = !won && vitalsExpired;
             titleText.text = won ? winTitle : timedOut ? vitalsTitle : deathTitle;
             titleText.color = won ? winColor : deathColor;

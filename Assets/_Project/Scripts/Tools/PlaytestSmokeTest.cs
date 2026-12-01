@@ -196,6 +196,9 @@ namespace Game.Tools
             CheckProblemAfterRun();
             yield return CheckDraftsClearOnNewGame();
 
+            // Ending: the victory screen continues to it, then the Title.
+            yield return meta.Ending();
+
             // Level select: the bosses beaten unlocked Levels 2 and 3.
             yield return meta.LevelSelect();
 

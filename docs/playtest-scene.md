@@ -57,8 +57,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    RunManager's `Progression` asset and (playtest only) a `PlaytestMode`. Lines come from `docs/story.md`
    (imported first). See `docs/meta.md`.
 
-5. **Build settings** (File > Build Profiles): `Title` (0) → `Opening` (1) → `Hub` (2) → `Level1_Cyberjunk` (3) →
-   `Level2_EldenNecklace` (4) → `Level3_Core` (5).
+5. **Build settings** (File > Build Profiles): `Title` (0) → `Opening` (1) → `Hub` (2) → `Ending` (3) →
+   `Level1_Cyberjunk` (4) → `Level2_EldenNecklace` (5) → `Level3_Core` (6).
 
 ## One run, three levels
 

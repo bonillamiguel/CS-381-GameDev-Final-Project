@@ -382,6 +382,49 @@ namespace Game.Tools
 
         private static IEnumerator Screenshot(string name) => PlaytestSmokeTest.Screenshot(name);
 
+        /// <summary>
+        /// The ending (#49): the victory screen after ASSIST continues to it; notifications fill the screen, he walks out
+        /// and says his line, the card (his name, then "Former Employee 4471"), the credits, then the Title; game-beaten.
+        /// </summary>
+        public IEnumerator Ending()
+        {
+            var end = UnityEngine.Object.FindAnyObjectByType<RunEndScreen>();
+            check(end != null && end.IsShown && end.ContinuesToEnding, "victory screen after ASSIST: continue() to the ending");
+            if (end == null)
+                yield break;
+            dialogues.Clear();
+            end.Restart();
+            yield return WaitScene("Ending");
+            var ending = UnityEngine.Object.FindAnyObjectByType<EndingSequence>();
+            check(ending != null, "ending scene plays");
+            if (ending == null)
+                yield break;
+            ending.Speed = 6f; // smoke only
+            int notifications = 0;
+            string card = "", credits = "";
+            var phases = new HashSet<EndingSequence.Phase>();
+            float deadline = Time.realtimeSinceStartup + 60f;
+            while (ActiveScene == "Ending" && ending != null && Time.realtimeSinceStartup < deadline)
+            {
+                phases.Add(ending.Current);
+                notifications = Mathf.Max(notifications, ending.NotificationsShown);
+                if (ending.CardText.Trim().Length > card.Trim().Length)
+                    card = ending.CardText;
+                if (ending.CreditsText.Length > credits.Length)
+                    credits = ending.CreditsText;
+                if (ending.Current == EndingSequence.Phase.Notifications && notifications == 12)
+                    yield return Screenshot("ending_notifications");
+                yield return null;
+            }
+            check(notifications >= 3, $"notifications fill the screen ({notifications})");
+            check(phases.Contains(EndingSequence.Phase.WalkOut) && dialogues.Contains("ending-line"), "he walks out and says his line");
+            check(card.Contains("Daniel Cho") && card.Contains("Former Employee 4471"), $"final card: '{card.Replace("\n", " / ")}'");
+            check(credits.Contains("Miguel") && credits.Contains("Qizhang") && credits.Contains("Harrison") && credits.Contains("Santiago") &&
+                  credits.Contains("Eclipse Temurin"), "credits: team names and roles, Eclipse Temurin");
+            yield return WaitScene(TitleScene);
+            check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
+        }
+
         /// <summary>Called on the full run's Level 1: the bought +10 max HP is applied.</summary>
         public void CheckPermanentUpgradeApplied()
         {

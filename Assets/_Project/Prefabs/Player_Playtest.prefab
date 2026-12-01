@@ -394,6 +394,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2609965771026969502, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4287825742646878799}
+    - targetCorrespondingSourceObject: {fileID: 2609965771026969502, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 492507077245266410}
+    - targetCorrespondingSourceObject: {fileID: 2609965771026969502, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8525039645915332957}
   m_SourcePrefab: {fileID: 100100000, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
 --- !u!212 &2326985087982514263 stripped
 SpriteRenderer:
@@ -536,6 +542,41 @@ MonoBehaviour:
   leapDuration: 0.3
   leapLandingInvincibility: 0.15
   leapScale: 1.35
+  waveSpawnOffset: 0.9
   blinkPathVisual: {fileID: 2749752461430361806}
   landingVisual: {fileID: 5310655695232632369}
   visualTime: 0.15
+--- !u!114 &492507077245266410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7872744188766735747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7927a3e37d563524a97c6cad2915b564, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Upgrades.PlayerUpgradeEffects
+  chainRange: 4
+  chainDamageFraction: 0.5
+  chainFlashColor: {r: 0.4, g: 0.9, b: 1, a: 0.8}
+  bleedDamagePerStack: 4
+  hiddenAlpha: 0.35
+  flashSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
+  flashSortingOrder: 20
+--- !u!114 &8525039645915332957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7872744188766735747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40cd768da765a3f4a9c798a1a2c3ce24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Player.PlayerFlask
+  drinkAction: {fileID: 1781555164194001046, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  healFraction: 0.35
+  drinkCooldown: 0.5

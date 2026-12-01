@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bce5def54b53441839f58b30e93c0072, type: 3}
+  m_Name: Weapon_Noonveil
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.WeaponData
+  displayName: Noonveil
+  description: 'A katana that is mostly reflection. Wide, slow slashes. Right click: Transient Noonlight, a glowing wave that cuts through everything in a line.'
+  icon: {fileID: 0}
+  kind: 1
+  damage: 20
+  attacksPerSecond: 2.2
+  knockback: 4
+  projectilePrefab: {fileID: 6090444677660040838, guid: 79b4a45cb442cc24fa0d5cc781aca02d, type: 3}
+  projectileSpeed: 15
+  projectileLifetime: 1.5
+  burstCount: 1
+  burstInterval: 0.06
+  magazineSize: 0
+  reloadTime: 1.2
+  baseSpread: 2
+  spreadPerShot: 1.5
+  maxSpread: 12
+  spreadRecovery: 20
+  meleeRange: 2.6
+  meleeArc: 210
+  comboHits: 1
+  comboResetTime: 0.6
+  specialName: Transient Noonlight
+  specialCooldown: 4.5
+  specialDamage: 32
+  specialType: 3
+  specialRange: 12
+  specialRadius: 2.6

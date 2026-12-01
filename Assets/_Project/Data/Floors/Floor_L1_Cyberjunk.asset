@@ -34,6 +34,9 @@ MonoBehaviour:
   - {fileID: 8604373163628577589, guid: c917b0b59057d4c44ab9d10761b851fa, type: 3}
   - {fileID: 2681790768294548733, guid: 598aa75c53fa8784589eaf813906a4ce, type: 3}
   - {fileID: 6845779024723497549, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
+  - {fileID: 1418964318442790025, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
+  - {fileID: 3911666279961812892, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
+  - {fileID: 930365534313097386, guid: 30db05fd3dd904142b319354589a7cc2, type: 3}
   eliteEnemyPool: []
   bossPrefab: {fileID: 1868950507345837370, guid: 161c5618d9af6564b852df5b30905324, type: 3}
   techUpgrades:
@@ -45,9 +48,22 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7d8919cf1ec891a4ab0abd7f02cfb90c, type: 2}
   - {fileID: 11400000, guid: 48a34789f1ad31446b709d5bd4be23ea, type: 2}
   - {fileID: 11400000, guid: 211a916ba57f5684f981151ff5c028a8, type: 2}
+  - {fileID: 11400000, guid: 39f91c614a2315543b3307939dd3b217, type: 2}
+  - {fileID: 11400000, guid: ef84e8bcd0fd45a42bd50b4e465147b1, type: 2}
+  - {fileID: 11400000, guid: cd846b658f2915949ba60ecf8f648564, type: 2}
+  - {fileID: 11400000, guid: 4a09a353aaf731c48a556b8efcdafee5, type: 2}
+  - {fileID: 11400000, guid: e284d424d85c3d14eb39b02051962162, type: 2}
+  - {fileID: 11400000, guid: f25ab6c6a806ebf4bb3cddd19ea71cc0, type: 2}
+  - {fileID: 11400000, guid: e429056b379a79b438fd9ba118ee266d, type: 2}
+  - {fileID: 11400000, guid: c07626d90b56f3b459b6e201cc9734d6, type: 2}
+  - {fileID: 11400000, guid: d157e0f7051439240bb11985dc29917f, type: 2}
+  - {fileID: 11400000, guid: dcc2871a28f2ba646b108baab34c4032, type: 2}
+  - {fileID: 11400000, guid: c0a7e62b2f674fa4da5fff178cff2629, type: 2}
   fragmentUpgrades:
   - {fileID: 11400000, guid: 9ecd21b4aa7bb3f4e9987855bcf10fed, type: 2}
   - {fileID: 11400000, guid: 37ce1cbebb3c608499bc130a86e39985, type: 2}
+  - {fileID: 11400000, guid: 1b821b072f5f6214881276d0827b7165, type: 2}
+  - {fileID: 11400000, guid: 93d0967c0294d374fb4344089727db13, type: 2}
   music: {fileID: 0}
   bossMusic: {fileID: 0}
-  nextFloor: {fileID: 0}
+  nextFloor: {fileID: 11400000, guid: ae726a6d1e15f3f49ac554116146b1b9, type: 2}

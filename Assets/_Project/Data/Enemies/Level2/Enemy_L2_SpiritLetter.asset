@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecb72709e9ea74611987406ee423d93d, type: 3}
+  m_Name: Enemy_L2_SpiritLetter
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.EnemyData
+  displayName: Spirit Letter
+  role: 0
+  eliteTrait: 0
+  maxHealth: 14
+  moveSpeed: 3
+  knockbackResistance: 0
+  contactDamage: 5
+  attackDamage: 8
+  attackRange: 1.2
+  attackCooldown: 1.2
+  telegraphTime: 0.45
+  preferredDistance: 0
+  currencyMin: 1
+  currencyMax: 3

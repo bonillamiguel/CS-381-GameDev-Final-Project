@@ -11,5 +11,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Level1_Cyberjunk.unity
     guid: 6cffa9eb7d0161f48ab6391bef207035
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level2_EldenNecklace.unity
+    guid: 6658a3bdce358a64da1bb1370ef3a465
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level3_Core.unity
+    guid: 5abf8f375ea5c454ea81fafb8cb9fa9c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

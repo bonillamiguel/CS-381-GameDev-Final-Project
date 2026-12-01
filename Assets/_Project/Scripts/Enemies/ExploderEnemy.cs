@@ -85,7 +85,8 @@ namespace Game.Enemies
             if (exploded)
                 return;
             exploded = true;
-            DamagePlayerInRadius(Position, blastRadius, data.AttackDamage * damageMultiplier, blastKnockback);
+            // Explosions aren't stopped by walls (on purpose).
+            DamagePlayerInRadius(Position, blastRadius, data.AttackDamage * damageMultiplier, blastKnockback, throughWalls: true);
             BlastEffect.Spawn(blastSprite, blastColor, Position, blastRadius, 0.3f, blastSortingOrder);
             ScreenShake.Shake(blastShake, 0.25f);
         }

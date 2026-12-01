@@ -59,6 +59,14 @@ defaults. Tiles are flat-colour placeholders (`PlaceholderTiles`); swap the tile
 6. A room has at most one door per direction. Leave out the ones it doesn't need.
 7. Pick the `Type`: **Start** (where the floor begins), **Combat**, **Boss**, **Reward**
    (fragment, heal, shop). Only Combat and Boss rooms lock.
+8. **Every walkable path is at least 2 tiles wide**, and every door, door entry point and spawn point (and the
+   centre of a Start room) can be reached from every door. The room builders enforce it: `RoomPrefabBuilder.BuildAll`
+   runs `RoomValidator` first (every floor cell must be part of a free 2x2 block; flood fill with a 2x2 footprint from
+   each door) and **builds nothing if a room fails**, which also fails Build Playable Scenes and the command-line
+   build. **Tools > Dungeon > Validate Rooms (Levels 1-3)** runs the check alone. The smoke test checks the placed
+   rooms again at runtime with the player's real collider (`RoomReachability`, a physics flood fill).
+   Fixed by this rule: Room_L3_ServerRacks (racks 1 tile shorter), Room_L3_Queue (barriers 1 tile shorter),
+   Room_L2_Chapel (altar 1 tile further from the wall).
 
 ## What happens at runtime
 

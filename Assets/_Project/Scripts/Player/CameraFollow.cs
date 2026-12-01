@@ -46,7 +46,9 @@ namespace Game.Player
         {
             if (target == null)
                 return;
-            transform.position = Vector3.SmoothDamp(transform.position, DesiredPosition(), ref velocity, damping);
+            // PlayerClock, so the camera keeps up with the player in slow motion.
+            transform.position = Vector3.SmoothDamp(transform.position, DesiredPosition(), ref velocity, damping,
+                                                    Mathf.Infinity, Game.Meta.PlayerClock.DeltaTime);
         }
 
         /// <summary>Jumps straight to the target, e.g. after a room transition.</summary>

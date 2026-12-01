@@ -13,6 +13,7 @@ namespace Game.Upgrades.EditorTools
     /// Elden Necklace items, some with a special Effect (chain hits, bleed, heal on crit, slow time, hiding,
     /// a healing flask, homing bullets). Effects are run by PlayerUpgradeEffects / PlayerFlask / Projectile homing;
     /// their numbers are the asset's Effect Value / Effect Duration. See docs/upgrades.md.
+    /// Every upgrade sets its Max Stacks (.Stacks(n); 1 = unique; Imagination upgrades are always unique).
     /// Tech upgrades show a line of code; Imagination ones a short human line. Safe to run again
     /// (assets keep their GUIDs, values reset to the ones below).
     /// </summary>
@@ -29,6 +30,14 @@ namespace Game.Upgrades.EditorTools
             public StatModifier[] Modifiers;
             public UpgradeEffect Effect;
             public float EffectValue, EffectDuration;
+            public int MaxStacks;
+
+            /// <summary>How many copies a run can hold (1 = unique). Rules per upgrade: docs/upgrades.md.</summary>
+            public Spec Stacks(int max)
+            {
+                MaxStacks = max;
+                return this;
+            }
 
             public Spec With(UpgradeEffect effect, float value, float duration = 0f)
             {
@@ -44,58 +53,58 @@ namespace Game.Upgrades.EditorTools
         private static IEnumerable<Spec> Specs()
         {
             yield return Tech("GorillaGripArms", "Gorilla Grip Arms", "melee.damage *= 1.3;", "+30% melee damage.",
-                UpgradeRarity.Common, Mod(StatType.MeleeDamage, ModifierType.PercentAdd, 0.3f));
+                UpgradeRarity.Common, Mod(StatType.MeleeDamage, ModifierType.PercentAdd, 0.3f)).Stacks(3);
             yield return Tech("KiroShyOptics", "Kiro-shy Optics", "critChance += 0.10;", "+10% critical hit chance.",
-                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.10f));
+                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.10f)).Stacks(3);
             yield return Tech("SubdermalBubbleWrap", "Subdermal Bubble Wrap", "maxHP += 15;", "+15 max HP (and heals 15).",
-                UpgradeRarity.Common, Mod(StatType.MaxHealth, ModifierType.Flat, 15f));
+                UpgradeRarity.Common, Mod(StatType.MaxHealth, ModifierType.Flat, 15f)).Stacks(5);
             yield return Tech("OverstretchedTendons", "Overstretched Tendons", "dash.charges += 1;", "+1 dash charge.",
-                UpgradeRarity.Rare, Mod(StatType.DashCharges, ModifierType.Flat, 1f));
+                UpgradeRarity.Rare, Mod(StatType.DashCharges, ModifierType.Flat, 1f)).Stacks(2);
             yield return Tech("NerdtreesFavor", "Nerdtree's Favor", "maxHP += 10; speed *= 1.1;", "+10 max HP and +10% move speed.",
-                UpgradeRarity.Rare, Mod(StatType.MaxHealth, ModifierType.Flat, 10f), Mod(StatType.MoveSpeed, ModifierType.PercentAdd, 0.1f));
+                UpgradeRarity.Rare, Mod(StatType.MaxHealth, ModifierType.Flat, 10f), Mod(StatType.MoveSpeed, ModifierType.PercentAdd, 0.1f)).Stacks(1);
             yield return Tech("RuinArc", "Ruin Arc", "damage *= 1.15;", "+15% damage with everything.",
-                UpgradeRarity.Epic, Mod(StatType.Damage, ModifierType.PercentAdd, 0.15f));
+                UpgradeRarity.Epic, Mod(StatType.Damage, ModifierType.PercentAdd, 0.15f)).Stacks(2);
             yield return Tech("ShardOfTheJarGuy", "Shard of the Jar Guy", "special.damage *= 1.3;", "+30% right-click special damage.",
-                UpgradeRarity.Rare, Mod(StatType.SpecialDamage, ModifierType.PercentAdd, 0.3f));
+                UpgradeRarity.Rare, Mod(StatType.SpecialDamage, ModifierType.PercentAdd, 0.3f)).Stacks(3);
             yield return Tech("HotSwapHolster", "Hot-Swap Holster", "reload.time *= 0.75;", "Reload 25% faster.",
-                UpgradeRarity.Common, Mod(StatType.ReloadTime, ModifierType.PercentAdd, -0.25f));
+                UpgradeRarity.Common, Mod(StatType.ReloadTime, ModifierType.PercentAdd, -0.25f)).Stacks(2);
 
             // ---------- #39: Cyberjunk 2177 ----------
             yield return Tech("Sandwichvistan", "Sandwichvistan", "if (dashed) Time.scale = 0.5f;",
                 "Dashing slows time to half speed for 1.5 s. You don't slow down.",
-                UpgradeRarity.Epic).With(UpgradeEffect.DashSlowTime, 0.5f, 1.5f);
+                UpgradeRarity.Epic).With(UpgradeEffect.DashSlowTime, 0.5f, 1.5f).Stacks(1);
             yield return Tech("MonoWiFi", "Mono-Wi-Fi", "hit.Chain(targets: 2);",
-                "Hits jump to 2 more enemies nearby for half damage.",
-                UpgradeRarity.Rare).With(UpgradeEffect.ChainHit, 2f);
+                "Hits jump to 2 more enemies nearby for half damage. A second copy: 4 enemies.",
+                UpgradeRarity.Rare).With(UpgradeEffect.ChainHit, 2f).Stacks(2);
             yield return Tech("SmartishLink", "Smart-ish Link", "bullets.homing += 0.5;",
                 "Your bullets curve toward the nearest enemy.",
-                UpgradeRarity.Rare, Mod(StatType.ProjectileHoming, ModifierType.Flat, 0.5f));
+                UpgradeRarity.Rare, Mod(StatType.ProjectileHoming, ModifierType.Flat, 0.5f)).Stacks(2);
             yield return Tech("OverclockedTriggerFinger", "Overclocked Trigger Finger", "attackSpeed *= 1.2;",
                 "+20% attack speed (shots and swings).",
-                UpgradeRarity.Common, Mod(StatType.FireRate, ModifierType.PercentAdd, 0.2f));
+                UpgradeRarity.Common, Mod(StatType.FireRate, ModifierType.PercentAdd, 0.2f)).Stacks(3);
             yield return Tech("DiscountSynapseBooster", "Discount Synapse Booster", "dash.cooldown *= 0.75;",
                 "Dash charges come back 25% faster.",
-                UpgradeRarity.Common, Mod(StatType.DashCooldown, ModifierType.PercentAdd, -0.25f));
+                UpgradeRarity.Common, Mod(StatType.DashCooldown, ModifierType.PercentAdd, -0.25f)).Stacks(2);
 
             // ---------- #39: Elden Necklace ----------
             yield return Tech("FlaskOfMildSadness", "Flask of Mild Sadness", "flask.charges += 1;",
                 "+1 flask charge. Press E to drink: heals 35% of max HP. Refills every level.",
-                UpgradeRarity.Common, Mod(StatType.HealCharges, ModifierType.Flat, 1f));
+                UpgradeRarity.Common, Mod(StatType.HealCharges, ModifierType.Flat, 1f)).Stacks(3);
             yield return Tech("BloodhoundsShuffle", "Bloodhound's Shuffle", "if (dashed) enemies.Forget(1f);",
-                "After a dash, enemies lose track of you for 1 s. +0.5 dash distance.",
-                UpgradeRarity.Rare, Mod(StatType.DashDistance, ModifierType.Flat, 0.5f)).With(UpgradeEffect.DashHidden, 1f, 1f);
+                "After a dash, enemies lose track of you for 1 s. +0.5 dash distance. Each extra copy: +0.5 s, +0.5 distance.",
+                UpgradeRarity.Rare, Mod(StatType.DashDistance, ModifierType.Flat, 0.5f)).With(UpgradeEffect.DashHidden, 0.5f, 1f).Stacks(3);
             yield return Tech("CreeksOfKetchup", "Creeks of Ketchup", "hit.Bleed(4, stacks: 5);",
-                "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks.",
-                UpgradeRarity.Rare).With(UpgradeEffect.BuildBleed, 5f, 3f);
+                "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks. A second copy: up to 10.",
+                UpgradeRarity.Rare).With(UpgradeEffect.BuildBleed, 5f, 3f).Stacks(2);
             yield return Tech("AssassinsCrimsonSpork", "Assassin's Crimson Spork", "if (crit) hp += 3;",
                 "Critical hits heal 3 HP. +5% crit chance.",
-                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.05f)).With(UpgradeEffect.HealOnCrit, 3f);
+                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.05f)).With(UpgradeEffect.HealOnCrit, 3f).Stacks(3);
             yield return Tech("TwinbladeCoupon", "Twinblade Coupon", "ranged.damage *= 1.25;",
                 "+25% ranged damage. Expired, but they took it anyway.",
-                UpgradeRarity.Common, Mod(StatType.RangedDamage, ModifierType.PercentAdd, 0.25f));
+                UpgradeRarity.Common, Mod(StatType.RangedDamage, ModifierType.PercentAdd, 0.25f)).Stacks(3);
             yield return Tech("GreatRuneOfTheUnemployed", "Great Rune of the Unemployed", "maxHP += 25; knockback *= 1.3;",
                 "+25 max HP and +30% knockback.",
-                UpgradeRarity.Epic, Mod(StatType.MaxHealth, ModifierType.Flat, 25f), Mod(StatType.Knockback, ModifierType.PercentAdd, 0.3f));
+                UpgradeRarity.Epic, Mod(StatType.MaxHealth, ModifierType.Flat, 25f), Mod(StatType.Knockback, ModifierType.PercentAdd, 0.3f)).Stacks(1);
 
             yield return Imagination("SpeedrunnersNotes", "Speedrunner's Notes",
                 "You've done this route a hundred times. Go faster.", "+20% move speed.",
@@ -141,7 +150,8 @@ namespace Game.Upgrades.EditorTools
                     ("suspicionCost", spec.Suspicion),
                     ("effect", spec.Effect),
                     ("effectValue", spec.EffectValue),
-                    ("effectDuration", spec.EffectDuration));
+                    ("effectDuration", spec.EffectDuration),
+                    ("maxStacks", Mathf.Max(1, spec.MaxStacks)));
                 SetModifiers(asset, spec.Modifiers);
                 result.Add(asset);
             }

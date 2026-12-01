@@ -32,16 +32,16 @@ namespace Game.Dungeon.EditorTools
             new Waves { MinWaves = minWaves, MaxWaves = maxWaves, MinEnemies = minEnemies, MaxEnemies = maxEnemies, ExtraPerLaterWave = 1 };
 
         /// <summary>The rooms. Cells run from -Width/2 to Width/2-1 (same for Y); world (0,0) is the centre.</summary>
-        private static IEnumerable<RoomSpec> Specs()
+        public static IEnumerable<RoomSpec> Specs()
         {
             yield return new RoomSpec { Name = StartName, Type = RoomType.Start, Width = 14, Height = 10, Doors = Doors.All };
 
             yield return new RoomSpec
             {
                 Name = "Room_L3_ServerRacks", Type = RoomType.Combat, Width = 22, Height = 16, Doors = Doors.All,
-                // Rows of server racks; the centre lanes stay open.
-                Obstacles = new[] { new RectInt(-7, 2, 1, 4), new RectInt(-4, 2, 1, 4), new RectInt(3, 2, 1, 4), new RectInt(6, 2, 1, 4),
-                                    new RectInt(-7, -5, 1, 4), new RectInt(-4, -5, 1, 4), new RectInt(3, -5, 1, 4), new RectInt(6, -5, 1, 4) },
+                // Rows of server racks; the centre lanes stay open. 3 tiles tall, so there's a 2-tile path round both ends.
+                Obstacles = new[] { new RectInt(-7, 2, 1, 3), new RectInt(-4, 2, 1, 3), new RectInt(3, 2, 1, 3), new RectInt(6, 2, 1, 3),
+                                    new RectInt(-7, -4, 1, 3), new RectInt(-4, -4, 1, 3), new RectInt(3, -4, 1, 3), new RectInt(6, -4, 1, 3) },
                 Spawns = new[] { new Vector2(-9, 5), new Vector2(8.5f, 5), new Vector2(-9, -5), new Vector2(8.5f, -5), new Vector2(-5.5f, 3.5f), new Vector2(4.5f, -3.5f) },
                 Waves = W(2, 3, 3, 3),
             };
@@ -72,8 +72,8 @@ namespace Game.Dungeon.EditorTools
             yield return new RoomSpec
             {
                 Name = "Room_L3_Queue", Type = RoomType.Combat, Width = 22, Height = 16, Doors = Doors.S | Doors.E | Doors.W,
-                // Queue barriers.
-                Obstacles = new[] { new RectInt(-9, 3, 7, 1), new RectInt(2, 3, 7, 1), new RectInt(-6, -3, 12, 1) },
+                // Queue barriers, with a 2-tile gap to the side walls.
+                Obstacles = new[] { new RectInt(-8, 3, 6, 1), new RectInt(2, 3, 6, 1), new RectInt(-6, -3, 12, 1) },
                 Spawns = new[] { new Vector2(-6, 5), new Vector2(6, 5), new Vector2(0, 5), new Vector2(-8, -5.5f), new Vector2(7.5f, -5.5f) },
                 Waves = W(2, 2, 3, 4),
             };

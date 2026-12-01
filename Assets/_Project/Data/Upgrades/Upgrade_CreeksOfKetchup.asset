@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Upgrade_CreeksOfKetchup
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Creeks of Ketchup
-  description: 'Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks.'
+  description: 'Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks. A second copy: up to 10.'
   codeLine: 'hit.Bleed(4, stacks: 5);'
   icon: {fileID: 0}
   pool: 0
@@ -23,3 +23,4 @@ MonoBehaviour:
   effect: 4
   effectValue: 5
   effectDuration: 3
+  maxStacks: 2

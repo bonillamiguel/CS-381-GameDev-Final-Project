@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,7 @@ namespace Game.Player
     /// 8-direction top-down movement. Reads the Move action (WASD / left stick), clamps it to length 1 so
     /// diagonals aren't faster, and sets the Rigidbody2D velocity in FixedUpdate.
     /// Speed comes from PlayerStats (MoveSpeed) when a PlayerStatsHolder is present, else from fallbackSpeed.
+    /// The velocity is multiplied by PlayerClock.Multiplier, so the player keeps full speed in slow motion.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerMovement : MonoBehaviour
@@ -54,7 +56,7 @@ namespace Game.Player
         {
             if (!InputEnabled)
                 return;
-            body.linearVelocity = moveInput * Speed;
+            body.linearVelocity = moveInput * (Speed * PlayerClock.Multiplier);
         }
 
         private void OnDisable()

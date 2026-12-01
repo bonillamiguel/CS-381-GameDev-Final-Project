@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,11 +11,18 @@ namespace Game.UI
     ///   PlayerDashCooldownChanged -> "dash = 1/2" + recharge bar
     ///   PlayerAmmoChanged -> "ammo = 9/12", "reloading...", or the melee text
     ///   PlayerWeaponChanged -> weapon name
+    ///   PlayerAbilityChanged -> cooldowns, charges and timers (PlayerAbilityStatus):
+    ///       "special"  -> "special = ready" (bright) / "special = 2.4s" (dim) + a bar that fills, next to the weapon
+    ///       "reload"   -> "reloading... 0.6s" on the ammo line + a bar that fills under it
+    ///       any other  -> a row under dash, e.g. "flask = 1/1 [E]" (dim at 0), "sandwichvistan = active 1.2s",
+    ///                     "bloodhoundsShuffle = ready [Space]"; rows are given out in the order abilities appear
     ///   FloorStarted -> "level 1 // Cyberjunk 2177"
     ///   VitalsTimerChanged -> "vitals = 2:59" at the top centre during the final fight (danger colour + blinking
     ///                         under the warning time); hidden when the timer stops
     ///   BossCopiedUpgrades -> a toast line for a few seconds, e.g. "// ASSIST copied: Ruin Arc, Hot-Swap Holster"
     /// Bars are RectTransforms whose right anchor is set to the fraction, so they need no sprite.
+    /// Every text group sits on a dark see-through panel that sizes itself (built by PlaytestUiBuilder); the vitals
+    /// and toast panels are hidden together with their text.
     /// Text formats are serialized so they can be changed without code.
     /// </summary>
     public class HudController : MonoBehaviour
@@ -39,12 +47,46 @@ namespace Game.UI
         [SerializeField] private Color normalAmmoColor = Color.white;
         [SerializeField] private Color lowAmmoColor = new Color(1f, 0.35f, 0.35f);
 
+        [Header("Special (weapon in hand)")]
+        [SerializeField] private Text specialText;
+        [SerializeField] private RectTransform specialFill;
+        [SerializeField] private string specialReadyText = "special = ready";
+        [Tooltip("{0} = seconds left.")]
+        [SerializeField] private string specialCoolingFormat = "special = {0:0.0}s";
+
+        [Header("Reload")]
+        [SerializeField] private RectTransform reloadFill;
+        [Tooltip("{0} = seconds left.")]
+        [SerializeField] private string reloadingFormat = "reloading... {0:0.0}s";
+
+        [Header("Ability rows under dash (flask, upgrade timers)")]
+        [Tooltip("One label per row, top to bottom. Rows without an ability are hidden.")]
+        [SerializeField] private List<Text> abilityTexts = new List<Text>();
+        [Tooltip("The bar fill of each row (same order as the labels).")]
+        [SerializeField] private List<RectTransform> abilityFills = new List<RectTransform>();
+        [Tooltip("{0} = name, {1} = charges, {2} = max charges.")]
+        [SerializeField] private string chargesFormat = "{0} = {1}/{2}";
+        [SerializeField] private string readyFormat = "{0} = ready";
+        [Tooltip("{0} = name, {1} = seconds left.")]
+        [SerializeField] private string coolingFormat = "{0} = {1:0.0}s";
+        [Tooltip("{0} = name, {1} = seconds left on the running effect.")]
+        [SerializeField] private string activeFormat = "{0} = active {1:0.0}s";
+        [Tooltip("Added after a row when the ability has a key, {0} = key.")]
+        [SerializeField] private string keyHintFormat = " [{0}]";
+
+        [Header("Cooldown colours")]
+        [SerializeField] private Color readyColor = new Color(0.86f, 0.86f, 0.67f);
+        [SerializeField] private Color coolingColor = new Color(0.55f, 0.55f, 0.55f);
+        [SerializeField] private Color activeColor = new Color(0.3f, 0.85f, 1f);
+
         [Header("Level")]
         [SerializeField] private Text levelText;
         [SerializeField] private string levelFormat = "level {0} // {1}";
 
         [Header("Vitals timer (final fight)")]
         [SerializeField] private Text vitalsText;
+        [Tooltip("The backing panel around the vitals timer; hidden with it. Optional.")]
+        [SerializeField] private GameObject vitalsPanel;
         [SerializeField] private string vitalsFormat = "vitals = {0};  // heart rate: stable-ish";
         [SerializeField] private string vitalsExpiredText = "vitals = 0:00;  // flatline";
         [Tooltip("Below this many seconds the timer turns the danger colour and blinks.")]
@@ -54,11 +96,16 @@ namespace Game.UI
 
         [Header("Toast (short messages, top centre)")]
         [SerializeField] private Text toastText;
+        [Tooltip("The backing panel around the toast; hidden with it. Optional.")]
+        [SerializeField] private GameObject toastPanel;
         [SerializeField, Min(0.1f)] private float toastSeconds = 4f;
         [SerializeField] private string copiedFormat = "// ASSIST.copy({0});";
         [SerializeField] private string copiedNothingText = "// ASSIST: \"Nothing here worth copying.\"";
 
         private float toastHideTime;
+        private readonly Dictionary<string, int> abilityRows = new Dictionary<string, int>();
+        private bool reloadShown;
+        private float reloadSecondsLeft;
 
         private void OnEnable()
         {
@@ -69,10 +116,16 @@ namespace Game.UI
             GameEvents.FloorStarted += HandleFloor;
             GameEvents.BossCopiedUpgrades += HandleBossCopied;
             GameEvents.VitalsTimerChanged += HandleVitals;
+            GameEvents.PlayerAbilityChanged += HandleAbility;
             if (toastText != null)
                 toastText.text = "";
-            if (vitalsText != null)
-                vitalsText.gameObject.SetActive(false);
+            SetToastVisible(false);
+            SetVitalsVisible(false);
+            SetBarVisible(reloadFill, false);
+            SetSpecialVisible(false);
+            for (int i = 0; i < abilityTexts.Count; i++)
+                SetRowVisible(i, false);
+            abilityRows.Clear();
         }
 
         private void OnDisable()
@@ -84,13 +137,143 @@ namespace Game.UI
             GameEvents.FloorStarted -= HandleFloor;
             GameEvents.BossCopiedUpgrades -= HandleBossCopied;
             GameEvents.VitalsTimerChanged -= HandleVitals;
+            GameEvents.PlayerAbilityChanged -= HandleAbility;
+        }
+
+        // ---------- Cooldowns, charges, timers ----------
+
+        private void HandleAbility(PlayerAbilityStatus status)
+        {
+            switch (status.Id)
+            {
+                case PlayerAbilityStatus.SpecialId: ShowSpecial(status); break;
+                case PlayerAbilityStatus.ReloadId: ShowReload(status); break;
+                default: ShowRow(status); break;
+            }
+        }
+
+        private void ShowSpecial(PlayerAbilityStatus status)
+        {
+            SetSpecialVisible(status.Visible);
+            if (!status.Visible)
+                return;
+            bool ready = status.SecondsLeft <= 0f;
+            Color color = ready ? readyColor : coolingColor;
+            SetText(specialText, ready ? specialReadyText : string.Format(specialCoolingFormat, status.SecondsLeft), color);
+            SetFill(specialFill, ready ? 1f : FilledFraction(status), color);
+        }
+
+        private void ShowReload(PlayerAbilityStatus status)
+        {
+            reloadShown = status.Visible && status.SecondsLeft > 0f;
+            reloadSecondsLeft = status.SecondsLeft;
+            SetBarVisible(reloadFill, reloadShown);
+            if (!reloadShown)
+                return;
+            SetFill(reloadFill, FilledFraction(status), lowAmmoColor);
+            if (ammoText != null)
+            {
+                ammoText.text = string.Format(reloadingFormat, reloadSecondsLeft);
+                ammoText.color = lowAmmoColor;
+            }
+        }
+
+        private void ShowRow(PlayerAbilityStatus status)
+        {
+            if (string.IsNullOrEmpty(status.Id))
+                return;
+            if (!abilityRows.TryGetValue(status.Id, out int row))
+            {
+                if (!status.Visible || abilityRows.Count >= abilityTexts.Count)
+                    return; // never shown, or no free row
+                row = abilityRows.Count;
+                abilityRows.Add(status.Id, row);
+            }
+            SetRowVisible(row, status.Visible);
+            if (!status.Visible)
+                return;
+
+            string text;
+            float fill;
+            Color color;
+            if (status.MaxCharges > 0)
+            {
+                text = string.Format(chargesFormat, status.Id, status.Charges, status.MaxCharges);
+                fill = (float)status.Charges / status.MaxCharges;
+                color = status.Charges > 0 ? readyColor : coolingColor;
+            }
+            else if (status.Active)
+            {
+                text = string.Format(activeFormat, status.Id, status.SecondsLeft);
+                fill = status.TotalSeconds > 0f ? Mathf.Clamp01(status.SecondsLeft / status.TotalSeconds) : 1f; // drains
+                color = activeColor;
+            }
+            else if (status.SecondsLeft > 0f)
+            {
+                text = string.Format(coolingFormat, status.Id, status.SecondsLeft);
+                fill = FilledFraction(status);
+                color = coolingColor;
+            }
+            else
+            {
+                text = string.Format(readyFormat, status.Id);
+                fill = 1f;
+                color = readyColor;
+            }
+            if (!string.IsNullOrEmpty(status.KeyHint))
+                text += string.Format(keyHintFormat, status.KeyHint);
+            SetText(row < abilityTexts.Count ? abilityTexts[row] : null, text, color);
+            SetFill(row < abilityFills.Count ? abilityFills[row] : null, fill, color);
+        }
+
+        /// <summary>0 right after use, 1 when ready.</summary>
+        private static float FilledFraction(PlayerAbilityStatus status) =>
+            status.TotalSeconds > 0f ? Mathf.Clamp01(1f - status.SecondsLeft / status.TotalSeconds) : 1f;
+
+        private void SetSpecialVisible(bool on)
+        {
+            if (specialText != null)
+                specialText.gameObject.SetActive(on);
+            SetBarVisible(specialFill, on);
+        }
+
+        private void SetRowVisible(int row, bool on)
+        {
+            if (row < abilityTexts.Count && abilityTexts[row] != null)
+                abilityTexts[row].gameObject.SetActive(on);
+            if (row < abilityFills.Count)
+                SetBarVisible(abilityFills[row], on);
+        }
+
+        private void SetToastVisible(bool on)
+        {
+            if (toastPanel != null)
+                toastPanel.SetActive(on);
+        }
+
+        private void SetVitalsVisible(bool on)
+        {
+            if (vitalsText != null)
+                vitalsText.gameObject.SetActive(on);
+            if (vitalsPanel != null)
+                vitalsPanel.SetActive(on);
+        }
+
+        /// <summary>Shows or hides a whole bar (the fill's parent is the bar's back).</summary>
+        private static void SetBarVisible(RectTransform fill, bool on)
+        {
+            if (fill == null)
+                return;
+            GameObject bar = fill.parent != null ? fill.parent.gameObject : fill.gameObject;
+            if (bar.activeSelf != on)
+                bar.SetActive(on);
         }
 
         private void HandleVitals(float secondsLeft, float totalSeconds, bool running)
         {
             if (vitalsText == null)
                 return;
-            vitalsText.gameObject.SetActive(running || secondsLeft <= 0f);
+            SetVitalsVisible(running || secondsLeft <= 0f);
             if (secondsLeft <= 0f)
             {
                 vitalsText.text = vitalsExpiredText;
@@ -108,7 +291,10 @@ namespace Game.UI
         {
             // Unscaled, so a toast still goes away during hit-stop.
             if (toastText != null && toastText.text.Length > 0 && Time.unscaledTime >= toastHideTime)
+            {
                 toastText.text = "";
+                SetToastVisible(false);
+            }
         }
 
         /// <summary>Shows a line at the top of the screen for Toast Seconds.</summary>
@@ -117,6 +303,7 @@ namespace Game.UI
             if (toastText == null)
                 return;
             toastText.text = message;
+            SetToastVisible(true);
             toastHideTime = Time.unscaledTime + toastSeconds;
         }
 
@@ -162,7 +349,10 @@ namespace Game.UI
                 ammoText.color = normalAmmoColor;
                 return;
             }
-            ammoText.text = reloading ? reloadingText : string.Format(ammoFormat, current, magazineSize);
+            if (reloading && reloadShown)
+                ammoText.text = string.Format(reloadingFormat, reloadSecondsLeft);
+            else
+                ammoText.text = reloading ? reloadingText : string.Format(ammoFormat, current, magazineSize);
             ammoText.color = reloading || current <= magazineSize / 4 ? lowAmmoColor : normalAmmoColor;
         }
 
@@ -189,10 +379,25 @@ namespace Game.UI
                 fill.anchorMax = new Vector2(Mathf.Clamp01(fraction), fill.anchorMax.y);
         }
 
+        private static void SetFill(RectTransform fill, float fraction, Color color)
+        {
+            SetFill(fill, fraction);
+            if (fill != null && fill.TryGetComponent(out Image image))
+                image.color = color;
+        }
+
         private static void SetText(Text text, string value)
         {
             if (text != null)
                 text.text = value;
+        }
+
+        private static void SetText(Text text, string value, Color color)
+        {
+            if (text == null)
+                return;
+            text.text = value;
+            text.color = color;
         }
     }
 }

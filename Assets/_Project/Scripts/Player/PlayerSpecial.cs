@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Game.Combat;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,7 +17,10 @@ namespace Game.Player
     ///   Wave (Noonveil "Transient Noonlight"): fires the weapon's Projectile Prefab (a glowing wave that passes
     ///         through enemies) toward the cursor at Projectile Speed; it travels specialRange.
     /// Damage = specialDamage x Damage x SpecialDamage stats (can crit).
-    /// The cooldown is shared: swapping weapons doesn't reset it.
+    /// The cooldown is shared: swapping weapons doesn't reset it. Its state goes out on GameEvents.PlayerAbilityChanged
+    /// (Id "special") for the HUD; the cooldown length is WeaponData.SpecialCooldown.
+    /// Area hits (Blink path, Leap landing) don't go through walls (LineOfSight).
+    /// Timing runs on PlayerClock, so slow motion doesn't slow the player's specials.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerMovement), typeof(PlayerLoadout))]
     public class PlayerSpecial : MonoBehaviour
@@ -66,14 +70,19 @@ namespace Game.Player
         private Vector3 baseScale;
         private float hideVisualsTime;
         private readonly HashSet<IDamageable> hitOnce = new HashSet<IDamageable>();
+        private readonly AbilityStatusSender status = new AbilityStatusSender();
 
         /// <summary>Raised when a special starts, with the weapon whose special it was.</summary>
         public event Action<WeaponData> SpecialUsed;
 
         public bool IsLeaping => leaping;
-        public bool IsReady => Time.time >= readyTime;
+        public bool IsReady => PlayerClock.Time >= readyTime;
         /// <summary>0 right after use, 1 when ready.</summary>
-        public float CooldownProgress => IsReady ? 1f : 1f - (readyTime - Time.time) / Mathf.Max(0.01f, cooldownLength);
+        public float CooldownProgress => IsReady ? 1f : 1f - (readyTime - PlayerClock.Time) / Mathf.Max(0.01f, cooldownLength);
+        /// <summary>Seconds until the special can be used again (0 = ready).</summary>
+        public float CooldownSecondsLeft => Mathf.Max(0f, readyTime - PlayerClock.Time);
+        /// <summary>Length of the cooldown now running (the last used weapon's SpecialCooldown).</summary>
+        public float CooldownLength => cooldownLength;
 
         private void Awake()
         {
@@ -98,6 +107,7 @@ namespace Game.Player
         {
             if (leaping)
                 EndLeap(false);
+            status.Hide(PlayerAbilityStatus.SpecialId);
         }
 
         private void OnDestroy()
@@ -108,11 +118,12 @@ namespace Game.Player
 
         private void Update()
         {
-            if (Time.time >= hideVisualsTime)
+            if (PlayerClock.Time >= hideVisualsTime)
             {
                 SetVisual(blinkPathVisual, false);
                 SetVisual(landingVisual, false);
             }
+            SendStatus();
 
             if (health != null && health.IsDead)
                 return;
@@ -124,8 +135,8 @@ namespace Game.Player
         {
             if (!leaping)
                 return;
-            body.linearVelocity = leapVelocity;
-            leapTimer -= Time.fixedDeltaTime;
+            body.linearVelocity = leapVelocity * PlayerClock.Multiplier;
+            leapTimer -= PlayerClock.FixedDeltaTime;
             float t = 1f - Mathf.Clamp01(leapTimer / leapDuration);
             transform.localScale = baseScale * Mathf.Lerp(1f, leapScale, Mathf.Sin(t * Mathf.PI));
             if (leapTimer <= 0f)
@@ -152,9 +163,26 @@ namespace Game.Player
             if (!used)
                 return false;
             cooldownLength = Mathf.Max(0.01f, weapon.SpecialCooldown);
-            readyTime = Time.time + cooldownLength;
+            readyTime = PlayerClock.Time + cooldownLength;
             SpecialUsed?.Invoke(weapon);
+            SendStatus();
             return true;
+        }
+
+        /// <summary>HUD: "special = ready" or the seconds left, for the weapon in hand (hidden if it has no special).</summary>
+        private void SendStatus()
+        {
+            WeaponData weapon = loadout != null ? loadout.CurrentWeapon : null;
+            bool has = weapon != null && weapon.SpecialType != WeaponSpecial.None;
+            float left = CooldownSecondsLeft;
+            status.Send(new PlayerAbilityStatus
+            {
+                Id = PlayerAbilityStatus.SpecialId,
+                KeyHint = "RMB",
+                Visible = has,
+                SecondsLeft = left,
+                TotalSeconds = left > 0f ? cooldownLength : (has ? weapon.SpecialCooldown : 0f),
+            });
         }
 
         // ---------- Blink ----------
@@ -181,7 +209,12 @@ namespace Game.Player
             hitOnce.Clear();
             float pathWidth = Mathf.Max(0.1f, weapon.SpecialRadius);
             foreach (RaycastHit2D hit in Physics2D.CircleCastAll(origin, pathWidth * 0.5f, dir, distance))
-                TryDamage(hit.collider, weapon, dir);
+            {
+                // From the nearest point on the path, so an enemy on the other side of a thin wall isn't hit.
+                Vector2 onPath = origin + dir * Mathf.Clamp(Vector2.Dot((Vector2)hit.collider.bounds.center - origin, dir), 0f, distance);
+                if (LineOfSight.CanReach(onPath, hit.collider, transform))
+                    TryDamage(hit.collider, weapon, dir);
+            }
 
             Vector2 end = origin + dir * distance;
             body.position = end;
@@ -232,6 +265,8 @@ namespace Game.Player
             hitOnce.Clear();
             foreach (Collider2D col in Physics2D.OverlapCircleAll(center, radius))
             {
+                if (!LineOfSight.CanReach(center, col, transform))
+                    continue; // behind a wall
                 Vector2 away = (Vector2)col.transform.position - center;
                 TryDamage(col, leapWeapon, away.sqrMagnitude > 0.0001f ? away.normalized : AimDirection());
             }
@@ -308,7 +343,7 @@ namespace Game.Player
         private void ShowVisual(SpriteRenderer visual)
         {
             SetVisual(visual, true);
-            hideVisualsTime = Time.time + visualTime;
+            hideVisualsTime = PlayerClock.Time + visualTime;
         }
 
         private static void SetVisual(SpriteRenderer visual, bool on)

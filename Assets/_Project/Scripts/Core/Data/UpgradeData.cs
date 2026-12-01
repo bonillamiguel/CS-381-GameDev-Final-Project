@@ -64,6 +64,11 @@ namespace Game.Core
         [Tooltip("Meaning depends on the effect, e.g. duration in seconds.")]
         [SerializeField] private float effectDuration;
 
+        [Header("Stacking")]
+        [Tooltip("How many copies a run can hold. 1 = unique: never offered again once owned. " +
+                 "Above 1 each copy adds its modifiers and Effect Value again (docs/upgrades.md has each upgrade's rule).")]
+        [SerializeField, Min(1)] private int maxStacks = 1;
+
         public string DisplayName => displayName;
         public string Description => description;
         public string CodeLine => codeLine;
@@ -75,5 +80,7 @@ namespace Game.Core
         public UpgradeEffect Effect => effect;
         public float EffectValue => effectValue;
         public float EffectDuration => effectDuration;
+        public int MaxStacks => Mathf.Max(1, maxStacks);
+        public bool IsUnique => MaxStacks <= 1;
     }
 }

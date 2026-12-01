@@ -16,15 +16,18 @@ namespace Game.Upgrades
     /// On-hit effects listen to GameEvents.EnemyDamaged for hits whose Source is this player (bleed ticks and
     /// chain hits use another Source, so they never trigger more effects):
     ///   ChainHit   (Mono-Wi-Fi):            the hit jumps to Effect Value more enemies within chainRange, for
-    ///                                       chainDamageFraction of the damage.
+    ///                                       chainDamageFraction of the damage (not through walls: LineOfSight).
     ///   BuildBleed (Creeks of Ketchup):     adds a bleed stack (BleedStatus): bleedDamagePerStack per second per
     ///                                       stack for Effect Duration s, up to Effect Value stacks.
     ///   HealOnCrit (Assassin's Crimson Spork): a critical hit heals Effect Value HP.
     /// Dash effects listen to the player's PlayerDash.Dashed:
-    ///   DashSlowTime (Sandwichvistan):      time runs at Effect Value (0.5) for Effect Duration s of real time,
-    ///                                       while the player's own speed is raised to match (GamePause.NormalTimeScale).
-    ///   DashHidden (Bloodhound's Shuffle):  enemies lose track of the player for Effect Duration s
-    ///                                       (PlayerLocator.HideFor); the player fades out meanwhile.
+    ///   DashSlowTime (Sandwichvistan):      time runs at Effect Value (0.5) for Effect Duration s of real time
+    ///                                       (GamePause.SetNormalTimeScale). The player isn't slowed: player scripts
+    ///                                       and the player's bullets run on PlayerClock.
+    ///   DashHidden (Bloodhound's Shuffle):  enemies lose track of the player for Effect Duration s, plus Effect
+    ///                                       Value s for each extra copy (PlayerLocator.HideFor); the player fades out.
+    /// HUD: both dash effects go out on GameEvents.PlayerAbilityChanged (labels below) once owned: "active 1.2s"
+    /// while running, otherwise "ready" when a dash charge is ready, or the seconds until the next dash charge.
     /// </summary>
     [RequireComponent(typeof(PlayerStatsHolder))]
     public class PlayerUpgradeEffects : MonoBehaviour
@@ -40,22 +43,28 @@ namespace Game.Upgrades
         [Header("Hidden (Bloodhound's Shuffle)")]
         [SerializeField, Range(0f, 1f)] private float hiddenAlpha = 0.35f;
 
+        [Header("HUD labels")]
+        [SerializeField] private string slowTimeLabel = "sandwichvistan";
+        [SerializeField] private string hiddenLabel = "bloodhoundsShuffle";
+        [SerializeField] private string dashKeyHint = "Space";
+
         [Header("Effects")]
         [Tooltip("Circle sprite for the chain flash.")]
         [SerializeField] private Sprite flashSprite;
         [SerializeField] private int flashSortingOrder = 20;
 
-        private PlayerStatsHolder statsHolder;
         private PlayerDash dash;
         private Health health;
         private SpriteRenderer[] sprites;
-        private readonly object slowMotionSource = new object();
         private Coroutine slowMotion;
         private Coroutine hidden;
+        private float slowMotionEnd, slowMotionLength;   // real time (Time.unscaledTime)
+        private float hiddenEnd, hiddenLength;           // game time (Time.time), like PlayerLocator.HideFor
+        private readonly AbilityStatusSender slowTimeStatus = new AbilityStatusSender();
+        private readonly AbilityStatusSender hiddenStatus = new AbilityStatusSender();
 
         private void Awake()
         {
-            statsHolder = GetComponent<PlayerStatsHolder>();
             dash = GetComponent<PlayerDash>();
             health = GetComponent<Health>();
             sprites = GetComponentsInChildren<SpriteRenderer>(true);
@@ -96,6 +105,21 @@ namespace Game.Upgrades
 
         public static bool Has(UpgradeEffect effect) => Total(effect, out _) > 0f;
 
+        /// <summary>Bloodhound's Shuffle: the first copy's Effect Duration, + Effect Value per extra copy (0 = not owned).</summary>
+        public static float HiddenSeconds()
+        {
+            float seconds = 0f;
+            int copies = 0;
+            foreach (UpgradeData u in RunStats.Current.Upgrades)
+            {
+                if (u == null || u.Effect != UpgradeEffect.DashHidden)
+                    continue;
+                seconds += copies == 0 ? u.EffectDuration : u.EffectValue;
+                copies++;
+            }
+            return seconds;
+        }
+
         // ---------- On hit ----------
 
         private void HandleEnemyDamaged(GameObject enemy, DamageInfo info)
@@ -130,6 +154,8 @@ namespace Game.Upgrades
                 var target = col.GetComponentInParent<Health>();
                 if (target == null || target.IsDead || target.Team == Team.Player || target.gameObject == from)
                     continue;
+                if (!LineOfSight.CanReach(origin, col, from.transform))
+                    continue; // behind a wall
                 if (candidates.Exists(c => c.health == target))
                     continue;
                 candidates.Add((target, Vector2.Distance(origin, target.transform.position)));
@@ -163,8 +189,8 @@ namespace Game.Upgrades
                 slowMotion = StartCoroutine(SlowMotion(strongest, slowSeconds));
             }
 
-            Total(UpgradeEffect.DashHidden, out float hideSeconds);
-            if (Has(UpgradeEffect.DashHidden) && hideSeconds > 0f)
+            float hideSeconds = HiddenSeconds();
+            if (hideSeconds > 0f)
             {
                 PlayerLocator.HideFor(hideSeconds);
                 if (hidden != null)
@@ -176,10 +202,10 @@ namespace Game.Upgrades
         private IEnumerator SlowMotion(float scale, float seconds)
         {
             EndSlowMotion();
+            // The world slows down; the player doesn't (PlayerClock).
             GamePause.SetNormalTimeScale(scale);
-            // The world slows down, the player doesn't: raise their speed by the same factor.
-            float boost = 1f / Mathf.Max(0.05f, GamePause.NormalTimeScale) - 1f;
-            statsHolder.Stats.AddModifier(new StatModifier(StatType.MoveSpeed, ModifierType.PercentMult, boost, slowMotionSource));
+            slowMotionLength = seconds;
+            slowMotionEnd = Time.unscaledTime + seconds;
             yield return new WaitForSecondsRealtime(seconds);
             EndSlowMotion();
             slowMotion = null;
@@ -187,18 +213,45 @@ namespace Game.Upgrades
 
         private void EndSlowMotion()
         {
-            if (statsHolder != null)
-                statsHolder.Stats.RemoveModifiersFromSource(slowMotionSource);
+            slowMotionEnd = 0f;
             if (GamePause.NormalTimeScale < 1f)
                 GamePause.SetNormalTimeScale(1f);
         }
 
         private IEnumerator Hidden(float seconds)
         {
+            hiddenLength = seconds;
+            hiddenEnd = Time.time + seconds;
             SetAlpha(hiddenAlpha);
             yield return new WaitForSeconds(seconds);
             SetAlpha(1f);
             hidden = null;
+        }
+
+        // ---------- HUD ----------
+
+        private void Update()
+        {
+            SendDashEffect(slowTimeStatus, slowTimeLabel, UpgradeEffect.DashSlowTime,
+                           slowMotion != null ? Mathf.Max(0f, slowMotionEnd - Time.unscaledTime) : 0f, slowMotionLength);
+            SendDashEffect(hiddenStatus, hiddenLabel, UpgradeEffect.DashHidden,
+                           hidden != null ? Mathf.Max(0f, hiddenEnd - Time.time) : 0f, hiddenLength);
+        }
+
+        private void SendDashEffect(AbilityStatusSender sender, string label, UpgradeEffect effect, float activeLeft, float activeLength)
+        {
+            bool owned = Has(effect);
+            bool active = owned && activeLeft > 0f;
+            float wait = dash != null ? dash.SecondsUntilCharge : 0f;
+            sender.Send(new PlayerAbilityStatus
+            {
+                Id = label,
+                KeyHint = dashKeyHint,
+                Visible = owned,
+                Active = active,
+                SecondsLeft = active ? activeLeft : wait,
+                TotalSeconds = active ? activeLength : (dash != null ? dash.Cooldown : 0f),
+            });
         }
 
         private void SetAlpha(float alpha)

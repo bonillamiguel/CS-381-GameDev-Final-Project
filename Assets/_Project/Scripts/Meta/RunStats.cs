@@ -51,6 +51,16 @@ namespace Game.Meta
         /// <summary>Every upgrade picked this run, in order (re-applied when a new player spawns).</summary>
         public IReadOnlyList<UpgradeData> Upgrades => upgrades;
 
+        /// <summary>How many copies of this upgrade the run holds.</summary>
+        public int CountOf(UpgradeData upgrade)
+        {
+            int count = 0;
+            foreach (UpgradeData u in upgrades)
+                if (u == upgrade)
+                    count++;
+            return count;
+        }
+
         public void AddUpgrade(UpgradeData upgrade)
         {
             if (upgrade != null)

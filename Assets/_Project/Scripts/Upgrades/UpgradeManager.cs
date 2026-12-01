@@ -17,6 +17,8 @@ namespace Game.Upgrades
     /// Picking adds the upgrade's StatModifiers to the player's PlayerStats, then raises
     /// GameEvents.UpgradePicked, and also GameEvents.FragmentCollected for Imagination upgrades.
     /// The pool is the floor's TechUpgrades (+ FragmentUpgrades if includeImagination), from FloorStarted.
+    /// Stacking: an upgrade is never offered (and Apply refuses it) once the run holds its MaxStacks copies;
+    /// MaxStacks 1 = unique.
     /// </summary>
     public class UpgradeManager : MonoBehaviour
     {
@@ -33,7 +35,8 @@ namespace Game.Upgrades
         [SerializeField] private bool includeImagination = true;
         [Tooltip("Imagination upgrades are this much less likely than their rarity alone.")]
         [SerializeField, Range(0f, 1f)] private float imaginationWeightMultiplier = 0.5f;
-        [Tooltip("Can a Tech upgrade be offered again after it was taken (stacking)? Imagination ones never repeat.")]
+        [Tooltip("Can a Tech upgrade be offered again after it was taken, up to its Max Stacks? Off = every upgrade is " +
+                 "offered once. Imagination ones follow their Max Stacks (1).")]
         [SerializeField] private bool techCanRepeat = true;
 
         private readonly List<UpgradeData> currentOffer = new List<UpgradeData>();
@@ -99,11 +102,19 @@ namespace Game.Upgrades
             return true;
         }
 
-        /// <summary>Applies an upgrade directly (rewards, debug). Raises the same events as Pick.</summary>
-        public void Apply(UpgradeData upgrade)
+        /// <summary>
+        /// Applies an upgrade directly (rewards, debug). Raises the same events as Pick. False (nothing happens) when the
+        /// run already holds its Max Stacks copies.
+        /// </summary>
+        public bool Apply(UpgradeData upgrade)
         {
             if (upgrade == null)
-                return;
+                return false;
+            if (RunStats.Current.CountOf(upgrade) >= upgrade.MaxStacks)
+            {
+                Debug.LogWarning($"[UpgradeManager] '{upgrade.DisplayName}' is already at its max ({upgrade.MaxStacks}).", this);
+                return false;
+            }
             if (player != null)
                 player.Stats.ApplyUpgrade(upgrade);
             else
@@ -112,6 +123,7 @@ namespace Game.Upgrades
             GameEvents.RaiseUpgradePicked(upgrade);
             if (upgrade.Pool == UpgradePool.Imagination)
                 GameEvents.RaiseFragmentCollected(upgrade);
+            return true;
         }
 
         /// <summary>Drops the current offer without picking (e.g. the screen was closed).</summary>
@@ -169,20 +181,14 @@ namespace Game.Upgrades
 
         private float Weight(UpgradeData upgrade)
         {
-            bool taken = Taken(upgrade);
+            int owned = RunStats.Current.CountOf(upgrade);
+            if (owned >= upgrade.MaxStacks)
+                return 0f; // unique and owned, or at its max
             if (upgrade.Pool == UpgradePool.Imagination)
-                return taken ? 0f : rarityWeights.For(upgrade.Rarity) * imaginationWeightMultiplier;
-            if (taken && !techCanRepeat)
+                return owned > 0 ? 0f : rarityWeights.For(upgrade.Rarity) * imaginationWeightMultiplier;
+            if (owned > 0 && !techCanRepeat)
                 return 0f;
             return rarityWeights.For(upgrade.Rarity);
-        }
-
-        private static bool Taken(UpgradeData upgrade)
-        {
-            foreach (UpgradeData u in RunStats.Current.Upgrades)
-                if (u == upgrade)
-                    return true;
-            return false;
         }
 
         private void SetOffer(List<UpgradeData> offer)

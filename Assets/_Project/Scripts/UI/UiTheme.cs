@@ -36,6 +36,8 @@ namespace Game.UI
         public Color health = new Color(0.9f, 0.25f, 0.3f, 1f);
         public Color dash = new Color(0.3f, 0.85f, 1f, 1f);
         public Color barBack = new Color(0f, 0f, 0f, 0.55f);
+        [Tooltip("The dark see-through panel behind every HUD text group, so it reads on light floors too.")]
+        public Color hudBacking = new Color(0.08f, 0.08f, 0.09f, 0.72f);
         public Color danger = new Color(1f, 0.3f, 0.3f, 1f);
         public Color win = new Color(0.45f, 0.9f, 0.5f, 1f);
 

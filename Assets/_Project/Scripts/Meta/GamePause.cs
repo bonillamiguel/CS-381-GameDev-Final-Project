@@ -17,6 +17,7 @@ namespace Game.Meta
     ///
     /// Slow motion (e.g. the Sandwichvistan upgrade): SetNormalTimeScale(0.5f) ... SetNormalTimeScale(1f).
     /// NormalTimeScale is what time goes back to when nothing pauses it (hit-stop returns to it too).
+    /// The player isn't slowed: player scripts run on PlayerClock, which speeds up by 1 / NormalTimeScale.
     /// </summary>
     public static class GamePause
     {
@@ -42,6 +43,7 @@ namespace Game.Meta
         public static void SetNormalTimeScale(float scale)
         {
             NormalTimeScale = Mathf.Clamp(scale, 0.05f, 1f);
+            PlayerClock.SetNormalTimeScale(NormalTimeScale);
             if (!IsPaused)
                 Time.timeScale = NormalTimeScale;
         }
@@ -53,6 +55,7 @@ namespace Game.Meta
             Pausers.Clear();
             InputLocks.Clear();
             NormalTimeScale = 1f;
+            PlayerClock.SetNormalTimeScale(1f);
             Apply();
             if (wasPaused)
                 PausedChanged?.Invoke(false);

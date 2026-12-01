@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Game.Bosses;
 using Game.Combat;
 using Game.Core;
@@ -9,6 +10,7 @@ using Game.Player;
 using Game.UI;
 using Game.Upgrades;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.Tools
 {
@@ -22,6 +24,13 @@ namespace Game.Tools
     /// upgrade in the pool and checks the special effects (bleed, heal on crit, chain, slow motion, hiding,
     /// flask, homing); in Level 2 it picks up Noonveil and uses it; in Level 3 it checks ASSIST's copy and the
     /// vitals timer.
+    /// Playtest fixes (Level 1): a melee swing doesn't hit through a wall (and does without it), hitting one tank's
+    /// shield doesn't flash or hurt a second tank, the Debugger fires at the same real-time rate during
+    /// Sandwichvistan's slow motion as normally (and its bullets keep full speed), and the HUD gets cooldown
+    /// updates (PlayerAbilityChanged) for the special, reload, flask and dash upgrades.
+    /// Every level: every room is walkable with the player's collider (RoomReachability: each door, entry point and
+    /// spawn reachable from each door) and every HUD text has a dark backing. Level 1: stacking rules (no unique or
+    /// maxed upgrade is offered or can be applied again, stackable ones keep stacking) and the cards' owned line.
     /// Every step is logged with "[Smoke]"; it quits with exit code 0 if every step passed and no errors or
     /// exceptions were logged, else 1. Does nothing in normal play.
     /// </summary>
@@ -40,6 +49,7 @@ namespace Game.Tools
         private bool vitalsRunning;
         private FloorData startedFloor;
         private RunResult? runResult;
+        private readonly HashSet<string> abilitiesSeen = new HashSet<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -73,6 +83,7 @@ namespace Game.Tools
                 vitalsRunning = running;
             };
             GameEvents.BossCopiedUpgrades += (b, copied) => { bossCopiedCount = copied.Count; Log($"BossCopiedUpgrades {copied.Count}"); };
+            GameEvents.PlayerAbilityChanged += s => { if (s.Visible) abilitiesSeen.Add(s.Id); };
         }
 
         private void OnDisable() => Application.logMessageReceived -= HandleLog;
@@ -127,6 +138,8 @@ namespace Game.Tools
                 yield break;
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            CheckRoomsWalkable(tag, generator);
+            CheckHudBacking(tag);
 
             if (level == 2)
                 yield return PickUpNoonveil(tag);
@@ -141,6 +154,12 @@ namespace Game.Tools
                 var holder = PlayerLocator.Player.GetComponent<PlayerStatsHolder>();
                 Check(holder != null && holder.Stats.Modifiers.Count > 0 && RunStats.Current.Upgrades.Count >= level - 1,
                     $"{tag} upgrades carried over ({RunStats.Current.Upgrades.Count} upgrades, {holder?.Stats.Modifiers.Count} modifiers)");
+            }
+
+            if (level == 1)
+            {
+                yield return TestMeleeThroughWall(tag, generator.Rooms[0]);
+                yield return TestTankShields(tag, generator.Rooms[0]);
             }
 
             // A combat room: go in, kill every wave.
@@ -164,10 +183,19 @@ namespace Game.Tools
             var screen = FindAnyObjectByType<UpgradeScreen>();
             Check(screen != null && screen.IsOpen, $"{tag} upgrade screen opened");
             Check(Time.timeScale == 0f, $"{tag} game paused while choosing");
+            if (level == 1 && screen != null && screen.IsOpen)
+                CheckOwnedOnCards(tag);
             if (screen != null && screen.IsOpen)
                 screen.Pick(0);
             Check(upgradePicked, $"{tag} upgrade picked");
             Check(Time.timeScale == 1f, $"{tag} game resumed");
+            if (level == 1)
+            {
+                yield return TestSlowMotionFireRate(tag);
+                foreach (string id in new[] { PlayerAbilityStatus.SpecialId, PlayerAbilityStatus.ReloadId, "flask",
+                                              "sandwichvistan", "bloodhoundsShuffle" })
+                    Check(abilitiesSeen.Contains(id), $"{tag} HUD got cooldown updates for '{id}'");
+            }
 
             // Boss.
             MovePlayerInto(generator.BossRoom);
@@ -225,6 +253,7 @@ namespace Game.Tools
                 manager.Apply(u);
             yield return null;
             Check(RunStats.Current.Upgrades.Count >= poolSize, $"{tag} took all {poolSize} upgrades");
+            TestStacking(tag, manager, floor);
             Check(health.Max > maxBefore, $"{tag} max HP went up ({maxBefore} -> {health.Max})");
             Check(holder.Stats.Get(StatType.ProjectileHoming) > 0f, $"{tag} bullets home (Smart-ish Link)");
 
@@ -275,6 +304,376 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(2f);
             Check(Mathf.Approximately(GamePause.NormalTimeScale, 1f) && !PlayerLocator.PlayerHidden,
                 $"{tag} slow motion and hiding wore off");
+        }
+
+        // ---------- Playtest fixes ----------
+
+        /// <summary>
+        /// Knives in hand, a test wall between the player and a test target in the aim direction: the swing must do
+        /// no damage. Then without the wall the same swing must hit (so the test itself works).
+        /// </summary>
+        private IEnumerator TestMeleeThroughWall(string tag, Room room)
+        {
+            GameObject player = PlayerLocator.Player;
+            var loadout = player.GetComponent<PlayerLoadout>();
+            var melee = player.GetComponent<PlayerMelee>();
+            var aim = player.GetComponent<PlayerAim>();
+            int knives = IndexOfMelee(loadout);
+            if (knives < 0 || melee == null || aim == null)
+            {
+                Check(false, $"{tag} melee weapon to test walls with");
+                yield break;
+            }
+            Vector2 spot = FreeSpot(room, 2.5f);
+            Teleport(player, spot);
+            loadout.Equip(knives);
+            yield return null;
+            yield return null; // aim updates from the new position
+
+            Vector2 dir = aim.AimDirection;
+            var target = new GameObject("[Smoke] Target");
+            target.transform.position = spot + dir * 1.35f;
+            target.AddComponent<CircleCollider2D>().radius = 0.4f;
+            var targetHealth = target.AddComponent<Health>();
+            var wall = new GameObject("[Smoke] Wall");
+            wall.transform.position = spot + dir * 0.75f;
+            wall.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(0.3f, 3f);
+            Physics2D.SyncTransforms();
+            yield return null; // Health.Awake / Start
+
+            dir = aim.AimDirection;
+            target.transform.position = spot + dir * 1.35f;
+            wall.transform.position = spot + dir * 0.75f;
+            wall.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            Teleport(player, spot);
+            Physics2D.SyncTransforms();
+            float before = targetHealth.Current;
+            melee.Swing();
+            Check(Mathf.Approximately(targetHealth.Current, before),
+                $"{tag} melee hit through a wall does no damage ({before:0} -> {targetHealth.Current:0})");
+
+            Destroy(wall);
+            yield return null;
+            dir = aim.AimDirection;
+            target.transform.position = spot + dir * 1.35f;
+            Teleport(player, spot);
+            Physics2D.SyncTransforms();
+            before = targetHealth.Current;
+            melee.Swing();
+            Check(targetHealth.Current < before, $"{tag} same swing without the wall hits ({before:0} -> {targetHealth.Current:0})");
+
+            Destroy(target);
+            loadout.Equip(0);
+            yield return null;
+        }
+
+        /// <summary>
+        /// Two tanks of this level; a front hit (a real Debugger bullet) on tank A. At that moment A's shield must
+        /// flash and B's must not; B must take no damage. Then a front hit on B flashes B's shield.
+        /// </summary>
+        private IEnumerator TestTankShields(string tag, Room room)
+        {
+            GameObject prefab = null;
+            if (startedFloor != null)
+                foreach (GameObject e in startedFloor.EnemyPool)
+                    if (e != null && e.GetComponent<TankEnemy>() != null)
+                        prefab = e;
+            GameObject player = PlayerLocator.Player;
+            var loadout = player.GetComponent<PlayerLoadout>();
+            GameObject bullet = loadout != null && loadout.Weapons.Count > 0 ? loadout.Weapons[0].ProjectilePrefab : null;
+            if (prefab == null || bullet == null)
+            {
+                Check(false, $"{tag} a tank enemy and the Debugger's bullet to test shields with");
+                yield break;
+            }
+
+            Vector2 spot = FreeSpot(room, 3.5f);
+            Teleport(player, spot + Vector2.down * 3f);
+            var a = Instantiate(prefab, spot + Vector2.left * 1.6f, Quaternion.identity).GetComponent<TankEnemy>();
+            var b = Instantiate(prefab, spot + Vector2.right * 1.6f, Quaternion.identity).GetComponent<TankEnemy>();
+            yield return null;
+            yield return null; // Start: they face the player
+
+            SpriteRenderer shieldA = ShieldOf(a), shieldB = ShieldOf(b);
+            Health healthA = a.GetComponent<Health>(), healthB = b.GetComponent<Health>();
+            Color restA = shieldA != null ? shieldA.color : Color.clear;
+            Color restB = shieldB != null ? shieldB.color : Color.clear;
+            float hpB = healthB.Current;
+            bool aFlashed = false, bFlashedOnA = false;
+            int bHits = 0;
+            void OnA(DamageInfo _)
+            {
+                aFlashed = shieldA != null && shieldA.color != restA;
+                bFlashedOnA = shieldB != null && shieldB.color != restB;
+            }
+            void OnB(DamageInfo _) => bHits++;
+            healthA.Damaged += OnA;
+            healthB.Damaged += OnB;
+
+            // A real player bullet flying into A's shield.
+            Vector2 from = (Vector2)a.transform.position + a.Facing * 2.2f;
+            Projectile shot = ProjectilePool.Spawn(bullet, from);
+            shot.Launch(new DamageInfo(8f, Team.Player, player, -a.Facing, 0f), -a.Facing * 20f, 1f);
+            float deadline = Time.realtimeSinceStartup + 1.5f;
+            while (healthA.Current >= healthA.Max && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            yield return new WaitForSecondsRealtime(0.2f);
+            healthA.Damaged -= OnA;
+            healthB.Damaged -= OnB;
+
+            Check(healthA.Current < healthA.Max && aFlashed, $"{tag} front hit on tank A flashed A's shield (A hp {healthA.Current:0}/{healthA.Max:0})");
+            Check(!bFlashedOnA, $"{tag} hitting tank A's shield doesn't flash tank B's shield");
+            Check(bHits == 0 && Mathf.Approximately(healthB.Current, hpB), $"{tag} tank B took no damage ({bHits} hits)");
+
+            bool bFlashed = false;
+            void OnB2(DamageInfo _) => bFlashed = shieldB != null && shieldB.color != restB;
+            healthB.Damaged += OnB2;
+            healthB.TakeDamage(new DamageInfo(8f, Team.Player, player, -b.Facing, 0f));
+            healthB.Damaged -= OnB2;
+            Check(bFlashed, $"{tag} a front hit on tank B flashes B's own shield");
+
+            healthA.Kill();
+            healthB.Kill();
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        /// <summary>
+        /// Debugger in hand, full magazine: real time between the first shots of two bursts, normally and right
+        /// after a dash with Sandwichvistan (slow motion). They must match within 20%; the bullets must keep their
+        /// full real-time speed.
+        /// </summary>
+        private IEnumerator TestSlowMotionFireRate(string tag)
+        {
+            GameObject player = PlayerLocator.Player;
+            var loadout = player.GetComponent<PlayerLoadout>();
+            var weapon = player.GetComponent<PlayerWeapon>();
+            var dash = player.GetComponent<PlayerDash>();
+            loadout.Equip(0);
+            yield return null;
+            if (weapon == null || weapon.Weapon == null || weapon.Weapon.Kind != WeaponKind.Ranged || dash == null)
+            {
+                Check(false, $"{tag} Debugger and dash to test slow motion with");
+                yield break;
+            }
+
+            yield return FullMagazine(weapon);
+            float normal = -1f;
+            yield return MeasureFireInterval(weapon, v => normal = v);
+
+            yield return FullMagazine(weapon);
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (dash.ChargesReady <= 0 && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            dash.TryDash();
+            yield return null;
+            bool slowed = GamePause.NormalTimeScale < 1f;
+            float slow = -1f;
+            float bulletSpeed = -1f;
+            yield return MeasureFireInterval(weapon, v => slow = v, speed => bulletSpeed = speed);
+            Check(slowed, $"{tag} Sandwichvistan slow motion on for the fire-rate test (time scale {GamePause.NormalTimeScale:0.00})");
+            Check(normal > 0f && slow > 0f && Mathf.Abs(slow - normal) <= normal * 0.2f,
+                $"{tag} fire rate during Sandwichvistan matches normal ({normal:0.000}s vs {slow:0.000}s between bursts, real time)");
+            float wanted = weapon.Weapon.ProjectileSpeed;
+            Check(bulletSpeed > 0f && Mathf.Abs(bulletSpeed - wanted) <= wanted * 0.1f,
+                $"{tag} player bullets keep full speed in slow motion ({bulletSpeed:0.0} of {wanted:0.0} units/s real time)");
+
+            deadline = Time.realtimeSinceStartup + 3f;
+            while (GamePause.NormalTimeScale < 1f && Time.realtimeSinceStartup < deadline)
+                yield return null;
+        }
+
+        private static IEnumerator FullMagazine(PlayerWeapon weapon)
+        {
+            // A burst may still be firing (reload is refused until it ends), so keep asking.
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (weapon.Ammo < weapon.Weapon.MagazineSize && Time.realtimeSinceStartup < deadline)
+            {
+                weapon.TryReload();
+                yield return null;
+            }
+        }
+
+        /// <summary>Holds the trigger (TryFire every frame) for two bursts; reports the real seconds between them.</summary>
+        private static IEnumerator MeasureFireInterval(PlayerWeapon weapon, System.Action<float> result,
+                                                       System.Action<float> bulletRealSpeed = null)
+        {
+            int burst = Mathf.Max(1, weapon.Weapon.BurstCount);
+            var times = new List<float>();
+            // Bullets already flying (from before slow motion) only get their new speed at their next physics step;
+            // sample only bullets fired during this measurement.
+            var older = new HashSet<Projectile>();
+            foreach (Projectile p in FindObjectsByType<Projectile>())
+                if (p.isActiveAndEnabled)
+                    older.Add(p);
+            void OnFired(Vector2 _) => times.Add(Time.realtimeSinceStartup);
+            weapon.Fired += OnFired;
+            float speed = -1f;
+            float deadline = Time.realtimeSinceStartup + 3f;
+            while (times.Count < burst + 1 && Time.realtimeSinceStartup < deadline)
+            {
+                weapon.TryFire();
+                if (speed < 0f && times.Count > 0)
+                    foreach (Projectile p in FindObjectsByType<Projectile>())
+                        if (p.isActiveAndEnabled && !older.Contains(p) && p.Team == Team.Player && p.TryGetComponent(out Rigidbody2D rb) &&
+                            rb.linearVelocity.sqrMagnitude > 0.01f)
+                        {
+                            speed = rb.linearVelocity.magnitude * Time.timeScale; // world units per real second
+                            break;
+                        }
+                yield return null;
+            }
+            weapon.Fired -= OnFired;
+            result(times.Count > burst ? times[burst] - times[0] : -1f);
+            bulletRealSpeed?.Invoke(speed);
+        }
+
+        private static int IndexOfMelee(PlayerLoadout loadout)
+        {
+            if (loadout == null)
+                return -1;
+            for (int i = 0; i < loadout.Weapons.Count; i++)
+                if (loadout.Weapons[i] != null && loadout.Weapons[i].Kind == WeaponKind.Melee)
+                    return i;
+            return -1;
+        }
+
+        private static SpriteRenderer ShieldOf(TankEnemy tank)
+        {
+            Transform shield = tank.transform.Find("Shield");
+            return shield != null ? shield.GetComponent<SpriteRenderer>() : null;
+        }
+
+        /// <summary>A spot in the room with no solid collider (other than the player) within radius.</summary>
+        private static Vector2 FreeSpot(Room room, float radius)
+        {
+            Vector2 center = room.transform.position;
+            Bounds bounds = room.WorldBounds;
+            if (bounds.size.sqrMagnitude > 0.01f)
+                center = bounds.center;
+            Transform player = PlayerLocator.Player != null ? PlayerLocator.Player.transform : null;
+            for (int ring = 0; ring < 6; ring++)
+                for (int i = 0; i < 8; i++)
+                {
+                    float angle = i * Mathf.PI / 4f;
+                    Vector2 p = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * ring * 1.5f;
+                    bool free = true;
+                    foreach (Collider2D col in Physics2D.OverlapCircleAll(p, radius))
+                        if (!col.isTrigger && (player == null || !col.transform.IsChildOf(player)))
+                            free = false;
+                    if (free)
+                        return p;
+                }
+            return center;
+        }
+
+        // ---------- Rooms, stacking, HUD ----------
+
+        /// <summary>Every room of this floor: each door, entry point and spawn reachable by the player's collider.</summary>
+        private void CheckRoomsWalkable(string tag, FloorGenerator generator)
+        {
+            float radius = 0.45f;
+            foreach (Collider2D col in PlayerLocator.Player.GetComponentsInChildren<Collider2D>())
+                if (!col.isTrigger)
+                {
+                    radius = Mathf.Min(col.bounds.extents.x, col.bounds.extents.y);
+                    break;
+                }
+            Physics2D.SyncTransforms();
+            var bad = new List<string>();
+            foreach (Room room in generator.Rooms)
+                foreach (string problem in RoomReachability.Check(room, radius))
+                    bad.Add($"{room.name}: {problem}");
+            foreach (string b in bad)
+                Log($"{tag} unreachable: {b}");
+            Check(bad.Count == 0, $"{tag} all {generator.Rooms.Count} rooms walkable by the player's collider (radius {radius:0.00}): every door, entry point and spawn reachable ({bad.Count} problems)");
+        }
+
+        /// <summary>Uniques and maxed upgrades are never offered and can't be applied again; stackables can, up to their max.</summary>
+        private void TestStacking(string tag, UpgradeManager manager, FloorData floor)
+        {
+            var all = new List<UpgradeData>(floor.TechUpgrades);
+            all.AddRange(floor.FragmentUpgrades);
+            int uniques = all.FindAll(u => u.IsUnique).Count;
+            Check(uniques > 0 && uniques < all.Count, $"{tag} pool has unique and stackable upgrades ({uniques} unique, {all.Count - uniques} stackable)");
+
+            bool offeredBad = false;
+            for (int i = 0; i < 40 && !offeredBad; i++)
+                foreach (UpgradeData u in manager.CreateOffer())
+                    if (RunStats.Current.CountOf(u) >= u.MaxStacks)
+                    {
+                        offeredBad = true;
+                        Log($"{tag} offered {u.DisplayName} although it's at {RunStats.Current.CountOf(u)}/{u.MaxStacks}");
+                    }
+            manager.ClearOffer();
+            Check(!offeredBad, $"{tag} 40 offers never include an owned unique or a maxed upgrade");
+
+            UpgradeData unique = all.Find(u => u.IsUnique);
+            Check(unique != null && !manager.Apply(unique) && RunStats.Current.CountOf(unique) == 1,
+                $"{tag} a unique upgrade can't be taken twice ({unique?.DisplayName})");
+
+            UpgradeData stackable = all.Find(u => u.MaxStacks >= 2);
+            if (stackable != null)
+            {
+                while (RunStats.Current.CountOf(stackable) < stackable.MaxStacks && manager.Apply(stackable)) { }
+                Check(RunStats.Current.CountOf(stackable) == stackable.MaxStacks && !manager.Apply(stackable),
+                    $"{tag} {stackable.DisplayName} stacks to its max ({RunStats.Current.CountOf(stackable)}/{stackable.MaxStacks}) and no further");
+            }
+        }
+
+        /// <summary>With every unique owned, each card shown is a stackable one and shows "owned: n -> n+1".</summary>
+        private void CheckOwnedOnCards(string tag)
+        {
+            int cards = 0, withOwned = 0;
+            foreach (UpgradeChoiceView view in FindObjectsByType<UpgradeChoiceView>())
+            {
+                if (!view.isActiveAndEnabled || view.Upgrade == null)
+                    continue;
+                cards++;
+                int owned = RunStats.Current.CountOf(view.Upgrade);
+                string wanted = $"owned: {owned} -> {owned + 1}";
+                foreach (Text t in view.GetComponentsInChildren<Text>())
+                    if (t.text.Contains(wanted))
+                    {
+                        withOwned++;
+                        break;
+                    }
+            }
+            Check(cards > 0 && withOwned == cards, $"{tag} every upgrade card shows its owned count ({withOwned}/{cards})");
+        }
+
+        /// <summary>Every HUD text sits on a dark, mostly opaque backing (so it reads on any floor).</summary>
+        private void CheckHudBacking(string tag)
+        {
+            var hud = FindAnyObjectByType<HudController>();
+            if (hud == null)
+            {
+                Check(false, $"{tag} HUD present");
+                return;
+            }
+            int texts = 0, backed = 0;
+            foreach (Text t in hud.GetComponentsInChildren<Text>(true))
+            {
+                texts++;
+                for (Transform p = t.transform.parent; p != null && p != hud.transform; p = p.parent)
+                    if (p.TryGetComponent(out Image image) && image.color.a >= 0.5f &&
+                        image.color.r + image.color.g + image.color.b < 0.6f)
+                    {
+                        backed++;
+                        break;
+                    }
+            }
+            Check(texts > 0 && backed == texts, $"{tag} every HUD text has a dark backing panel ({backed}/{texts})");
+        }
+
+        private static void Teleport(GameObject player, Vector2 position)
+        {
+            if (player.TryGetComponent(out Rigidbody2D body))
+            {
+                body.position = position;
+                body.linearVelocity = Vector2.zero;
+            }
+            player.transform.position = position;
         }
 
         /// <summary>Walks onto the Noonveil pickup in the Level 2 start room, then swings it and fires its wave.</summary>

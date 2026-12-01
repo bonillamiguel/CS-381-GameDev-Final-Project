@@ -34,7 +34,7 @@ namespace Game.Dungeon.EditorTools
             new Waves { MinWaves = minWaves, MaxWaves = maxWaves, MinEnemies = minEnemies, MaxEnemies = maxEnemies, ExtraPerLaterWave = 1 };
 
         /// <summary>The rooms. Cells run from -Width/2 to Width/2-1 (same for Y); world (0,0) is the centre.</summary>
-        private static IEnumerable<RoomSpec> Specs()
+        public static IEnumerable<RoomSpec> Specs()
         {
             yield return new RoomSpec
             {
@@ -79,8 +79,8 @@ namespace Game.Dungeon.EditorTools
             yield return new RoomSpec
             {
                 Name = "Room_L2_Chapel", Type = RoomType.Combat, Width = 24, Height = 16, Doors = Doors.S | Doors.E | Doors.W,
-                // An altar at the north end and four pews either side of the aisle.
-                Obstacles = new[] { new RectInt(-2, 4, 4, 2), new RectInt(-8, 1, 4, 1), new RectInt(4, 1, 4, 1), new RectInt(-8, -3, 4, 1), new RectInt(4, -3, 4, 1) },
+                // An altar at the north end (2 tiles clear of the wall behind it) and four pews either side of the aisle.
+                Obstacles = new[] { new RectInt(-2, 3, 4, 2), new RectInt(-8, 1, 4, 1), new RectInt(4, 1, 4, 1), new RectInt(-8, -3, 4, 1), new RectInt(4, -3, 4, 1) },
                 Spawns = new[] { new Vector2(-9, 4.5f), new Vector2(8, 4.5f), new Vector2(-3.5f, 4.5f), new Vector2(3.5f, 4.5f), new Vector2(-6, -1), new Vector2(6, -1) },
                 Waves = W(2, 2, 3, 4),
             };

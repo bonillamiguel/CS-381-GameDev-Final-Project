@@ -63,7 +63,9 @@ namespace Game.Meta
             GamePause.ResetAll();
             RunStats current = RunStats.Current;
             bool launchedHere = current.Launched && !current.Started; // the Hub desk just started this run
-            if (startNewRun ? !launchedHere : !current.Started)
+            // A run the Hub just launched (at any level) is kept; otherwise Level 1 starts fresh, and a later level only
+            // starts one when it's played on its own.
+            if (!launchedHere && (startNewRun || !current.Started))
                 RunLauncher.PrepareNewRun(progression, FloorLevelGuess()); // played without the Hub (e.g. Play in the Editor)
             RunStats.Current.Started = true;
         }

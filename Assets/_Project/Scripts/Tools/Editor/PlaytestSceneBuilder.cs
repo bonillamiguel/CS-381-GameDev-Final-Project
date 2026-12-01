@@ -252,7 +252,10 @@ namespace Game.Tools.EditorTools
         {
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
-            PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
+            UpgradeScreen upgradeScreen = PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
+            // Level select (#42): free picks for skipped levels, on the same upgrade screen.
+            var freePicks = new GameObject("FreePicksGranter").AddComponent<FreePicksGranter>();
+            EditorAssetUtil.Set(freePicks, ("screen", upgradeScreen));
             BuildScreen build = PlaytestUiBuilder.BuildBuildScreen(theme);
             PauseMenuBuilder.Build(theme, build, MetaAssetBuilder.Load(), StoryImporter.Get("controls")); // Esc (#51)
             // Death and win both go back to the Hub (credits are already saved).

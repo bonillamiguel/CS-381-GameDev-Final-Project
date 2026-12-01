@@ -62,6 +62,13 @@ Night tint -> `opening-intro` -> the Java editor opens on Three Sum -> one branc
 Then the "next morning" card, the tint lifts, `opening-morning`, the archive folder appears, `opening-archive`, the
 Hub. Sets `openingSeen`.
 
+## Level select (#42)
+
+Beating a level's boss once (in any run) unlocks starting at the next level (`highestUnlockedLevel` in the save).
+Once Level 2 is unlocked, the desk opens a level select (`level_1()`, `level_2()`, `level_3()`). A run that starts
+later gets `Free Picks Per Skipped Level` (4, `Progression.asset`) upgrade picks per level skipped, one after another
+on the normal upgrade screen as the level starts (`FreePicksGranter`). Level-select runs never show the tutorial.
+
 ## Tutorial room (#50, `TutorialPrompts`)
 
 The first room of the first run only: Level 1's start room, while the save's `tutorialDone` is false and the run

@@ -22,6 +22,14 @@ namespace Game.Hub
         [SerializeField] private HubInteractable terminal;
         [SerializeField] private UpgradeShopScreen shop;
 
+        [Header("Level select (#42)")]
+        [Tooltip("Shown at the desk once a boss has been beaten: one button per level, the later ones only when unlocked.")]
+        [SerializeField] private GameObject levelSelect;
+        [SerializeField] private List<Button> levelButtons = new List<Button>();
+        [SerializeField] private Button levelSelectBack;
+        [SerializeField] private Text levelSelectNote;
+        [SerializeField] private string levelSelectNoteFormat = "// starting later: +{0} free upgrade picks per level skipped";
+
         [Header("UI")]
         [SerializeField] private GameObject promptPanel;
         [SerializeField] private Text promptText;
@@ -43,6 +51,57 @@ namespace Game.Hub
         private void Awake()
         {
             interact = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Interact") : null;
+            for (int i = 0; i < levelButtons.Count; i++)
+            {
+                int level = i + 1;
+                if (levelButtons[i] != null)
+                    levelButtons[i].onClick.AddListener(() => StartRun(level, fromLevelSelect: true));
+            }
+            if (levelSelectBack != null)
+                levelSelectBack.onClick.AddListener(CloseLevelSelect);
+            if (levelSelect != null)
+                levelSelect.SetActive(false);
+        }
+
+        public bool LevelSelectOpen => levelSelect != null && levelSelect.activeSelf;
+
+        /// <summary>Levels the desk offers: 1 up to the save's highest unlocked level.</summary>
+        public int UnlockedLevels => Mathf.Clamp(SaveSystem.Data.highestUnlockedLevel, 1, progression != null ? progression.LevelCount : 1);
+
+        /// <summary>How many level buttons are showing.</summary>
+        public int LevelChoices
+        {
+            get
+            {
+                int n = 0;
+                foreach (Button b in levelButtons)
+                    if (b != null && b.gameObject.activeSelf)
+                        n++;
+                return n;
+            }
+        }
+
+        public void OpenLevelSelect()
+        {
+            if (levelSelect == null || LevelSelectOpen)
+                return;
+            for (int i = 0; i < levelButtons.Count; i++)
+                if (levelButtons[i] != null)
+                    levelButtons[i].gameObject.SetActive(i < UnlockedLevels);
+            if (levelSelectNote != null && progression != null)
+                levelSelectNote.text = string.Format(levelSelectNoteFormat, progression.FreePicksPerSkippedLevel);
+            levelSelect.SetActive(true);
+            GamePause.Pause(this);
+            if (UnityEngine.EventSystems.EventSystem.current != null && levelButtons.Count > 0)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(levelButtons[0].gameObject);
+        }
+
+        public void CloseLevelSelect()
+        {
+            if (!LevelSelectOpen)
+                return;
+            levelSelect.SetActive(false);
+            GamePause.Resume(this);
         }
 
         private void OnEnable()
@@ -95,6 +154,8 @@ namespace Game.Hub
 
         private void Update()
         {
+            if (LevelSelectOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                CloseLevelSelect();
             HubInteractable near = Nearby();
             bool show = near != null && !GamePause.IsPaused;
             if (promptPanel != null && promptPanel.activeSelf != show)
@@ -118,9 +179,26 @@ namespace Game.Hub
                 shop.Open();
         }
 
-        /// <summary>The desk: start a run at Level 1.</summary>
-        public void UseDesk() => StartRun(1);
+        /// <summary>The desk: a run at Level 1, or the level select once a boss has been beaten.</summary>
+        public void UseDesk()
+        {
+            if (UnlockedLevels > 1 && levelSelect != null)
+                OpenLevelSelect();
+            else
+                StartRun(1, fromLevelSelect: false);
+        }
 
-        public void StartRun(int level) => RunLauncher.Begin(progression, level, fromLevelSelect: false);
+        /// <summary>Starts a run at a level (only an unlocked one). From the level select the tutorial is skipped.</summary>
+        public void StartRun(int level, bool fromLevelSelect)
+        {
+            if (level < 1 || level > UnlockedLevels)
+                return;
+            if (LevelSelectOpen)
+            {
+                levelSelect.SetActive(false);
+                GamePause.Resume(this);
+            }
+            RunLauncher.Begin(progression, level, fromLevelSelect);
+        }
     }
 }

@@ -5,6 +5,7 @@ using Game.LeetGrind;
 using Game.LeetGrind.EditorTools;
 using Game.Meta;
 using Game.Meta.EditorTools;
+using Game.Dungeon.EditorTools;
 using Game.Playtest.EditorTools;
 using Game.Story;
 using Game.Story.EditorTools;
@@ -171,11 +172,13 @@ namespace Game.Tools.EditorTools
 
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
             UpgradeShopScreen shop = BuildShop(theme, progression, runner);
+            BuildLevelSelect(theme, out GameObject levelSelect, out List<Button> levelButtons, out Button back, out Text note);
 
             var director = new GameObject("HubDirector").AddComponent<HubDirector>();
             EditorAssetUtil.Set(director,
                 ("progression", progression), ("runner", runner), ("desk", desk), ("terminal", terminal), ("shop", shop),
                 ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
+                ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
                 ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
 
@@ -226,6 +229,37 @@ namespace Game.Tools.EditorTools
                 ("buyLines", StoryImporter.GetAll("shop-buy-1", "shop-buy-2", "shop-buy-3")));
             screen.gameObject.SetActive(false);
             return shop;
+        }
+
+        /// <summary>The desk's level select (#42): one button per level, a note about free picks, back.</summary>
+        private static void BuildLevelSelect(UiTheme theme, out GameObject root, out List<Button> buttons, out Button back, out Text note)
+        {
+            Canvas canvas = UiFactory.Canvas("LevelSelect", PlaytestUiBuilder.MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, theme.overlay, raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1100f, 640f));
+            UiFactory.Image(window, theme.background, raycast: true);
+            RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero,
+                new Vector2(0f, 52f));
+            UiFactory.Image(tabBar, theme.panel);
+            UiFactory.Label(tabBar, "Tab", "  desk://archive/select_level", theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
+            buttons = new List<Button>();
+            for (int i = 0; i < FloorAssetBuilder.Levels.Count; i++)
+            {
+                FloorAssetBuilder.Level level = FloorAssetBuilder.Levels[i];
+                Button b = UiFactory.Button(window, $"Level{level.Number}Button",
+                    $"> level_{level.Number}();  <color=#6A9955>// {level.DisplayName}</color>", new Vector2(0.5f, 1f),
+                    new Vector2(0f, -130f - i * 100f), new Vector2(860f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
+                b.GetComponentInChildren<Text>().color = theme.function;
+                buttons.Add(b);
+            }
+            note = UiFactory.Label(
+                UiFactory.Rect(window, "Note", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(-80f, 50f)),
+                "", theme.smallSize + 2, theme.comment, TextAnchor.MiddleCenter);
+            back = UiFactory.Button(window, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(360f, 64f), theme);
+            root = screen.gameObject;
+            root.SetActive(false);
         }
 
         // ---------- Helpers ----------

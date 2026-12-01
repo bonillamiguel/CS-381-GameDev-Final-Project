@@ -326,6 +326,62 @@ namespace Game.Tools
                 $"quit_to_hub(): back in the Hub, a later-return line plays ({string.Join(",", dialogues)})");
         }
 
+        /// <summary>
+        /// Level select (#42), after the full run: Title -> continue() -> Hub; the desk now offers Levels 1-3; starting at
+        /// Level 3 gives 4 free picks per skipped level (8), on the upgrade screen; then quit to the Hub.
+        /// </summary>
+        public IEnumerator LevelSelect()
+        {
+            SceneFlow.Load(TitleScene);
+            yield return WaitScene(TitleScene);
+            var title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
+            check(title != null && title.ContinueAvailable && SaveSystem.Data.highestUnlockedLevel == 3,
+                $"beating the bosses unlocked Levels 2 and 3 (highest {SaveSystem.Data.highestUnlockedLevel}); continue() shows");
+            title?.Continue();
+            yield return WaitScene(HubScene);
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            HubDirector hub = Hub;
+            hub.UseDesk();
+            check(hub.LevelSelectOpen && hub.LevelChoices == 3, $"the desk opens the level select with 3 levels ({hub.LevelChoices})");
+            yield return Screenshot("level_select");
+            hub.CloseLevelSelect();
+            check(!hub.LevelSelectOpen && !GamePause.IsPaused, "back closes the level select");
+            hub.UseDesk();
+            hub.StartRun(3, fromLevelSelect: true);
+            yield return WaitScene("Level3_Core");
+            int owed = RunStats.Current.PendingFreePicks;
+            var progression = UnityEngine.Object.FindAnyObjectByType<RunManager>()?.Progression;
+            int perLevel = progression != null ? progression.FreePicksPerSkippedLevel : 4;
+            check(RunStats.Current.FromLevelSelect && RunStats.Current.StartLevel == 3 && owed == 2 * perLevel,
+                $"starting at Level 3: {owed} free picks ({perLevel} per skipped level)");
+            var screen = UnityEngine.Object.FindAnyObjectByType<UpgradeScreen>();
+            int picks = 0;
+            float deadline = Time.realtimeSinceStartup + 40f;
+            while (picks < 2 * perLevel && Time.realtimeSinceStartup < deadline)
+            {
+                yield return WaitFor(() => screen != null && screen.IsOpen, 8f);
+                if (screen == null || !screen.IsOpen)
+                    break;
+                yield return new WaitForSecondsRealtime(0.45f); // the screen ignores clicks for a moment
+                screen.Pick(0);
+                picks++;
+                yield return null;
+            }
+            check(picks == 2 * perLevel && RunStats.Current.Upgrades.Count == 2 * perLevel && RunStats.Current.PendingFreePicks == 0,
+                $"took {picks} free picks one after another ({RunStats.Current.Upgrades.Count} upgrades)");
+            var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
+            check(tutorial == null || !tutorial.Running, "no tutorial on a level-select run");
+            var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            yield return null;
+            yield return null;
+            menu?.Open();
+            menu?.QuitToHub();
+            yield return WaitScene(HubScene);
+        }
+
+        private static IEnumerator Screenshot(string name) => PlaytestSmokeTest.Screenshot(name);
+
         /// <summary>Called on the full run's Level 1: the bought +10 max HP is applied.</summary>
         public void CheckPermanentUpgradeApplied()
         {

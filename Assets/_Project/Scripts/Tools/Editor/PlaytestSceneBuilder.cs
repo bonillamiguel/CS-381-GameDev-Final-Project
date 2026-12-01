@@ -193,8 +193,10 @@ namespace Game.Tools.EditorTools
                 ("endRunAfterLevel", 0),
                 ("autoRestartDelay", AutoRestartDelay));
 
-            LeetGrindSceneSetup.AddCatalog();
+            Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             BuildLevelUi(UiFactory.Theme(), upgradeManager);
+            // The Java editor (F8 in the Editor opens it with Three Sum).
+            JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, ScenePath(level));

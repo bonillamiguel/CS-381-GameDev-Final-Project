@@ -151,6 +151,8 @@ namespace Game.Tools
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
             CheckRoomsWalkable(tag, generator);
             CheckHudBacking(tag);
+            if (level == 1)
+                yield return TestJavaEditor(tag);
 
             if (level == 2)
                 yield return PickUpNoonveil(tag);
@@ -638,6 +640,70 @@ namespace Game.Tools
                 Check(RunStats.Current.CountOf(stackable) == stackable.MaxStacks && !manager.Apply(stackable),
                     $"{tag} {stackable.DisplayName} stacks to its max ({RunStats.Current.CountOf(stackable)}/{stackable.MaxStacks}) and no further");
             }
+        }
+
+        /// <summary>
+        /// The Java editor: opens on Three Sum paused with the controls off, the build screen can't open over it, Tab
+        /// types 4 spaces, Run shows "Running..." and keeps frames coming, then the example results; Submit passes all
+        /// tests with the reference solution and fails the starter code; it closes and the game resumes.
+        /// </summary>
+        private IEnumerator TestJavaEditor(string tag)
+        {
+            var editor = FindAnyObjectByType<Game.LeetGrind.JavaEditorScreen>();
+            var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
+            Game.LeetGrind.CodingProblem problem = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;
+            Check(editor != null && problem != null, $"{tag} Java editor and Three Sum in the scene");
+            if (editor == null || problem == null)
+                yield break;
+
+            Check(editor.Open(problem) && editor.IsOpen && Time.timeScale == 0f && GamePause.PlayerInputLocked,
+                $"{tag} Java editor opens paused with the player's controls off");
+            Check(editor.Code == problem.StarterCode && editor.Output.Length > 0, $"{tag} Java editor shows the starter code");
+            var build = FindAnyObjectByType<BuildScreen>();
+            Check(build != null && !build.Open(), $"{tag} Tab can't open the build screen while the Java editor is open");
+
+            editor.Code = "";
+            editor.CodeInput.Type('\t');
+            Check(editor.Code == "    ", $"{tag} Tab in the code box types 4 spaces ('{editor.Code.Replace(" ", "·")}')");
+
+            editor.Code = problem.ReferenceSolution;
+            bool started = editor.Run();
+            Check(started && editor.IsRunning && editor.Status.Contains("Running..."), $"{tag} Run shows '{editor.Status}' while it works");
+            int frames = 0;
+            float deadline = Time.realtimeSinceStartup + 20f;
+            while (editor.IsRunning && Time.realtimeSinceStartup < deadline)
+            {
+                frames++;
+                yield return null;
+            }
+            int examples = problem.ExampleTests.Count;
+            Check(frames > 5 && editor.LastResult != null && editor.LastResult.Verdict == Game.LeetGrind.JudgeVerdict.Passed &&
+                  editor.Output.Contains("Accepted") && editor.Output.Contains("expected") && editor.Status.Contains($"{examples}/{examples}"),
+                $"{tag} Run: the UI stayed responsive ({frames} frames) and shows the {examples} example results ({editor.Status})");
+            yield return Screenshot("java_editor_run");
+
+            editor.Submit();
+            deadline = Time.realtimeSinceStartup + 20f;
+            while (editor.IsRunning && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            int all = examples + problem.HiddenTests.Count;
+            Check(editor.LastResult != null && editor.LastResult.Verdict == Game.LeetGrind.JudgeVerdict.Passed &&
+                  editor.Status.Contains($"{all}/{all}") && editor.Output.Contains("hidden test"),
+                $"{tag} Submit: the reference solution passes all {all} tests ({editor.Status})");
+
+            editor.ResetCode();
+            editor.Submit();
+            deadline = Time.realtimeSinceStartup + 20f;
+            while (editor.IsRunning && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            string hiddenInput = problem.HiddenTests[0].input;
+            Check(editor.LastResult != null && editor.LastResult.Verdict == Game.LeetGrind.JudgeVerdict.Failed &&
+                  editor.Output.Contains("Wrong Answer") && !editor.Output.Contains(hiddenInput),
+                $"{tag} Submit: the starter code fails and hidden inputs aren't shown ({editor.Status})");
+            yield return Screenshot("java_editor_submit");
+
+            editor.Close();
+            Check(!editor.IsOpen && Time.timeScale > 0f && !GamePause.PlayerInputLocked, $"{tag} Java editor closes and the game resumes");
         }
 
         /// <summary>The build screen opens paused with the weapons, upgrades and stats; the HUD lists the weapons carried.</summary>

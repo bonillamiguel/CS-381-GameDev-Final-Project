@@ -21,6 +21,7 @@ namespace Game.Enemies.EditorTools
 
         // Placeholder colours (see docs/art-placeholders.md)
         public static readonly Color JunkDroneColor = new Color(0.62f, 0.52f, 0.85f);
+        public static readonly Color ArasuckaColor = new Color(1f, 0.6f, 0.1f);
         public static readonly Color EnemyBulletColor = new Color(1f, 0.35f, 0.2f);
 
         [MenuItem("Tools/Playtest/Create Enemy Assets")]
@@ -34,7 +35,9 @@ namespace Game.Enemies.EditorTools
         public static List<GameObject> BuildAll()
         {
             var pool = new List<GameObject>();
+            Projectile bullet = EnemyBullet();
             pool.Add(BuildJunkDrone());
+            pool.Add(BuildArasuckaSecurity(bullet));
             AssetDatabase.SaveAssets();
             return pool;
         }
@@ -54,6 +57,26 @@ namespace Game.Enemies.EditorTools
                 ("telegraphTime", 0.6f),
                 ("preferredDistance", 0f));
             return EnemyPrefab<MeleeEnemy>("Enemy_JunkDrone", data, PlaceholderShape.Square, JunkDroneColor, 1f);
+        }
+
+        public static GameObject BuildArasuckaSecurity(Projectile bullet)
+        {
+            EnemyData data = Data("Enemy_ArasuckaSecurity",
+                ("displayName", "Arasucka Security"),
+                ("role", EnemyRole.Ranged),
+                ("maxHealth", 30f),
+                ("moveSpeed", 2.6f),
+                ("knockbackResistance", 0f),
+                ("contactDamage", 5f),
+                ("attackDamage", 12f),
+                ("attackRange", 10f),
+                ("attackCooldown", 2f),
+                ("telegraphTime", 0.8f),
+                ("preferredDistance", 6.5f));
+            return EnemyPrefab<RangedEnemy>("Enemy_ArasuckaSecurity", data, PlaceholderShape.Triangle, ArasuckaColor, 1f,
+                ("bulletPrefab", bullet),
+                ("bulletSpeed", 9f),
+                ("shotCount", 1));
         }
 
         // ---------- Shared building blocks (also used by the boss builder) ----------

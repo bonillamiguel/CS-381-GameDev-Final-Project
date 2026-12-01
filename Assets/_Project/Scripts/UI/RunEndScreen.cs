@@ -37,6 +37,11 @@ namespace Game.UI
         [SerializeField] private Color winColor = new Color(0.45f, 0.9f, 0.5f);
         [SerializeField] private Color keyColor = new Color(0.34f, 0.61f, 0.84f);
         [SerializeField] private Color commentColor = new Color(0.42f, 0.6f, 0.33f);
+        [SerializeField] private string killedByUnknown = "unknown";
+        [SerializeField] private string killedByVitals = "ASSIST (vitals timer)";
+        [SerializeField, Min(20)] private int maxUpgradeNamesChars = 90;
+        [Tooltip("Suspicion tiers for the stats (optional).")]
+        [SerializeField] private Game.Meta.SuspicionData suspicion;
 
         private void Awake()
         {
@@ -100,8 +105,9 @@ namespace Game.UI
             string level = string.IsNullOrEmpty(stats.LevelName) ? $"{stats.LevelReached}" : $"{stats.LevelReached}  {Comment(stats.LevelName)}";
             Line(sb, "level_reached", level);
             Line(sb, "time", stats.TimeText);
-            Line(sb, "enemies_killed", stats.EnemiesKilled.ToString());
             Line(sb, "rooms_cleared", stats.RoomsCleared.ToString());
+            Line(sb, "kills", stats.EnemiesKilled.ToString());
+            Line(sb, "damage_dealt", Mathf.RoundToInt(stats.DamageDealt).ToString());
             Line(sb, "damage_taken", Mathf.RoundToInt(stats.DamageTaken).ToString());
 
             var names = new StringBuilder();
@@ -111,11 +117,26 @@ namespace Game.UI
                     names.Append(", ");
                 names.Append(upgrade.DisplayName);
             }
-            Line(sb, "upgrades", names.Length > 0 ? $"{stats.Upgrades.Count}  {Comment(names.ToString())}" : "0");
-            if (stats.Suspicion > 0)
-                Line(sb, "suspicion", stats.Suspicion.ToString());
+            Line(sb, "upgrades", names.Length > 0 ? $"{stats.Upgrades.Count}  {Comment(Shorten(names.ToString()))}" : "0");
+            Line(sb, "fragments", stats.FragmentsCollected.ToString());
+            Line(sb, "suspicion", SuspicionText(stats));
+            Line(sb, "credits_earned", $"+{stats.CreditsEarned}");
+            if (stats.Result == RunResult.Died)
+            {
+                string by = vitalsExpired ? killedByVitals : string.IsNullOrEmpty(stats.KilledBy) ? killedByUnknown : stats.KilledBy;
+                Line(sb, "killed_by", $"\"{by}\"");
+            }
             return sb.ToString();
         }
+
+        /// <summary>"3  // tier 2" (the tier from Suspicion, if set).</summary>
+        private string SuspicionText(RunStats stats)
+        {
+            int tier = suspicion != null ? suspicion.TierOf(stats.Suspicion) : 0;
+            return tier > 0 ? $"{stats.Suspicion}  {Comment($"tier {tier}")}" : stats.Suspicion.ToString();
+        }
+
+        private string Shorten(string text) => text.Length <= maxUpgradeNamesChars ? text : text.Substring(0, maxUpgradeNamesChars) + "...";
 
         private void Line(StringBuilder sb, string key, string value) =>
             sb.Append($"<color=#{ColorUtility.ToHtmlStringRGB(keyColor)}>{key,-15}</color>= {value};\n");

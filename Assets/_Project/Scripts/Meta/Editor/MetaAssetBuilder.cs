@@ -14,6 +14,7 @@ namespace Game.Meta.EditorTools
     {
         public const string Folder = "Assets/_Project/Data/Meta";
         public const string ProgressionPath = Folder + "/Progression.asset";
+        public const string SuspicionPath = Folder + "/Suspicion.asset";
         private const string UpgradeFolder = Folder + "/Upgrades";
 
         [MenuItem("Tools/Meta/Create Progression Assets")]
@@ -43,6 +44,15 @@ namespace Game.Meta.EditorTools
         }
 
         public static ProgressionData Load() => AssetDatabase.LoadAssetAtPath<ProgressionData>(ProgressionPath) ?? Build();
+
+        /// <summary>Data/Meta/Suspicion.asset: tiers at 1 / 3 / 5, the tier lines from docs/story.md, elite chances.</summary>
+        public static SuspicionData Suspicion()
+        {
+            var data = EditorAssetUtil.LoadOrCreate<SuspicionData>(SuspicionPath);
+            EditorAssetUtil.Set(data, ("tierLines", Game.Story.EditorTools.StoryImporter.GetAll(
+                "suspicion-tier-1", "suspicion-tier-2", "suspicion-tier-3")));
+            return data;
+        }
 
         private static MetaUpgradeData Upgrade(string file, string id, string name, string code, string description,
                                                MetaUpgradeKind kind, StatType stat, ModifierType type, float value, params int[] costs)

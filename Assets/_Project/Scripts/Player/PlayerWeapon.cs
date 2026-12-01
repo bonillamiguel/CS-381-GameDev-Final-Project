@@ -182,8 +182,8 @@ namespace Game.Player
             var hit = new DamageInfo(damage, Team.Player, gameObject, dir,
                                      weapon.Knockback * Stat(StatType.Knockback, 1f), crit);
 
-            GameObject shot = Instantiate(weapon.ProjectilePrefab, muzzle.position, Quaternion.identity);
-            if (shot.TryGetComponent(out Projectile projectile))
+            Projectile projectile = ProjectilePool.Spawn(weapon.ProjectilePrefab, muzzle.position);
+            if (projectile != null)
                 projectile.Launch(hit, dir * weapon.ProjectileSpeed, weapon.ProjectileLifetime);
             else
                 Debug.LogWarning($"{weapon.ProjectilePrefab.name} has no Projectile component.", this);

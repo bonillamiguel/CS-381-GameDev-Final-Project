@@ -71,6 +71,7 @@ namespace Game.Player.EditorTools
         private static void AddCombat(GameObject player, WeaponData debugger, WeaponData knives)
         {
             EditorAssetUtil.GetOrAdd<PlayerEventRelay>(player);
+            EditorAssetUtil.GetOrAdd<PlayerHealthSync>(player); // MaxHealth stat -> Health
 
             var melee = EditorAssetUtil.GetOrAdd<PlayerMelee>(player);
             SpriteRenderer slash = Effect(player.transform, "Slash", PlaceholderShape.Slash, SlashColor);

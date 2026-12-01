@@ -7,6 +7,8 @@ using Game.Enemies.EditorTools;
 using Game.Meta;
 using Game.Player;
 using Game.Player.EditorTools;
+using Game.Upgrades;
+using Game.Upgrades.EditorTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -60,7 +62,11 @@ namespace Game.Tools.EditorTools
         {
             FloorData floor = FloorAssetBuilder.BuildLevel1Rooms();
             List<GameObject> enemies = EnemyAssetBuilder.BuildAll();
-            FloorAssetBuilder.SetFields(("enemyPool", enemies));
+            List<UpgradeData> upgrades = StarterUpgradeBuilder.BuildAll();
+            FloorAssetBuilder.SetFields(
+                ("enemyPool", enemies),
+                ("techUpgrades", StarterUpgradeBuilder.Tech(upgrades)),
+                ("fragmentUpgrades", StarterUpgradeBuilder.Imagination(upgrades)));
             return floor;
         }
 
@@ -83,6 +89,9 @@ namespace Game.Tools.EditorTools
             WaveSpawnerSetup.Configure(spawner, floor, null);
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
+
+            var upgradeManager = new GameObject("UpgradeManager").AddComponent<UpgradeManager>();
+            EditorAssetUtil.Set(upgradeManager, ("floor", floor));
 
             var run = new GameObject("RunManager").AddComponent<RunManager>();
             EditorAssetUtil.Set(run, ("startNewRun", true), ("finalLevel", 1), ("autoRestartDelay", AutoRestartDelay));

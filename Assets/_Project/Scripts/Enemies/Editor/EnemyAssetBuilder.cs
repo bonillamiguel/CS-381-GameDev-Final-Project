@@ -49,7 +49,10 @@ namespace Game.Enemies.EditorTools
             pool.Add(BuildArasuckaSecurity(bullet));
             pool.Add(BuildMildstromBrawler());
             pool.Add(BuildMinTacOfficer());
-            pool.Add(BuildNetstroller(BuildPopupAd()));
+            GameObject banner = BuildPopupBanner(bullet);
+            GameObject netstroller = BuildNetstroller(BuildPopupAd(), banner);
+            FillMinionIfEmpty(netstroller, banner); // an existing Netstroller gets its ranged minion too
+            pool.Add(netstroller);
             pool.Add(BuildFlatbread());
             AssetDatabase.SaveAssets();
             return pool;
@@ -96,7 +99,61 @@ namespace Game.Enemies.EditorTools
                 ("spawnDelay", 0.35f));
         }
 
-        public static GameObject BuildNetstroller(GameObject minion)
+        /// <summary>The Netstroller's ranged minion: a small yellow triangle that keeps its distance and shoots.</summary>
+        public static GameObject BuildPopupBanner(Projectile bullet)
+        {
+            EnemyData data = Data("Enemy_PopupBanner",
+                ("displayName", "Pop-up Banner"),
+                ("role", EnemyRole.Ranged),
+                ("maxHealth", 8f),
+                ("moveSpeed", 2.8f),
+                ("knockbackResistance", 0f),
+                ("contactDamage", 3f),
+                ("attackDamage", 5f),
+                ("attackRange", 8f),
+                ("attackCooldown", 2.2f),
+                ("telegraphTime", 0.7f),
+                ("preferredDistance", 5f));
+            return EnemyPrefab<RangedEnemy>("Enemy_PopupBanner", data, PlaceholderShape.Triangle, PopupAdColor, 0.55f, null,
+                ("bulletPrefab", bullet),
+                ("bulletSpeed", 8f),
+                ("shotCount", 1),
+                ("spawnDelay", 0.35f));
+        }
+
+        /// <summary>
+        /// Sets a summoner prefab's ranged minion if it has none, or still has the Level 1 one inherited from the
+        /// Netstroller (Level 2-3 variants). Lets the ranged minions reach summoners that already exist; a minion
+        /// someone picked by hand is kept.
+        /// </summary>
+        public static void FillMinionIfEmpty(GameObject summonerPrefab, GameObject rangedMinion)
+        {
+            if (summonerPrefab == null || rangedMinion == null)
+                return;
+            string path = AssetDatabase.GetAssetPath(summonerPrefab);
+            var levelOne = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/Enemy_PopupBanner.prefab");
+            GameObject contents = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var summoner = contents.GetComponent<SummonerEnemy>();
+                if (summoner == null)
+                    return;
+                var so = new SerializedObject(summoner);
+                SerializedProperty p = EditorAssetUtil.Prop(so, "rangedMinionPrefab");
+                Object current = p.objectReferenceValue;
+                if (current == rangedMinion || (current != null && current != levelOne))
+                    return;
+                p.objectReferenceValue = rangedMinion;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+        }
+
+        public static GameObject BuildNetstroller(GameObject minion, GameObject rangedMinion)
         {
             EnemyData data = Data("Enemy_Netstroller",
                 ("displayName", "Netstroller"),
@@ -112,6 +169,7 @@ namespace Game.Enemies.EditorTools
                 ("preferredDistance", 7f));
             return EnemyPrefab<SummonerEnemy>("Enemy_Netstroller", data, PlaceholderShape.Circle, NetstrollerColor, 1.05f, null,
                 ("minionPrefab", minion),
+                ("rangedMinionPrefab", rangedMinion),
                 ("minionsPerSummon", 2),
                 ("maxMinions", 4));
         }
@@ -122,7 +180,7 @@ namespace Game.Enemies.EditorTools
                 ("displayName", "Flatbread"),
                 ("role", EnemyRole.Exploder),
                 ("maxHealth", 20f),
-                ("moveSpeed", 4.6f),
+                ("moveSpeed", 5.2f), // was 4.6; still slower than the player (6)
                 ("knockbackResistance", 0f),
                 ("contactDamage", 0f),
                 ("attackDamage", 25f),
@@ -155,7 +213,7 @@ namespace Game.Enemies.EditorTools
                 ("displayName", "Junk Drone"),
                 ("role", EnemyRole.Tank),
                 ("maxHealth", 45f),
-                ("moveSpeed", 2.2f),
+                ("moveSpeed", 4.6f), // was 2.2 (too easy to outrun); the exploder's old speed
                 ("knockbackResistance", 0.2f),
                 ("contactDamage", 8f),
                 ("attackDamage", 15f),

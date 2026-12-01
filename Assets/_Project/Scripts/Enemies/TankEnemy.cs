@@ -10,6 +10,10 @@ namespace Game.Enemies
     /// shield arc in front of it (shieldArc degrees around where it faces) are reduced to frontDamageMultiplier
     /// (0 = fully blocked; the shield flashes); hits from the sides and back land normally. This uses
     /// Health.IncomingDamageFilter.
+    /// The shield can be broken: it has its own HP (shieldHealthFraction x the tank's max HP), and every front hit
+    /// takes its full damage off the shield. The shield darkens as it wears down; at 0 it breaks (disappears with a
+    /// flash) and the tank takes full damage from every side. With shieldRegenTime > 0 it comes back after that long.
+    /// The hit that breaks it is still blocked.
     /// Attack (shield bash): when the player is in AttackRange and roughly in front, a red bar shows the bash
     /// path for the telegraph time (it keeps turning for the first part, then locks), then it shoves forward
     /// bashDistance and hits the player once for AttackDamage with big knockback.
@@ -31,6 +35,18 @@ namespace Game.Enemies
         [SerializeField] private Color shieldBlockFlash = Color.white;
         [SerializeField, Min(0.01f)] private float shieldFlashTime = 0.08f;
 
+        [Header("Breakable shield")]
+        [Tooltip("Shield HP as a fraction of the tank's max HP (0 = the shield never breaks). Above 1, so breaking it " +
+                 "costs more than killing the tank from the side: flanking stays the best answer, breaking is the fallback.")]
+        [SerializeField, Min(0f)] private float shieldHealthFraction = 6f;
+        [Tooltip("Seconds after breaking before the shield comes back at full HP (0 = it stays broken).")]
+        [SerializeField, Min(0f)] private float shieldRegenTime = 0f;
+        [Tooltip("Shield colour when it's nearly broken (it fades from its normal colour to this).")]
+        [SerializeField] private Color shieldDamagedColor = new Color(0.45f, 0.2f, 0.2f, 1f);
+        [Tooltip("Flash shown on the frame the shield breaks.")]
+        [SerializeField] private Color shieldBreakFlash = new Color(1f, 0.85f, 0.3f, 1f);
+        [SerializeField, Min(0.01f)] private float shieldBreakFlashTime = 0.15f;
+
         [Header("Shield bash")]
         [SerializeField, Min(0f)] private float bashDistance = 2.8f;
         [SerializeField, Min(0.1f)] private float bashSpeed = 11f;
@@ -51,9 +67,17 @@ namespace Game.Enemies
         private bool blocked;
         private Color shieldColor = Color.white;
         private float shieldFlashEnd;
+        private float shieldMax;
+        private float shieldCurrent;
+        private bool shieldBroken;
+        private float shieldRegenAt;
+        private float shieldHideAt = -1f;
 
         /// <summary>Unit vector the tank (and its shield) faces.</summary>
         public Vector2 Facing => facing;
+        public bool ShieldBroken => shieldBroken;
+        /// <summary>Shield HP left, 0..1 (1 when the shield can't break).</summary>
+        public float ShieldNormalized => shieldMax > 0f ? Mathf.Clamp01(shieldCurrent / shieldMax) : 1f;
 
         protected override void Awake()
         {
@@ -81,6 +105,9 @@ namespace Game.Enemies
             base.Start();
             if (HasTarget && DirectionToTarget != Vector2.zero)
                 facing = DirectionToTarget;
+            // After Awake and any spawn-time HP scaling (elites, the level's enemy mix), so the shield scales too.
+            shieldMax = Health.Max * shieldHealthFraction;
+            shieldCurrent = shieldMax;
             UpdateShieldVisual();
         }
 
@@ -93,6 +120,8 @@ namespace Game.Enemies
                            (CurrentState == State.Telegraph && telegraphProgress < trackFraction);
             if (turning && HasTarget && DirectionToTarget != Vector2.zero)
                 facing = Vector2Rotate(facing, DirectionToTarget, turnSpeed * Time.deltaTime);
+            if (shieldBroken && shieldRegenTime > 0f && Time.time >= shieldRegenAt)
+                RestoreShield();
             UpdateShieldVisual();
         }
 
@@ -109,20 +138,48 @@ namespace Game.Enemies
 
         private DamageInfo FilterHit(DamageInfo info)
         {
-            if (!IsFrontHit(info.Direction))
+            if (shieldBroken || !IsFrontHit(info.Direction))
                 return info;
+            float hitOnShield = info.Amount;
             info.Amount *= frontDamageMultiplier;
             info.Knockback *= frontKnockbackMultiplier;
-            FlashShield();
+            if (shieldMax > 0f)
+            {
+                shieldCurrent -= hitOnShield;
+                if (shieldCurrent <= 0f)
+                {
+                    BreakShield();
+                    return info;
+                }
+            }
+            FlashShield(shieldBlockFlash, shieldFlashTime);
             return info;
         }
 
-        private void FlashShield()
+        private void BreakShield()
+        {
+            shieldBroken = true;
+            shieldCurrent = 0f;
+            shieldRegenAt = Time.time + shieldRegenTime;
+            FlashShield(shieldBreakFlash, shieldBreakFlashTime);
+            shieldHideAt = Time.unscaledTime + shieldBreakFlashTime; // hidden once the break flash is over
+        }
+
+        private void RestoreShield()
+        {
+            shieldBroken = false;
+            shieldCurrent = shieldMax;
+            shieldHideAt = -1f;
+            if (shieldVisual != null)
+                shieldVisual.enabled = true;
+        }
+
+        private void FlashShield(Color color, float seconds)
         {
             if (shieldVisual == null)
                 return;
-            shieldVisual.color = shieldBlockFlash;
-            shieldFlashEnd = Time.unscaledTime + shieldFlashTime;
+            shieldVisual.color = color;
+            shieldFlashEnd = Time.unscaledTime + seconds;
         }
 
         private void UpdateShieldVisual()
@@ -132,8 +189,18 @@ namespace Game.Enemies
             Transform t = shieldVisual.transform;
             t.position = Position + facing * shieldOffset;
             t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
-            if (Time.unscaledTime >= shieldFlashEnd && shieldVisual.color != shieldColor)
-                shieldVisual.color = shieldColor;
+            if (shieldBroken && shieldHideAt >= 0f && Time.unscaledTime >= shieldHideAt)
+            {
+                shieldVisual.enabled = false;
+                shieldHideAt = -1f;
+            }
+            if (Time.unscaledTime >= shieldFlashEnd)
+            {
+                // Worn shields fade toward the damaged colour, so players can see it's about to break.
+                Color target = Color.Lerp(shieldDamagedColor, shieldColor, ShieldNormalized);
+                if (shieldVisual.color != target)
+                    shieldVisual.color = target;
+            }
         }
 
         // ---------- Bash ----------

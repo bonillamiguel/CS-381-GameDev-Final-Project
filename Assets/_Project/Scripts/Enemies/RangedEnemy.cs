@@ -80,7 +80,7 @@ namespace Game.Enemies
             float preferred = data.PreferredDistance > 0f ? data.PreferredDistance : data.AttackRange * 0.7f;
             Vector2 toTarget = DirectionToTarget;
             if (distance > preferred + distanceBand || !HasLineOfSight())
-                return toTarget * MoveSpeed;
+                return ChaseDirection * MoveSpeed; // around walls until it can see the player
             if (distance < preferred - distanceBand)
                 return -toTarget * MoveSpeed;
             Vector2 side = new Vector2(-toTarget.y, toTarget.x) * strafeSign;

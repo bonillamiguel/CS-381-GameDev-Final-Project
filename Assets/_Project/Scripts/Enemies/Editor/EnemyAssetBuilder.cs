@@ -22,6 +22,7 @@ namespace Game.Enemies.EditorTools
         // Placeholder colours (see docs/art-placeholders.md)
         public static readonly Color JunkDroneColor = new Color(0.62f, 0.52f, 0.85f);
         public static readonly Color ArasuckaColor = new Color(1f, 0.6f, 0.1f);
+        public static readonly Color BrawlerColor = new Color(1f, 0.25f, 0.7f);
         public static readonly Color EnemyBulletColor = new Color(1f, 0.35f, 0.2f);
 
         [MenuItem("Tools/Playtest/Create Enemy Assets")]
@@ -38,6 +39,7 @@ namespace Game.Enemies.EditorTools
             Projectile bullet = EnemyBullet();
             pool.Add(BuildJunkDrone());
             pool.Add(BuildArasuckaSecurity(bullet));
+            pool.Add(BuildMildstromBrawler());
             AssetDatabase.SaveAssets();
             return pool;
         }
@@ -77,6 +79,25 @@ namespace Game.Enemies.EditorTools
                 ("bulletPrefab", bullet),
                 ("bulletSpeed", 9f),
                 ("shotCount", 1));
+        }
+
+        public static GameObject BuildMildstromBrawler()
+        {
+            EnemyData data = Data("Enemy_MildstromBrawler",
+                ("displayName", "Mild-strom Brawler"),
+                ("role", EnemyRole.Rusher),
+                ("maxHealth", 40f),
+                ("moveSpeed", 3.6f),
+                ("knockbackResistance", 0.3f),
+                ("contactDamage", 6f),
+                ("attackDamage", 18f),
+                ("attackRange", 5f),
+                ("attackCooldown", 1.8f),
+                ("telegraphTime", 0.65f),
+                ("preferredDistance", 0f));
+            return EnemyPrefab<RusherEnemy>("Enemy_MildstromBrawler", data, PlaceholderShape.Diamond, BrawlerColor, 1.1f,
+                ("lungeDistance", 5.5f),
+                ("lungeSpeed", 16f));
         }
 
         // ---------- Shared building blocks (also used by the boss builder) ----------

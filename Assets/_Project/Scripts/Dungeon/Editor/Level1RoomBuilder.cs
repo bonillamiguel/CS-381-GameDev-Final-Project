@@ -25,7 +25,7 @@ namespace Game.Dungeon.EditorTools
         public const string BossName = "Room_L1_Boss";
 
         /// <summary>The rooms. Cells run from -Width/2 to Width/2-1 (same for Y); world (0,0) is the centre.</summary>
-        private static IEnumerable<RoomSpec> Specs()
+        public static IEnumerable<RoomSpec> Specs()
         {
             yield return new RoomSpec { Name = StartName, Type = RoomType.Start, Width = 14, Height = 10, Doors = Doors.All };
 

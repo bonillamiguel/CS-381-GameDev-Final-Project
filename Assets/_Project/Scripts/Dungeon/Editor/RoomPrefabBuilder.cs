@@ -12,6 +12,8 @@ namespace Game.Dungeon.EditorTools
     /// Builds one room prefab from a RoomSpec and a Palette, following docs/rooms.md: Grid with Floor and Walls
     /// tilemaps (walls get a collider), an entry trigger, a Door per side with a 2-tile gap in the wall, spawn
     /// points, the Room component and, when the spec has one, a RoomWaves component (the room's wave config).
+    /// BuildAll first runs RoomValidator on every spec (paths at least 2 tiles wide, everything reachable from
+    /// each door) and throws instead of building if a room fails.
     /// Prefabs are overwritten in place (GUIDs kept), so FloorData references survive a re-run.
     /// </summary>
     public static class RoomPrefabBuilder
@@ -61,8 +63,11 @@ namespace Game.Dungeon.EditorTools
         {
             if (palette.Floor == null || palette.Wall == null)
                 throw new System.InvalidOperationException("The room palette needs a floor and a wall tile.");
+            // Every path 2 tiles wide, every door / entry point / spawn reachable; else nothing is built.
+            List<RoomSpec> list = specs.ToList();
+            RoomValidator.ValidateOrThrow(list, folder);
             var result = new List<GameObject>();
-            foreach (RoomSpec spec in specs)
+            foreach (RoomSpec spec in list)
                 result.Add(Build(spec, palette, folder));
             AssetDatabase.SaveAssets();
             return result;

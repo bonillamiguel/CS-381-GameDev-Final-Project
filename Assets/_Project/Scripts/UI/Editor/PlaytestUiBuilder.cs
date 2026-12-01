@@ -17,77 +17,76 @@ namespace Game.UI.EditorTools
 
         private const float Margin = 32f;
         private const int AbilityRows = 4;
-        private const float AbilityRowHeight = 44f;
-        private const float SpecialWidth = 300f;
+        private const float SpecialBarWidth = 300f;
+        private const float BarHeight = 10f;
 
         // ---------- HUD (#21) ----------
 
+        /// <summary>
+        /// Every HUD text group sits on a semi-transparent dark panel (theme hudBacking) that sizes itself to its
+        /// contents (layout groups), so the text reads on any floor: status top-left (HP, dash, cooldown rows),
+        /// level top-right, vitals and toast top centre (hidden with their text), weapon/special/ammo bottom-right.
+        /// </summary>
         public static HudController BuildHud(UiTheme theme)
         {
             Canvas canvas = UiFactory.Canvas("HUD", HudOrder, theme);
             Transform root = canvas.transform;
             var topLeft = new Vector2(0f, 1f);
             var topRight = new Vector2(1f, 1f);
+            var topCenter = new Vector2(0.5f, 1f);
             var bottomRight = new Vector2(1f, 0f);
+            float pad = UiFactory.PanelPadding;
 
-            // Health: bar with the text on top, top-left.
-            RectTransform healthFill = UiFactory.Bar(root, "HealthBar", topLeft, topLeft, new Vector2(Margin, -Margin),
-                new Vector2(460f, 40f), theme.health, theme.barBack);
+            // Status, top-left: HP bar (text on top), dash text + bar, then the cooldown rows (flask, upgrade timers),
+            // each a text + thin bar, hidden until used. Hidden rows take no space.
+            RectTransform status = UiFactory.Panel(root, "StatusPanel", topLeft, new Vector2(Margin - pad, -Margin + pad),
+                vertical: true, TextAnchor.UpperLeft, theme);
+            RectTransform healthFill = UiFactory.LayoutBar(status, "HealthBar", new Vector2(460f, 40f), theme.health, theme.barBack);
             Text healthText = UiFactory.Label(healthFill.parent, "HealthText", "hp = 100/100", theme.bodySize, Color.white,
                 TextAnchor.MiddleLeft, inset: 12f);
-
-            // Dash: text and a thin recharge bar under the health bar.
-            RectTransform dashFill = UiFactory.Bar(root, "DashBar", topLeft, topLeft, new Vector2(Margin, -Margin - 92f),
-                new Vector2(260f, 10f), theme.dash, theme.barBack);
-            Text dashText = UiFactory.Label(
-                UiFactory.Rect(root, "DashText", topLeft, topLeft, topLeft, new Vector2(Margin, -Margin - 48f), new Vector2(460f, 40f)),
-                "dash = 1/1", theme.smallSize + 2, theme.dash, TextAnchor.MiddleLeft);
-
-            // Level: top-right.
-            Text levelText = UiFactory.Label(
-                UiFactory.Rect(root, "LevelText", topRight, topRight, topRight, new Vector2(-Margin, -Margin), new Vector2(800f, 44f)),
-                "level 1", theme.bodySize, theme.comment, TextAnchor.UpperRight);
-
-            // Vitals timer (final fight only): top centre.
-            var topCenter = new Vector2(0.5f, 1f);
-            Text vitalsText = UiFactory.Label(
-                UiFactory.Rect(root, "VitalsText", topCenter, topCenter, topCenter, new Vector2(0f, -Margin), new Vector2(1000f, 56f)),
-                "vitals = 3:00;", theme.headingSize, theme.text, TextAnchor.UpperCenter, FontStyle.Bold);
-            vitalsText.gameObject.SetActive(false);
-
-            // Toast: top centre, under the vitals timer.
-            Text toastText = UiFactory.Label(
-                UiFactory.Rect(root, "ToastText", topCenter, topCenter, topCenter, new Vector2(0f, -Margin - 70f), new Vector2(1400f, 44f)),
-                "", theme.bodySize, theme.stringColor, TextAnchor.UpperCenter);
-
-            // Cooldown rows under dash (flask, upgrade timers): text + thin bar each, hidden until used.
+            Text dashText = UiFactory.LayoutLabel(status, "DashText", "dash = 1/1", theme.smallSize + 2, theme.dash, TextAnchor.MiddleLeft);
+            RectTransform dashFill = UiFactory.LayoutBar(status, "DashBar", new Vector2(260f, BarHeight), theme.dash, theme.barBack);
             var abilityTexts = new List<Text>();
             var abilityFills = new List<RectTransform>();
             for (int i = 0; i < AbilityRows; i++)
             {
-                float y = -Margin - 110f - i * AbilityRowHeight;
-                abilityTexts.Add(UiFactory.Label(
-                    UiFactory.Rect(root, $"AbilityText{i}", topLeft, topLeft, topLeft, new Vector2(Margin, y), new Vector2(560f, 30f)),
-                    "flask = 1/1 [E]", theme.smallSize, theme.function, TextAnchor.MiddleLeft));
-                abilityFills.Add(UiFactory.Bar(root, $"AbilityBar{i}", topLeft, topLeft, new Vector2(Margin, y - 32f),
-                    new Vector2(200f, 6f), theme.function, theme.barBack));
+                abilityTexts.Add(UiFactory.LayoutLabel(status, $"AbilityText{i}", "flask = 1/1 [E]", theme.smallSize,
+                    theme.function, TextAnchor.MiddleLeft));
+                abilityFills.Add(UiFactory.LayoutBar(status, $"AbilityBar{i}", new Vector2(200f, BarHeight), theme.function, theme.barBack));
             }
 
-            // Weapon and ammo: bottom-right. The special's cooldown sits right of the weapon name, the reload bar
-            // under the ammo.
-            Text weaponText = UiFactory.Label(
-                UiFactory.Rect(root, "WeaponText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin - SpecialWidth - 20f, Margin + 52f), new Vector2(900f, 40f)),
-                "Debugger", theme.smallSize + 2, theme.function, TextAnchor.LowerRight);
-            Text specialText = UiFactory.Label(
-                UiFactory.Rect(root, "SpecialText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin, Margin + 60f), new Vector2(SpecialWidth, 34f)),
-                "special = ready", theme.smallSize + 2, theme.function, TextAnchor.LowerRight);
-            RectTransform specialFill = UiFactory.Bar(root, "SpecialBar", bottomRight, bottomRight, new Vector2(-Margin, Margin + 52f),
-                new Vector2(SpecialWidth, 6f), theme.function, theme.barBack);
-            Text ammoText = UiFactory.Label(
-                UiFactory.Rect(root, "AmmoText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin, Margin), new Vector2(900f, 52f)),
-                "ammo = 12/12", theme.headingSize, Color.white, TextAnchor.LowerRight);
-            RectTransform reloadFill = UiFactory.Bar(root, "ReloadBar", bottomRight, bottomRight, new Vector2(-Margin, Margin - 18f),
-                new Vector2(SpecialWidth, 8f), theme.danger, theme.barBack);
+            // Level: top-right.
+            RectTransform levelPanel = UiFactory.Panel(root, "LevelPanel", topRight, new Vector2(-Margin + pad, -Margin + pad),
+                vertical: false, TextAnchor.UpperRight, theme);
+            Text levelText = UiFactory.LayoutLabel(levelPanel, "LevelText", "level 1", theme.bodySize, theme.comment, TextAnchor.UpperRight);
+
+            // Vitals timer (final fight only): top centre.
+            RectTransform vitalsPanel = UiFactory.Panel(root, "VitalsPanel", topCenter, new Vector2(0f, -Margin + pad),
+                vertical: false, TextAnchor.UpperCenter, theme);
+            Text vitalsText = UiFactory.LayoutLabel(vitalsPanel, "VitalsText", "vitals = 3:00;", theme.headingSize, theme.text,
+                TextAnchor.UpperCenter, FontStyle.Bold);
+            vitalsPanel.gameObject.SetActive(false);
+
+            // Toast: top centre, under the vitals timer.
+            RectTransform toastPanel = UiFactory.Panel(root, "ToastPanel", topCenter, new Vector2(0f, -Margin - 80f),
+                vertical: false, TextAnchor.UpperCenter, theme);
+            Text toastText = UiFactory.LayoutLabel(toastPanel, "ToastText", "", theme.bodySize, theme.stringColor, TextAnchor.UpperCenter);
+            toastPanel.gameObject.SetActive(false);
+
+            // Weapon, bottom-right: weapon name with the special's cooldown (text + bar) to its right, the ammo line,
+            // and the reload bar under it (only while reloading).
+            RectTransform weaponPanel = UiFactory.Panel(root, "WeaponPanel", bottomRight, new Vector2(-Margin + pad, Margin - pad),
+                vertical: true, TextAnchor.LowerRight, theme);
+            RectTransform weaponLine = UiFactory.Group(weaponPanel, "WeaponLine", vertical: false, TextAnchor.MiddleRight, spacing: 24f);
+            Text weaponText = UiFactory.LayoutLabel(weaponLine, "WeaponText", "Debugger", theme.smallSize + 2, theme.function, TextAnchor.MiddleRight);
+            RectTransform specialGroup = UiFactory.Group(weaponLine, "Special", vertical: true, TextAnchor.MiddleRight, spacing: 4f);
+            Text specialText = UiFactory.LayoutLabel(specialGroup, "SpecialText", "special = ready", theme.smallSize + 2,
+                theme.function, TextAnchor.MiddleRight);
+            RectTransform specialFill = UiFactory.LayoutBar(specialGroup, "SpecialBar", new Vector2(SpecialBarWidth, BarHeight),
+                theme.function, theme.barBack);
+            Text ammoText = UiFactory.LayoutLabel(weaponPanel, "AmmoText", "ammo = 12/12", theme.headingSize, Color.white, TextAnchor.LowerRight);
+            RectTransform reloadFill = UiFactory.LayoutBar(weaponPanel, "ReloadBar", new Vector2(SpecialBarWidth, BarHeight),
+                theme.danger, theme.barBack);
 
             var hud = canvas.gameObject.AddComponent<HudController>();
             EditorAssetUtil.Set(hud,
@@ -109,7 +108,9 @@ namespace Game.UI.EditorTools
                 ("lowAmmoColor", theme.danger),
                 ("levelText", levelText),
                 ("toastText", toastText),
+                ("toastPanel", toastPanel.gameObject),
                 ("vitalsText", vitalsText),
+                ("vitalsPanel", vitalsPanel.gameObject),
                 ("vitalsColor", theme.text),
                 ("vitalsWarningColor", theme.danger));
             return hud;

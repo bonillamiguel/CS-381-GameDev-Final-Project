@@ -24,8 +24,8 @@ namespace Game.Upgrades
     ///   DashSlowTime (Sandwichvistan):      time runs at Effect Value (0.5) for Effect Duration s of real time
     ///                                       (GamePause.SetNormalTimeScale). The player isn't slowed: player scripts
     ///                                       and the player's bullets run on PlayerClock.
-    ///   DashHidden (Bloodhound's Shuffle):  enemies lose track of the player for Effect Duration s
-    ///                                       (PlayerLocator.HideFor); the player fades out meanwhile.
+    ///   DashHidden (Bloodhound's Shuffle):  enemies lose track of the player for Effect Duration s, plus Effect
+    ///                                       Value s for each extra copy (PlayerLocator.HideFor); the player fades out.
     /// HUD: both dash effects go out on GameEvents.PlayerAbilityChanged (labels below) once owned: "active 1.2s"
     /// while running, otherwise "ready" when a dash charge is ready, or the seconds until the next dash charge.
     /// </summary>
@@ -105,6 +105,21 @@ namespace Game.Upgrades
 
         public static bool Has(UpgradeEffect effect) => Total(effect, out _) > 0f;
 
+        /// <summary>Bloodhound's Shuffle: the first copy's Effect Duration, + Effect Value per extra copy (0 = not owned).</summary>
+        public static float HiddenSeconds()
+        {
+            float seconds = 0f;
+            int copies = 0;
+            foreach (UpgradeData u in RunStats.Current.Upgrades)
+            {
+                if (u == null || u.Effect != UpgradeEffect.DashHidden)
+                    continue;
+                seconds += copies == 0 ? u.EffectDuration : u.EffectValue;
+                copies++;
+            }
+            return seconds;
+        }
+
         // ---------- On hit ----------
 
         private void HandleEnemyDamaged(GameObject enemy, DamageInfo info)
@@ -174,8 +189,8 @@ namespace Game.Upgrades
                 slowMotion = StartCoroutine(SlowMotion(strongest, slowSeconds));
             }
 
-            Total(UpgradeEffect.DashHidden, out float hideSeconds);
-            if (Has(UpgradeEffect.DashHidden) && hideSeconds > 0f)
+            float hideSeconds = HiddenSeconds();
+            if (hideSeconds > 0f)
             {
                 PlayerLocator.HideFor(hideSeconds);
                 if (hidden != null)

@@ -21,6 +21,8 @@ namespace Game.UI
     ///                         under the warning time); hidden when the timer stops
     ///   BossCopiedUpgrades -> a toast line for a few seconds, e.g. "// ASSIST copied: Ruin Arc, Hot-Swap Holster"
     /// Bars are RectTransforms whose right anchor is set to the fraction, so they need no sprite.
+    /// Every text group sits on a dark see-through panel that sizes itself (built by PlaytestUiBuilder); the vitals
+    /// and toast panels are hidden together with their text.
     /// Text formats are serialized so they can be changed without code.
     /// </summary>
     public class HudController : MonoBehaviour
@@ -83,6 +85,8 @@ namespace Game.UI
 
         [Header("Vitals timer (final fight)")]
         [SerializeField] private Text vitalsText;
+        [Tooltip("The backing panel around the vitals timer; hidden with it. Optional.")]
+        [SerializeField] private GameObject vitalsPanel;
         [SerializeField] private string vitalsFormat = "vitals = {0};  // heart rate: stable-ish";
         [SerializeField] private string vitalsExpiredText = "vitals = 0:00;  // flatline";
         [Tooltip("Below this many seconds the timer turns the danger colour and blinks.")]
@@ -92,6 +96,8 @@ namespace Game.UI
 
         [Header("Toast (short messages, top centre)")]
         [SerializeField] private Text toastText;
+        [Tooltip("The backing panel around the toast; hidden with it. Optional.")]
+        [SerializeField] private GameObject toastPanel;
         [SerializeField, Min(0.1f)] private float toastSeconds = 4f;
         [SerializeField] private string copiedFormat = "// ASSIST.copy({0});";
         [SerializeField] private string copiedNothingText = "// ASSIST: \"Nothing here worth copying.\"";
@@ -113,8 +119,8 @@ namespace Game.UI
             GameEvents.PlayerAbilityChanged += HandleAbility;
             if (toastText != null)
                 toastText.text = "";
-            if (vitalsText != null)
-                vitalsText.gameObject.SetActive(false);
+            SetToastVisible(false);
+            SetVitalsVisible(false);
             SetBarVisible(reloadFill, false);
             SetSpecialVisible(false);
             for (int i = 0; i < abilityTexts.Count; i++)
@@ -239,6 +245,20 @@ namespace Game.UI
                 SetBarVisible(abilityFills[row], on);
         }
 
+        private void SetToastVisible(bool on)
+        {
+            if (toastPanel != null)
+                toastPanel.SetActive(on);
+        }
+
+        private void SetVitalsVisible(bool on)
+        {
+            if (vitalsText != null)
+                vitalsText.gameObject.SetActive(on);
+            if (vitalsPanel != null)
+                vitalsPanel.SetActive(on);
+        }
+
         /// <summary>Shows or hides a whole bar (the fill's parent is the bar's back).</summary>
         private static void SetBarVisible(RectTransform fill, bool on)
         {
@@ -253,7 +273,7 @@ namespace Game.UI
         {
             if (vitalsText == null)
                 return;
-            vitalsText.gameObject.SetActive(running || secondsLeft <= 0f);
+            SetVitalsVisible(running || secondsLeft <= 0f);
             if (secondsLeft <= 0f)
             {
                 vitalsText.text = vitalsExpiredText;
@@ -271,7 +291,10 @@ namespace Game.UI
         {
             // Unscaled, so a toast still goes away during hit-stop.
             if (toastText != null && toastText.text.Length > 0 && Time.unscaledTime >= toastHideTime)
+            {
                 toastText.text = "";
+                SetToastVisible(false);
+            }
         }
 
         /// <summary>Shows a line at the top of the screen for Toast Seconds.</summary>
@@ -280,6 +303,7 @@ namespace Game.UI
             if (toastText == null)
                 return;
             toastText.text = message;
+            SetToastVisible(true);
             toastHideTime = Time.unscaledTime + toastSeconds;
         }
 

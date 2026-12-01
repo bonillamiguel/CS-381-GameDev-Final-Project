@@ -84,7 +84,7 @@ running it again resets the assets to them). Build Playable Scenes puts every Te
 | Overclocked Trigger Finger | Tech | Common | `attackSpeed *= 1.2;` | +20% attack speed |
 | Discount Synapse Booster | Tech | Common | `dash.cooldown *= 0.75;` | dash charges refill 25% faster |
 | **Flask of Mild Sadness** | Tech | Common | `flask.charges += 1;` | **+1 flask charge**: press **E** to heal 35% of max HP; refills every level (`HealCharges` stat, `PlayerFlask`) |
-| **Bloodhound's Shuffle** | Tech | Rare | `if (dashed) enemies.Forget(1f);` | after a dash **enemies lose track of you** for 1 s (you fade out), +0.5 dash distance (`DashHidden`, duration) |
+| **Bloodhound's Shuffle** | Tech | Rare | `if (dashed) enemies.Forget(1f);` | after a dash **enemies lose track of you** for 1 s (you fade out), +0.5 dash distance (`DashHidden`, duration = first copy's seconds, value = +seconds per extra copy) |
 | **Creeks of Ketchup** | Tech | Rare | `hit.Bleed(4, stacks: 5);` | **hits make enemies bleed**: 4 damage/s per stack for 3 s, up to 5 stacks (`BuildBleed`, value = max stacks, duration) |
 | **Assassin's Crimson Spork** | Tech | Rare | `if (crit) hp += 3;` | **critical hits heal 3 HP**, +5% crit chance (`HealOnCrit`, value = HP) |
 | Twinblade Coupon | Tech | Common | `ranged.damage *= 1.25;` | +25% ranged damage |
@@ -93,6 +93,40 @@ running it again resets the assets to them). Build Playable Scenes puts every Te
 | Grandpa's Lucky Dice | Imagination | Epic | "He swore the dice remembered him." | +5% crit chance, +0.5 crit multiplier, 2 suspicion |
 | Mom's Fridge Drawing | Imagination | Rare | "You drew it in second grade. It's still on the fridge." | +20 max HP, 1 suspicion |
 | Cold Pizza at 3 A.M. | Imagination | Rare | "The best code you ever wrote, you wrote at 3 a.m." | +15% attack speed, +10% speed, 1 suspicion |
+
+## Stacking (playtest fixes)
+
+Every upgrade is either **stackable** (up to **Max Stacks** copies; each copy adds its modifiers again, so `PercentAdd`
+values add up) or **unique** (Max Stacks 1: once owned it's never offered again). `UpgradeData.maxStacks` (Core,
+default 1) holds it; `StarterUpgradeBuilder` sets it with `.Stacks(n)`. `UpgradeManager` never offers an upgrade the
+run already holds Max Stacks copies of, and `Apply` refuses it. The card shows `// owned: 1 -> 2 (max 3)` for a
+stackable upgrade and `// unique` for a unique one.
+
+| Upgrade | Max | Stacking rule (per extra copy) |
+| --- | --- | --- |
+| Gorilla Grip Arms | 3 | +30% melee damage (2: +60%, 3: +90%) |
+| Kiro-shy Optics | 3 | +10% crit chance (3: +30%) |
+| Subdermal Bubble Wrap | 5 | +15 max HP and heals 15 (5: +75) |
+| Overstretched Tendons | 2 | +1 dash charge (2: 3 charges) |
+| Nerdtree's Favor | **unique** | |
+| Ruin Arc | 2 | +15% damage (2: +30%) |
+| Shard of the Jar Guy | 3 | +30% special damage (3: +90%) |
+| Hot-Swap Holster | 2 | reload another 25% faster (2: 50% of the time) |
+| Sandwichvistan | **unique** | (a second copy wouldn't slow time further) |
+| Mono-Wi-Fi | 2 | +2 chain targets (2: 4 targets) |
+| Smart-ish Link | 2 | +0.5 homing strength (2: 1.0, turns twice as fast) |
+| Overclocked Trigger Finger | 3 | +20% attack speed (3: +60%) |
+| Discount Synapse Booster | 2 | dash refills another 25% faster (2: 50% of the time) |
+| Flask of Mild Sadness | 3 | +1 flask charge (3: 3 charges, `flask = 3/3`) |
+| Bloodhound's Shuffle | 3 | +0.5 dash distance and +0.5 s hidden (1: 1 s, 2: 1.5 s, 3: 2 s). Effect Duration = first copy's seconds, Effect Value = seconds per extra copy |
+| Creeks of Ketchup | 2 | +5 max bleed stacks (2: up to 10) |
+| Assassin's Crimson Spork | 3 | +3 HP healed per crit and +5% crit chance (3: 9 HP, +15%) |
+| Twinblade Coupon | 3 | +25% ranged damage (3: +75%) |
+| Great Rune of the Unemployed | **unique** | |
+| Speedrunner's Notes | **unique** | (every Imagination upgrade is unique) |
+| Grandpa's Lucky Dice | **unique** | |
+| Mom's Fridge Drawing | **unique** | |
+| Cold Pizza at 3 A.M. | **unique** | |
 
 ## Special effects (#39)
 

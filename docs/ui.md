@@ -59,7 +59,13 @@ works by moving its right anchor, so any sprite works.
 
 ## HUD (#21)
 
-`HudController` listens to GameEvents only, with no references to the player:
+`HudController` listens to GameEvents only, with no references to the player.
+
+Every text group sits on a **semi-transparent dark panel** (UiTheme **Hud Backing**, code-editor dark at 72%) that
+sizes itself to its text (layout groups + ContentSizeFitter), so the HUD reads on every floor, including Level 3's
+pale one: status top-left (HP, dash, cooldown rows; hidden rows take no space), level top-right, vitals timer and
+toast top centre (their panels hide with them), weapon / special / ammo / reload bottom-right. Layout:
+`PlaytestUiBuilder.BuildHud`, helpers `UiFactory.Panel / Group / LayoutLabel / LayoutBar`.
 
 | Event | Shows |
 | --- | --- |

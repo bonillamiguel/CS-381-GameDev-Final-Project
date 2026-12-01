@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Upgrade_BloodhoundsShuffle
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Bloodhound's Shuffle
-  description: After a dash, enemies lose track of you for 1 s. +0.5 dash distance.
+  description: 'After a dash, enemies lose track of you for 1 s. +0.5 dash distance. Each extra copy: +0.5 s, +0.5 distance.'
   codeLine: if (dashed) enemies.Forget(1f);
   icon: {fileID: 0}
   pool: 0
@@ -24,5 +24,6 @@ MonoBehaviour:
     type: 0
     value: 0.5
   effect: 6
-  effectValue: 1
+  effectValue: 0.5
   effectDuration: 1
+  maxStacks: 3

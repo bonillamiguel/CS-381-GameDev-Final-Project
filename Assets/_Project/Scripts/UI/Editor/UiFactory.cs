@@ -107,6 +107,78 @@ namespace Game.UI.EditorTools
                                  float inset = 0f, FontStyle style = FontStyle.Normal) =>
             Label(Fill(parent, name, inset), text, size, color, alignment, style);
 
+        // ---------- Self-sizing HUD panels (layout groups) ----------
+
+        public const float PanelPadding = 12f;
+
+        /// <summary>
+        /// A semi-transparent dark panel (theme hudBacking) that grows to fit its children: a vertical or horizontal
+        /// layout group with padding and a ContentSizeFitter. 'anchor' is also the pivot, so the panel grows away
+        /// from that corner/edge. Add children with LayoutLabel / LayoutBar / Group.
+        /// </summary>
+        public static RectTransform Panel(Transform parent, string name, Vector2 anchor, Vector2 position, bool vertical,
+                                          TextAnchor alignment, UiTheme theme)
+        {
+            RectTransform rt = Rect(parent, name, anchor, anchor, anchor, position, Vector2.zero);
+            Image(rt, theme.hudBacking);
+            AddLayout(rt, vertical, alignment, 6f, (int)PanelPadding);
+            var fitter = rt.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return rt;
+        }
+
+        /// <summary>An invisible row or column inside a panel (no backing, no padding).</summary>
+        public static RectTransform Group(Transform parent, string name, bool vertical, TextAnchor alignment, float spacing)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            AddLayout(rt, vertical, alignment, spacing, 0);
+            return rt;
+        }
+
+        /// <summary>A label sized to its text, for a layout group (never wraps).</summary>
+        public static Text LayoutLabel(Transform parent, string name, string text, int size, Color color, TextAnchor alignment,
+                                       FontStyle style = FontStyle.Normal)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            Text label = Label(rt, text, size, color, alignment, style);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return label;
+        }
+
+        /// <summary>A fixed-size bar for a layout group: dark back + coloured fill (HudController moves its right anchor). Returns the fill.</summary>
+        public static RectTransform LayoutBar(Transform parent, string name, Vector2 size, Color fillColor, Color backColor)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var back = (RectTransform)go.transform;
+            back.SetParent(parent, false);
+            Image(back, backColor);
+            var element = go.AddComponent<LayoutElement>();
+            element.preferredWidth = element.minWidth = size.x;
+            element.preferredHeight = element.minHeight = size.y;
+            RectTransform fill = Fill(back, "Fill", Mathf.Min(3f, size.y * 0.2f));
+            Image(fill, fillColor);
+            return fill;
+        }
+
+        private static void AddLayout(RectTransform rt, bool vertical, TextAnchor alignment, float spacing, int padding)
+        {
+            HorizontalOrVerticalLayoutGroup layout = vertical
+                ? rt.gameObject.AddComponent<VerticalLayoutGroup>()
+                : (HorizontalOrVerticalLayoutGroup)rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(padding, padding, padding, padding);
+            layout.spacing = spacing;
+            layout.childAlignment = alignment;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+        }
+
         /// <summary>A flat button (themed panel colours) with a label child. Returns the Button; label via GetComponentInChildren.</summary>
         public static Button Button(Transform parent, string name, string label, Vector2 anchor, Vector2 position,
                                     Vector2 size, UiTheme theme, int fontSize = 0, TextAnchor alignment = TextAnchor.MiddleCenter)

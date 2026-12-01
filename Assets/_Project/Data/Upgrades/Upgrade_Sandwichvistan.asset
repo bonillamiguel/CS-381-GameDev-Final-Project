@@ -23,3 +23,4 @@ MonoBehaviour:
   effect: 1
   effectValue: 0.5
   effectDuration: 1.5
+  maxStacks: 1

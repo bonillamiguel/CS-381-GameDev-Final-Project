@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,8 @@ namespace Game.UI
 {
     /// <summary>
     /// One choice card on the upgrade screen: the code line (Tech) or quoted human line (Imagination),
-    /// the name with a rarity tag, and the effect text. UpgradeScreen fills it with Bind().
+    /// the name with a rarity tag and how many you own ("// owned: 1 -> 2 (max 3)" for stackable upgrades,
+    /// "// unique" otherwise), and the effect text. UpgradeScreen fills it with Bind().
     /// </summary>
     public class UpgradeChoiceView : MonoBehaviour
     {
@@ -18,6 +20,9 @@ namespace Game.UI
         [SerializeField] private Text keyText;
         [SerializeField] private Image rarityStripe;
         [SerializeField] private UiTheme theme;
+        [Tooltip("{0} = copies owned now, {1} = after taking this one, {2} = max copies.")]
+        [SerializeField] private string ownedFormat = "// owned: {0} -> {1} (max {2})";
+        [SerializeField] private string uniqueText = "// unique";
 
         // One pass, so the colour tags it inserts are never matched again.
         private static readonly Regex Tokens = new Regex(@"(?<num>(?<![\w.])\d+(\.\d+)?)|(?<op>\*=|\+=|-=|=)");
@@ -40,7 +45,8 @@ namespace Game.UI
             if (nameText != null)
             {
                 string pool = imagination ? $"  <color={UiTheme.Hex(theme.stringColor)}>// imagination</color>" : "";
-                nameText.text = $"{upgrade.DisplayName}  <color={UiTheme.Hex(rarityColor)}>[{upgrade.Rarity.ToString().ToUpperInvariant()}]</color>{pool}";
+                nameText.text = $"{upgrade.DisplayName}  <color={UiTheme.Hex(rarityColor)}>[{upgrade.Rarity.ToString().ToUpperInvariant()}]</color>{pool}" +
+                                $"  <color={UiTheme.Hex(theme.comment)}>{StackText(upgrade)}</color>";
             }
             if (descriptionText != null)
                 descriptionText.text = $"// {upgrade.Description}";
@@ -48,6 +54,15 @@ namespace Game.UI
                 keyText.text = $"[{index + 1}]";
             if (rarityStripe != null)
                 rarityStripe.color = rarityColor;
+        }
+
+        /// <summary>"// owned: 1 -> 2 (max 3)" for a stackable upgrade, "// unique" for a unique one.</summary>
+        public string StackText(UpgradeData upgrade)
+        {
+            if (upgrade.IsUnique)
+                return uniqueText;
+            int owned = RunStats.Current.CountOf(upgrade);
+            return string.Format(ownedFormat, owned, owned + 1, upgrade.MaxStacks);
         }
 
         private string HighlightCode(string code)

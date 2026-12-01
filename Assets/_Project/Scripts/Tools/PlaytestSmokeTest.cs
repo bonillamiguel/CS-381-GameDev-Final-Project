@@ -10,6 +10,7 @@ using Game.Player;
 using Game.UI;
 using Game.Upgrades;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.Tools
 {
@@ -27,6 +28,9 @@ namespace Game.Tools
     /// shield doesn't flash or hurt a second tank, the Debugger fires at the same real-time rate during
     /// Sandwichvistan's slow motion as normally (and its bullets keep full speed), and the HUD gets cooldown
     /// updates (PlayerAbilityChanged) for the special, reload, flask and dash upgrades.
+    /// Every level: every room is walkable with the player's collider (RoomReachability: each door, entry point and
+    /// spawn reachable from each door) and every HUD text has a dark backing. Level 1: stacking rules (no unique or
+    /// maxed upgrade is offered or can be applied again, stackable ones keep stacking) and the cards' owned line.
     /// Every step is logged with "[Smoke]"; it quits with exit code 0 if every step passed and no errors or
     /// exceptions were logged, else 1. Does nothing in normal play.
     /// </summary>
@@ -134,6 +138,8 @@ namespace Game.Tools
                 yield break;
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            CheckRoomsWalkable(tag, generator);
+            CheckHudBacking(tag);
 
             if (level == 2)
                 yield return PickUpNoonveil(tag);
@@ -177,6 +183,8 @@ namespace Game.Tools
             var screen = FindAnyObjectByType<UpgradeScreen>();
             Check(screen != null && screen.IsOpen, $"{tag} upgrade screen opened");
             Check(Time.timeScale == 0f, $"{tag} game paused while choosing");
+            if (level == 1 && screen != null && screen.IsOpen)
+                CheckOwnedOnCards(tag);
             if (screen != null && screen.IsOpen)
                 screen.Pick(0);
             Check(upgradePicked, $"{tag} upgrade picked");
@@ -245,6 +253,7 @@ namespace Game.Tools
                 manager.Apply(u);
             yield return null;
             Check(RunStats.Current.Upgrades.Count >= poolSize, $"{tag} took all {poolSize} upgrades");
+            TestStacking(tag, manager, floor);
             Check(health.Max > maxBefore, $"{tag} max HP went up ({maxBefore} -> {health.Max})");
             Check(holder.Stats.Get(StatType.ProjectileHoming) > 0f, $"{tag} bullets home (Smart-ish Link)");
 
@@ -491,6 +500,12 @@ namespace Game.Tools
         {
             int burst = Mathf.Max(1, weapon.Weapon.BurstCount);
             var times = new List<float>();
+            // Bullets already flying (from before slow motion) only get their new speed at their next physics step;
+            // sample only bullets fired during this measurement.
+            var older = new HashSet<Projectile>();
+            foreach (Projectile p in FindObjectsByType<Projectile>())
+                if (p.isActiveAndEnabled)
+                    older.Add(p);
             void OnFired(Vector2 _) => times.Add(Time.realtimeSinceStartup);
             weapon.Fired += OnFired;
             float speed = -1f;
@@ -500,7 +515,7 @@ namespace Game.Tools
                 weapon.TryFire();
                 if (speed < 0f && times.Count > 0)
                     foreach (Projectile p in FindObjectsByType<Projectile>())
-                        if (p.isActiveAndEnabled && p.Team == Team.Player && p.TryGetComponent(out Rigidbody2D rb) &&
+                        if (p.isActiveAndEnabled && !older.Contains(p) && p.Team == Team.Player && p.TryGetComponent(out Rigidbody2D rb) &&
                             rb.linearVelocity.sqrMagnitude > 0.01f)
                         {
                             speed = rb.linearVelocity.magnitude * Time.timeScale; // world units per real second
@@ -550,6 +565,105 @@ namespace Game.Tools
                         return p;
                 }
             return center;
+        }
+
+        // ---------- Rooms, stacking, HUD ----------
+
+        /// <summary>Every room of this floor: each door, entry point and spawn reachable by the player's collider.</summary>
+        private void CheckRoomsWalkable(string tag, FloorGenerator generator)
+        {
+            float radius = 0.45f;
+            foreach (Collider2D col in PlayerLocator.Player.GetComponentsInChildren<Collider2D>())
+                if (!col.isTrigger)
+                {
+                    radius = Mathf.Min(col.bounds.extents.x, col.bounds.extents.y);
+                    break;
+                }
+            Physics2D.SyncTransforms();
+            var bad = new List<string>();
+            foreach (Room room in generator.Rooms)
+                foreach (string problem in RoomReachability.Check(room, radius))
+                    bad.Add($"{room.name}: {problem}");
+            foreach (string b in bad)
+                Log($"{tag} unreachable: {b}");
+            Check(bad.Count == 0, $"{tag} all {generator.Rooms.Count} rooms walkable by the player's collider (radius {radius:0.00}): every door, entry point and spawn reachable ({bad.Count} problems)");
+        }
+
+        /// <summary>Uniques and maxed upgrades are never offered and can't be applied again; stackables can, up to their max.</summary>
+        private void TestStacking(string tag, UpgradeManager manager, FloorData floor)
+        {
+            var all = new List<UpgradeData>(floor.TechUpgrades);
+            all.AddRange(floor.FragmentUpgrades);
+            int uniques = all.FindAll(u => u.IsUnique).Count;
+            Check(uniques > 0 && uniques < all.Count, $"{tag} pool has unique and stackable upgrades ({uniques} unique, {all.Count - uniques} stackable)");
+
+            bool offeredBad = false;
+            for (int i = 0; i < 40 && !offeredBad; i++)
+                foreach (UpgradeData u in manager.CreateOffer())
+                    if (RunStats.Current.CountOf(u) >= u.MaxStacks)
+                    {
+                        offeredBad = true;
+                        Log($"{tag} offered {u.DisplayName} although it's at {RunStats.Current.CountOf(u)}/{u.MaxStacks}");
+                    }
+            manager.ClearOffer();
+            Check(!offeredBad, $"{tag} 40 offers never include an owned unique or a maxed upgrade");
+
+            UpgradeData unique = all.Find(u => u.IsUnique);
+            Check(unique != null && !manager.Apply(unique) && RunStats.Current.CountOf(unique) == 1,
+                $"{tag} a unique upgrade can't be taken twice ({unique?.DisplayName})");
+
+            UpgradeData stackable = all.Find(u => u.MaxStacks >= 2);
+            if (stackable != null)
+            {
+                while (RunStats.Current.CountOf(stackable) < stackable.MaxStacks && manager.Apply(stackable)) { }
+                Check(RunStats.Current.CountOf(stackable) == stackable.MaxStacks && !manager.Apply(stackable),
+                    $"{tag} {stackable.DisplayName} stacks to its max ({RunStats.Current.CountOf(stackable)}/{stackable.MaxStacks}) and no further");
+            }
+        }
+
+        /// <summary>With every unique owned, each card shown is a stackable one and shows "owned: n -> n+1".</summary>
+        private void CheckOwnedOnCards(string tag)
+        {
+            int cards = 0, withOwned = 0;
+            foreach (UpgradeChoiceView view in FindObjectsByType<UpgradeChoiceView>())
+            {
+                if (!view.isActiveAndEnabled || view.Upgrade == null)
+                    continue;
+                cards++;
+                int owned = RunStats.Current.CountOf(view.Upgrade);
+                string wanted = $"owned: {owned} -> {owned + 1}";
+                foreach (Text t in view.GetComponentsInChildren<Text>())
+                    if (t.text.Contains(wanted))
+                    {
+                        withOwned++;
+                        break;
+                    }
+            }
+            Check(cards > 0 && withOwned == cards, $"{tag} every upgrade card shows its owned count ({withOwned}/{cards})");
+        }
+
+        /// <summary>Every HUD text sits on a dark, mostly opaque backing (so it reads on any floor).</summary>
+        private void CheckHudBacking(string tag)
+        {
+            var hud = FindAnyObjectByType<HudController>();
+            if (hud == null)
+            {
+                Check(false, $"{tag} HUD present");
+                return;
+            }
+            int texts = 0, backed = 0;
+            foreach (Text t in hud.GetComponentsInChildren<Text>(true))
+            {
+                texts++;
+                for (Transform p = t.transform.parent; p != null && p != hud.transform; p = p.parent)
+                    if (p.TryGetComponent(out Image image) && image.color.a >= 0.5f &&
+                        image.color.r + image.color.g + image.color.b < 0.6f)
+                    {
+                        backed++;
+                        break;
+                    }
+            }
+            Check(texts > 0 && backed == texts, $"{tag} every HUD text has a dark backing panel ({backed}/{texts})");
         }
 
         private static void Teleport(GameObject player, Vector2 position)

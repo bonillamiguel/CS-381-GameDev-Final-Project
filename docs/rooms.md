@@ -26,6 +26,24 @@ Room_<Level>_<Name>           Room                     <- position = centre of t
 
 Save prefabs in `Assets/_Project/Prefabs/Dungeon/`.
 
+Optional on the root: **`RoomWaves`**, the room's own wave config (min/max waves, min/max enemies per wave, extra
+enemies per later wave). The wave spawner uses it instead of its defaults for that room.
+
+## Generated room sets
+
+Each level's rooms come from a builder (all share `RoomPrefabBuilder`, which follows the hierarchy above):
+
+| Menu item | Output | Tiles |
+| --- | --- | --- |
+| Tools > Dungeon > Generate Level 1 Rooms | `Prefabs/Dungeon/Level1/Room_L1_*` (8) | `Art/Tiles/Floor`, `Wall` (Harrison's test tiles) |
+| Tools > Dungeon > Generate Level 2 Rooms (Elden Necklace) | `Prefabs/Dungeon/Level2/Room_L2_*` (8): Start, Courtyard, Catacomb, Bridge, Ruins, Chapel, Graveyard, Boss | `Art/Tiles/Level2/L2_Stone`, `L2_Moss`, `L2_Wall` |
+| Tools > Dungeon > Generate Level 3 Rooms (Core) | `Prefabs/Dungeon/Level3/Room_L3_*` (8): Start, ServerRacks, DataBus, Cache, Kernel, Queue, Sandbox, Boss | `Art/Tiles/Level3/L3_Floor`, `L3_Circuit`, `L3_Wall` |
+
+To change a room, edit its `RoomSpec` in the level's builder (size, doors, obstacle rectangles, accent rectangles,
+spawn points, `Waves`) and run the menu item again; prefabs keep their GUIDs. The builder warns in the Console if a
+spawn point is inside a wall. Level 2 and 3 combat rooms all have a `RoomWaves`; Level 1 rooms use the spawner's
+defaults. Tiles are flat-colour placeholders (`PlaceholderTiles`); swap the tile assets for real art and re-run.
+
 ## Rules
 
 1. **The root is the centre.** Set `Room > Size` to the room's outer size in world units

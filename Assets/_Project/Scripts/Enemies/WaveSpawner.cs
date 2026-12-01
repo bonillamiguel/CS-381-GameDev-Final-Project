@@ -10,7 +10,8 @@ namespace Game.Enemies
     /// <summary>
     /// One per level scene. Fills rooms with enemies in waves.
     /// On GameEvents.RoomEntered, only for an uncleared Combat or Boss room (Room.LocksOnEntry && !IsCleared):
-    ///   Combat: minWaves..maxWaves waves picked from the floor's EnemyPool, placed on the Room's
+    ///   Combat: minWaves..maxWaves waves picked from the floor's EnemyPool (or the room's RoomWaves numbers,
+    ///           when the room has that component), placed on the Room's
     ///           enemy spawn points (a red circle warns where each one appears). The next wave starts when
     ///           the current one is dead; when the last wave is dead it raises GameEvents.RoomCleared.
     ///   Boss:   spawns FloorData.BossPrefab in the middle of the room. The boss raises RoomCleared itself
@@ -134,7 +135,15 @@ namespace Game.Enemies
                 yield break;
             }
 
-            int waves = Random.Range(minWaves, Mathf.Max(minWaves, maxWaves) + 1);
+            // The room's own wave config wins over the spawner's defaults.
+            room.TryGetComponent(out RoomWaves config);
+            int lowWaves = config != null ? config.MinWaves : minWaves;
+            int highWaves = config != null ? config.MaxWaves : Mathf.Max(minWaves, maxWaves);
+            int lowEnemies = config != null ? config.MinEnemiesPerWave : minEnemiesPerWave;
+            int highEnemies = config != null ? config.MaxEnemiesPerWave : Mathf.Max(minEnemiesPerWave, maxEnemiesPerWave);
+            int perLaterWave = config != null ? config.ExtraEnemiesPerLaterWave : extraEnemiesPerLaterWave;
+
+            int waves = Random.Range(lowWaves, highWaves + 1);
             int bonus = roomsPerExtraEnemy > 0 ? combatRoomsCleared / roomsPerExtraEnemy : 0;
             yield return new WaitForSeconds(firstWaveDelay);
 
@@ -143,8 +152,7 @@ namespace Game.Enemies
                 if (wave > 0)
                     yield return new WaitForSeconds(timeBetweenWaves);
 
-                int count = Random.Range(minEnemiesPerWave, Mathf.Max(minEnemiesPerWave, maxEnemiesPerWave) + 1)
-                            + wave * extraEnemiesPerLaterWave + bonus;
+                int count = Random.Range(lowEnemies, highEnemies + 1) + wave * perLaterWave + bonus;
                 List<Vector2> positions = PickPositions(room, count);
                 ShowWarnings(positions);
                 yield return new WaitForSeconds(spawnWarningTime);

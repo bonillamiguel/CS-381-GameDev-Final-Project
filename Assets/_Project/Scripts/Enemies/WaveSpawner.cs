@@ -55,6 +55,11 @@ namespace Game.Enemies
         private Room activeRoom;
         private Coroutine encounter;
         private int combatRoomsCleared;
+        private int combatRoomsEntered;
+
+        [Header("Elites (#36)")]
+        [Tooltip("Tiers and elite chances. Elites come from the floor's Elite Enemy Pool (same order as the Enemy Pool).")]
+        [SerializeField] private Game.Meta.SuspicionData suspicion;
         private readonly HashSet<GameObject> alive = new HashSet<GameObject>();
         private readonly List<Telegraph> warnings = new List<Telegraph>();
 
@@ -88,6 +93,7 @@ namespace Game.Enemies
         {
             floor = newFloor;
             combatRoomsCleared = 0;
+            combatRoomsEntered = 0;
         }
 
         private void HandleRoomEntered(GameObject roomObject)
@@ -100,6 +106,8 @@ namespace Game.Enemies
                 StopCoroutine(encounter);
             activeRoom = room;
             alive.Clear();
+            if (room.Type == RoomType.Combat)
+                combatRoomsEntered++;
 
             if (room.Type == RoomType.Boss && floor != null && floor.BossPrefab != null)
                 encounter = StartCoroutine(BossEncounter(room));
@@ -159,7 +167,7 @@ namespace Game.Enemies
                 HideWarnings();
 
                 foreach (Vector2 position in positions)
-                    Spawn(pool[Random.Range(0, pool.Count)], position, room);
+                    Spawn(ChooseEnemy(pool, combatRoomsEntered), position, room);
 
                 // Wait for the wave to die. Destroyed enemies that never raised EnemyKilled are dropped too.
                 while (true)
@@ -192,6 +200,32 @@ namespace Game.Enemies
         }
 
         // ---------- Helpers ----------
+
+        /// <summary>Can elites replace normal enemies in the Nth combat room of this level (suspicion tier 2+, later rooms)?</summary>
+        public bool ElitesAllowed(int combatRoomNumber)
+        {
+            if (suspicion == null || floor == null || floor.EliteEnemyPool.Count == 0)
+                return false;
+            int tier = suspicion.TierOf(Game.Meta.RunStats.Current.Suspicion);
+            return tier >= 2 && suspicion.EliteChance(tier) > 0f && combatRoomNumber >= suspicion.EliteFromRoom;
+        }
+
+        /// <summary>A random enemy from the pool; from tier 2 in later rooms, sometimes its elite version.</summary>
+        public GameObject ChooseEnemy(IReadOnlyList<GameObject> pool, int combatRoomNumber)
+        {
+            GameObject chosen = pool[Random.Range(0, pool.Count)];
+            if (!ElitesAllowed(combatRoomNumber))
+                return chosen;
+            int tier = suspicion.TierOf(Game.Meta.RunStats.Current.Suspicion);
+            if (Random.value >= suspicion.EliteChance(tier))
+                return chosen;
+            int index = -1;
+            for (int i = 0; i < floor.EnemyPool.Count; i++)
+                if (floor.EnemyPool[i] == chosen)
+                    index = i;
+            GameObject elite = index >= 0 && index < floor.EliteEnemyPool.Count ? floor.EliteEnemyPool[index] : null;
+            return elite != null ? elite : chosen;
+        }
 
         private IReadOnlyList<GameObject> EnemyPool()
         {

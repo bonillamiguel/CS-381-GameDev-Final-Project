@@ -124,6 +124,10 @@ namespace Game.Tools.EditorTools
             List<UpgradeData> tech = StarterUpgradeBuilder.Tech(upgrades);
             List<UpgradeData> imagination = StarterUpgradeBuilder.Imagination(upgrades);
 
+            // Elites (#36): only filled in when a floor has none yet.
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L1, "eliteEnemyPool", EliteVariantBuilder.Build(cyberjunk));
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L2, "eliteEnemyPool", EliteVariantBuilder.Build(eldenNecklace));
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L3, "eliteEnemyPool", EliteVariantBuilder.Build(core));
             SetLevelData(FloorAssetBuilder.L1, cyberjunk, adam, tech, imagination);
             SetLevelData(FloorAssetBuilder.L2, eldenNecklace, godrick, tech, imagination);
             SetLevelData(FloorAssetBuilder.L3, core, assist, tech, imagination);
@@ -196,6 +200,7 @@ namespace Game.Tools.EditorTools
 
             var spawner = new GameObject("WaveSpawner").AddComponent<WaveSpawner>();
             WaveSpawnerSetup.Configure(spawner, floor, null);
+            EditorAssetUtil.Set(spawner, ("suspicion", MetaAssetBuilder.Suspicion()));
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
 
@@ -203,7 +208,8 @@ namespace Game.Tools.EditorTools
             new GameObject("AudioManager").AddComponent<AudioManager>();
 
             var upgradeManager = new GameObject("UpgradeManager").AddComponent<UpgradeManager>();
-            EditorAssetUtil.Set(upgradeManager, ("floor", floor));
+            // Imagination upgrades only come from fragment rooms (#40), never after combat rooms.
+            EditorAssetUtil.Set(upgradeManager, ("floor", floor), ("includeImagination", false));
 
             // Only Level 1 starts a new run; the later levels continue it (upgrades, stats, HP, weapons).
             var run = new GameObject("RunManager").AddComponent<RunManager>();
@@ -219,6 +225,7 @@ namespace Game.Tools.EditorTools
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             RunEndScreen endScreen = BuildLevelUi(UiFactory.Theme(), upgradeManager);
             PlaytestUiBuilder.BuildMinimap(UiFactory.Theme(), generator); // #43
+            PlaytestUiBuilder.BuildFragmentScreen(UiFactory.Theme(), upgradeManager); // #40
             PlaytestModeBuilder.AddToLevel(run, endScreen); // PLAYTEST ONLY
             if (level.Number == 1)
                 PlaytestUiBuilder.BuildTutorial(UiFactory.Theme(), StoryImporter.Get("tutorial-prompts")); // first room of the first run
@@ -226,6 +233,9 @@ namespace Game.Tools.EditorTools
             JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
             // The dialogue box (F7 in the Editor plays the placeholder conversation).
             Game.Story.DialogueRunner runner = DialogueUiBuilder.Build(UiFactory.Theme());
+            // Suspicion tiers (#36): ASSIST's warning lines.
+            var suspicionTracker = new GameObject("SuspicionTracker").AddComponent<SuspicionTracker>();
+            EditorAssetUtil.Set(suspicionTracker, ("data", MetaAssetBuilder.Suspicion()), ("runner", runner));
             // ASSIST's lines at key moments (#48): the level intro and the boss intro (docs/story.md).
             var story = new GameObject("StoryTriggers").AddComponent<Game.Story.StoryTriggers>();
             EditorAssetUtil.Set(story,

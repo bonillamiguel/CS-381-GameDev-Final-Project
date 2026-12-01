@@ -26,7 +26,7 @@ MonoBehaviour:
   - {fileID: 69205942544868562, guid: 275781d3d0b0ed4429039d472ed45a07, type: 3}
   - {fileID: 2244081481253844295, guid: e8ca7f7f185fc2540b042c175570126d, type: 3}
   - {fileID: 7114224945321811270, guid: 2f5383e37c42c884abe19ee8a56ea2b0, type: 3}
-  fragmentRoom: {fileID: 0}
+  fragmentRoom: {fileID: 7818293437295174206, guid: 6bec75a63fb25c9479436840a56a4680, type: 3}
   bossRoom: {fileID: 8384658955937989965, guid: 4cfe2343c42188d4a869d8f2ba9f9eb6, type: 3}
   minRooms: 5
   maxRooms: 7
@@ -36,7 +36,12 @@ MonoBehaviour:
   - {fileID: 8089382939241616753, guid: 789bb4ee914355140a86b4a2c60fe2a7, type: 3}
   - {fileID: 8236200637799959192, guid: 656d1be6615f5c749aa78a65fdc35af3, type: 3}
   - {fileID: 2397771359976727393, guid: 66dc75c3a7b00a54ba816997cc7b15b0, type: 3}
-  eliteEnemyPool: []
+  eliteEnemyPool:
+  - {fileID: 3812268452248584796, guid: fb897057d4a3d8f4fbaae2d1f8e10408, type: 3}
+  - {fileID: 8324052094021354815, guid: 99405419dc47c1d41aa9897678f9586e, type: 3}
+  - {fileID: 800208958673519189, guid: 5257a231c4da7d34386cd4900320454a, type: 3}
+  - {fileID: 3624682063539159138, guid: c2fdd2e2975b66a42b37cced60f00cbf, type: 3}
+  - {fileID: 834297172128991440, guid: 48ae550d02aec55438bdc2e6da8c7602, type: 3}
   bossPrefab: {fileID: 2587269538560676006, guid: 7b175195fb482e945a970b6694b11478, type: 3}
   techUpgrades:
   - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}

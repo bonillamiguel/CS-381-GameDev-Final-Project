@@ -23,15 +23,24 @@ namespace Game.Dungeon
         [SerializeField, Min(0f)] private float roomGap = 10f;
         [SerializeField] private bool generateOnAwake = true;
         [SerializeField] private bool raiseFloorStarted = true;
+        [Header("Fragment side rooms (#40)")]
+        [Tooltip("Fragment rooms every floor gets, off the main path (FloorData.FragmentRoom).")]
+        [SerializeField, Min(0)] private int fragmentRooms = 1;
+        [Tooltip("Chance of one more fragment room.")]
+        [SerializeField, Range(0f, 1f)] private float extraFragmentRoomChance = 0.35f;
 
         private readonly List<Room> rooms = new List<Room>();
         private readonly Dictionary<Room, Vector2Int> cells = new Dictionary<Room, Vector2Int>();
+        private readonly List<Room> sideRooms = new List<Room>();
+        private readonly List<Room> allRooms = new List<Room>();
         private GameObject player;
 
         public FloorData Floor => floor;
         public IReadOnlyList<Room> Rooms => rooms;
         /// <summary>Every room of the floor (the main path; side rooms too). The minimap and door icons use this.</summary>
-        public IReadOnlyList<Room> AllRooms => rooms;
+        public IReadOnlyList<Room> AllRooms => allRooms;
+        /// <summary>Fragment rooms off the main path (not in Rooms).</summary>
+        public IReadOnlyList<Room> SideRooms => sideRooms;
         /// <summary>The room's cell on the floor grid (start room = 0,0).</summary>
         public Vector2Int CellOf(Room room) => room != null && cells.TryGetValue(room, out Vector2Int c) ? c : Vector2Int.zero;
         public Room StartRoom => rooms.Count > 0 ? rooms[0] : null;
@@ -72,10 +81,12 @@ namespace Game.Dungeon
         /// <summary>Destroys the current floor (if any) and builds a new one.</summary>
         public void Generate()
         {
-            foreach (Room old in rooms)
+            foreach (Room old in allRooms)
                 if (old != null)
                     Destroy(old.gameObject);
             rooms.Clear();
+            sideRooms.Clear();
+            allRooms.Clear();
             cells.Clear();
 
             if (floor == null || floor.StartRoom == null || floor.RoomTemplates.Count == 0)
@@ -114,7 +125,11 @@ namespace Game.Dungeon
                 exit.Connect(entry);
             }
 
-            foreach (Room room in rooms)
+            PlaceFragmentRooms(rng, path, spacing);
+            allRooms.AddRange(rooms);
+            allRooms.AddRange(sideRooms);
+
+            foreach (Room room in allRooms)
                 foreach (Door door in room.Doors)
                     if (door != null && !door.IsConnected)
                         door.Seal();
@@ -122,6 +137,48 @@ namespace Game.Dungeon
             Debug.Log($"[FloorGenerator] {floor.DisplayName}: start + {combatCount} combat + boss (seed {UsedSeed}).", this);
             PlacePlayerInStartRoom();
             Generated?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Side rooms (#40): Fragment Rooms (+1 at Extra Fragment Room Chance) attached to a free door of a combat room on
+        /// the main path, in a free cell, so they're never on the way to the boss.
+        /// </summary>
+        private void PlaceFragmentRooms(System.Random rng, List<Step> path, Vector2 spacing)
+        {
+            if (floor.FragmentRoom == null || !floor.FragmentRoom.TryGetComponent(out Room template))
+                return;
+            int wanted = fragmentRooms + (rng.NextDouble() < extraFragmentRoomChance ? 1 : 0);
+            var used = new HashSet<Vector2Int>();
+            foreach (Step s in path)
+                used.Add(s.Cell);
+
+            var options = new List<(Room from, DoorDirection dir, Vector2Int cell)>();
+            for (int i = 1; i < rooms.Count - 1; i++) // combat rooms only (not start, not boss)
+                foreach (DoorDirection dir in AllDirections)
+                {
+                    Door door = rooms[i].GetDoor(dir);
+                    if (door != null && !door.IsConnected && template.GetDoor(Door.Opposite(dir)) != null)
+                        options.Add((rooms[i], dir, path[i].Cell + Offset(dir)));
+                }
+            options = Shuffled(options, rng);
+
+            foreach (var option in options)
+            {
+                if (sideRooms.Count >= wanted)
+                    break;
+                if (used.Contains(option.cell) || option.from.GetDoor(option.dir).IsConnected)
+                    continue;
+                Vector3 position = transform.position + new Vector3(option.cell.x * spacing.x, option.cell.y * spacing.y, 0f);
+                GameObject go = Instantiate(floor.FragmentRoom, position, Quaternion.identity, transform);
+                var room = go.GetComponent<Room>();
+                go.name = $"F{sideRooms.Count} {floor.FragmentRoom.name}";
+                option.from.GetDoor(option.dir).Connect(room.GetDoor(Door.Opposite(option.dir)));
+                used.Add(option.cell);
+                cells[room] = option.cell;
+                sideRooms.Add(room);
+            }
+            if (sideRooms.Count < wanted)
+                Debug.LogWarning($"[FloorGenerator] Only room for {sideRooms.Count} of {wanted} fragment rooms.", this);
         }
 
         // ---------- Planning ----------
@@ -222,6 +279,7 @@ namespace Game.Dungeon
             }
             Consider(floor.StartRoom);
             Consider(floor.BossRoom);
+            Consider(floor.FragmentRoom);
             foreach (GameObject t in floor.RoomTemplates)
                 Consider(t);
             return max + Vector2.one * roomGap;

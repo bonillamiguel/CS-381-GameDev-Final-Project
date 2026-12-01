@@ -21,6 +21,7 @@ namespace Game.Dungeon.EditorTools
         public const string TileFolder = "Assets/_Project/Art/Tiles/Level2";
         public const string StartName = "Room_L2_Start";
         public const string BossName = "Room_L2_Boss";
+        public const string FragmentName = "Room_L2_Fragment"; // #40: side room, a door each way (unused ones are sealed)
 
         // Placeholder palette (see docs/art-placeholders.md)
         public static readonly Color StoneColor = new Color(0.42f, 0.42f, 0.40f);
@@ -93,6 +94,8 @@ namespace Game.Dungeon.EditorTools
                 Spawns = new[] { new Vector2(-6.5f, 5.5f), new Vector2(5.5f, 5.5f), new Vector2(-6.5f, -6), new Vector2(5.5f, -6), new Vector2(-3, 2), new Vector2(2.5f, -2.5f) },
                 Waves = W(3, 3, 2, 3),
             };
+            yield return new RoomSpec { Name = FragmentName, Type = RoomType.Reward, Width = 14, Height = 10, Doors = Doors.All };
+
             yield return new RoomSpec
             {
                 Name = BossName, Type = RoomType.Boss, Width = 30, Height = 20, Doors = Doors.All,

@@ -29,7 +29,10 @@ namespace Game.Bosses
         {
             Predictive,
             Walls,
-            TokenRing
+            TokenRing,
+            Spiral,     // suspicion tier 1+: a rotating stream of bullets
+            Fan,        // suspicion tier 2+: a wide fan aimed at the player
+            DoubleRing  // suspicion tier 3+: two offset rings, each with a gap
         }
 
         [Header("Predictive shots")]
@@ -72,11 +75,24 @@ namespace Game.Bosses
         [SerializeField, Min(0f)] private float healPerMaxHp = 4f;
         [SerializeField, Min(0f)] private float bulletLifetime = 3f;
 
+        [Header("Suspicion (#36): one extra pattern per tier reached")]
+        [SerializeField, Min(0)] private int patternsPerTier = 1;
+        [SerializeField, Min(1)] private int spiralShots = 20;
+        [SerializeField, Min(0.01f)] private float spiralInterval = 0.06f;
+        [SerializeField] private float spiralTurn = 26f;
+        [SerializeField, Min(1)] private int fanShots = 7;
+        [SerializeField, Range(5f, 120f)] private float fanSpread = 60f;
+        [SerializeField, Range(0.2f, 1f)] private float secondRingSpeed = 0.7f;
+
         private Attack current;
         private Attack? last;
         private Vector2 aimDirection = Vector2.down;
         private int shotsLeft;
         private float nextShotTime;
+        private float spiralAngle;
+
+        /// <summary>Extra attack patterns unlocked by the run's suspicion tier (Spiral, Fan, DoubleRing in that order).</summary>
+        public int ExtraPatterns => Mathf.Clamp(SuspicionTracker.CurrentTier * patternsPerTier, 0, 3);
 
         private Telegraph aimLine;
         private Telegraph area;
@@ -131,6 +147,9 @@ namespace Game.Bosses
             var options = new List<Attack> { Attack.Predictive, Attack.Predictive, Attack.TokenRing };
             if (!WallsUp)
                 options.Add(Attack.Walls);
+            if (ExtraPatterns >= 1) options.Add(Attack.Spiral);
+            if (ExtraPatterns >= 2) options.Add(Attack.Fan);
+            if (ExtraPatterns >= 3) options.Add(Attack.DoubleRing);
             return PickDifferent(options, last);
         }
 
@@ -165,9 +184,17 @@ namespace Game.Bosses
                     break;
 
                 case Attack.TokenRing:
+                case Attack.Spiral:
+                case Attack.DoubleRing:
                     aimDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
                     area.Progress = progress;
                     area.ShowArea(Position, ringTelegraphRadius * Mathf.Lerp(0.3f, 1f, progress));
+                    break;
+
+                case Attack.Fan:
+                    aimDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
+                    aimLine.Progress = progress;
+                    aimLine.ShowLine(Position, Position + aimDirection * aimLineLength, 0.12f);
                     break;
             }
         }
@@ -211,11 +238,55 @@ namespace Game.Bosses
                     }
                     break;
                 }
+
+                case Attack.Spiral:
+                    shotsLeft = spiralShots;
+                    nextShotTime = Time.time;
+                    spiralAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+                    break;
+
+                case Attack.Fan:
+                    for (int i = 0; i < fanShots; i++)
+                    {
+                        float spread = fanShots > 1 ? Mathf.Lerp(-fanSpread * 0.5f, fanSpread * 0.5f, (float)i / (fanShots - 1)) : 0f;
+                        Shoot(Quaternion.Euler(0f, 0f, spread) * aimDirection, bulletSpeed * 0.8f);
+                    }
+                    break;
+
+                case Attack.DoubleRing:
+                {
+                    float baseAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+                    for (int ring = 0; ring < 2; ring++)
+                    {
+                        float offset = ring * 180f / ringBullets;
+                        for (int i = 0; i < ringBullets; i++)
+                        {
+                            float angle = baseAngle + offset + 360f * i / ringBullets;
+                            if (Mathf.Abs(Mathf.DeltaAngle(angle, baseAngle + ring * 90f)) < ringGap * 0.5f)
+                                continue; // each ring keeps a gap
+                            var dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+                            Shoot(dir, ringBulletSpeed * (ring == 0 ? 1f : secondRingSpeed));
+                        }
+                    }
+                    break;
+                }
             }
         }
 
         protected override bool AttackUpdate()
         {
+            if (current == Attack.Spiral)
+            {
+                while (shotsLeft > 0 && Time.time >= nextShotTime)
+                {
+                    spiralAngle += spiralTurn;
+                    var dir = new Vector2(Mathf.Cos(spiralAngle * Mathf.Deg2Rad), Mathf.Sin(spiralAngle * Mathf.Deg2Rad));
+                    Shoot(dir, ringBulletSpeed);
+                    shotsLeft--;
+                    nextShotTime += spiralInterval;
+                }
+                return shotsLeft <= 0;
+            }
             if (current != Attack.Predictive)
                 return true;
             while (shotsLeft > 0 && Time.time >= nextShotTime)

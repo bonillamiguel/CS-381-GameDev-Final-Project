@@ -71,3 +71,19 @@ variant automatically.
 Tune the `EnemyData` asset or the prefab directly: re-running the builders keeps existing assets as they are.
 `EnemyAssetBuilder` / `EnemyVariantBuilder` hold the defaults (used for new assets and by Reset Assets to Defaults),
 so copy a tuning there if it should survive a reset.
+
+## Suspicion and elites (#36)
+
+Suspicion is per run (`RunStats.Suspicion`), raised by fragments, shown on the HUD under the credits. Tiers and their
+effects come from `Data/Meta/Suspicion.asset` (`SuspicionData`):
+
+| Tier | At suspicion | Effect |
+| --- | --- | --- |
+| 1 | 1 | ASSIST's warning line `suspicion-tier-1`; the ASSIST boss gets **Spiral** |
+| 2 | 3 | `suspicion-tier-2`; elites from the 2nd combat room of a level (25% of spawns); ASSIST gets **Fan** |
+| 3 | 5 | "Employee 4471, your behavior no longer matches your profile."; elites at 50%; ASSIST gets **Double Ring** |
+
+Elites are data: `Prefabs/Enemies/Elite/Elite_*.prefab` (variants of each level's enemies, made by
+`EliteVariantBuilder`) with their own `Data/Enemies/Elite/Elite_*.asset` (x1.6 HP, x1.35 contact and attack damage,
+Elite Trait set) and a gold ring marker. They're in `FloorData.Elite Enemy Pool`, in the same order as the Enemy
+Pool; the `WaveSpawner` swaps one in at the tier's chance. The ASSIST boss reads the tier from `SuspicionTracker`.

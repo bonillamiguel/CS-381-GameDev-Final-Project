@@ -196,6 +196,9 @@ namespace Game.Tools
             CheckProblemAfterRun();
             yield return CheckDraftsClearOnNewGame();
 
+            // Level select: the bosses beaten unlocked Levels 2 and 3.
+            yield return meta.LevelSelect();
+
             // Playtest: its own save, ends after the Level 1 boss with the thanks card, back to the Hub.
             yield return meta.Playtest(ClearOneRoom, KillLevelBoss);
             Finish();

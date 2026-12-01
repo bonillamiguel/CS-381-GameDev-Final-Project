@@ -171,3 +171,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Combat.Projectile
   rotateToVelocity: 1
+  homingTurnSpeed: 360
+  homingRadius: 7
+  homingRetargetInterval: 0.15
+  pierce: 0

@@ -415,6 +415,33 @@ namespace Game.Tools
             yield return HubMenu();
         }
 
+        /// <summary>
+        /// Only with -smoketest -unlockAll (instead of the full smoke test): on a fresh save, the desk offers all three
+        /// levels, even under the playtest's Level 1 cap, without changing the save; starting Level 3 works.
+        /// </summary>
+        public IEnumerator UnlockAll()
+        {
+            SaveSystem.UseSlot(SaveSystem.MainSlot);
+            SaveSystem.Wipe(); // a fresh save in the smoketest folder (the title already loaded the last run's)
+            check(SaveSystem.Data.highestUnlockedLevel == 1, $"-unlockAll: fresh save, only Level 1 unlocked in it ({SaveSystem.Data.highestUnlockedLevel})");
+            SceneFlow.Load(HubScene);
+            yield return WaitScene(HubScene);
+            yield return WaitFor(() => !GamePause.IsPaused, 10f);
+            HubDirector hub = Hub;
+            hub.UseDesk();
+            check(hub.LevelSelectOpen && hub.LevelChoices == 3 && hub.PlayableLevelChoices == 3,
+                $"-unlockAll: the desk offers all 3 levels ({hub.PlayableLevelChoices} playable)");
+            yield return Screenshot("unlockall_level_select");
+            hub.CloseLevelSelect();
+            hub.LockLevelsAbove(1, "playtest");
+            check(!hub.IsLevelLocked(2) && !hub.IsLevelLocked(3), "-unlockAll: the playtest's Level 1 cap is ignored");
+            check(SaveSystem.Data.highestUnlockedLevel == 1, "-unlockAll: the save's unlocked levels are unchanged");
+            hub.StartRun(3, fromLevelSelect: true);
+            yield return WaitScene("Level3_Core");
+            check(SceneManager.GetActiveScene().name == "Level3_Core" && RunStats.Current.StartLevel == 3,
+                "-unlockAll: a run starts at Level 3 from the desk");
+        }
+
         /// <summary>The Hub's Esc menu: resume, controls, settings, quit to title; no build() or quit_to_hub(). Ends on the Title.</summary>
         public IEnumerator HubMenu()
         {

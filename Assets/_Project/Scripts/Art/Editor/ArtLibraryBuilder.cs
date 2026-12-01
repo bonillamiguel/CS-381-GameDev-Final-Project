@@ -67,64 +67,64 @@ namespace Game.Art.EditorTools
             yield return D("elite.marker", 39, 13, Rgb(1f, 0.82f, 0.2f, 0.95f), "Gold ring around elite enemies");
             yield return D("fx.blast", 27, 12, Color.white, "Explosion / boss impact flash (colour comes from the attack)");
 
-            // ---- Level 1: Cyberjunk 2177 (neon magenta and cyan on near-black) ----
+            // ---- Level 1: Cyberjunk 2177 (neon magenta and cyan on near-black). Enemies: magenta/pink, a hue the cyan walls never use ----
             yield return C("l1.void", Rgb(0.04f, 0.03f, 0.07f), "Camera background; shows through the floor pattern");
             yield return D("l1.floor", 19, 12, Rgb(0.13f, 0.06f, 0.17f), "Floor: metal grate, dim magenta");
             yield return D("l1.wall", 5, 13, Rgb(0.16f, 0.5f, 0.58f), "Walls (and sealed doorways): framed panel, cyan");
-            yield return D("l1.locked", 16, 5, Rgb(0.85f, 0.25f, 0.7f), "Locked door: bars, neon magenta");
-            yield return D("l1.enemy.melee", 30, 6, Rgb(0.55f, 0.72f, 0.8f), "Junk Drone: boxy robot");
-            yield return D("l1.enemy.ranged", 28, 1, Rgb(0.85f, 0.35f, 0.7f), "Arasucka Security: masked guard");
-            yield return D("l1.enemy.ranged.weapon", 37, 9, Rgb(0.95f, 0.65f, 0.85f), "Arasucka's (and the turret's) gun: pistol", flipX: true);
-            yield return D("l1.enemy.rusher", 25, 9, Rgb(0.82f, 0.3f, 0.58f), "Mild-strom Brawler: big brawler");
-            yield return D("l1.enemy.tank", 26, 4, Rgb(0.35f, 0.6f, 0.85f), "MinTac Officer: helmeted officer");
-            yield return C("l1.enemy.tank.shield", Rgb(0.75f, 0.9f, 1f), "MinTac's shield bar (placeholder bar kept)");
-            yield return D("l1.enemy.summoner", 31, 1, Rgb(0.35f, 0.78f, 0.72f), "Netstroller: helmet with antenna");
-            yield return D("l1.enemy.minion", 36, 13, Rgb(0.92f, 0.72f, 0.92f), "Pop-up Ad: \"!\" pop-up");
-            yield return D("l1.enemy.exploder", 34, 19, Rgb(0.88f, 0.62f, 0.85f), "Flatbread: flat loaf");
+            yield return D("l1.locked", 16, 5, Rgb(0.45f, 0.92f, 1f), "Locked door: bars, bright cyan (magenta is the enemies' hue)");
+            yield return D("l1.enemy.melee", 30, 6, Rgb(0.92f, 0.45f, 0.82f), "Junk Drone: boxy robot");
+            yield return D("l1.enemy.ranged", 28, 1, Rgb(0.86f, 0.3f, 0.72f), "Arasucka Security: masked guard");
+            yield return D("l1.enemy.ranged.weapon", 37, 9, Rgb(0.98f, 0.62f, 0.88f), "Arasucka's (and the turret's) gun: pistol", flipX: true);
+            yield return D("l1.enemy.rusher", 25, 9, Rgb(0.95f, 0.32f, 0.58f), "Mild-strom Brawler: big brawler");
+            yield return D("l1.enemy.tank", 26, 4, Rgb(0.72f, 0.3f, 0.88f), "MinTac Officer: helmeted officer");
+            yield return C("l1.enemy.tank.shield", Rgb(1f, 0.75f, 0.95f), "MinTac's shield bar (placeholder bar kept)");
+            yield return D("l1.enemy.summoner", 31, 1, Rgb(0.95f, 0.55f, 0.92f), "Netstroller: helmet with antenna");
+            yield return D("l1.enemy.minion", 36, 13, Rgb(1f, 0.78f, 0.95f), "Pop-up Ad: \"!\" pop-up");
+            yield return D("l1.enemy.exploder", 34, 19, Rgb(0.9f, 0.48f, 0.66f), "Flatbread: flat loaf");
             yield return D("l1.boss", 24, 9, Rgb(0.88f, 0.32f, 0.72f), "Adam Smashed: hulking hooded heavy");
-            yield return D("l1.boss.turret", 28, 9, Rgb(0.4f, 0.75f, 0.85f), "Adam's turret: small sentry robot");
+            yield return D("l1.boss.turret", 28, 9, Rgb(0.8f, 0.42f, 0.86f), "Adam's turret: small sentry robot");
 
-            // ---- Level 2: Elden Necklace (mossy green and muted gold on gray stone) ----
+            // ---- Level 2: Elden Necklace (mossy green and muted gold on gray stone). Enemies: spectral blue, not in the walls or floor ----
             yield return C("l2.void", Rgb(0.12f, 0.12f, 0.11f), "Camera background; shows through the floor pattern");
             yield return D("l2.floor", 4, 0, Rgb(0.34f, 0.34f, 0.32f), "Floor: gray cobblestones");
             yield return D("l2.accent", 4, 0, Rgb(0.27f, 0.39f, 0.2f), "Moss patches: the same cobbles, mossy green");
             yield return D("l2.wall", 10, 17, Rgb(0.58f, 0.56f, 0.48f), "Walls (and sealed doorways): stone bricks");
             yield return D("l2.locked", 16, 5, Rgb(0.8f, 0.66f, 0.3f), "Locked door: bars, muted gold");
-            yield return D("l2.enemy.rusher", 31, 7, Rgb(0.55f, 0.68f, 0.36f), "Rotten Stray: dog");
-            yield return D("l2.enemy.ranged", 29, 6, Rgb(0.86f, 0.83f, 0.7f), "Lord-Sworn-At Archer: skeleton");
-            yield return D("l2.enemy.ranged.weapon", 29, 20, Rgb(0.86f, 0.75f, 0.45f), "Archer's aim: arrow pointer");
-            yield return D("l2.enemy.tank", 27, 3, Rgb(0.82f, 0.68f, 0.36f), "Crucible Night-Shift Knight: knight");
-            yield return C("l2.enemy.tank.shield", Rgb(0.95f, 0.82f, 0.45f), "Knight's shield bar (placeholder bar kept)");
-            yield return D("l2.enemy.summoner", 31, 8, Rgb(0.62f, 0.78f, 0.58f), "Spirit Mailer Snail: snail");
-            yield return D("l2.enemy.minion", 27, 8, Rgb(0.8f, 0.9f, 0.86f), "Spirit Letter: ghost");
-            yield return D("l2.enemy.exploder", 40, 11, Rgb(0.62f, 0.74f, 0.36f), "Leaky Jar: flask");
+            yield return D("l2.enemy.rusher", 31, 7, Rgb(0.45f, 0.6f, 0.92f), "Rotten Stray: dog");
+            yield return D("l2.enemy.ranged", 29, 6, Rgb(0.72f, 0.82f, 1f), "Lord-Sworn-At Archer: skeleton");
+            yield return D("l2.enemy.ranged.weapon", 29, 20, Rgb(0.62f, 0.74f, 1f), "Archer's aim: arrow pointer");
+            yield return D("l2.enemy.tank", 27, 3, Rgb(0.42f, 0.52f, 0.88f), "Crucible Night-Shift Knight: knight");
+            yield return C("l2.enemy.tank.shield", Rgb(0.75f, 0.85f, 1f), "Knight's shield bar (placeholder bar kept)");
+            yield return D("l2.enemy.summoner", 31, 8, Rgb(0.55f, 0.75f, 0.98f), "Spirit Mailer Snail: snail");
+            yield return D("l2.enemy.minion", 27, 8, Rgb(0.82f, 0.9f, 1f), "Spirit Letter: ghost");
+            yield return D("l2.enemy.exploder", 40, 11, Rgb(0.5f, 0.66f, 1f), "Leaky Jar: flask");
             yield return D("l2.arrow", 29, 21, EnemyShot, "Archer's arrows");
-            yield return D("l2.boss", 30, 8, Rgb(0.8f, 0.68f, 0.36f), "Godrick the Glued: ogre");
-            yield return D("l2.boss.limb.1", 41, 0, Rgb(0.72f, 0.62f, 0.48f), "Godrick's glued-on limb 1: glove");
-            yield return D("l2.boss.limb.2", 42, 0, Rgb(0.55f, 0.6f, 0.42f), "Godrick's glued-on limb 2: other glove");
-            yield return D("l2.boss.limb.3", 39, 0, Rgb(0.66f, 0.64f, 0.58f), "Godrick's glued-on limb 3: greaves");
-            yield return D("l2.boss.limb.4", 40, 1, Rgb(0.78f, 0.7f, 0.45f), "Godrick's glued-on limb 4: boots");
+            yield return D("l2.boss", 30, 8, Rgb(0.55f, 0.62f, 0.95f), "Godrick the Glued: ogre");
+            yield return D("l2.boss.limb.1", 41, 0, Rgb(0.45f, 0.55f, 0.85f), "Godrick's glued-on limb 1: glove");
+            yield return D("l2.boss.limb.2", 42, 0, Rgb(0.62f, 0.72f, 0.98f), "Godrick's glued-on limb 2: other glove");
+            yield return D("l2.boss.limb.3", 39, 0, Rgb(0.5f, 0.58f, 0.8f), "Godrick's glued-on limb 3: greaves");
+            yield return D("l2.boss.limb.4", 40, 1, Rgb(0.68f, 0.78f, 1f), "Godrick's glued-on limb 4: boots");
             yield return D("l2.boss.necklace", 43, 7, Rgb(1f, 0.85f, 0.35f), "Godrick's orbiting necklaces");
             yield return D("l2.boss.bullet", 43, 6, EnemyShot, "Godrick's necklace bullets: ring");
             yield return D("l2.boss.fire", 27, 11, EnemyShot, "Godrick's fire breath: burst");
 
-            // ---- Level 3: the Core (white and pale gray, cold blue accent) ----
+            // ---- Level 3: the Core (white and pale gray, cold blue accent). Enemies: dark violet, not in the walls or floor ----
             yield return C("l3.void", Rgb(0.7f, 0.73f, 0.78f), "Camera background; shows through the floor pattern");
             yield return D("l3.floor", 11, 1, Rgb(0.93f, 0.94f, 0.96f), "Floor: white slabs");
             yield return D("l3.accent", 13, 15, Rgb(0.7f, 0.79f, 0.97f), "Circuit lines: chip, pale cold blue");
             yield return D("l3.wall", 11, 1, Rgb(0.62f, 0.66f, 0.72f), "Walls (and sealed doorways): solid pale gray block");
             yield return D("l3.locked", 16, 5, Rgb(0.3f, 0.5f, 0.95f), "Locked door: bars, cold blue");
-            yield return D("l3.enemy.rusher", 35, 10, Rgb(0.2f, 0.32f, 0.75f), "Autocomplete: mouse cursor");
-            yield return D("l3.enemy.ranged", 27, 9, Rgb(0.3f, 0.36f, 0.5f), "Suggestion Bot: robot");
-            yield return D("l3.enemy.ranged.weapon", 29, 20, Rgb(0.3f, 0.5f, 0.95f), "Suggestion Bot's aim: arrow pointer");
-            yield return D("l3.enemy.tank", 26, 3, Rgb(0.25f, 0.3f, 0.42f), "Firewall: grille-faced robot");
-            yield return C("l3.enemy.tank.shield", Rgb(0.35f, 0.55f, 0.95f), "Firewall's shield bar (placeholder bar kept)");
-            yield return D("l3.enemy.summoner", 29, 7, Rgb(0.32f, 0.38f, 0.55f), "Content Farm: cow");
-            yield return D("l3.enemy.minion", 33, 15, Rgb(0.3f, 0.45f, 0.7f), "Listicle: list");
-            yield return D("l3.enemy.exploder", 45, 9, Rgb(0.18f, 0.2f, 0.32f), "Fork Bomb: bomb");
+            yield return D("l3.enemy.rusher", 35, 10, Rgb(0.48f, 0.22f, 0.68f), "Autocomplete: mouse cursor");
+            yield return D("l3.enemy.ranged", 27, 9, Rgb(0.4f, 0.2f, 0.52f), "Suggestion Bot: robot");
+            yield return D("l3.enemy.ranged.weapon", 29, 20, Rgb(0.65f, 0.36f, 0.85f), "Suggestion Bot's aim: arrow pointer");
+            yield return D("l3.enemy.tank", 26, 3, Rgb(0.32f, 0.14f, 0.42f), "Firewall: grille-faced robot");
+            yield return C("l3.enemy.tank.shield", Rgb(0.6f, 0.32f, 0.78f), "Firewall's shield bar (placeholder bar kept)");
+            yield return D("l3.enemy.summoner", 29, 7, Rgb(0.44f, 0.24f, 0.58f), "Content Farm: cow");
+            yield return D("l3.enemy.minion", 33, 15, Rgb(0.58f, 0.36f, 0.75f), "Listicle: list");
+            yield return D("l3.enemy.exploder", 45, 9, Rgb(0.28f, 0.12f, 0.34f), "Fork Bomb: bomb");
             yield return D("l3.bullet", 39, 13, EnemyShot, "Suggestion Bot's shots: ring");
-            yield return D("l3.boss", 38, 15, Rgb(0.1f, 0.12f, 0.18f), "ASSIST: smiling chat bubble");
-            yield return D("l3.boss.eye", 27, 20, Rgb(0.3f, 0.7f, 1f), "ASSIST's status light");
+            yield return D("l3.boss", 38, 15, Rgb(0.15f, 0.08f, 0.2f), "ASSIST: smiling chat bubble");
+            yield return D("l3.boss.eye", 27, 20, Rgb(0.9f, 0.5f, 1f), "ASSIST's status light");
             yield return D("l3.boss.bullet", 43, 12, EnemyShot, "ASSIST's bullets: orb");
             yield return D("l3.boss.copied", 42, 2, EnemyShot, "ASSIST's copies of your bullets: your bullet's shape, enemy colour");
             yield return C("l3.boss.partition", Rgb(0.3f, 0.5f, 0.95f, 0.95f), "ASSIST's partition walls");
@@ -148,6 +148,34 @@ namespace Game.Art.EditorTools
         {
             ArtLibrary library = Build();
             Debug.Log($"[ArtLibraryBuilder] {LibraryPath}: {library.Entries.Count} entries.", library);
+        }
+
+        /// <summary>
+        /// Tools > Art > Reset Art Library to Defaults: every entry back to the defaults above (asks first), then Apply.
+        /// Only the library and the looks Apply writes change; nothing else is reset. Also runnable from the command line:
+        /// -executeMethod Game.Art.EditorTools.ArtLibraryBuilder.ResetFromCommandLine
+        /// </summary>
+        [MenuItem("Tools/Art/Reset Art Library to Defaults")]
+        public static void ResetMenu()
+        {
+            if (EditorAssetUtil.ResetToDefaults("the art library (every sprite and tint)", () => Build()))
+                ArtApplier.ApplyAll();
+        }
+
+        public static void ResetFromCommandLine()
+        {
+            int exitCode = 0;
+            try
+            {
+                ResetMenu();
+                AssetDatabase.SaveAssets();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogException(e);
+                exitCode = 1;
+            }
+            EditorApplication.Exit(exitCode);
         }
 
         /// <summary>The library asset (null if it doesn't exist yet).</summary>

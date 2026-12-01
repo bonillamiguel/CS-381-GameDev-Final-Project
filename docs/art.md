@@ -11,6 +11,7 @@ tinted with each place's palette. The pack's files aren't changed; we only refer
 | Import | Tools > Art > Import Kenney 1-Bit Pack | Import settings of every texture in the pack: Pixels Per Unit 16, Point filter, no compression, no mipmaps, Full Rect. Slices `Tilesheet/monochrome-transparent_packed.png` (white on transparent, 49 x 22 cells of 16 px) into one sprite per non-empty cell, named `kenney_cCC_rRR` (column, row from the top-left). (`KenneyPack`) |
 | Library | Tools > Art > Create Art Library | `Data/Art/ArtLibrary.asset`: one entry per key below (sprite, tint, flip, note). Create-only: missing keys are added, existing entries are kept. (`ArtLibraryBuilder`) |
 | Apply | Tools > Art > Apply Art Library | Copies the library onto the tiles, room prefabs (locked/sealed doors, the fragment in fragment rooms), player, enemies, bosses, projectiles and pickups. (`ArtApplier`) |
+| Reset | Tools > Art > Reset Art Library to Defaults | Puts every entry back to the defaults below (asks first), then Applies. Touches nothing but the library and the looks. Command line: `-executeMethod Game.Art.EditorTools.ArtLibraryBuilder.ResetFromCommandLine`. |
 | Scenes | Tools > Playtest > Build Playable Scenes | Runs all three, then builds the scenes; the Hub props, door icons, camera backgrounds and spawn-warning colour are read from the library. |
 
 **Looks are tuned on the ArtLibrary, not on prefabs.** Apply only writes looks (sprites, tints, flips, the outline / glow
@@ -32,6 +33,7 @@ top at full resolution, so the HUD is unaffected. The Opening and Ending scenes 
 | --- | --- |
 | The player is the brightest, most saturated thing on screen | Neon green (`player.body`), the same in every level. Every other tint is less saturated or darker. A dark 1 px outline (`SpriteOutline`, colour `outline`) is drawn around the player, enemies and bosses, so they also read on the Core's white floor. |
 | Every enemy telegraph uses the same red | `telegraph` is written into every enemy's and boss's Telegraph Color and the WaveSpawner's spawn warnings. The smoke test checks that all live enemies share one colour. Nothing else on screen uses that red. |
+| Enemies use a hue the walls don't | Each level has one enemy hue family that its walls and floor never use: magenta/pink in Cyberjunk (cyan walls), spectral blue in Elden Necklace (gold-gray walls, gray and moss floor), dark violet in the Core (gray-blue walls). Roles differ by sprite and lightness. Bosses and turrets too. Never red (telegraphs), orange (enemy shots) or green (the player). |
 | Player and enemy projectiles use different colours | Player: pale lime (`player.bullet`, `player.wave`). Enemies: orange (`enemy.bullet` and every other enemy projectile, including ASSIST's copies of your bullets, which keep your bullet's shape). |
 | Pickups and fragments glow and bob | `GlowBob`: a bigger, translucent copy of the sprite behind it that pulses, plus a bob (weapon pickups already bob through `WeaponPickup`). Reward gold in every level. The fragment floats in the middle of each fragment room and goes away once a fragment is taken there or the player has left. |
 
@@ -39,9 +41,9 @@ top at full resolution, so the HUD is unaffected. The Opening and Ending scenes 
 
 | Place | Background (shows through the floor pattern) | Floor | Walls | Accent | Enemies |
 | --- | --- | --- | --- | --- | --- |
-| Level 1, Cyberjunk 2177 | near-black | metal grate, dim magenta | framed panels, cyan | locked bars neon magenta | magenta and cyan |
-| Level 2, Elden Necklace | dark gray | gray cobblestones | stone bricks, gray with a gold cast | moss patches (mossy green cobbles); locked bars muted gold | mossy green, muted gold, bone |
-| Level 3, the Core | pale gray | white slabs | solid pale gray blocks | pale cold-blue circuit chips; locked bars cold blue | dark slate and blue (they read on the white floor) |
+| Level 1, Cyberjunk 2177 | near-black | metal grate, dim magenta | framed panels, cyan | locked bars bright cyan | neon magenta and pink |
+| Level 2, Elden Necklace | dark gray | gray cobblestones | stone bricks, gray with a gold cast | moss patches (mossy green cobbles); locked bars muted gold | spectral blue |
+| Level 3, the Core | pale gray | white slabs | solid pale gray blocks | pale cold-blue circuit chips; locked bars cold blue | dark violet (reads on the white floor) |
 | Hub | hazy brown-gray | floorboards | dark bricks | orange glow through the window, orange haze | |
 
 The floor sprites are white on transparent, so the camera background is the floor's base colour (and the void between
@@ -85,18 +87,18 @@ window glow and haze.
 | `l1.void` | Background | colour only | 0.04, 0.03, 0.07 |
 | `l1.floor` | Floor tile (`Art/Tiles/Floor`): metal grate | 19, 12 | 0.13, 0.06, 0.17 |
 | `l1.wall` | Wall tile (`Art/Tiles/Wall`) and sealed doorways: framed panel | 5, 13 | 0.16, 0.5, 0.58 |
-| `l1.locked` | Locked doors: bars | 16, 5 | 0.85, 0.25, 0.7 |
-| `l1.enemy.melee` | Junk Drone: boxy robot | 30, 6 | 0.55, 0.72, 0.8 |
-| `l1.enemy.ranged` | Arasucka Security: masked guard | 28, 1 | 0.85, 0.35, 0.7 |
-| `l1.enemy.ranged.weapon` | Arasucka's and the turret's gun: pistol (flipped) | 37, 9 | 0.95, 0.65, 0.85 |
-| `l1.enemy.rusher` | Mild-strom Brawler: big brawler | 25, 9 | 0.82, 0.3, 0.58 |
-| `l1.enemy.tank` | MinTac Officer: helmeted officer | 26, 4 | 0.35, 0.6, 0.85 |
-| `l1.enemy.tank.shield` | MinTac's shield bar | colour only | 0.75, 0.9, 1 |
-| `l1.enemy.summoner` | Netstroller: helmet with antenna | 31, 1 | 0.35, 0.78, 0.72 |
-| `l1.enemy.minion` | Pop-up Ad: "!" pop-up | 36, 13 | 0.92, 0.72, 0.92 |
-| `l1.enemy.exploder` | Flatbread: flat loaf | 34, 19 | 0.88, 0.62, 0.85 |
+| `l1.locked` | Locked doors: bars (bright cyan: magenta is the enemies' hue) | 16, 5 | 0.45, 0.92, 1 |
+| `l1.enemy.melee` | Junk Drone: boxy robot | 30, 6 | 0.92, 0.45, 0.82 |
+| `l1.enemy.ranged` | Arasucka Security: masked guard | 28, 1 | 0.86, 0.3, 0.72 |
+| `l1.enemy.ranged.weapon` | Arasucka's and the turret's gun: pistol (flipped) | 37, 9 | 0.98, 0.62, 0.88 |
+| `l1.enemy.rusher` | Mild-strom Brawler: big brawler | 25, 9 | 0.95, 0.32, 0.58 |
+| `l1.enemy.tank` | MinTac Officer: helmeted officer | 26, 4 | 0.72, 0.3, 0.88 |
+| `l1.enemy.tank.shield` | MinTac's shield bar | colour only | 1, 0.75, 0.95 |
+| `l1.enemy.summoner` | Netstroller: helmet with antenna | 31, 1 | 0.95, 0.55, 0.92 |
+| `l1.enemy.minion` | Pop-up Ad: "!" pop-up | 36, 13 | 1, 0.78, 0.95 |
+| `l1.enemy.exploder` | Flatbread: flat loaf | 34, 19 | 0.9, 0.48, 0.66 |
 | `l1.boss` | Adam Smashed: hulking hooded heavy | 24, 9 | 0.88, 0.32, 0.72 |
-| `l1.boss.turret` | Adam's turret: small sentry robot | 28, 9 | 0.4, 0.75, 0.85 |
+| `l1.boss.turret` | Adam's turret: small sentry robot | 28, 9 | 0.8, 0.42, 0.86 |
 
 ### Level 2: Elden Necklace
 
@@ -107,17 +109,17 @@ window glow and haze.
 | `l2.accent` | Moss patches (`L2_Moss`): same cobbles | 4, 0 | 0.27, 0.39, 0.2 |
 | `l2.wall` | Wall tile (`L2_Wall`) and sealed doorways: stone bricks | 10, 17 | 0.58, 0.56, 0.48 |
 | `l2.locked` | Locked doors: bars | 16, 5 | 0.8, 0.66, 0.3 |
-| `l2.enemy.rusher` | Rotten Stray: dog | 31, 7 | 0.55, 0.68, 0.36 |
-| `l2.enemy.ranged` | Lord-Sworn-At Archer: skeleton | 29, 6 | 0.86, 0.83, 0.7 |
-| `l2.enemy.ranged.weapon` | Archer's aim: arrow pointer | 29, 20 | 0.86, 0.75, 0.45 |
-| `l2.enemy.tank` | Crucible Night-Shift Knight: knight | 27, 3 | 0.82, 0.68, 0.36 |
-| `l2.enemy.tank.shield` | Knight's shield bar | colour only | 0.95, 0.82, 0.45 |
-| `l2.enemy.summoner` | Spirit Mailer Snail: snail | 31, 8 | 0.62, 0.78, 0.58 |
-| `l2.enemy.minion` | Spirit Letter: ghost | 27, 8 | 0.8, 0.9, 0.86 |
-| `l2.enemy.exploder` | Leaky Jar: flask | 40, 11 | 0.62, 0.74, 0.36 |
+| `l2.enemy.rusher` | Rotten Stray: dog | 31, 7 | 0.45, 0.6, 0.92 |
+| `l2.enemy.ranged` | Lord-Sworn-At Archer: skeleton | 29, 6 | 0.72, 0.82, 1 |
+| `l2.enemy.ranged.weapon` | Archer's aim: arrow pointer | 29, 20 | 0.62, 0.74, 1 |
+| `l2.enemy.tank` | Crucible Night-Shift Knight: knight | 27, 3 | 0.42, 0.52, 0.88 |
+| `l2.enemy.tank.shield` | Knight's shield bar | colour only | 0.75, 0.85, 1 |
+| `l2.enemy.summoner` | Spirit Mailer Snail: snail | 31, 8 | 0.55, 0.75, 0.98 |
+| `l2.enemy.minion` | Spirit Letter: ghost | 27, 8 | 0.82, 0.9, 1 |
+| `l2.enemy.exploder` | Leaky Jar: flask | 40, 11 | 0.5, 0.66, 1 |
 | `l2.arrow` | Archer's arrows | 29, 21 | 1, 0.55, 0.12 |
-| `l2.boss` | Godrick the Glued: ogre | 30, 8 | 0.8, 0.68, 0.36 |
-| `l2.boss.limb.1`-`4` | Godrick's glued-on limbs: glove, other glove, greaves, boots | 41, 0 / 42, 0 / 39, 0 / 40, 1 | stone, moss and gold browns |
+| `l2.boss` | Godrick the Glued: ogre | 30, 8 | 0.55, 0.62, 0.95 |
+| `l2.boss.limb.1`-`4` | Godrick's glued-on limbs: glove, other glove, greaves, boots | 41, 0 / 42, 0 / 39, 0 / 40, 1 | blues: 0.45, 0.55, 0.85 / 0.62, 0.72, 0.98 / 0.5, 0.58, 0.8 / 0.68, 0.78, 1 |
 | `l2.boss.necklace` | Godrick's orbiting necklaces | 43, 7 | 1, 0.85, 0.35 |
 | `l2.boss.bullet` | Necklace bullets: ring | 43, 6 | 1, 0.55, 0.12 |
 | `l2.boss.fire` | Fire breath: burst | 27, 11 | 1, 0.55, 0.12 |
@@ -131,17 +133,17 @@ window glow and haze.
 | `l3.accent` | Circuit tile (`L3_Circuit`): chip, pale so it doesn't compete with the blue enemies | 13, 15 | 0.7, 0.79, 0.97 |
 | `l3.wall` | Wall tile (`L3_Wall`) and sealed doorways: solid block | 11, 1 | 0.62, 0.66, 0.72 |
 | `l3.locked` | Locked doors: bars | 16, 5 | 0.3, 0.5, 0.95 |
-| `l3.enemy.rusher` | Autocomplete: mouse cursor | 35, 10 | 0.2, 0.32, 0.75 |
-| `l3.enemy.ranged` | Suggestion Bot: robot | 27, 9 | 0.3, 0.36, 0.5 |
-| `l3.enemy.ranged.weapon` | Suggestion Bot's aim: arrow pointer | 29, 20 | 0.3, 0.5, 0.95 |
-| `l3.enemy.tank` | Firewall: grille-faced robot | 26, 3 | 0.25, 0.3, 0.42 |
-| `l3.enemy.tank.shield` | Firewall's shield bar | colour only | 0.35, 0.55, 0.95 |
-| `l3.enemy.summoner` | Content Farm: cow | 29, 7 | 0.32, 0.38, 0.55 |
-| `l3.enemy.minion` | Listicle: list | 33, 15 | 0.3, 0.45, 0.7 |
-| `l3.enemy.exploder` | Fork Bomb: bomb | 45, 9 | 0.18, 0.2, 0.32 |
+| `l3.enemy.rusher` | Autocomplete: mouse cursor | 35, 10 | 0.48, 0.22, 0.68 |
+| `l3.enemy.ranged` | Suggestion Bot: robot | 27, 9 | 0.4, 0.2, 0.52 |
+| `l3.enemy.ranged.weapon` | Suggestion Bot's aim: arrow pointer | 29, 20 | 0.65, 0.36, 0.85 |
+| `l3.enemy.tank` | Firewall: grille-faced robot | 26, 3 | 0.32, 0.14, 0.42 |
+| `l3.enemy.tank.shield` | Firewall's shield bar | colour only | 0.6, 0.32, 0.78 |
+| `l3.enemy.summoner` | Content Farm: cow | 29, 7 | 0.44, 0.24, 0.58 |
+| `l3.enemy.minion` | Listicle: list | 33, 15 | 0.58, 0.36, 0.75 |
+| `l3.enemy.exploder` | Fork Bomb: bomb | 45, 9 | 0.28, 0.12, 0.34 |
 | `l3.bullet` | Suggestion Bot's shots: ring | 39, 13 | 1, 0.55, 0.12 |
-| `l3.boss` | ASSIST: smiling chat bubble | 38, 15 | 0.1, 0.12, 0.18 |
-| `l3.boss.eye` | ASSIST's status light (above the bubble) | 27, 20 | 0.3, 0.7, 1 |
+| `l3.boss` | ASSIST: smiling chat bubble | 38, 15 | 0.15, 0.08, 0.2 |
+| `l3.boss.eye` | ASSIST's status light (above the bubble) | 27, 20 | 0.9, 0.5, 1 |
 | `l3.boss.bullet` | ASSIST's bullets: orb | 43, 12 | 1, 0.55, 0.12 |
 | `l3.boss.copied` | ASSIST's copies of your bullets: your bullet's shape, enemy colour | 42, 2 | 1, 0.55, 0.12 |
 | `l3.boss.partition` | ASSIST's partition walls | colour only | 0.3, 0.5, 0.95 |
@@ -171,7 +173,7 @@ window glow and haze.
 
 Sizes stay as the builders set them (an enemy's Body is about one unit), so a sprite that is 16 px tall at 16 PPU
 fills the same space. Upright character art: ranged enemies already turn only their "Aim" pivot, rushers don't turn
-(`Turn To Lunge` off). Tools > Playtest > Reset Assets to Defaults puts the Kenney defaults back in the library.
+(`Turn To Lunge` off). Tools > Art > Reset Art Library to Defaults puts the Kenney defaults back (only the library and looks).
 
 ### What PR #75 has, role by role
 
@@ -181,7 +183,7 @@ candidates (all under `Assets/ThirdParty/` on that branch):
 | Key(s) | PR #75 candidate | Notes |
 | --- | --- | --- |
 | `l1.enemy.ranged`, `l1.boss.turret` | `Cyberjunk/SteamRobots/Characters/PistolRobot-Sheet.png` | animated sheet: pick one frame; redistribution not yet confirmed (his CREDITS.md) |
-| `l1.enemy.exploder` | `Cyberjunk/SteamRobots/Characters/ExplodingRobot-Sheet.png` or `EnemyDrone/mine_drone_idle.png` | same licence note |
+| `l1.enemy.exploder` | `Cyberjunk/SteamRobots/Characters/ExplodingRobot-Sheet.png` or `EnemyDrone/mine_drone_idle.png` | 0.9, 0.48, 0.66 |
 | `l1.enemy.melee`, `l1.enemy.summoner` | `Cyberjunk/EnemyDrone/elec_drone_idle.png` | same licence note |
 | `l1.enemy.ranged.weapon`, `player.gun` | `Cyberjunk/SteamRobots/Weapons/Pistol-Sheet.png` | same licence note |
 | `l1.floor`, `l1.wall` | `Cyberjunk/NeoZero/Envierment/neo_zero_tileset_03.png` | 16 x 16 tiles; same licence note |

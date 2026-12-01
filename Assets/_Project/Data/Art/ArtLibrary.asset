@@ -115,52 +115,52 @@ MonoBehaviour:
     note: 'Walls (and sealed doorways): framed panel, cyan [Kenney 1-Bit kenney_c05_r13]'
   - key: l1.locked
     sprite: {fileID: 25817465, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.85, g: 0.25, b: 0.7, a: 1}
+    tint: {r: 0.45, g: 0.92, b: 1, a: 1}
     flipX: 0
-    note: 'Locked door: bars, neon magenta [Kenney 1-Bit kenney_c16_r05]'
+    note: 'Locked door: bars, bright cyan (magenta is the enemies'' hue) [Kenney 1-Bit kenney_c16_r05]'
   - key: l1.enemy.melee
     sprite: {fileID: 350076028, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.55, g: 0.72, b: 0.8, a: 1}
+    tint: {r: 0.92, g: 0.45, b: 0.82, a: 1}
     flipX: 0
     note: 'Junk Drone: boxy robot [Kenney 1-Bit kenney_c30_r06]'
   - key: l1.enemy.ranged
     sprite: {fileID: -745712148, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.85, g: 0.35, b: 0.7, a: 1}
+    tint: {r: 0.86, g: 0.3, b: 0.72, a: 1}
     flipX: 0
     note: 'Arasucka Security: masked guard [Kenney 1-Bit kenney_c28_r01]'
   - key: l1.enemy.ranged.weapon
     sprite: {fileID: -845403791, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.95, g: 0.65, b: 0.85, a: 1}
+    tint: {r: 0.98, g: 0.62, b: 0.88, a: 1}
     flipX: 1
     note: 'Arasucka''s (and the turret''s) gun: pistol [Kenney 1-Bit kenney_c37_r09]'
   - key: l1.enemy.rusher
     sprite: {fileID: -295702, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.82, g: 0.3, b: 0.58, a: 1}
+    tint: {r: 0.95, g: 0.32, b: 0.58, a: 1}
     flipX: 0
     note: 'Mild-strom Brawler: big brawler [Kenney 1-Bit kenney_c25_r09]'
   - key: l1.enemy.tank
     sprite: {fileID: 2746580, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.35, g: 0.6, b: 0.85, a: 1}
+    tint: {r: 0.72, g: 0.3, b: 0.88, a: 1}
     flipX: 0
     note: 'MinTac Officer: helmeted officer [Kenney 1-Bit kenney_c26_r04]'
   - key: l1.enemy.tank.shield
     sprite: {fileID: 0}
-    tint: {r: 0.75, g: 0.9, b: 1, a: 1}
+    tint: {r: 1, g: 0.75, b: 0.95, a: 1}
     flipX: 0
     note: MinTac's shield bar (placeholder bar kept)
   - key: l1.enemy.summoner
     sprite: {fileID: -97612953, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.35, g: 0.78, b: 0.72, a: 1}
+    tint: {r: 0.95, g: 0.55, b: 0.92, a: 1}
     flipX: 0
     note: 'Netstroller: helmet with antenna [Kenney 1-Bit kenney_c31_r01]'
   - key: l1.enemy.minion
     sprite: {fileID: -612040932, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.92, g: 0.72, b: 0.92, a: 1}
+    tint: {r: 1, g: 0.78, b: 0.95, a: 1}
     flipX: 0
     note: 'Pop-up Ad: "!" pop-up [Kenney 1-Bit kenney_c36_r13]'
   - key: l1.enemy.exploder
     sprite: {fileID: -1563360291, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.88, g: 0.62, b: 0.85, a: 1}
+    tint: {r: 0.9, g: 0.48, b: 0.66, a: 1}
     flipX: 0
     note: 'Flatbread: flat loaf [Kenney 1-Bit kenney_c34_r19]'
   - key: l1.boss
@@ -170,7 +170,7 @@ MonoBehaviour:
     note: 'Adam Smashed: hulking hooded heavy [Kenney 1-Bit kenney_c24_r09]'
   - key: l1.boss.turret
     sprite: {fileID: -1191161175, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.4, g: 0.75, b: 0.85, a: 1}
+    tint: {r: 0.8, g: 0.42, b: 0.86, a: 1}
     flipX: 0
     note: 'Adam''s turret: small sentry robot [Kenney 1-Bit kenney_c28_r09]'
   - key: l2.void
@@ -200,42 +200,42 @@ MonoBehaviour:
     note: 'Locked door: bars, muted gold [Kenney 1-Bit kenney_c16_r05]'
   - key: l2.enemy.rusher
     sprite: {fileID: 1758931904, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.55, g: 0.68, b: 0.36, a: 1}
+    tint: {r: 0.45, g: 0.6, b: 0.92, a: 1}
     flipX: 0
     note: 'Rotten Stray: dog [Kenney 1-Bit kenney_c31_r07]'
   - key: l2.enemy.ranged
     sprite: {fileID: -2005318965, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.86, g: 0.83, b: 0.7, a: 1}
+    tint: {r: 0.72, g: 0.82, b: 1, a: 1}
     flipX: 0
     note: 'Lord-Sworn-At Archer: skeleton [Kenney 1-Bit kenney_c29_r06]'
   - key: l2.enemy.ranged.weapon
     sprite: {fileID: 2010876387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.86, g: 0.75, b: 0.45, a: 1}
+    tint: {r: 0.62, g: 0.74, b: 1, a: 1}
     flipX: 0
     note: 'Archer''s aim: arrow pointer [Kenney 1-Bit kenney_c29_r20]'
   - key: l2.enemy.tank
     sprite: {fileID: 360191563, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.82, g: 0.68, b: 0.36, a: 1}
+    tint: {r: 0.42, g: 0.52, b: 0.88, a: 1}
     flipX: 0
     note: 'Crucible Night-Shift Knight: knight [Kenney 1-Bit kenney_c27_r03]'
   - key: l2.enemy.tank.shield
     sprite: {fileID: 0}
-    tint: {r: 0.95, g: 0.82, b: 0.45, a: 1}
+    tint: {r: 0.75, g: 0.85, b: 1, a: 1}
     flipX: 0
     note: Knight's shield bar (placeholder bar kept)
   - key: l2.enemy.summoner
     sprite: {fileID: -1181780687, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.62, g: 0.78, b: 0.58, a: 1}
+    tint: {r: 0.55, g: 0.75, b: 0.98, a: 1}
     flipX: 0
     note: 'Spirit Mailer Snail: snail [Kenney 1-Bit kenney_c31_r08]'
   - key: l2.enemy.minion
     sprite: {fileID: 2129862392, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.8, g: 0.9, b: 0.86, a: 1}
+    tint: {r: 0.82, g: 0.9, b: 1, a: 1}
     flipX: 0
     note: 'Spirit Letter: ghost [Kenney 1-Bit kenney_c27_r08]'
   - key: l2.enemy.exploder
     sprite: {fileID: -810681863, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.62, g: 0.74, b: 0.36, a: 1}
+    tint: {r: 0.5, g: 0.66, b: 1, a: 1}
     flipX: 0
     note: 'Leaky Jar: flask [Kenney 1-Bit kenney_c40_r11]'
   - key: l2.arrow
@@ -245,27 +245,27 @@ MonoBehaviour:
     note: 'Archer''s arrows [Kenney 1-Bit kenney_c29_r21]'
   - key: l2.boss
     sprite: {fileID: 1503583703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.8, g: 0.68, b: 0.36, a: 1}
+    tint: {r: 0.55, g: 0.62, b: 0.95, a: 1}
     flipX: 0
     note: 'Godrick the Glued: ogre [Kenney 1-Bit kenney_c30_r08]'
   - key: l2.boss.limb.1
     sprite: {fileID: -190406319, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.72, g: 0.62, b: 0.48, a: 1}
+    tint: {r: 0.45, g: 0.55, b: 0.85, a: 1}
     flipX: 0
     note: 'Godrick''s glued-on limb 1: glove [Kenney 1-Bit kenney_c41_r00]'
   - key: l2.boss.limb.2
     sprite: {fileID: 461372861, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.55, g: 0.6, b: 0.42, a: 1}
+    tint: {r: 0.62, g: 0.72, b: 0.98, a: 1}
     flipX: 0
     note: 'Godrick''s glued-on limb 2: other glove [Kenney 1-Bit kenney_c42_r00]'
   - key: l2.boss.limb.3
     sprite: {fileID: -438834359, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.66, g: 0.64, b: 0.58, a: 1}
+    tint: {r: 0.5, g: 0.58, b: 0.8, a: 1}
     flipX: 0
     note: 'Godrick''s glued-on limb 3: greaves [Kenney 1-Bit kenney_c39_r00]'
   - key: l2.boss.limb.4
     sprite: {fileID: 583434362, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.7, b: 0.45, a: 1}
+    tint: {r: 0.68, g: 0.78, b: 1, a: 1}
     flipX: 0
     note: 'Godrick''s glued-on limb 4: boots [Kenney 1-Bit kenney_c40_r01]'
   - key: l2.boss.necklace
@@ -310,42 +310,42 @@ MonoBehaviour:
     note: 'Locked door: bars, cold blue [Kenney 1-Bit kenney_c16_r05]'
   - key: l3.enemy.rusher
     sprite: {fileID: 1265749176, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.2, g: 0.32, b: 0.75, a: 1}
+    tint: {r: 0.48, g: 0.22, b: 0.68, a: 1}
     flipX: 0
     note: 'Autocomplete: mouse cursor [Kenney 1-Bit kenney_c35_r10]'
   - key: l3.enemy.ranged
     sprite: {fileID: 201167882, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.3, g: 0.36, b: 0.5, a: 1}
+    tint: {r: 0.4, g: 0.2, b: 0.52, a: 1}
     flipX: 0
     note: 'Suggestion Bot: robot [Kenney 1-Bit kenney_c27_r09]'
   - key: l3.enemy.ranged.weapon
     sprite: {fileID: 2010876387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.3, g: 0.5, b: 0.95, a: 1}
+    tint: {r: 0.65, g: 0.36, b: 0.85, a: 1}
     flipX: 0
     note: 'Suggestion Bot''s aim: arrow pointer [Kenney 1-Bit kenney_c29_r20]'
   - key: l3.enemy.tank
     sprite: {fileID: -909366004, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.25, g: 0.3, b: 0.42, a: 1}
+    tint: {r: 0.32, g: 0.14, b: 0.42, a: 1}
     flipX: 0
     note: 'Firewall: grille-faced robot [Kenney 1-Bit kenney_c26_r03]'
   - key: l3.enemy.tank.shield
     sprite: {fileID: 0}
-    tint: {r: 0.35, g: 0.55, b: 0.95, a: 1}
+    tint: {r: 0.6, g: 0.32, b: 0.78, a: 1}
     flipX: 0
     note: Firewall's shield bar (placeholder bar kept)
   - key: l3.enemy.summoner
     sprite: {fileID: 604643510, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.32, g: 0.38, b: 0.55, a: 1}
+    tint: {r: 0.44, g: 0.24, b: 0.58, a: 1}
     flipX: 0
     note: 'Content Farm: cow [Kenney 1-Bit kenney_c29_r07]'
   - key: l3.enemy.minion
     sprite: {fileID: -333899754, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.3, g: 0.45, b: 0.7, a: 1}
+    tint: {r: 0.58, g: 0.36, b: 0.75, a: 1}
     flipX: 0
     note: 'Listicle: list [Kenney 1-Bit kenney_c33_r15]'
   - key: l3.enemy.exploder
     sprite: {fileID: 880017048, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.18, g: 0.2, b: 0.32, a: 1}
+    tint: {r: 0.28, g: 0.12, b: 0.34, a: 1}
     flipX: 0
     note: 'Fork Bomb: bomb [Kenney 1-Bit kenney_c45_r09]'
   - key: l3.bullet
@@ -355,12 +355,12 @@ MonoBehaviour:
     note: 'Suggestion Bot''s shots: ring [Kenney 1-Bit kenney_c39_r13]'
   - key: l3.boss
     sprite: {fileID: 1663990994, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.1, g: 0.12, b: 0.18, a: 1}
+    tint: {r: 0.15, g: 0.08, b: 0.2, a: 1}
     flipX: 0
     note: 'ASSIST: smiling chat bubble [Kenney 1-Bit kenney_c38_r15]'
   - key: l3.boss.eye
     sprite: {fileID: -471968744, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.3, g: 0.7, b: 1, a: 1}
+    tint: {r: 0.9, g: 0.5, b: 1, a: 1}
     flipX: 0
     note: 'ASSIST''s status light [Kenney 1-Bit kenney_c27_r20]'
   - key: l3.boss.bullet

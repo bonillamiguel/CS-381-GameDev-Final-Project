@@ -74,15 +74,15 @@ PrefabInstance:
       objectReference: {fileID: -810681863, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - target: {fileID: 9196708722067886446, guid: 30db05fd3dd904142b319354589a7cc2, type: 3}
       propertyPath: m_Color.b
-      value: 0.36
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9196708722067886446, guid: 30db05fd3dd904142b319354589a7cc2, type: 3}
       propertyPath: m_Color.g
-      value: 0.74
+      value: 0.66
       objectReference: {fileID: 0}
     - target: {fileID: 9196708722067886446, guid: 30db05fd3dd904142b319354589a7cc2, type: 3}
       propertyPath: m_Color.r
-      value: 0.62
+      value: 0.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -142,7 +142,16 @@ namespace Game.Tools
         private IEnumerator Start()
         {
             Log("start");
+            Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
+                $"{LaunchFlags.UnlockAllFlag} is only on when the build was started with it ({LaunchFlags.UnlockAll})");
             yield return new WaitForSecondsRealtime(1f);
+            if (LaunchFlags.UnlockAll)
+            {
+                // -smoketest -unlockAll: only the unlock checks (the full flow expects locked levels).
+                yield return new MetaSmokeFlow(Check, Log, dialoguesSeen).UnlockAll();
+                Finish();
+                yield break;
+            }
             yield return JavaSmokeChecks.Run(Check, Log); // on the title screen, before the run
             var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
             Game.LeetGrind.CodingProblem threeSum = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;

@@ -14,6 +14,15 @@ namespace Game.Combat
 
         public static Transform PlayerTransform => Player != null ? Player.transform : null;
         public static bool PlayerAlive => Player != null && (PlayerHealth == null || !PlayerHealth.IsDead);
+        /// <summary>Alive and not hidden: enemies only target the player when this is true.</summary>
+        public static bool PlayerTargetable => PlayerAlive && !PlayerHidden;
+        /// <summary>True for a moment after HideFor (e.g. the Bloodhound's Shuffle upgrade): enemies lose track.</summary>
+        public static bool PlayerHidden => Time.time < hiddenUntil;
+
+        private static float hiddenUntil = -1f;
+
+        /// <summary>Enemies lose track of the player for this many seconds (they stop and wait).</summary>
+        public static void HideFor(float seconds) => hiddenUntil = Mathf.Max(hiddenUntil, Time.time + seconds);
 
         // After GameEvents clears its listeners (SubsystemRegistration), before the first scene loads.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
@@ -21,6 +30,7 @@ namespace Game.Combat
         {
             Player = null;
             PlayerHealth = null;
+            hiddenUntil = -1f;
             GameEvents.PlayerSpawned -= HandlePlayerSpawned;
             GameEvents.PlayerSpawned += HandlePlayerSpawned;
         }
@@ -29,6 +39,7 @@ namespace Game.Combat
         {
             Player = player;
             PlayerHealth = player != null ? player.GetComponent<Health>() : null;
+            hiddenUntil = -1f;
         }
     }
 }

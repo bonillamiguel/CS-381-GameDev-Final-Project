@@ -10,7 +10,8 @@ namespace Game.Player
     /// <summary>
     /// Fires the equipped ranged WeaponData: hold Attack to shoot, Reload to reload (also automatic on empty).
     /// Spread blooms by spreadPerShot each shot up to maxSpread and recovers once you stop firing.
-    /// Player stats scale it: Damage x RangedDamage, FireRate, ReloadTime, CritChance/CritMultiplier, Knockback.
+    /// Player stats scale it: Damage x RangedDamage, FireRate, ReloadTime, CritChance/CritMultiplier, Knockback,
+    /// ProjectileHoming (bullets curve toward enemies).
     /// Ammo changes go out on GameEvents.PlayerAmmoChanged.
     /// </summary>
     public class PlayerWeapon : MonoBehaviour
@@ -184,7 +185,10 @@ namespace Game.Player
 
             Projectile projectile = ProjectilePool.Spawn(weapon.ProjectilePrefab, muzzle.position);
             if (projectile != null)
+            {
                 projectile.Launch(hit, dir * weapon.ProjectileSpeed, weapon.ProjectileLifetime);
+                projectile.SetHoming(Stat(StatType.ProjectileHoming, 0f)); // Smart-ish Link
+            }
             else
                 Debug.LogWarning($"{weapon.ProjectilePrefab.name} has no Projectile component.", this);
 

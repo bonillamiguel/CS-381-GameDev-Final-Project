@@ -14,6 +14,9 @@ namespace Game.Meta
     ///
     /// Controls are switched off by disabling the "Player" map of the project-wide input actions,
     /// so menus (which use the UI input module) still work. Hit-stop checks IsPaused before touching time.
+    ///
+    /// Slow motion (e.g. the Sandwichvistan upgrade): SetNormalTimeScale(0.5f) ... SetNormalTimeScale(1f).
+    /// NormalTimeScale is what time goes back to when nothing pauses it (hit-stop returns to it too).
     /// </summary>
     public static class GamePause
     {
@@ -23,6 +26,8 @@ namespace Game.Meta
         private static readonly HashSet<object> InputLocks = new HashSet<object>();
 
         public static bool IsPaused => Pausers.Count > 0;
+        /// <summary>Time scale while not paused: 1, or less during slow motion.</summary>
+        public static float NormalTimeScale { get; private set; } = 1f;
         public static bool PlayerInputLocked => Pausers.Count > 0 || InputLocks.Count > 0;
 
         /// <summary>Raised with the new paused state when it changes.</summary>
@@ -33,12 +38,21 @@ namespace Game.Meta
         public static void LockPlayerInput(object who) => Change(InputLocks, who, true);
         public static void UnlockPlayerInput(object who) => Change(InputLocks, who, false);
 
-        /// <summary>Unpauses everything and gives the controls back (scene loads, new runs).</summary>
+        /// <summary>Slow motion: the time scale used while the game isn't paused (clamped to 0.05..1).</summary>
+        public static void SetNormalTimeScale(float scale)
+        {
+            NormalTimeScale = Mathf.Clamp(scale, 0.05f, 1f);
+            if (!IsPaused)
+                Time.timeScale = NormalTimeScale;
+        }
+
+        /// <summary>Unpauses everything, ends slow motion and gives the controls back (scene loads, new runs).</summary>
         public static void ResetAll()
         {
             bool wasPaused = IsPaused;
             Pausers.Clear();
             InputLocks.Clear();
+            NormalTimeScale = 1f;
             Apply();
             if (wasPaused)
                 PausedChanged?.Invoke(false);
@@ -59,7 +73,7 @@ namespace Game.Meta
 
         private static void Apply()
         {
-            Time.timeScale = IsPaused ? 0f : 1f;
+            Time.timeScale = IsPaused ? 0f : NormalTimeScale;
             InputActionMap map = InputSystem.actions != null ? InputSystem.actions.FindActionMap(PlayerActionMap) : null;
             if (map == null)
                 return;
@@ -75,6 +89,7 @@ namespace Game.Meta
             Pausers.Clear();
             InputLocks.Clear();
             PausedChanged = null;
+            NormalTimeScale = 1f;
             Time.timeScale = 1f;
         }
     }

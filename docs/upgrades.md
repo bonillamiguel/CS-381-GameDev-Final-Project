@@ -62,10 +62,11 @@ Damage-type stats are multipliers with base 1. Lower `ReloadTime` is faster (a P
 - **Imagination**: `CodeLine` is a short human line, e.g. *"You've done this route a hundred times. Go faster."*
 - `Description` is the plain effect text, e.g. "+15 max HP (and heals 15)."
 
-## Starter upgrades
+## The upgrade pool (23)
 
-**Tools > Upgrades > Create Starter Upgrades** creates or updates these (values live in `StarterUpgradeBuilder`;
-running it again resets the assets to them):
+**Tools > Upgrades > Create Upgrades** creates or updates all of them (values live in `StarterUpgradeBuilder`;
+running it again resets the assets to them). Build Playable Scenes puts every Tech upgrade in each floor's
+**Tech Upgrades** and every Imagination one in **Fragment Upgrades**.
 
 | Upgrade | Pool | Rarity | Line | Effect |
 | --- | --- | --- | --- | --- |
@@ -77,18 +78,48 @@ running it again resets the assets to them):
 | Ruin Arc | Tech | Epic | `damage *= 1.15;` | +15% damage |
 | Shard of the Jar Guy | Tech | Rare | `special.damage *= 1.3;` | +30% special damage |
 | Hot-Swap Holster | Tech | Common | `reload.time *= 0.75;` | reload 25% faster |
+| **Sandwichvistan** | Tech | Epic | `if (dashed) Time.scale = 0.5f;` | **dashing slows time** to 50% for 1.5 s; you keep your speed (`DashSlowTime`, value = time scale, duration) |
+| **Mono-Wi-Fi** | Tech | Rare | `hit.Chain(targets: 2);` | **hits chain** to 2 more enemies within 4 units for 50% damage (`ChainHit`, value = targets) |
+| **Smart-ish Link** | Tech | Rare | `bullets.homing += 0.5;` | **bullets home** in on the nearest enemy (`ProjectileHoming` stat) |
+| Overclocked Trigger Finger | Tech | Common | `attackSpeed *= 1.2;` | +20% attack speed |
+| Discount Synapse Booster | Tech | Common | `dash.cooldown *= 0.75;` | dash charges refill 25% faster |
+| **Flask of Mild Sadness** | Tech | Common | `flask.charges += 1;` | **+1 flask charge**: press **E** to heal 35% of max HP; refills every level (`HealCharges` stat, `PlayerFlask`) |
+| **Bloodhound's Shuffle** | Tech | Rare | `if (dashed) enemies.Forget(1f);` | after a dash **enemies lose track of you** for 1 s (you fade out), +0.5 dash distance (`DashHidden`, duration) |
+| **Creeks of Ketchup** | Tech | Rare | `hit.Bleed(4, stacks: 5);` | **hits make enemies bleed**: 4 damage/s per stack for 3 s, up to 5 stacks (`BuildBleed`, value = max stacks, duration) |
+| **Assassin's Crimson Spork** | Tech | Rare | `if (crit) hp += 3;` | **critical hits heal 3 HP**, +5% crit chance (`HealOnCrit`, value = HP) |
+| Twinblade Coupon | Tech | Common | `ranged.damage *= 1.25;` | +25% ranged damage |
+| Great Rune of the Unemployed | Tech | Epic | `maxHP += 25; knockback *= 1.3;` | +25 max HP, +30% knockback |
 | Speedrunner's Notes | Imagination | Rare | "You've done this route a hundred times. Go faster." | +20% speed, 1 suspicion |
 | Grandpa's Lucky Dice | Imagination | Epic | "He swore the dice remembered him." | +5% crit chance, +0.5 crit multiplier, 2 suspicion |
+| Mom's Fridge Drawing | Imagination | Rare | "You drew it in second grade. It's still on the fridge." | +20 max HP, 1 suspicion |
+| Cold Pizza at 3 A.M. | Imagination | Rare | "The best code you ever wrote, you wrote at 3 a.m." | +15% attack speed, +10% speed, 1 suspicion |
 
-All are stat-only (`Effect = None`). Effects such as `DashSlowTime` are read by the system they belong to
-(e.g. the dash script) and come later (#39).
+## Special effects (#39)
+
+Upgrades with an `Effect` are run by the system they belong to; the numbers are the upgrade asset's **Effect Value**
+and **Effect Duration** (meaning per effect in the table above). Taking the same Tech upgrade again stacks: values add
+up (e.g. two Mono-Wi-Fi = 4 chain targets); Sandwichvistan uses the strongest single copy.
+
+| Effect | Run by | How |
+| --- | --- | --- |
+| `ChainHit`, `BuildBleed`, `HealOnCrit` | `PlayerUpgradeEffects` (on the player) | **on-hit**: listens to `GameEvents.EnemyDamaged` for hits whose Source is the player, so it works with every weapon and special. Chain hits and bleed ticks use another Source, so they never set off more effects. Bleed is a `BleedStatus` added to the enemy. |
+| `DashSlowTime`, `DashHidden` | `PlayerUpgradeEffects` | on `PlayerDash.Dashed`. Slow motion goes through `GamePause.SetNormalTimeScale` (hit-stop and pausing return to it); hiding through `PlayerLocator.HideFor` (enemies only target the player when `PlayerTargetable`). |
+| `HealCharges` stat | `PlayerFlask` (on the player) | Interact (E) drinks a charge. |
+| `ProjectileHoming` stat | `PlayerWeapon` → `Projectile.SetHoming` | the bullet turns toward the nearest enemy within 7 units (360°/s × strength). |
+
+Settings that aren't per-upgrade (chain range and damage fraction, bleed damage per stack, how faded a hidden player
+is, flask heal amount) are on the `PlayerUpgradeEffects` / `PlayerFlask` components (set by `PlayerPrefabBuilder`).
+
+The other `UpgradeEffect` values (Kerenzik-off, Lion's Paw, Hand-Drawn Map, Bottomless Mag, 200-Hour Save File, ...)
+aren't used by any upgrade yet.
 
 ## Adding an upgrade
 
-1. Easiest: add a line to `StarterUpgradeBuilder.Specs()` and run the menu item again.
+1. Easiest: add a line to `StarterUpgradeBuilder.Specs()` (`.With(effect, value, duration)` for a special effect) and
+   run **Tools > Upgrades > Create Upgrades** again.
    Or: right-click in `Data/Upgrades/` > Create > Unprompted > Upgrade and fill it in.
-2. Add it to the floor's **Tech Upgrades** or **Fragment Upgrades** list (`Data/Floors/Floor_L1_Cyberjunk`).
-   Build Playable Scenes fills these lists with every upgrade the builder makes.
+2. Add it to the floors' **Tech Upgrades** or **Fragment Upgrades** lists (`Data/Floors/Floor_L*`).
+   Build Playable Scenes fills these lists on all three floors with every upgrade the builder makes.
 
 ## Testing without the screen
 

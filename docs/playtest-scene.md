@@ -17,7 +17,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Floors | Tools > Dungeon > Create Floor Data (Levels 1-3) | `Data/Floors/Floor_L1_Cyberjunk`, `Floor_L2_EldenNecklace`, `Floor_L3_Core` (chained through Next Floor) |
    | Enemies | Tools > Playtest > Create Enemy Assets | `Data/Enemies/*`, `Prefabs/Enemies/*` |
    | Boss | Tools > Playtest > Create Boss Assets | `Boss_AdamSmashed`, `Enemy_AdamTurret` |
-   | Upgrades | Tools > Upgrades > Create Starter Upgrades | `Data/Upgrades/Upgrade_*.asset` (10) |
+   | Upgrades | Tools > Upgrades > Create Upgrades | `Data/Upgrades/Upgrade_*.asset` (23) |
    | UI theme | (created on first use) | `Data/UI/UiTheme.asset` |
 
    Each floor asset is then filled in: rooms, enemy pool, boss prefab, tech and fragment upgrades.

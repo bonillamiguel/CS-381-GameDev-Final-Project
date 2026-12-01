@@ -6,34 +6,47 @@ using UnityEngine;
 namespace Game.Meta
 {
     /// <summary>
-    /// One per level scene. Owns the run:
-    ///   - Start: a new run (RunStats.StartNew) when the scene is the first level, so upgrades and stats reset.
-    ///   - PlayerSpawned: clears the player's stat modifiers and re-applies this run's upgrades
-    ///     (none on a new run; all of them when a later level loads).
+    /// One per level scene. Owns the run, which spans the three level scenes:
+    ///   - Awake: a new run (RunStats.StartNew) when the scene is the first level, so upgrades and stats reset.
+    ///   - PlayerSpawned: clears the player's stat modifiers and re-applies this run's upgrades, gives back the
+    ///     weapons carried from the last level and sets the HP carried over (all empty on a new run).
     ///   - Tracks level, time, kills, rooms cleared, damage taken, upgrades and suspicion in RunStats.Current.
     ///   - PlayerDied: controls off, then RunEnded(Died) after deathScreenDelay. The death screen offers
     ///     Restart (or set autoRestartDelay to restart by itself when there is no screen).
-    ///   - BossDefeated on the last level of the run (Level 1 for the playtest): FloorCompleted, then
-    ///     RunEnded(Won) after winDelay.
+    ///   - BossDefeated: FloorCompleted, then
+    ///       * if the floor has a Next Floor: controls off, HP and weapons saved to RunStats, and after
+    ///         nextLevelDelay the next floor's scene loads (its RunManager continues the same run);
+    ///       * on the last floor (no Next Floor, or Level Number >= endRunAfterLevel when that is set):
+    ///         RunEnded(Won) after winDelay.
     /// When the run ends the game pauses (the end screens resume it when they load a scene).
     /// </summary>
     public class RunManager : MonoBehaviour
     {
-        [Tooltip("Start a fresh run when this scene loads (true for the first level).")]
+        [Tooltip("Start a fresh run when this scene loads (true for the first level only).")]
         [SerializeField] private bool startNewRun = true;
-        [Tooltip("Beating the boss of this level ends the run as a win. 1 = temporary win after Level 1.")]
-        [SerializeField, Min(1)] private int finalLevel = 1;
+        [Tooltip("Scene a restart goes back to (the first level). Empty = reload this scene.")]
+        [SerializeField] private string firstLevelScene = "";
+        [Tooltip("0 = the run is won after the boss of the last floor (the one with no Next Floor). " +
+                 "Above 0: also win after this level's boss (e.g. 1 for a Level-1-only playtest).")]
+        [SerializeField, Min(0)] private int endRunAfterLevel = 0;
         [Tooltip("Seconds (real time) between dying and RunEnded(Died).")]
         [SerializeField, Min(0f)] private float deathScreenDelay = 1.2f;
-        [Tooltip("Seconds (real time) between the boss dying and RunEnded(Won).")]
+        [Tooltip("Seconds (real time) between the last boss dying and RunEnded(Won).")]
         [SerializeField, Min(0f)] private float winDelay = 2f;
+        [Tooltip("Seconds (real time) between a boss dying and the next level loading.")]
+        [SerializeField, Min(0f)] private float nextLevelDelay = 2.5f;
+        [Tooltip("Fraction of max HP healed when moving to the next level (0 = keep HP as it was, 1 = full).")]
+        [SerializeField, Range(0f, 1f)] private float healBetweenLevels = 0.35f;
         [Tooltip("If above 0, reload the level this many seconds after RunEnded (for scenes without end screens).")]
         [SerializeField, Min(0f)] private float autoRestartDelay = 0f;
 
         private FloorData currentFloor;
+        private GameObject player;
         private bool ending;
 
         public RunStats Stats => RunStats.Current;
+        /// <summary>True from the moment the boss dies until the next level loads.</summary>
+        public bool ChangingLevel { get; private set; }
 
         private void Awake()
         {
@@ -74,18 +87,33 @@ namespace Game.Meta
                 Stats.Seconds += Time.deltaTime; // stops while paused
         }
 
-        /// <summary>Restart button: reload the level for a fresh run.</summary>
-        public void Restart() => SceneFlow.ReloadCurrent();
+        /// <summary>Restart button: a fresh run from the first level.</summary>
+        public void Restart()
+        {
+            if (string.IsNullOrEmpty(firstLevelScene))
+                SceneFlow.ReloadCurrent();
+            else
+                SceneFlow.Load(firstLevelScene);
+        }
 
         // ---------- Events ----------
 
-        private void HandlePlayerSpawned(GameObject player)
+        private void HandlePlayerSpawned(GameObject spawned)
         {
+            player = spawned;
             if (player == null || !player.TryGetComponent(out PlayerStatsHolder holder))
                 return;
             holder.Stats.ClearModifiers();
             foreach (UpgradeData upgrade in Stats.Upgrades)
                 holder.Stats.ApplyUpgrade(upgrade);
+
+            if (player.TryGetComponent(out PlayerLoadout loadout))
+                foreach (WeaponData weapon in Stats.Weapons)
+                    loadout.AddWeapon(weapon, equip: false);
+
+            // After the upgrades, so max HP already includes them.
+            if (Stats.CarriedHealthFraction.HasValue && player.TryGetComponent(out Health health))
+                health.Revive(Stats.CarriedHealthFraction.Value);
         }
 
         private void HandleFloorStarted(FloorData floor)
@@ -112,7 +140,7 @@ namespace Game.Meta
 
         private void HandlePlayerDied()
         {
-            if (ending)
+            if (ending || ChangingLevel)
                 return;
             GamePause.LockPlayerInput(this);
             StartCoroutine(EndRun(RunResult.Died, deathScreenDelay));
@@ -120,13 +148,45 @@ namespace Game.Meta
 
         private void HandleBossDefeated(GameObject boss)
         {
+            if (ending || ChangingLevel)
+                return;
             Stats.BossesDefeated++;
             if (currentFloor != null)
                 GameEvents.RaiseFloorCompleted(currentFloor);
-            int level = currentFloor != null ? currentFloor.LevelNumber : 1;
-            if (level >= finalLevel && !ending)
+
+            if (IsLastLevel(currentFloor))
                 StartCoroutine(EndRun(RunResult.Won, winDelay));
-            // Later: load currentFloor.NextFloor here (#37).
+            else
+                StartCoroutine(LoadNextLevel(currentFloor.NextFloor));
+        }
+
+        private bool IsLastLevel(FloorData floor)
+        {
+            if (floor == null || floor.IsLastFloor || string.IsNullOrEmpty(floor.NextFloor.SceneName))
+                return true;
+            return endRunAfterLevel > 0 && floor.LevelNumber >= endRunAfterLevel;
+        }
+
+        private IEnumerator LoadNextLevel(FloorData next)
+        {
+            ChangingLevel = true;
+            GamePause.LockPlayerInput(this);
+            Health health = player != null ? player.GetComponent<Health>() : null;
+            if (health != null)
+                health.AddInvincibilityLock(); // stray bullets can't kill a player who already won the level
+
+            yield return new WaitForSecondsRealtime(nextLevelDelay);
+
+            if (health != null && !health.IsDead)
+            {
+                float fraction = health.Max > 0f ? health.Current / health.Max : 1f;
+                Stats.CarriedHealthFraction = Mathf.Clamp01(fraction + healBetweenLevels);
+            }
+            if (player != null && player.TryGetComponent(out PlayerLoadout loadout))
+                Stats.SetWeapons(loadout.Weapons);
+
+            Debug.Log($"[RunManager] Level {currentFloor.LevelNumber} done; loading {next.DisplayName} ({next.SceneName}).", this);
+            SceneFlow.Load(next.SceneName);
         }
 
         private IEnumerator EndRun(RunResult result, float delay)

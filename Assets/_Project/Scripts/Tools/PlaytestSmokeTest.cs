@@ -5,6 +5,7 @@ using Game.Core;
 using Game.Dungeon;
 using Game.Enemies;
 using Game.Meta;
+using Game.Player;
 using Game.UI;
 using UnityEngine;
 
@@ -13,20 +14,24 @@ namespace Game.Tools
     /// <summary>
     /// Automated check of a build, only active when the game is started with -smoketest, e.g.
     ///   Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log
-    /// It loads Level 1, makes the player invincible, walks through a combat room (kills each wave),
-    /// picks an upgrade on the upgrade screen, jumps to the boss, pushes it into phase 2, kills it,
-    /// and waits for the win. Every step is logged with "[Smoke]"; it quits with exit code 0 if every
-    /// step passed and no errors or exceptions were logged, else 1. Does nothing in normal play.
+    /// It plays a whole run by itself: loads Level 1, and on every level makes the player invincible, walks
+    /// through a combat room (kills each wave), picks an upgrade on the upgrade screen, jumps to the boss,
+    /// pushes it into phase 2 and kills it. After Levels 1 and 2 it waits for the next level to load (and
+    /// checks the upgrades carried over); after Level 3 it waits for the win.
+    /// Every step is logged with "[Smoke]"; it quits with exit code 0 if every step passed and no errors or
+    /// exceptions were logged, else 1. Does nothing in normal play.
     /// </summary>
     public class PlaytestSmokeTest : MonoBehaviour
     {
         private const string Flag = "-smoketest";
-        private const string LevelScene = "Level1_Cyberjunk";
+        private const string FirstLevelScene = "Level1_Cyberjunk";
+        private const int LevelCount = 3;
 
         private int errors;
         private int failures;
         private bool roomCleared;
         private bool upgradePicked;
+        private FloorData startedFloor;
         private RunResult? runResult;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -45,8 +50,9 @@ namespace Game.Tools
             GameEvents.RoomEntered += r => Log($"RoomEntered {r.name}");
             GameEvents.RoomCleared += r => { roomCleared = true; Log($"RoomCleared {r.name}"); };
             GameEvents.UpgradePicked += u => { upgradePicked = true; Log($"UpgradePicked {u.DisplayName}"); };
-            GameEvents.BossDefeated += b => Log("BossDefeated");
-            GameEvents.FloorStarted += f => Log($"FloorStarted {f.DisplayName}");
+            GameEvents.BossDefeated += b => Log($"BossDefeated {b.name}");
+            GameEvents.FloorStarted += f => { startedFloor = f; Log($"FloorStarted {f.LevelNumber} {f.DisplayName}"); };
+            GameEvents.FloorCompleted += f => Log($"FloorCompleted {f.DisplayName}");
             GameEvents.RunEnded += r => { runResult = r; Log($"RunEnded {r}"); };
         }
 
@@ -62,20 +68,57 @@ namespace Game.Tools
         {
             Log("start");
             yield return new WaitForSecondsRealtime(1f);
-            SceneFlow.Load(LevelScene);
-            yield return new WaitForSecondsRealtime(2f);
+            SceneFlow.Load(FirstLevelScene);
 
+            for (int level = 1; level <= LevelCount; level++)
+            {
+                // Wait for this level's floor (the previous level's boss loads it).
+                float deadline = Time.realtimeSinceStartup + 15f;
+                while ((startedFloor == null || startedFloor.LevelNumber != level) && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Check(startedFloor != null && startedFloor.LevelNumber == level, $"level {level} started");
+                if (startedFloor == null || startedFloor.LevelNumber != level)
+                    break;
+                yield return new WaitForSecondsRealtime(1.5f);
+
+                bool ok = false;
+                yield return PlayLevel(level, result => ok = result);
+                if (!ok)
+                    break;
+            }
+
+            float end = Time.realtimeSinceStartup + 10f;
+            while (runResult == null && Time.realtimeSinceStartup < end)
+                yield return null;
+            Check(runResult == RunResult.Won, "run ended as a win after the last boss");
+            Check(FindAnyObjectByType<RunEndScreen>() != null, "end screen present");
+            Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
+            Finish();
+        }
+
+        private IEnumerator PlayLevel(int level, System.Action<bool> done)
+        {
+            string tag = $"L{level}";
             var generator = FindAnyObjectByType<FloorGenerator>();
-            Check(generator != null && generator.Rooms.Count >= 6, $"floor generated ({generator?.Rooms.Count} rooms)");
-            Check(PlayerLocator.Player != null, "player spawned");
+            Check(generator != null && generator.Rooms.Count >= 6, $"{tag} floor generated ({generator?.Rooms.Count} rooms)");
+            Check(PlayerLocator.Player != null, $"{tag} player spawned");
             if (generator == null || generator.Rooms.Count < 2 || PlayerLocator.Player == null)
             {
-                Finish();
+                done(false);
                 yield break;
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
 
+            if (level > 1)
+            {
+                var holder = PlayerLocator.Player.GetComponent<PlayerStatsHolder>();
+                Check(holder != null && holder.Stats.Modifiers.Count > 0 && RunStats.Current.Upgrades.Count >= level - 1,
+                    $"{tag} upgrades carried over ({RunStats.Current.Upgrades.Count} upgrades, {holder?.Stats.Modifiers.Count} modifiers)");
+            }
+
             // A combat room: go in, kill every wave.
+            roomCleared = false;
+            upgradePicked = false;
             MovePlayerInto(generator.Rooms[1]);
             float deadline = Time.realtimeSinceStartup + 40f;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
@@ -83,41 +126,48 @@ namespace Game.Tools
                 yield return new WaitForSecondsRealtime(1.5f);
                 int killed = KillAll<EnemyBase>();
                 if (killed > 0)
-                    Log($"killed {killed} enemies");
+                    Log($"{tag} killed {killed} enemies");
             }
-            Check(roomCleared, "combat room cleared");
+            Check(roomCleared, $"{tag} combat room cleared");
 
             // Upgrade screen.
             yield return new WaitForSecondsRealtime(1.5f);
             var screen = FindAnyObjectByType<UpgradeScreen>();
-            Check(screen != null && screen.IsOpen, "upgrade screen opened");
-            Check(Time.timeScale == 0f, "game paused while choosing");
+            Check(screen != null && screen.IsOpen, $"{tag} upgrade screen opened");
+            Check(Time.timeScale == 0f, $"{tag} game paused while choosing");
             if (screen != null && screen.IsOpen)
                 screen.Pick(0);
-            Check(upgradePicked, "upgrade picked");
-            Check(Time.timeScale == 1f, "game resumed");
+            Check(upgradePicked, $"{tag} upgrade picked");
+            Check(Time.timeScale == 1f, $"{tag} game resumed");
 
             // Boss.
-            Room bossRoom = generator.BossRoom;
-            MovePlayerInto(bossRoom);
+            MovePlayerInto(generator.BossRoom);
             yield return new WaitForSecondsRealtime(4f);
-            var boss = FindAnyObjectByType<AdamSmashedBoss>();
-            Check(boss != null, "boss spawned");
-            if (boss != null)
+            EnemyBase boss = FindBoss();
+            Check(boss != null, $"{tag} boss spawned ({(boss != null ? boss.name : "none")})");
+            if (boss == null)
             {
-                var health = boss.GetComponent<Health>();
-                health.TakeDamage(new DamageInfo(health.Max * 0.55f, Team.Player));
-                yield return new WaitForSecondsRealtime(0.5f);
-                Check(boss.InPhase2, "boss phase 2 at half HP");
-                yield return new WaitForSecondsRealtime(4f); // let it use phase-2 attacks
-                health.Kill();
+                done(false);
+                yield break;
             }
-            deadline = Time.realtimeSinceStartup + 8f;
-            while (runResult == null && Time.realtimeSinceStartup < deadline)
-                yield return null;
-            Check(runResult == RunResult.Won, "run ended as a win");
-            Check(FindAnyObjectByType<RunEndScreen>() != null, "end screen present");
-            Finish();
+
+            var health = boss.GetComponent<Health>();
+            var phased = boss as IPhasedBoss;
+            float threshold = phased != null ? phased.Phase2Threshold : 0.5f;
+            health.TakeDamage(new DamageInfo(health.Max * (1f - threshold + 0.05f), Team.Player));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
+            yield return new WaitForSecondsRealtime(5f); // let it use phase-2 attacks
+            health.Kill();
+            done(true);
+        }
+
+        private static EnemyBase FindBoss()
+        {
+            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>())
+                if (enemy.Data != null && enemy.Data.Role == EnemyRole.Boss && enemy.TryGetComponent(out Health h) && !h.IsDead)
+                    return enemy;
+            return null;
         }
 
         private void MovePlayerInto(Room room)

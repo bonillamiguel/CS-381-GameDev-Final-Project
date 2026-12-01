@@ -18,7 +18,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   pool: 1
   rarity: 2
-  suspicionCost: 2
+  suspicionCost: 1
   modifiers:
   - stat: 6
     type: 0

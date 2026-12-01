@@ -768,6 +768,12 @@ namespace Game.Tools
                     imaginationOffered |= u.Pool == UpgradePool.Imagination;
             manager?.ClearOffer();
             Check(!imaginationOffered, $"{tag} imagination upgrades never show up after combat rooms");
+            var notOne = new List<string>();
+            foreach (UpgradeData u in startedFloor.FragmentUpgrades)
+                if (u != null && u.SuspicionCost != 1)
+                    notOne.Add($"{u.DisplayName} ({u.SuspicionCost})");
+            Check(startedFloor.FragmentUpgrades.Count > 0 && notOne.Count == 0,
+                $"{tag} every fragment raises suspicion by exactly 1 ({(notOne.Count == 0 ? "all 1" : string.Join(", ", notOne))})");
             var screen = FindAnyObjectByType<FragmentScreen>();
             if (generator.SideRooms.Count == 0 || screen == null)
             {

@@ -76,14 +76,15 @@ namespace Game.LeetGrind.EditorTools
             (CodeInputField input, TMP_Text lineNumbers) = BuildCodeInput(codeBox, theme);
 
             float rowY = top - CodeHeight - 16f;
-            Button run = RowButton(window, "RunButton", "run();", rightX, rowY, 200f, theme);
-            Button submit = RowButton(window, "SubmitButton", "submit();", rightX + 216f, rowY, 220f, theme);
-            Button reset = RowButton(window, "ResetButton", "reset();", rightX + 452f, rowY, 200f, theme);
-            Button exit = RowButton(window, "ExitButton", "exit();  [Esc]", rightX + rightWidth - 260f, rowY, 260f, theme);
+            Button run = RowButton(window, "RunButton", "run();", rightX, rowY, 170f, theme);
+            Button submit = RowButton(window, "SubmitButton", "submit();", rightX + 182f, rowY, 190f, theme);
+            Button reset = RowButton(window, "ResetButton", "reset();", rightX + 384f, rowY, 170f, theme);
+            Button exit = RowButton(window, "ExitButton", "exit();  [Esc]", rightX + rightWidth - 230f, rowY, 230f, theme);
+            const float statusLeft = 574f; // after the three buttons
             Text status = UiFactory.Label(
                 UiFactory.Rect(window, "Status", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(rightX + 668f, rowY), new Vector2(rightWidth - 668f - 276f, ButtonRowHeight)),
-                "", theme.smallSize, theme.comment, TextAnchor.MiddleLeft);
+                    new Vector2(rightX + statusLeft, rowY), new Vector2(rightWidth - statusLeft - 246f, ButtonRowHeight)),
+                "", theme.smallSize - 2, theme.comment, TextAnchor.MiddleLeft);
 
             float outputTop = rowY - ButtonRowHeight - 16f;
             RectTransform outputPane = Column(window, "Output", rightX, rightWidth, outputTop, Pad);

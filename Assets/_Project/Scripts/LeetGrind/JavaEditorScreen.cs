@@ -67,6 +67,7 @@ namespace Game.LeetGrind
         private bool open;
         private bool running;
         private CancellationTokenSource cancel;
+        private Coroutine waiting;
         private int shownLineCount = -1;
         private bool solved;
 
@@ -144,6 +145,9 @@ namespace Game.LeetGrind
             if (!open)
                 return;
             cancel?.Cancel();
+            if (waiting != null)
+                StopCoroutine(waiting); // a stale result must never show up in a later session
+            waiting = null;
             SavedCode[SaveKey(problem)] = Code;
             open = false;
             running = false;
@@ -180,7 +184,7 @@ namespace Game.LeetGrind
             SetStatus(runningText);
             SetOutput($"<color={UiTheme.Hex(theme.dimText)}>// {(includeHidden ? "submit(): every test" : "run(): the example tests")}...</color>");
             cancel = new CancellationTokenSource();
-            StartCoroutine(Wait(judge.JudgeAsync(problem, Code, includeHidden, cancel.Token), includeHidden));
+            waiting = StartCoroutine(Wait(judge.JudgeAsync(problem, Code, includeHidden, cancel.Token), includeHidden));
             return true;
         }
 
@@ -189,8 +193,7 @@ namespace Game.LeetGrind
         {
             while (!task.IsCompleted)
                 yield return null;
-            if (!open)
-                yield break; // closed while running; the run was cancelled
+            waiting = null;
             running = false;
             JudgeResult result = task.IsFaulted ? new JudgeResult { Verdict = JudgeVerdict.CouldNotRun, Message = task.Exception?.GetBaseException().Message } : task.Result;
             LastResult = result;
@@ -250,7 +253,7 @@ namespace Game.LeetGrind
         private string StatusLine(JudgeResult r)
         {
             string color = r.Verdict == JudgeVerdict.Passed ? UiTheme.Hex(theme.win) : UiTheme.Hex(theme.danger);
-            return $"<color={color}>{VerdictName(r.Verdict)}</color>  {r.PassedCount}/{r.TotalCount} passed  ({r.ElapsedSeconds:0.00} s)";
+            return $"<color={color}>{VerdictName(r.Verdict)}</color>  {r.PassedCount}/{r.TotalCount}  {r.ElapsedSeconds:0.00}s";
         }
 
         private static string VerdictName(JudgeVerdict v)

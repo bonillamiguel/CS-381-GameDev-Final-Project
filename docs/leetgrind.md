@@ -129,7 +129,7 @@ terminal-style UGUI screen:
   its scrolling. **Tab types 4 spaces** (`Spaces Per Tab`). Esc doesn't undo what you typed.
 - **Buttons**: `run();` (the example tests), `submit();` (every test), `reset();` (back to the starter code),
   `exit();` (also **Esc**).
-- **Status line**: `Running...` while the judge works, then e.g. `Accepted  14/14 passed (0.71 s)`.
+- **Status line**: `Running...` while the judge works, then e.g. `Accepted  14/14  0.71s`.
 - **Output** (scrolls): the verdict and message; per example test the input, expected, actual, what it threw, and
   what it printed; hidden tests as `[pass] / [fail] hidden test 7`; compile errors on the player's lines.
 

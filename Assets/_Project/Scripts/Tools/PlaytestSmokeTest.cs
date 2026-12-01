@@ -186,7 +186,11 @@ namespace Game.Tools
             while (runResult == null && Time.realtimeSinceStartup < end)
                 yield return null;
             Check(runResult == RunResult.Won, "run ended as a win after the last boss");
-            Check(FindAnyObjectByType<RunEndScreen>() != null, "end screen present");
+            var endScreen = FindAnyObjectByType<RunEndScreen>();
+            Check(endScreen != null && endScreen.IsShown, "end screen present");
+            string winStats = endScreen != null ? endScreen.ShownStats : "";
+            Check(RunStats.Current.DamageDealt > 0f && winStats.Contains("damage_dealt") && winStats.Contains("credits_earned") &&
+                  !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
             CheckProblemAfterRun();
             yield return CheckDraftsClearOnNewGame();

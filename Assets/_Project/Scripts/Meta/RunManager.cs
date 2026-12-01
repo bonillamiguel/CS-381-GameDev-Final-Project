@@ -88,6 +88,7 @@ namespace Game.Meta
             GameEvents.UpgradePicked += HandleUpgradePicked;
             GameEvents.FragmentCollected += HandleFragmentCollected;
             GameEvents.BossDefeated += HandleBossDefeated;
+            GameEvents.EnemyDamaged += HandleEnemyDamaged;
         }
 
         private void OnDisable()
@@ -101,6 +102,7 @@ namespace Game.Meta
             GameEvents.UpgradePicked -= HandleUpgradePicked;
             GameEvents.FragmentCollected -= HandleFragmentCollected;
             GameEvents.BossDefeated -= HandleBossDefeated;
+            GameEvents.EnemyDamaged -= HandleEnemyDamaged;
         }
 
         private void Update()
@@ -148,13 +150,40 @@ namespace Game.Meta
             Stats.LevelName = floor.DisplayName;
         }
 
-        private void HandlePlayerDamaged(DamageInfo info, float current, float max) => Stats.DamageTaken += info.Amount;
+        private string lastHitBy = "";
+
+        private void HandlePlayerDamaged(DamageInfo info, float current, float max)
+        {
+            Stats.DamageTaken += info.Amount;
+            string by = NameOf(info.Source);
+            if (!string.IsNullOrEmpty(by))
+                lastHitBy = by;
+        }
+
+        private void HandleEnemyDamaged(GameObject enemy, DamageInfo info)
+        {
+            if (info.SourceTeam == Team.Player)
+                Stats.DamageDealt += info.Amount;
+        }
+
+        /// <summary>"Junk Drone" for an enemy (or its bullet's shooter), else the object's name without "(Clone)".</summary>
+        private static string NameOf(GameObject source)
+        {
+            if (source == null)
+                return "";
+            var enemy = source.GetComponentInParent<Game.Enemies.EnemyBase>();
+            if (enemy != null && enemy.Data != null && !string.IsNullOrEmpty(enemy.Data.DisplayName))
+                return enemy.Data.DisplayName;
+            return source.name.Replace("(Clone)", "").Trim();
+        }
         private void HandleEnemyKilled(GameObject enemy, EnemyData data) => Stats.EnemiesKilled++;
         private void HandleRoomCleared(GameObject room) => Stats.RoomsCleared++;
         private void HandleUpgradePicked(UpgradeData upgrade) => Stats.AddUpgrade(upgrade);
 
         private void HandleFragmentCollected(UpgradeData upgrade)
         {
+            if (upgrade != null)
+                Stats.FragmentsCollected++;
             if (upgrade == null || upgrade.SuspicionCost <= 0)
                 return;
             Stats.Suspicion += upgrade.SuspicionCost;
@@ -166,6 +195,7 @@ namespace Game.Meta
             if (ending || ChangingLevel)
                 return;
             GamePause.LockPlayerInput(this);
+            Stats.KilledBy = lastHitBy;
             StartCoroutine(EndRun(RunResult.Died, deathScreenDelay));
         }
 

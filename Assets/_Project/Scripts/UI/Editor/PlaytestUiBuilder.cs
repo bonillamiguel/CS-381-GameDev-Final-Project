@@ -519,7 +519,8 @@ namespace Game.UI.EditorTools
                 ("deathColor", theme.danger),
                 ("winColor", theme.win),
                 ("keyColor", theme.keyword),
-                ("commentColor", theme.comment));
+                ("commentColor", theme.comment),
+                ("suspicion", Game.Meta.EditorTools.MetaAssetBuilder.Suspicion()));
             screen.gameObject.SetActive(false);
             return component;
         }

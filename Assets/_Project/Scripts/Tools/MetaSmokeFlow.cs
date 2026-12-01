@@ -184,6 +184,11 @@ namespace Game.Tools
             var end = UnityEngine.Object.FindAnyObjectByType<RunEndScreen>();
             yield return WaitFor(() => end != null && end.IsShown, 6f);
             check(end != null && end.IsShown && RunStats.Current.Result == RunResult.Died, "dying shows the death screen");
+            string stats = end != null ? end.ShownStats : "";
+            bool allStats = true;
+            foreach (string key in new[] { "time", "rooms_cleared", "kills", "damage_dealt", "upgrades", "fragments", "suspicion", "credits_earned", "killed_by" })
+                allStats &= stats.Contains(key);
+            check(allStats && stats.Contains($"+{earned}"), "death screen: time, rooms, kills, damage dealt, upgrades, fragments, suspicion, credits earned, killed by");
             end.Restart();
             yield return WaitScene(HubScene);
             yield return WaitFor(() => dialogues.Contains("hub-first-return"), 3f);

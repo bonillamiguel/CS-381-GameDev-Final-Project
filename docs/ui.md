@@ -172,3 +172,10 @@ dialogue (it only opens when the game wasn't paused on the previous frame either
 | `settings();` | master volume slider, fullscreen toggle (`GameSettings`, saved in PlayerPrefs per machine) |
 | `quit_to_hub();` | ends the run (`RunResult.Quit`) and loads the Hub; credits are already saved |
 | `quit_to_title();` | the same, to the Title |
+
+## Victory and defeat screens (#52, `RunEndScreen`)
+
+Shown on `RunEnded`, with the run's stats from `RunStats.Current`: level reached, time, rooms cleared, kills, damage
+dealt, damage taken, upgrades taken (names), fragments, suspicion (with its tier from `Data/Meta/Suspicion.asset`),
+credits earned (already in the save) and, on a death, what killed you (the enemy that dealt the last hit, or
+"ASSIST (vitals timer)"). `return_to_hub()` goes back to the Hub; `main_menu()` to the Title.

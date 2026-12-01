@@ -92,24 +92,30 @@ namespace Game.Dungeon.EditorTools
         public static FloorData BuildLevel1Rooms()
         {
             Level1RoomBuilder.BuildAll();
-            return SetRooms(L1, Level1RoomBuilder.Load(Level1RoomBuilder.StartName),
+            FloorData floor = SetRooms(L1, Level1RoomBuilder.Load(Level1RoomBuilder.StartName),
                 Level1RoomBuilder.LoadCombatRooms(), Level1RoomBuilder.Load(Level1RoomBuilder.BossName));
+            SetIfEmpty(L1, "fragmentRoom", Level1RoomBuilder.Load(Level1RoomBuilder.FragmentName));
+            return floor;
         }
 
         /// <summary>Builds the Level 2 (Elden Necklace) rooms and points the floor at them.</summary>
         public static FloorData BuildLevel2Rooms()
         {
             Level2RoomBuilder.BuildAll();
-            return SetRooms(L2, Level2RoomBuilder.Load(Level2RoomBuilder.StartName),
+            FloorData floor = SetRooms(L2, Level2RoomBuilder.Load(Level2RoomBuilder.StartName),
                 Level2RoomBuilder.LoadCombatRooms(), Level2RoomBuilder.Load(Level2RoomBuilder.BossName));
+            SetIfEmpty(L2, "fragmentRoom", Level2RoomBuilder.Load(Level2RoomBuilder.FragmentName));
+            return floor;
         }
 
         /// <summary>Builds the Level 3 (Core) rooms and points the floor at them.</summary>
         public static FloorData BuildLevel3Rooms()
         {
             Level3RoomBuilder.BuildAll();
-            return SetRooms(L3, Level3RoomBuilder.Load(Level3RoomBuilder.StartName),
+            FloorData floor = SetRooms(L3, Level3RoomBuilder.Load(Level3RoomBuilder.StartName),
                 Level3RoomBuilder.LoadCombatRooms(), Level3RoomBuilder.Load(Level3RoomBuilder.BossName));
+            SetIfEmpty(L3, "fragmentRoom", Level3RoomBuilder.Load(Level3RoomBuilder.FragmentName));
+            return floor;
         }
 
         private static FloorData SetRooms(Level level, GameObject start, List<GameObject> combat, GameObject boss)

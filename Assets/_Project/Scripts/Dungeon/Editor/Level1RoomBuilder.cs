@@ -23,6 +23,7 @@ namespace Game.Dungeon.EditorTools
 
         public const string StartName = "Room_L1_Start";
         public const string BossName = "Room_L1_Boss";
+        public const string FragmentName = "Room_L1_Fragment"; // #40: side room, a door each way (unused ones are sealed)
 
         /// <summary>The rooms. Cells run from -Width/2 to Width/2-1 (same for Y); world (0,0) is the centre.</summary>
         public static IEnumerable<RoomSpec> Specs()
@@ -65,6 +66,8 @@ namespace Game.Dungeon.EditorTools
                 Obstacles = new[] { new RectInt(-4, -1, 8, 1), new RectInt(-1, -3, 2, 5) },
                 Spawns = new[] { new Vector2(-6, 4), new Vector2(6, 4), new Vector2(-6, -4), new Vector2(6, -4), new Vector2(-6, 0) },
             };
+            yield return new RoomSpec { Name = FragmentName, Type = RoomType.Reward, Width = 14, Height = 10, Doors = Doors.All };
+
             yield return new RoomSpec
             {
                 Name = BossName, Type = RoomType.Boss, Width = 28, Height = 18, Doors = Doors.All,

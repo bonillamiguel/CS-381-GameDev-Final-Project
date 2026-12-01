@@ -118,3 +118,15 @@ Set `Seed` to a non-zero number to get the same layout every time; the Console l
 Put an object with `RoomDebugClear` in the test scene. In the Editor, **F9** raises `RoomCleared`
 for the room the player is in, and the Console logs every `RoomEntered` / `RoomCleared`.
 It removes itself in builds.
+
+## Fragment rooms (#40)
+
+Each level has a `Room_Lx_Fragment` prefab (Reward type, 14 x 10, a door on every side; the unused ones are sealed)
+in `FloorData.Fragment Room`. The `FloorGenerator` adds `Fragment Rooms` (1) of them per floor, plus one more at
+`Extra Fragment Room Chance` (35%), each attached to a free door of a combat room on the main path, in an empty grid
+cell, so they're never on the way to the boss (`FloorGenerator.SideRooms`; `AllRooms` has both).
+
+Walking in the first time opens the `FragmentScreen`: pick 1 of 2 imagination upgrades from the floor's
+`Fragment Upgrades`, shown as their short human line (the upgrade's Code Line), or `leave()`. Imagination upgrades
+only come from here (the UpgradeManager's `Include Imagination` is off). Picking one raises
+`GameEvents.FragmentCollected`, and the RunManager adds the upgrade's suspicion cost.

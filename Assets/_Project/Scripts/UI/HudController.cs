@@ -97,6 +97,12 @@ namespace Game.UI
         [SerializeField] private Text levelText;
         [SerializeField] private string levelFormat = "level {0} // {1}";
 
+        [Header("Suspicion (#36)")]
+        [SerializeField] private Text suspicionText;
+        [SerializeField] private Game.Meta.SuspicionData suspicion;
+        [SerializeField] private string suspicionFormat = "suspicion = {0};";
+        [SerializeField] private string suspicionTierFormat = "suspicion = {0};  // tier {1}";
+
         [Header("Credits (meta currency, kept on death)")]
         [SerializeField] private Text creditsText;
         [SerializeField] private string creditsFormat = "credits = {0};";
@@ -145,6 +151,8 @@ namespace Game.UI
             GameEvents.DialogueStarted += HandleDialogueStarted;
             GameEvents.DialogueEnded += HandleDialogueEnded;
             GameEvents.CreditsChanged += HandleCredits;
+            GameEvents.SuspicionChanged += HandleSuspicion;
+            HandleSuspicion(Game.Meta.RunStats.Current.Suspicion);
             HandleCredits(Game.Meta.SaveSystem.Data.credits, 0);
             SetHudShown(true);
             if (toastText != null)
@@ -172,8 +180,21 @@ namespace Game.UI
             GameEvents.DialogueStarted -= HandleDialogueStarted;
             GameEvents.DialogueEnded -= HandleDialogueEnded;
             GameEvents.CreditsChanged -= HandleCredits;
+            GameEvents.SuspicionChanged -= HandleSuspicion;
             SetLoadout(null);
         }
+
+        private void HandleSuspicion(int level)
+        {
+            if (suspicionText == null)
+                return;
+            int tier = suspicion != null ? suspicion.TierOf(level) : 0;
+            suspicionText.text = tier > 0 ? string.Format(suspicionTierFormat, level, tier) : string.Format(suspicionFormat, level);
+            suspicionText.color = tier >= 2 ? vitalsWarningColor : readyColor;
+        }
+
+        /// <summary>The suspicion line as shown (smoke test).</summary>
+        public string SuspicionShown => suspicionText != null ? suspicionText.text : "";
 
         private void HandleCredits(int total, int delta)
         {

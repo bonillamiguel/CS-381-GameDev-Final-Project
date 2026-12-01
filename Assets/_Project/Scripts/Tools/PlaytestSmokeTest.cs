@@ -189,6 +189,7 @@ namespace Game.Tools
             var endScreen = FindAnyObjectByType<RunEndScreen>();
             Check(endScreen != null && endScreen.IsShown, "end screen present");
             string winStats = endScreen != null ? endScreen.ShownStats : "";
+            Check(winStats.Contains("tier"), "victory screen shows the suspicion tier");
             Check(RunStats.Current.DamageDealt > 0f && winStats.Contains("damage_dealt") && winStats.Contains("credits_earned") &&
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
@@ -219,6 +220,8 @@ namespace Game.Tools
             }
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
+            if (level <= 2)
+                yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
             CheckHudBacking(tag);
             if (level == 1)
             {
@@ -294,6 +297,8 @@ namespace Game.Tools
             }
             if (level == 3)
                 yield return TestPoolRunsOut(tag);
+            if (level == 2)
+                TestElites(tag);
             if (level == 1)
             {
                 yield return TestSlowMotionFireRate(tag);
@@ -321,6 +326,9 @@ namespace Game.Tools
             health.TakeDamage(new DamageInfo(health.Max * (1f - threshold + 0.05f), Team.Player));
             yield return new WaitForSecondsRealtime(0.5f);
             Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
+            if (boss is AssistBoss assistBoss)
+                Check(SuspicionTracker.CurrentTier >= 1 && assistBoss.ExtraPatterns == SuspicionTracker.CurrentTier,
+                    $"{tag} ASSIST has one extra attack pattern per suspicion tier ({assistBoss.ExtraPatterns} at tier {SuspicionTracker.CurrentTier})");
             if (boss is AssistBoss)
             {
                 Check(bossCopiedCount >= 1, $"{tag} ASSIST copied the player's upgrades ({bossCopiedCount})");
@@ -688,7 +696,7 @@ namespace Game.Tools
                 }
             Physics2D.SyncTransforms();
             var bad = new List<string>();
-            foreach (Room room in generator.Rooms)
+            foreach (Room room in generator.AllRooms)
                 foreach (string problem in RoomReachability.Check(room, radius))
                     bad.Add($"{room.name}: {problem}");
             foreach (string b in bad)
@@ -717,6 +725,112 @@ namespace Game.Tools
                 Check(minimap != null && minimap.RevealAll && minimap.ShownCount == minimap.CellCount,
                     $"{tag} Hand-Drawn Map reveals every room on the minimap ({minimap?.ShownCount}/{minimap?.CellCount})");
             }
+        }
+
+        /// <summary>
+        /// Fragment rooms (#40): 1-2 side rooms off the main path; normal offers never include imagination upgrades; entering
+        /// one offers 2 imagination upgrades as human lines; picking raises suspicion and FragmentCollected (tier 1 line),
+        /// leaving changes nothing.
+        /// </summary>
+        private IEnumerator TestFragmentRoom(string tag, FloorGenerator generator, bool pick)
+        {
+            Check(generator.SideRooms.Count >= 1 && generator.SideRooms.Count <= 2 && !ContainsRoom(generator.Rooms, generator.SideRooms[0]) &&
+                  generator.SideRooms[0].Type == RoomType.Reward, $"{tag} 1-2 fragment rooms off the main path ({generator.SideRooms.Count})");
+            var manager = FindAnyObjectByType<UpgradeManager>();
+            bool imaginationOffered = false;
+            for (int i = 0; i < 25 && manager != null; i++)
+                foreach (UpgradeData u in manager.CreateOffer())
+                    imaginationOffered |= u.Pool == UpgradePool.Imagination;
+            manager?.ClearOffer();
+            Check(!imaginationOffered, $"{tag} imagination upgrades never show up after combat rooms");
+            var screen = FindAnyObjectByType<FragmentScreen>();
+            if (generator.SideRooms.Count == 0 || screen == null)
+            {
+                Check(false, $"{tag} a fragment room and its screen");
+                yield break;
+            }
+            int suspicionBefore = RunStats.Current.Suspicion, fragmentsBefore = RunStats.Current.FragmentsCollected;
+            int changes = 0;
+            void OnChanged(int _) => changes++;
+            GameEvents.SuspicionChanged += OnChanged;
+            MovePlayerInto(generator.SideRooms[0]);
+            yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
+            int available = 0;
+            foreach (UpgradeData u in startedFloor.FragmentUpgrades)
+                if (u != null && RunStats.Current.CountOf(u) < u.MaxStacks)
+                    available++;
+            int expected = Mathf.Min(2, available); // everything already taken: "nothing left here"
+            bool human = screen.Offer.Count == expected;
+            foreach (UpgradeData u in screen.Offer)
+                human &= u.Pool == UpgradePool.Imagination && !u.CodeLine.Contains(";");
+            Check(screen.IsOpen && Time.timeScale == 0f && human,
+                $"{tag} fragment room offers {expected} imagination upgrades as human lines ({screen.Offer.Count}; {available} not taken yet)");
+            yield return Screenshot("fragment_room");
+            if (pick)
+            {
+                UpgradeData chosen = screen.Offer[0];
+                screen.Pick(0);
+                yield return null;
+                Check(!screen.IsOpen && RunStats.Current.CountOf(chosen) == 1 && RunStats.Current.FragmentsCollected == fragmentsBefore + 1 &&
+                      RunStats.Current.Suspicion == suspicionBefore + chosen.SuspicionCost && changes == 1,
+                    $"{tag} picking {chosen.DisplayName}: FragmentCollected, suspicion {suspicionBefore} -> {RunStats.Current.Suspicion}");
+                yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("suspicion-tier-1"), 3f);
+                Check(suspicionBefore > 0 || dialoguesSeen.Contains("suspicion-tier-1"), $"{tag} ASSIST's tier 1 warning plays");
+                var hud = FindAnyObjectByType<HudController>();
+                Check(hud != null && hud.SuspicionShown.Contains($"suspicion = {RunStats.Current.Suspicion}"), $"{tag} HUD shows suspicion ('{hud?.SuspicionShown}')");
+            }
+            else
+            {
+                screen.Leave();
+                Check(!screen.IsOpen && RunStats.Current.Suspicion == suspicionBefore && changes == 0 && Time.timeScale > 0f,
+                    $"{tag} leave() takes nothing and suspicion stays {suspicionBefore}");
+            }
+            GameEvents.SuspicionChanged -= OnChanged;
+        }
+
+        private static bool ContainsRoom(IReadOnlyList<Room> rooms, Room room)
+        {
+            foreach (Room r in rooms)
+                if (r == room)
+                    return true;
+            return false;
+        }
+
+        /// <summary>Tier 2+: never in the first combat room; in later rooms some enemies are elites (more HP, a marker).</summary>
+        private void TestElites(string tag)
+        {
+            var spawner = FindAnyObjectByType<WaveSpawner>();
+            int tier = SuspicionTracker.CurrentTier;
+            Check(tier >= 2, $"{tag} suspicion tier {tier} (from Level 1's fragments)");
+            if (spawner == null || startedFloor == null)
+                return;
+            int firstRoomElites = 0, laterElites = 0;
+            GameObject elite = null;
+            for (int i = 0; i < 60; i++)
+            {
+                if (spawner.ChooseEnemy(startedFloor.EnemyPool, 1).GetComponent<EnemyBase>().Data.IsElite)
+                    firstRoomElites++;
+                GameObject e = spawner.ChooseEnemy(startedFloor.EnemyPool, 3);
+                if (e.GetComponent<EnemyBase>().Data.IsElite)
+                {
+                    laterElites++;
+                    elite = e;
+                }
+            }
+            Check(firstRoomElites == 0 && laterElites > 0, $"{tag} elites only in later rooms ({laterElites}/60 later, {firstRoomElites} in the first)");
+            if (elite == null)
+                return;
+            int index = -1;
+            for (int i = 0; i < startedFloor.EliteEnemyPool.Count; i++)
+                if (startedFloor.EliteEnemyPool[i] == elite)
+                    index = i;
+            EnemyData baseData = index >= 0 ? startedFloor.EnemyPool[index].GetComponent<EnemyBase>().Data : null;
+            EnemyData eliteData = elite.GetComponent<EnemyBase>().Data;
+            Check(baseData != null && eliteData.MaxHealth > baseData.MaxHealth &&
+                  eliteData.AttackDamage >= baseData.AttackDamage && eliteData.ContactDamage >= baseData.ContactDamage &&
+                  eliteData.AttackDamage + eliteData.ContactDamage > baseData.AttackDamage + baseData.ContactDamage &&
+                  elite.transform.Find("EliteMarker") != null,
+                $"{tag} {eliteData.DisplayName}: more HP ({baseData?.MaxHealth} -> {eliteData.MaxHealth}) and damage, with a marker");
         }
 
         /// <summary>Uniques and maxed upgrades are never offered and can't be applied again; stackables can, up to their max.</summary>

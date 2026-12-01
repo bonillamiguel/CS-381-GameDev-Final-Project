@@ -65,6 +65,11 @@ namespace Game.UI.EditorTools
                 vertical: false, TextAnchor.UpperRight, theme);
             Text creditsText = UiFactory.LayoutLabel(creditsPanel, "CreditsText", "credits = 0;", theme.smallSize + 2, theme.function, TextAnchor.UpperRight);
 
+            // Suspicion (#36): under the credits.
+            RectTransform suspicionPanel = UiFactory.Panel(root, "SuspicionPanel", topRight, new Vector2(-Margin + pad, -Margin + pad - 118f),
+                vertical: false, TextAnchor.UpperRight, theme);
+            Text suspicionText = UiFactory.LayoutLabel(suspicionPanel, "SuspicionText", "suspicion = 0;", theme.smallSize + 2, theme.function, TextAnchor.UpperRight);
+
             // Vitals timer (final fight only): top centre.
             RectTransform vitalsPanel = UiFactory.Panel(root, "VitalsPanel", topCenter, new Vector2(0f, -Margin + pad),
                 vertical: false, TextAnchor.UpperCenter, theme);
@@ -117,6 +122,8 @@ namespace Game.UI.EditorTools
                 ("lowAmmoColor", theme.danger),
                 ("levelText", levelText),
                 ("creditsText", creditsText),
+                ("suspicionText", suspicionText),
+                ("suspicion", Game.Meta.EditorTools.MetaAssetBuilder.Suspicion()),
                 ("toastText", toastText),
                 ("toastPanel", toastPanel.gameObject),
                 ("vitalsText", vitalsText),
@@ -470,6 +477,45 @@ namespace Game.UI.EditorTools
             EditorAssetUtil.Set(minimap, ("generator", generator), ("container", container),
                 ("currentColor", theme.dash), ("bossColor", theme.epic), ("fragmentColor", theme.function));
             return minimap;
+        }
+
+        // ---------- Fragment rooms (#40) ----------
+
+        /// <summary>Pick 1 of 2 imagination upgrades (their human line, no code), or leave().</summary>
+        public static FragmentScreen BuildFragmentScreen(UiTheme theme, Game.Upgrades.UpgradeManager upgrades)
+        {
+            Canvas canvas = UiFactory.Canvas("FragmentScreen", MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, new Color(0.02f, 0.04f, 0.08f, 0.8f), raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1300f, 720f));
+            UiFactory.Image(window, theme.background, raycast: true);
+            UiFactory.Label(
+                UiFactory.Rect(window, "Heading", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(-80f, 70f)),
+                "<color=#6A9955>// a fragment of something someone imagined. take one?</color>", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
+            var buttons = new List<Button>();
+            var texts = new List<Text>();
+            for (int i = 0; i < 2; i++)
+            {
+                Button card = UiFactory.Button(window, $"Choice{i}", "", new Vector2(0.5f, 1f), new Vector2(0f, -200f - i * 210f),
+                    new Vector2(1160f, 180f), theme, theme.bodySize, TextAnchor.MiddleLeft);
+                Text label = card.GetComponentInChildren<Text>();
+                label.color = theme.stringColor;
+                buttons.Add(card);
+                texts.Add(label);
+            }
+            Text empty = UiFactory.Label(
+                UiFactory.Rect(window, "Empty", center, center, center, new Vector2(0f, 40f), new Vector2(1100f, 120f)),
+                "<color=#6A9955>// nothing left here. someone already took it.</color>", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
+            Button leave = UiFactory.Button(window, "LeaveButton", "> leave();", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                new Vector2(360f, 64f), theme);
+            leave.GetComponentInChildren<Text>().color = theme.function;
+            var component = canvas.gameObject.AddComponent<FragmentScreen>();
+            EditorAssetUtil.Set(component, ("root", screen.gameObject), ("upgrades", upgrades), ("choiceButtons", buttons),
+                ("choiceTexts", texts), ("leaveButton", leave), ("emptyText", empty));
+            empty.gameObject.SetActive(false);
+            screen.gameObject.SetActive(false);
+            return component;
         }
 
         // ---------- Tutorial prompts (#50) ----------

@@ -8,6 +8,7 @@ using Game.Dungeon.EditorTools;
 using Game.Enemies;
 using Game.Enemies.EditorTools;
 using Game.LeetGrind.EditorTools;
+using Game.Story.EditorTools;
 using Game.Meta;
 using Game.Player;
 using Game.Player.EditorTools;
@@ -197,6 +198,8 @@ namespace Game.Tools.EditorTools
             BuildLevelUi(UiFactory.Theme(), upgradeManager);
             // The Java editor (F8 in the Editor opens it with Three Sum).
             JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
+            // The dialogue box (F7 in the Editor plays the placeholder conversation).
+            DialogueUiBuilder.Build(UiFactory.Theme());
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, ScenePath(level));

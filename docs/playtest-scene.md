@@ -46,6 +46,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | BuildScreen | `BuildScreen` + `BuildPanel` | Tab: weapons, upgrades, stats (pauses) |
    | LeetGrind | `ProblemCatalog` | the coding problems in `Data/LeetGrind` (also in Title) |
    | JavaEditor | `JavaEditorScreen` | the Java editor (pauses); F8 opens Three Sum (Editor only) |
+   | DialogueBox | `DialogueRunner` | conversations from `DialogueData` (pauses); F7 plays the placeholder (Editor only) |
    | RunEndScreen | `RunEndScreen` | death / win screen |
 
    Nothing references anything else by name: systems talk through `GameEvents`. The only scene references are the
@@ -128,6 +129,7 @@ The policy lives in `EditorAssetUtil` (`Set` and `SavePrefab` do nothing on an a
 
 - **F9**: clear the room you're in (doors open, upgrade screen if it's a combat room).
 - **F10**: jump into the boss room.
+- **F7**: play the placeholder dialogue.
 - **F8**: open the Java editor on Three Sum.
 - **Tools > LeetGrind > Java Runner Test**: run any Java with the bundled JDK (no Play mode needed).
 - **Tools > Upgrades > Grant Upgrades (Play mode)**: grant any upgrade, max one or the whole pool, open the upgrade

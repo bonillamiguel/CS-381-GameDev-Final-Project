@@ -1,0 +1,41 @@
+# Dialogue (#47)
+
+Code: `Scripts/Story/DialogueRunner.cs` (namespace `Game.Story`); data type `Scripts/Core/Data/DialogueData.cs`.
+
+## Lines are data
+
+A conversation is a **`DialogueData`** asset (Create > Unprompted > Dialogue, kept in `Data/Dialogue/`): an **Id**
+and a list of **Lines**, each with a **Speaker** (shown above the text), the **Text**, and an optional **Portrait**
+(a sprite). Never put dialogue lines in code.
+
+`Data/Dialogue/Dialogue_Placeholder.asset` has three `[placeholder]` lines for testing the box. The real dialogue
+replaces it (or goes in new assets).
+
+## Playing one
+
+The `DialogueBox` canvas (`DialogueRunner`) is built into the three level scenes by Build Playable Scenes:
+
+```csharp
+runner.Play(dialogue);   // false if a conversation is already playing (or it has no lines)
+runner.IsPlaying
+```
+
+- The box sits at the bottom centre: the speaker's name, the line typed out letter by letter (`Characters Per
+  Second`, 45; unscaled time, so it types while the game is paused), and the portrait on the left when the line has
+  one. Without a portrait the text uses the whole box.
+- **Space**, **Enter** or a **left click**: the first press finishes the line being typed; the next press goes to the
+  next line. After the last line the box closes. Presses in the first 0.2 s are ignored (`Input Grace`), so the key
+  that started the conversation doesn't skip its first line. `// [Space] continue` shows when a line is fully typed.
+- **Gameplay is paused** (`GamePause`) while it plays: time stops and the player's controls are off. The build
+  screen won't open either.
+- **Events** (`GameEvents`): `DialogueStarted(DialogueData)` when it opens, `DialogueEnded(DialogueData)` when it
+  closes after its last line.
+
+**Debug (Editor only)**: **F7** in a level plays **Debug Dialogue** (the placeholder).
+
+**Smoke test** (Level 1, `PlaytestSmokeTest.TestDialogue`):
+- the placeholder plays paused and raises `DialogueStarted`
+- line 1 types out with its speaker
+- the first press finishes the line, the next goes to line 2
+- a line finishes typing by itself while paused
+- after the last line it closes, raises `DialogueEnded`, and the game resumes

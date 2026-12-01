@@ -19,6 +19,7 @@ namespace Game.Tools
     ///   Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log
     /// First, on the title screen, the Java checks (JavaSmokeChecks: hello world, compile error, timeout + kill; Three
     /// Sum from the scene's ProblemCatalog: a correct solution passes, a wrong one fails, compile error lines).
+    /// Level 1 also checks the Java editor screen and the dialogue box (typewriter, skip, advance, events, pause).
     /// Then it plays a whole run by itself: loads Level 1, and on every level makes the player invincible, walks
     /// through a combat room (kills each wave), picks an upgrade on the upgrade screen, jumps to the boss,
     /// pushes it into phase 2 and kills it. After Levels 1 and 2 it waits for the next level to load (and
@@ -58,6 +59,7 @@ namespace Game.Tools
         private FloorData startedFloor;
         private RunResult? runResult;
         private readonly HashSet<string> abilitiesSeen = new HashSet<string>();
+        private DialogueData dialogueStarted, dialogueEnded;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -92,6 +94,8 @@ namespace Game.Tools
             };
             GameEvents.BossCopiedUpgrades += (b, copied) => { bossCopiedCount = copied.Count; Log($"BossCopiedUpgrades {copied.Count}"); };
             GameEvents.PlayerAbilityChanged += s => { if (s.Visible) abilitiesSeen.Add(s.Id); };
+            GameEvents.DialogueStarted += d => { dialogueStarted = d; Log($"DialogueStarted {d?.name}"); };
+            GameEvents.DialogueEnded += d => { dialogueEnded = d; Log($"DialogueEnded {d?.name}"); };
         }
 
         private void OnDisable() => Application.logMessageReceived -= HandleLog;
@@ -152,7 +156,10 @@ namespace Game.Tools
             CheckRoomsWalkable(tag, generator);
             CheckHudBacking(tag);
             if (level == 1)
+            {
                 yield return TestJavaEditor(tag);
+                yield return TestDialogue(tag);
+            }
 
             if (level == 2)
                 yield return PickUpNoonveil(tag);
@@ -704,6 +711,45 @@ namespace Game.Tools
 
             editor.Close();
             Check(!editor.IsOpen && Time.timeScale > 0f && !GamePause.PlayerInputLocked, $"{tag} Java editor closes and the game resumes");
+        }
+
+        /// <summary>
+        /// The dialogue box: plays the placeholder conversation paused, raises DialogueStarted, types the line out, the
+        /// first press finishes the line and the next goes on; after the last line it closes, raises DialogueEnded and
+        /// the game resumes.
+        /// </summary>
+        private IEnumerator TestDialogue(string tag)
+        {
+            var runner = FindAnyObjectByType<Game.Story.DialogueRunner>();
+            DialogueData data = runner != null ? runner.DebugDialogue : null;
+            Check(runner != null && data != null && data.Lines.Count >= 2, $"{tag} dialogue box and placeholder dialogue in the scene");
+            if (runner == null || data == null || data.Lines.Count < 2)
+                yield break;
+
+            dialogueStarted = dialogueEnded = null;
+            Check(runner.Play(data) && runner.IsPlaying && Time.timeScale == 0f && dialogueStarted == data,
+                $"{tag} dialogue starts paused and raises DialogueStarted");
+            yield return null;
+            yield return null;
+            Check(runner.IsTyping && runner.VisibleCharacters < data.Lines[0].text.Length && runner.ShownSpeaker == data.Lines[0].speaker,
+                $"{tag} line 1 types out ({runner.VisibleCharacters}/{data.Lines[0].text.Length} chars) with its speaker '{runner.ShownSpeaker}'");
+            yield return Screenshot("dialogue");
+
+            runner.Advance();
+            Check(runner.LineIndex == 0 && !runner.IsTyping && runner.ShownText == data.Lines[0].text,
+                $"{tag} first press finishes the line without moving on");
+            runner.Advance();
+            Check(runner.LineIndex == 1 && runner.ShownSpeaker == data.Lines[1].speaker, $"{tag} next press goes to line 2");
+
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (runner.IsTyping && Time.realtimeSinceStartup < deadline)
+                yield return null; // let it type on its own (unscaled time while paused)
+            Check(runner.ShownText == data.Lines[1].text, $"{tag} a line finishes typing by itself while the game is paused");
+
+            for (int i = 0; i < 2 * data.Lines.Count && runner.IsPlaying; i++)
+                runner.Advance();
+            Check(!runner.IsPlaying && dialogueEnded == data && Time.timeScale > 0f && !GamePause.PlayerInputLocked,
+                $"{tag} dialogue ends after the last line, raises DialogueEnded and the game resumes");
         }
 
         /// <summary>The build screen opens paused with the weapons, upgrades and stats; the HUD lists the weapons carried.</summary>

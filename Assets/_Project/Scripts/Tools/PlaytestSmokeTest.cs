@@ -17,7 +17,8 @@ namespace Game.Tools
     /// <summary>
     /// Automated check of a build, only active when the game is started with -smoketest, e.g.
     ///   Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log
-    /// First, on the title screen, the Java checks (JavaSmokeChecks: hello world, compile error, timeout + kill).
+    /// First, on the title screen, the Java checks (JavaSmokeChecks: hello world, compile error, timeout + kill; Three
+    /// Sum from the scene's ProblemCatalog: a correct solution passes, a wrong one fails, compile error lines).
     /// Then it plays a whole run by itself: loads Level 1, and on every level makes the player invincible, walks
     /// through a combat room (kills each wave), picks an upgrade on the upgrade screen, jumps to the boss,
     /// pushes it into phase 2 and kills it. After Levels 1 and 2 it waits for the next level to load (and
@@ -106,6 +107,8 @@ namespace Game.Tools
             Log("start");
             yield return new WaitForSecondsRealtime(1f);
             yield return JavaSmokeChecks.Run(Check, Log); // on the title screen, before the run
+            var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
+            yield return JavaSmokeChecks.RunThreeSum(catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null, Check, Log);
             SceneFlow.Load(FirstLevelScene);
 
             for (int level = 1; level <= LevelCount; level++)

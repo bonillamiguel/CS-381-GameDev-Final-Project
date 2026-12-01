@@ -52,7 +52,9 @@ namespace Game.Upgrades
 
         public IReadOnlyList<UpgradeData> CurrentOffer => currentOffer;
         public bool HasOffer => currentOffer.Count > 0;
-        public int RerollsLeft { get; private set; }
+        /// <summary>This offer's own rerolls plus the run's bonus rerolls (permanent upgrade).</summary>
+        public int RerollsLeft => offerRerolls + Mathf.Max(0, RunStats.Current.BonusRerolls);
+        private int offerRerolls;
         public int ChoicesPerOffer => choicesPerOffer;
         /// <summary>True when the pool has nothing left to offer and the fallback (a heal) can be offered instead.</summary>
         public bool HasFallback => offerFallback && EligibleCount() == 0;
@@ -82,7 +84,7 @@ namespace Game.Upgrades
         /// <summary>Rolls a new offer (rerolls reset). Returns the choices; empty if the pool is empty.</summary>
         public IReadOnlyList<UpgradeData> CreateOffer()
         {
-            RerollsLeft = rerollsPerOffer;
+            offerRerolls = rerollsPerOffer;
             SetOffer(UpgradeRoller.Roll(Pool(), choicesPerOffer, rarityWeights, rng, Weight));
             return currentOffer;
         }
@@ -92,7 +94,10 @@ namespace Game.Upgrades
         {
             if (RerollsLeft <= 0 || !HasOffer)
                 return false;
-            RerollsLeft--;
+            if (offerRerolls > 0)
+                offerRerolls--;
+            else
+                RunStats.Current.BonusRerolls--;
             var previous = new HashSet<UpgradeData>(currentOffer);
             List<UpgradeData> fresh = UpgradeRoller.Roll(Pool(), choicesPerOffer, rarityWeights, rng,
                 u => previous.Contains(u) ? 0f : Weight(u));

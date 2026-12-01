@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 561b3ad69b0808144be423d9dccfa78d, type: 3}
+  m_Name: Progression
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.ProgressionData
+  creditsPerRoomCleared: 10
+  creditsPerBoss: 50
+  permanentUpgrades:
+  - {fileID: 11400000, guid: 8cc2e69d7fcbe8f45bb5ed728ff1ebdb, type: 2}
+  - {fileID: 11400000, guid: 0cca0a50a8984bf46aee5de78fb1508f, type: 2}
+  - {fileID: 11400000, guid: f94658161011bc945ad8e24381b5866a, type: 2}
+  - {fileID: 11400000, guid: a4b01b843ac1e1e4a86dd7c3fff912d7, type: 2}
+  - {fileID: 11400000, guid: b0acb5f25a17b394a9a30231ec13a5fd, type: 2}
+  freePicksPerSkippedLevel: 4
+  titleScene: Title
+  openingScene: Opening
+  hubScene: Hub
+  endingScene: Ending
+  levelScenes:
+  - Level1_Cyberjunk
+  - Level2_EldenNecklace
+  - Level3_Core

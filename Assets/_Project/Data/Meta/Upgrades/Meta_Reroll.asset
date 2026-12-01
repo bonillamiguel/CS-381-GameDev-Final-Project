@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d88771ab07093641870a4db61f42a52, type: 3}
+  m_Name: Meta_Reroll
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.MetaUpgradeData
+  id: meta-reroll
+  displayName: Rubber Duck
+  codeLine: run.rerolls += 1;
+  description: +1 free reroll per run per level (used after an offer's own reroll).
+  kind: 1
+  stat: 0
+  modifierType: 0
+  valuePerLevel: 1
+  costs: 2800000050000000a0000000i

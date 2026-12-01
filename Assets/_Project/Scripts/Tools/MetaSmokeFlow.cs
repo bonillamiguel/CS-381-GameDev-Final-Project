@@ -1,0 +1,286 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Game.Combat;
+using Game.Core;
+using Game.Dungeon;
+using Game.Enemies;
+using Game.Hub;
+using Game.LeetGrind;
+using Game.Meta;
+using Game.Playtest;
+using Game.Story;
+using Game.UI;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Game.Tools
+{
+    /// <summary>
+    /// The smoke test's meta flow (used by PlaytestSmokeTest): title -> new game (confirm wipes the save) -> every
+    /// Opening branch -> Hub -> a run that dies (credits kept) -> back to the Hub -> buy a permanent upgrade -> the
+    /// full run is started from the desk (PlaytestSmokeTest plays it) -> Title -> playtest(): own save, ends after the
+    /// Level 1 boss with the thanks card, back to the Hub, the real save untouched.
+    /// All saves live in the "smoketest" folder (SaveSystem, -smoketest).
+    /// </summary>
+    public class MetaSmokeFlow
+    {
+        private readonly Action<bool, string> check;
+        private readonly Action<string> log;
+        private readonly List<string> dialogues;
+
+        public MetaSmokeFlow(Action<bool, string> check, Action<string> log, List<string> dialoguesSeen)
+        {
+            this.check = check;
+            this.log = log;
+            dialogues = dialoguesSeen;
+        }
+
+        public const string TitleScene = "Title";
+        public const string OpeningScene = "Opening";
+        public const string HubScene = "Hub";
+
+        public static string ActiveScene => SceneManager.GetActiveScene().name;
+
+        public static IEnumerator WaitFor(Func<bool> condition, float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (!condition() && Time.realtimeSinceStartup < end)
+                yield return null;
+        }
+
+        public IEnumerator WaitScene(string scene, float seconds = 15f)
+        {
+            yield return WaitFor(() => ActiveScene == scene, seconds);
+            yield return null;
+            yield return null; // Start has run
+            check(ActiveScene == scene, $"scene {scene} loaded (active: {ActiveScene})");
+        }
+
+        // ---------- Title, new game, opening ----------
+
+        public IEnumerator NewGameAndOpening()
+        {
+            // Fresh smoketest folder.
+            if (Directory.Exists(SaveSystem.Folder))
+                foreach (string f in Directory.GetFiles(SaveSystem.Folder, "*.json"))
+                    File.Delete(f);
+            check(SaveSystem.Folder.Replace('\\', '/').EndsWith("/smoketest"), $"smoke test saves live in their own folder ({SaveSystem.Folder})");
+
+            SceneFlow.Load(TitleScene);
+            yield return WaitScene(TitleScene);
+            var title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
+            check(title != null && !title.ContinueAvailable, "title: no save, so no continue()");
+
+            // A save to lose: continue() shows; new_game() asks first.
+            SaveSystem.UseSlot(SaveSystem.MainSlot);
+            SaveSystem.Data.credits = 999;
+            SaveSystem.Save();
+            SceneFlow.Load(TitleScene);
+            yield return WaitScene(TitleScene);
+            title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
+            check(title != null && title.ContinueAvailable, "title: continue() shows when a save exists");
+            title.AskNewGame();
+            check(title.ConfirmOpen && ActiveScene == TitleScene, "new_game() asks before wiping the save");
+            title.HideConfirm();
+            check(!title.ConfirmOpen && SaveSystem.Data.credits == 999, "saying no keeps the save");
+            title.AskNewGame();
+            title.NewGame();
+            check(SaveSystem.Data.credits == 0 && SaveSystem.IsMainSlot, "yes wipes the save (credits 0)");
+            yield return WaitScene(OpeningScene);
+
+            // Every branch: three times reloading the Opening, the last one goes on to the Hub.
+            var branches = new[] { OpeningOutcome.GaveUp, OpeningOutcome.Failed, OpeningOutcome.CouldntRun, OpeningOutcome.Passed };
+            for (int i = 0; i < branches.Length; i++)
+            {
+                if (i > 0)
+                {
+                    SceneFlow.Load(OpeningScene);
+                    yield return WaitScene(OpeningScene);
+                }
+                yield return OpeningBranch(branches[i], last: i == branches.Length - 1);
+            }
+        }
+
+        private IEnumerator OpeningBranch(OpeningOutcome want, bool last)
+        {
+            var opening = UnityEngine.Object.FindAnyObjectByType<OpeningSequence>();
+            var editor = UnityEngine.Object.FindAnyObjectByType<JavaEditorScreen>();
+            check(opening != null && editor != null, $"opening ({want}): sequence and Java editor in the scene");
+            if (opening == null || editor == null)
+                yield break;
+            dialogues.Clear();
+            yield return WaitFor(() => editor.IsOpen, 15f);
+            check(editor.IsOpen && dialogues.Contains("opening-intro") && editor.Problem != null && editor.Problem.Id == "three-sum",
+                $"opening ({want}): intro line, then the editor opens with Three Sum");
+
+            switch (want)
+            {
+                case OpeningOutcome.GaveUp:
+                    editor.Close();
+                    break;
+                case OpeningOutcome.Failed:
+                    editor.ResetCode();
+                    editor.Submit();
+                    yield return WaitFor(() => !editor.IsRunning, 25f);
+                    editor.Close();
+                    break;
+                case OpeningOutcome.CouldntRun:
+                    opening.ReportResult(new JudgeResult { Verdict = JudgeVerdict.CouldNotRun, Message = "smoke: runner error" });
+                    editor.Close();
+                    break;
+                case OpeningOutcome.Passed:
+                    editor.Code = editor.Problem.ReferenceSolution;
+                    editor.Submit();
+                    yield return WaitFor(() => !editor.IsOpen, 30f); // closes itself after an accepted submit
+                    break;
+            }
+            string branchId = want == OpeningOutcome.Passed ? "opening-passed" : want == OpeningOutcome.Failed ? "opening-failed" :
+                want == OpeningOutcome.CouldntRun ? "opening-couldnt-run" : "opening-gave-up";
+            yield return WaitFor(() => dialogues.Contains(branchId), 5f);
+            check(opening.Outcome == want && dialogues.Contains(branchId), $"opening branch {want}: plays `{branchId}` ({opening.Outcome})");
+            if (!last)
+                yield break;
+
+            yield return WaitScene(HubScene, 30f);
+            check(dialogues.Contains("opening-morning") && dialogues.Contains("opening-archive"),
+                "opening: the next morning, ASSIST's line, the archive, then the Hub");
+            check(SaveSystem.Data.openingSeen, "opening-seen flag saved");
+        }
+
+        // ---------- Hub, death run, shop ----------
+
+        public HubDirector Hub => UnityEngine.Object.FindAnyObjectByType<HubDirector>();
+
+        /// <summary>Hub -> desk -> Level 1: clears one combat room (credits), then dies -> Hub with the credits kept.</summary>
+        public IEnumerator DeathRun(Func<IEnumerator> clearOneRoom)
+        {
+            HubDirector hub = Hub;
+            check(hub != null && hub.Desk != null && hub.Terminal != null && hub.Shop != null, "hub: desk, terminal and shop");
+            if (hub == null)
+                yield break;
+            int runsBefore = SaveSystem.Data.runCount;
+            hub.UseDesk();
+            yield return WaitScene("Level1_Cyberjunk");
+            yield return new WaitForSecondsRealtime(1.5f);
+            check(SaveSystem.Data.runCount == runsBefore + 1 && RunStats.Current.Launched, $"desk starts a run (run count {SaveSystem.Data.runCount})");
+
+            yield return clearOneRoom();
+            int earned = RunStats.Current.CreditsEarned;
+            check(earned > 0 && SaveSystem.Data.credits == earned, $"clearing a room earned credits ({earned}, saved {SaveSystem.Data.credits})");
+            var hud = UnityEngine.Object.FindAnyObjectByType<HudController>();
+            bool hudShows = false;
+            if (hud != null)
+                foreach (UnityEngine.UI.Text t in hud.GetComponentsInChildren<UnityEngine.UI.Text>(true))
+                    hudShows |= t.name == "CreditsText" && t.text.Contains(earned.ToString());
+            check(hudShows, "HUD shows the credits");
+
+            Health health = PlayerLocator.PlayerHealth;
+            while (health.IsInvincible)
+                health.ReleaseInvincibilityLock();
+            health.Kill();
+            var end = UnityEngine.Object.FindAnyObjectByType<RunEndScreen>();
+            yield return WaitFor(() => end != null && end.IsShown, 6f);
+            check(end != null && end.IsShown && RunStats.Current.Result == RunResult.Died, "dying shows the death screen");
+            end.Restart();
+            yield return WaitScene(HubScene);
+            yield return WaitFor(() => dialogues.Contains("hub-first-return"), 3f);
+            check(SaveSystem.Data.credits == earned, $"back in the Hub with the credits kept ({SaveSystem.Data.credits})");
+            check(dialogues.Contains("hub-first-return") && SaveSystem.Data.firstHubReturnSeen, "ASSIST's first-return line plays once");
+        }
+
+        /// <summary>Buys the max-HP permanent upgrade at the terminal.</summary>
+        public IEnumerator BuyUpgrade()
+        {
+            HubDirector hub = Hub;
+            UpgradeShopScreen shop = hub != null ? hub.Shop : null;
+            if (shop == null)
+            {
+                check(false, "shop in the Hub");
+                yield break;
+            }
+            yield return WaitFor(() => !GamePause.IsPaused, 5f); // arrival line done
+            hub.Terminal.Use();
+            check(shop.IsOpen && Time.timeScale == 0f, "terminal opens the upgrade shop (paused)");
+            MetaUpgradeData maxHp = null;
+            foreach (MetaUpgradeData u in shop.Upgrades)
+                if (u != null && u.Kind == MetaUpgradeKind.Stat && u.Stat == StatType.MaxHealth)
+                    maxHp = u;
+            check(shop.Upgrades.Count == 5 && maxHp != null && maxHp.MaxLevel == 3, $"shop sells 5 permanent upgrades with 3 levels ({shop.Upgrades.Count})");
+            int cost = PermanentUpgrades.NextCost(maxHp);
+            if (SaveSystem.Data.credits < cost)
+            {
+                check(!shop.Buy(maxHp) && PermanentUpgrades.LevelOf(maxHp) == 0, $"can't buy with too few credits ({SaveSystem.Data.credits} < {cost})");
+                SaveSystem.AddCredits(cost - SaveSystem.Data.credits + 15); // smoke only: top up to afford it
+            }
+            int credits = SaveSystem.Data.credits;
+            bool bought = shop.Buy(maxHp);
+            check(bought && PermanentUpgrades.LevelOf(maxHp) == 1 && SaveSystem.Data.credits == credits - cost,
+                $"bought {maxHp?.DisplayName} level 1 for {cost} ({credits} -> {SaveSystem.Data.credits})");
+            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("shop-buy")), 3f);
+            check(dialogues.Exists(d => d.StartsWith("shop-buy")), "ASSIST comments on the purchase");
+            yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying, 5f);
+            shop.Close();
+            check(!shop.IsOpen && Time.timeScale > 0f, "shop closes");
+        }
+
+        /// <summary>Called on the full run's Level 1: the bought +10 max HP is applied.</summary>
+        public void CheckPermanentUpgradeApplied()
+        {
+            var holder = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<Game.Player.PlayerStatsHolder>() : null;
+            float baseHp = holder != null ? holder.Stats.GetBase(StatType.MaxHealth) : 0f;
+            float maxHp = holder != null ? holder.Stats.Get(StatType.MaxHealth) : 0f;
+            check(holder != null && maxHp >= baseHp + 10f - 0.01f, $"permanent +10 max HP applied in the run ({baseHp} -> {maxHp})");
+        }
+
+        // ---------- Playtest ----------
+
+        /// <summary>Title -> playtest(): own save (wiped), skip the opening, Level 1 boss -> thanks card -> Hub; real save untouched.</summary>
+        public IEnumerator Playtest(Func<IEnumerator> clearOneRoom, Func<IEnumerator> killLevelBoss)
+        {
+            string realPath = SaveSystem.PathOf(SaveSystem.MainSlot);
+            byte[] realBefore = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;
+            // Leftovers in the playtest slot must be wiped when playtest() is chosen.
+            SaveSystem.UseSlot("playtest");
+            SaveSystem.Data.credits = 555;
+            SaveSystem.Save();
+
+            SceneFlow.Load(TitleScene);
+            yield return WaitScene(TitleScene);
+            PlaytestMode mode = null;
+            foreach (PlaytestMode m in UnityEngine.Object.FindObjectsByType<PlaytestMode>())
+                mode = m;
+            check(mode != null, "title: playtest() is there");
+            if (mode == null)
+                yield break;
+            mode.StartPlaytest();
+            check(SaveSystem.Slot == "playtest" && SaveSystem.Data.credits == 0, "playtest() uses its own save, wiped");
+            yield return WaitScene(OpeningScene);
+            PlaytestMode skip = null;
+            foreach (PlaytestMode m in UnityEngine.Object.FindObjectsByType<PlaytestMode>())
+                skip = m;
+            check(skip != null && skip.Active && skip.SkipVisible, "opening shows the skip prompt in playtest mode");
+            yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<JavaEditorScreen>()?.IsOpen == true, 10f);
+            skip?.SkipOpening();
+            yield return WaitScene(HubScene);
+
+            Hub.UseDesk();
+            yield return WaitScene("Level1_Cyberjunk");
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return clearOneRoom();
+            yield return killLevelBoss();
+            var end = UnityEngine.Object.FindAnyObjectByType<RunEndScreen>();
+            yield return WaitFor(() => end != null && end.IsShown, 10f);
+            check(end != null && end.IsShown && RunStats.Current.Result == RunResult.Won && ActiveScene == "Level1_Cyberjunk",
+                "playtest run ends after the Level 1 boss");
+            check(end != null && end.ShownTitle.Contains("Thanks for playtesting") && end.ShownStats.Contains("time"),
+                $"thanks card with the run's stats ('{end?.ShownTitle}')");
+            end?.Restart();
+            yield return WaitScene(HubScene);
+            byte[] realAfter = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;
+            check(realBefore != null && realAfter != null && Convert.ToBase64String(realBefore) == Convert.ToBase64String(realAfter),
+                "playtest never touched the real save");
+        }
+    }
+}

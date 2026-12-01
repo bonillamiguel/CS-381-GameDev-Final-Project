@@ -9,6 +9,12 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Title.unity
     guid: 6a8b38a3a5358ec4c82b587ae203d09e
   - enabled: 1
+    path: Assets/_Project/Scenes/Opening.unity
+    guid: 16f8d2f7614863f4a93971d9bc6f257e
+  - enabled: 1
+    path: Assets/_Project/Scenes/Hub.unity
+    guid: 7c16a4a1972129044ab1c4513b4e90b4
+  - enabled: 1
     path: Assets/_Project/Scenes/Level1_Cyberjunk.unity
     guid: 6cffa9eb7d0161f48ab6391bef207035
   - enabled: 1

@@ -39,20 +39,42 @@ namespace Game.Meta
         [SerializeField, Range(0f, 1f)] private float healBetweenLevels = 0.35f;
         [Tooltip("If above 0, reload the level this many seconds after RunEnded (for scenes without end screens).")]
         [SerializeField, Min(0f)] private float autoRestartDelay = 0f;
+        [Tooltip("Credits, permanent upgrades and scene names (Data/Meta/Progression).")]
+        [SerializeField] private ProgressionData progression;
 
         private FloorData currentFloor;
         private GameObject player;
         private bool ending;
 
         public RunStats Stats => RunStats.Current;
+        public ProgressionData Progression => progression;
+
+        /// <summary>0 = win after the last floor. Above 0: the run is also won after this level's boss (e.g. a playtest).</summary>
+        public int EndRunAfterLevel
+        {
+            get => endRunAfterLevel;
+            set => endRunAfterLevel = Mathf.Max(0, value);
+        }
         /// <summary>True from the moment the boss dies until the next level loads.</summary>
         public bool ChangingLevel { get; private set; }
 
         private void Awake()
         {
             GamePause.ResetAll();
-            if (startNewRun)
-                RunStats.StartNew();
+            RunStats current = RunStats.Current;
+            bool launchedHere = current.Launched && !current.Started; // the Hub desk just started this run
+            if (startNewRun ? !launchedHere : !current.Started)
+                RunLauncher.PrepareNewRun(progression, FloorLevelGuess()); // played without the Hub (e.g. Play in the Editor)
+            RunStats.Current.Started = true;
+        }
+
+        private int FloorLevelGuess()
+        {
+            if (progression != null)
+                for (int level = 1; level <= progression.LevelCount; level++)
+                    if (progression.LevelScene(level) == gameObject.scene.name)
+                        return level;
+            return 1;
         }
 
         private void OnEnable()
@@ -104,6 +126,7 @@ namespace Game.Meta
             if (player == null || !player.TryGetComponent(out PlayerStatsHolder holder))
                 return;
             holder.Stats.ClearModifiers();
+            PermanentUpgrades.ApplyTo(holder.Stats, progression);
             foreach (UpgradeData upgrade in Stats.Upgrades)
                 holder.Stats.ApplyUpgrade(upgrade);
 
@@ -151,13 +174,33 @@ namespace Game.Meta
             if (ending || ChangingLevel)
                 return;
             Stats.BossesDefeated++;
+            UnlockNextLevel(currentFloor);
             if (currentFloor != null)
                 GameEvents.RaiseFloorCompleted(currentFloor);
+            if (currentFloor == null || currentFloor.IsLastFloor)
+            {
+                SaveSystem.Data.gameBeaten = true;
+                SaveSystem.Save();
+            }
 
             if (IsLastLevel(currentFloor))
                 StartCoroutine(EndRun(RunResult.Won, winDelay));
             else
                 StartCoroutine(LoadNextLevel(currentFloor.NextFloor));
+        }
+
+        /// <summary>Beating a level's boss once lets later runs start at the next level (level select at the desk).</summary>
+        private void UnlockNextLevel(FloorData floor)
+        {
+            if (floor == null || floor.IsLastFloor)
+                return;
+            int max = progression != null ? progression.LevelCount : floor.LevelNumber + 1;
+            int unlocked = Mathf.Min(max, floor.LevelNumber + 1);
+            if (unlocked > SaveSystem.Data.highestUnlockedLevel)
+            {
+                SaveSystem.Data.highestUnlockedLevel = unlocked;
+                SaveSystem.Save();
+            }
         }
 
         private bool IsLastLevel(FloorData floor)

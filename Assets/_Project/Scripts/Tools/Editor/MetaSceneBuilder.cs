@@ -104,9 +104,9 @@ namespace Game.Tools.EditorTools
             card.gameObject.SetActive(false);
 
             // PLAYTEST ONLY: skip button (top-right, over the dialogue box, under the Java editor).
-            Canvas skipCanvas = UiFactory.Canvas("PlaytestSkip", 16, theme);
-            Button skip = UiFactory.Button(skipCanvas.transform, "SkipButton", "> skip_opening();", Vector2.one,
-                new Vector2(-230f, -60f), new Vector2(400f, 64f), theme, theme.smallSize + 4);
+            Canvas skipCanvas = UiFactory.Canvas("PlaytestSkip", JavaEditorUiBuilder.SortingOrder + 5, theme); // over the editor
+            Button skip = UiFactory.Button(skipCanvas.transform, "SkipButton", "> skip_opening();  // playtest", new Vector2(0.5f, 1f),
+                new Vector2(-170f, -52f), new Vector2(460f, 56f), theme, theme.smallSize + 2);
             skip.GetComponentInChildren<Text>().color = theme.function;
             PlaytestModeBuilder.AddToOpening(opening, skip);
 
@@ -130,10 +130,11 @@ namespace Game.Tools.EditorTools
             Wall("WallBottom", new Vector2(0f, -size.y / 2f - 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallLeft", new Vector2(-size.x / 2f - 0.5f, 0f), new Vector2(1f, size.y));
             Wall("WallRight", new Vector2(size.x / 2f + 0.5f, 0f), new Vector2(1f, size.y));
-            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 0.8f), DataCenterGlow, -4);
+            // The window in the top wall: orange glow, data centers in silhouette (drawn over the wall).
+            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 0.8f), DataCenterGlow, SortingOrders.Walls + 1);
             for (int i = 0; i < 7; i++)
-                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3.4f + i * 1.15f, 4.35f), new Vector2(0.7f, 0.35f + (i % 3) * 0.12f),
-                    Skyline, -3);
+                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3.4f + i * 1.15f, 4.3f), new Vector2(0.7f, 0.3f + (i % 3) * 0.12f),
+                    Skyline, SortingOrders.Walls + 2);
             Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, new Color(1f, 0.55f, 0.2f, 0.07f), 30); // orange haze over everything
             Shape("Bed", PlaceholderShape.Square, new Vector2(5.2f, -2.4f), new Vector2(2.6f, 1.8f), new Color(0.5f, 0.45f, 0.5f), -5);
 

@@ -81,7 +81,9 @@ namespace Game.Tools
             yield return WaitScene(TitleScene);
             title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             check(title != null && title.ContinueAvailable, "title: continue() shows when a save exists");
+            yield return Screenshot("title");
             title.AskNewGame();
+            yield return Screenshot("title_confirm");
             check(title.ConfirmOpen && ActiveScene == TitleScene, "new_game() asks before wiping the save");
             title.HideConfirm();
             check(!title.ConfirmOpen && SaveSystem.Data.credits == 999, "saying no keeps the save");
@@ -114,6 +116,8 @@ namespace Game.Tools
             yield return WaitFor(() => editor.IsOpen, 15f);
             check(editor.IsOpen && dialogues.Contains("opening-intro") && editor.Problem != null && editor.Problem.Id == "three-sum",
                 $"opening ({want}): intro line, then the editor opens with Three Sum");
+            if (last)
+                yield return Screenshot("opening_editor");
 
             switch (want)
             {
@@ -144,6 +148,8 @@ namespace Game.Tools
                 yield break;
 
             yield return WaitScene(HubScene, 30f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Screenshot("hub");
             check(dialogues.Contains("opening-morning") && dialogues.Contains("opening-archive"),
                 "opening: the next morning, ASSIST's line, the archive, then the Hub");
             check(SaveSystem.Data.openingSeen, "opening-seen flag saved");
@@ -189,6 +195,7 @@ namespace Game.Tools
             foreach (string key in new[] { "time", "rooms_cleared", "kills", "damage_dealt", "upgrades", "fragments", "suspicion", "credits_earned", "killed_by" })
                 allStats &= stats.Contains(key);
             check(allStats && stats.Contains($"+{earned}"), "death screen: time, rooms, kills, damage dealt, upgrades, fragments, suspicion, credits earned, killed by");
+            yield return Screenshot("death_screen");
             end.Restart();
             yield return WaitScene(HubScene);
             yield return WaitFor(() => dialogues.Contains("hub-first-return"), 3f);
@@ -202,6 +209,7 @@ namespace Game.Tools
             var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
             check(tutorial != null && tutorial.Running && tutorial.CurrentAction == "move" && !SaveSystem.Data.tutorialDone,
                 $"tutorial: first run shows the first prompt ('{tutorial?.CurrentText}')");
+            yield return Screenshot("tutorial_hud_minimap");
             if (tutorial == null || !tutorial.Running)
                 yield break;
             tutorial.Notify("dash");
@@ -238,6 +246,7 @@ namespace Game.Tools
             yield return WaitFor(() => !GamePause.IsPaused, 5f); // arrival line done
             hub.Terminal.Use();
             check(shop.IsOpen && Time.timeScale == 0f, "terminal opens the upgrade shop (paused)");
+            yield return Screenshot("shop");
             MetaUpgradeData maxHp = null;
             foreach (MetaUpgradeData u in shop.Upgrades)
                 if (u != null && u.Kind == MetaUpgradeKind.Stat && u.Stat == StatType.MaxHealth)
@@ -287,12 +296,15 @@ namespace Game.Tools
             check(menu.CanOpen, "the next Esc press can open it");
 
             menu.Open();
+            yield return Screenshot("pause_menu");
             menu.ShowControls();
+            yield return Screenshot("pause_controls");
             string controls = menu.ControlsText;
             check(menu.ControlsShown && controls.Contains("pause") && controls.Contains("Esc") && controls.Contains("flask") &&
                   controls.Contains("build screen") && controls.Contains("Tab") && controls.Contains("swap"), "controls() lists every key");
             menu.ShowMain();
             menu.ShowSettings();
+            yield return Screenshot("pause_settings");
             float before = AudioListener.volume;
             menu.SetVolume(0.5f);
             check(menu.SettingsShown && Mathf.Approximately(AudioListener.volume, 0.5f) && Mathf.Approximately(GameSettings.MasterVolume, 0.5f),
@@ -392,6 +404,7 @@ namespace Game.Tools
             check(end != null && end.IsShown && end.ContinuesToEnding, "victory screen after ASSIST: continue() to the ending");
             if (end == null)
                 yield break;
+            yield return Screenshot("victory_screen");
             dialogues.Clear();
             end.Restart();
             yield return WaitScene("Ending");
@@ -403,6 +416,7 @@ namespace Game.Tools
             int notifications = 0;
             string card = "", credits = "";
             var phases = new HashSet<EndingSequence.Phase>();
+            var shots = new HashSet<string>();
             float deadline = Time.realtimeSinceStartup + 60f;
             while (ActiveScene == "Ending" && ending != null && Time.realtimeSinceStartup < deadline)
             {
@@ -412,8 +426,27 @@ namespace Game.Tools
                     card = ending.CardText;
                 if (ending.CreditsText.Length > credits.Length)
                     credits = ending.CreditsText;
-                if (ending.Current == EndingSequence.Phase.Notifications && notifications == 12)
+                if (ending.Current == EndingSequence.Phase.Notifications && notifications == 25 && !shots.Contains("n"))
+                {
+                    shots.Add("n");
                     yield return Screenshot("ending_notifications");
+                }
+                if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))
+                {
+                    shots.Add("w");
+                    yield return Screenshot("ending_walk");
+                }
+                if (ending.Current == EndingSequence.Phase.Card && card.Contains("Former") && !shots.Contains("c"))
+                {
+                    shots.Add("c");
+                    yield return Screenshot("ending_card");
+                }
+                if (ending.Current == EndingSequence.Phase.Credits && !shots.Contains("r") && ending.CreditsText.Length > 0)
+                {
+                    shots.Add("r");
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Screenshot("ending_credits");
+                }
                 yield return null;
             }
             check(notifications >= 3, $"notifications fill the screen ({notifications})");
@@ -461,6 +494,8 @@ namespace Game.Tools
             foreach (PlaytestMode m in UnityEngine.Object.FindObjectsByType<PlaytestMode>())
                 skip = m;
             check(skip != null && skip.Active && skip.SkipVisible, "opening shows the skip prompt in playtest mode");
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Screenshot("opening_playtest_skip");
             yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<JavaEditorScreen>()?.IsOpen == true, 10f);
             skip?.SkipOpening();
             yield return WaitScene(HubScene);
@@ -476,6 +511,7 @@ namespace Game.Tools
                 "playtest run ends after the Level 1 boss");
             check(end != null && end.ShownTitle.Contains("Thanks for playtesting") && end.ShownStats.Contains("time"),
                 $"thanks card with the run's stats ('{end?.ShownTitle}')");
+            yield return Screenshot("playtest_thanks");
             end?.Restart();
             yield return WaitScene(HubScene);
             byte[] realAfter = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;

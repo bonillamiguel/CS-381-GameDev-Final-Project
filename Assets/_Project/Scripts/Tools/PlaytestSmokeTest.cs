@@ -208,7 +208,10 @@ namespace Game.Tools
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
             if (level == 1)
+            {
                 meta?.CheckPermanentUpgradeApplied();
+                meta?.CheckNoTutorial();
+            }
             CheckRoomsWalkable(tag, generator);
             CheckHudBacking(tag);
             if (level == 1)

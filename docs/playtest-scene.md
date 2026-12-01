@@ -41,8 +41,9 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | AudioManager | `AudioManager` | placeholder SFX + music |
    | UpgradeManager | `UpgradeManager` | upgrade offers (#19 API) |
    | EventSystem | Input System UI module | menu input |
-   | HUD | `HudController` | HP, dash, ammo, weapon, level |
-   | UpgradeScreen | `UpgradeScreen` | pick-1-of-3 after combat rooms (pauses) |
+   | HUD | `HudController` | HP, dash, ammo, weapon (and the weapons carried), level |
+   | UpgradeScreen | `UpgradeScreen` | pick-1-of-3 after combat rooms (pauses); fewer cards or a heal when the pool runs out |
+   | BuildScreen | `BuildScreen` + `BuildPanel` | Tab: weapons, upgrades, stats (pauses) |
    | RunEndScreen | `RunEndScreen` | death / win screen |
 
    Nothing references anything else by name: systems talk through `GameEvents`. The only scene references are the
@@ -85,6 +86,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   ```
 
   Look for `[Smoke] PASS` / `FAIL` lines in `smoke.log`. Without `-smoketest` the game plays normally.
+  To look at the screens it opens, run it with a window and a screenshot folder instead:
+  `Builds\Windows\Unprompted.exe -smoketest -smokeshots C:\Temp\shots -logFile smoke.log`.
 
 ## Builders only create missing assets (tuning is safe)
 
@@ -123,3 +126,5 @@ The policy lives in `EditorAssetUtil` (`Set` and `SavePrefab` do nothing on an a
 
 - **F9**: clear the room you're in (doors open, upgrade screen if it's a combat room).
 - **F10**: jump into the boss room.
+- **Tools > Upgrades > Grant Upgrades (Play mode)**: grant any upgrade, max one or the whole pool, open the upgrade
+  screen (see `docs/upgrades.md`).

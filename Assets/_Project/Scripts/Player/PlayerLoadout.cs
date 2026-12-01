@@ -33,6 +33,8 @@ namespace Game.Player
 
         /// <summary>Raised after a swap, with the weapon now in hand.</summary>
         public event Action<WeaponData> WeaponChanged;
+        /// <summary>Raised when the weapons carried or the one in hand change (pickups, swaps). For the HUD and build screen.</summary>
+        public event Action LoadoutChanged;
 
         private void Awake()
         {
@@ -93,6 +95,7 @@ namespace Game.Player
 
             WeaponChanged?.Invoke(weapon);
             GameEvents.RaisePlayerWeaponChanged(weapon);
+            LoadoutChanged?.Invoke();
         }
 
         /// <summary>Adds a weapon (e.g. a pickup) and optionally equips it.</summary>
@@ -101,7 +104,10 @@ namespace Game.Player
             if (weapon == null)
                 return;
             if (!weapons.Contains(weapon))
+            {
                 weapons.Add(weapon);
+                LoadoutChanged?.Invoke();
+            }
             if (equip)
                 Equip(weapons.IndexOf(weapon));
         }

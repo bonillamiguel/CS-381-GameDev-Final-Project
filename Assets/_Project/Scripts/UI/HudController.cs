@@ -6,11 +6,13 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// The in-game HUD, driven only by GameEvents (no references to the player or weapons):
+    /// The in-game HUD, driven by GameEvents (no scene references to the player or weapons):
     ///   PlayerHealthChanged -> HP bar + "hp = 87/100"
     ///   PlayerDashCooldownChanged -> "dash = 1/2" + recharge bar
     ///   PlayerAmmoChanged -> "ammo = 9/12", "reloading...", or the melee text
     ///   PlayerWeaponChanged -> weapon name
+    ///   PlayerSpawned -> the player's PlayerLoadout, for the weapons line: every weapon carried, the one in hand
+    ///                    marked, e.g. "[Debugger]  Mantis Butter Knives  // [Q] swap" (PlayerLoadout.LoadoutChanged)
     ///   PlayerAbilityChanged -> cooldowns, charges and timers (PlayerAbilityStatus):
     ///       "special"  -> "special = ready" (bright) / "special = 2.4s" (dim) + a bar that fills, next to the weapon
     ///       "reload"   -> "reloading... 0.6s" on the ammo line + a bar that fills under it
@@ -46,6 +48,16 @@ namespace Game.UI
         [SerializeField] private string meleeText = "ammo = null; // {0}";
         [SerializeField] private Color normalAmmoColor = Color.white;
         [SerializeField] private Color lowAmmoColor = new Color(1f, 0.35f, 0.35f);
+
+        [Header("Weapons carried")]
+        [Tooltip("Every weapon carried, the one in hand marked. Optional.")]
+        [SerializeField] private Text weaponsText;
+        [Tooltip("{0} = the weapon in hand's name.")]
+        [SerializeField] private string currentWeaponFormat = "[{0}]";
+        [SerializeField] private string weaponSeparator = "  ";
+        [Tooltip("Added when more than one weapon is carried.")]
+        [SerializeField] private string swapHint = "  // [Q] swap";
+        [SerializeField] private Color otherWeaponColor = new Color(0.55f, 0.55f, 0.55f);
 
         [Header("Special (weapon in hand)")]
         [SerializeField] private Text specialText;
@@ -103,6 +115,7 @@ namespace Game.UI
         [SerializeField] private string copiedNothingText = "// ASSIST: \"Nothing here worth copying.\"";
 
         private float toastHideTime;
+        private Game.Player.PlayerLoadout loadout;
         private readonly Dictionary<string, int> abilityRows = new Dictionary<string, int>();
         private bool reloadShown;
         private float reloadSecondsLeft;
@@ -117,6 +130,7 @@ namespace Game.UI
             GameEvents.BossCopiedUpgrades += HandleBossCopied;
             GameEvents.VitalsTimerChanged += HandleVitals;
             GameEvents.PlayerAbilityChanged += HandleAbility;
+            GameEvents.PlayerSpawned += HandlePlayerSpawned;
             if (toastText != null)
                 toastText.text = "";
             SetToastVisible(false);
@@ -138,6 +152,50 @@ namespace Game.UI
             GameEvents.BossCopiedUpgrades -= HandleBossCopied;
             GameEvents.VitalsTimerChanged -= HandleVitals;
             GameEvents.PlayerAbilityChanged -= HandleAbility;
+            GameEvents.PlayerSpawned -= HandlePlayerSpawned;
+            SetLoadout(null);
+        }
+
+        // ---------- Weapons carried ----------
+
+        private void HandlePlayerSpawned(GameObject player) =>
+            SetLoadout(player != null ? player.GetComponent<Game.Player.PlayerLoadout>() : null);
+
+        private void SetLoadout(Game.Player.PlayerLoadout newLoadout)
+        {
+            if (loadout != null)
+                loadout.LoadoutChanged -= RefreshWeapons;
+            loadout = newLoadout;
+            if (loadout != null)
+                loadout.LoadoutChanged += RefreshWeapons;
+            RefreshWeapons();
+        }
+
+        private void RefreshWeapons()
+        {
+            if (weaponsText == null)
+                return;
+            if (loadout == null || loadout.Weapons.Count == 0)
+            {
+                weaponsText.text = "";
+                return;
+            }
+            var sb = new System.Text.StringBuilder();
+            string other = UiTheme.Hex(otherWeaponColor);
+            foreach (WeaponData w in loadout.Weapons)
+            {
+                if (w == null)
+                    continue;
+                if (sb.Length > 0)
+                    sb.Append(weaponSeparator);
+                if (w == loadout.CurrentWeapon)
+                    sb.Append(string.Format(currentWeaponFormat, w.DisplayName));
+                else
+                    sb.Append($"<color={other}>{w.DisplayName}</color>");
+            }
+            if (loadout.Weapons.Count > 1)
+                sb.Append($"<color={other}>{swapHint}</color>");
+            weaponsText.text = sb.ToString();
         }
 
         // ---------- Cooldowns, charges, timers ----------
@@ -365,6 +423,7 @@ namespace Game.UI
                 HandleAmmo(0, 0, false); // the ammo event came first; redo it with the weapon's name
             string special = string.IsNullOrEmpty(weapon.SpecialName) ? "" : $"   [RMB] {weapon.SpecialName}";
             SetText(weaponText, weapon.DisplayName + special);
+            RefreshWeapons();
         }
 
         private void HandleFloor(FloorData floor)

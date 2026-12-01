@@ -24,6 +24,12 @@ bool ok = upgrades.Reroll();          // new choices (avoids the current ones); 
 bool picked = upgrades.Pick(choices[1]); // must be one of CurrentOffer
 upgrades.Apply(someUpgrade);          // give an upgrade directly (rewards, debug); same events as Pick
 upgrades.ClearOffer();                // drop the offer without picking
+upgrades.TakeFallback();              // nothing left to offer: heal instead (see "When the pool runs out")
+
+upgrades.IsEligible(u)    // could u be offered now (in the pool, below its max)?
+upgrades.EligibleUpgrades() / EligibleCount() / PoolUpgrades()
+upgrades.HasFallback      // true when nothing in the pool can be offered
+upgrades.ChoicesPerOffer
 
 upgrades.CurrentOffer   // the current choices (empty after a pick)
 upgrades.HasOffer
@@ -47,6 +53,16 @@ upgrades.OfferChanged   // event: new offer, reroll, or cleared
 - Imagination upgrades never come back once taken, and are half as likely as their rarity says (`Imagination Weight Multiplier`).
 - Tech upgrades can be offered again and stack (`Tech Can Repeat`).
 - Settings on the component: `Choices Per Offer` (3), `Rerolls Per Offer` (1), `Rarity Weights`.
+
+### When the pool runs out (#108)
+
+- An upgrade at its **Max Stacks** (or a unique one already owned) is **never offered**: its weight is 0, so the
+  roller skips it. A reroll only tops up with choices from the same offer, which were eligible.
+- **Fewer left than card slots**: the offer has fewer choices and the screen shows only that many cards.
+- **None left**: the offer is empty and `HasFallback` is true. The screen shows one **fallback card**
+  (`hp = maxHP;` "Restore Defaults"). Taking it calls `TakeFallback()`, which heals `Fallback Heal Fraction` (1 = to
+  full) of max HP. It isn't an upgrade: no `UpgradePicked`, nothing added to the run. Turn it off with
+  `Offer Fallback`; the card's wording is on `UpgradeScreen` (`Fallback Code / Name / Description`).
 
 Who calls it: the upgrade screen (#20) calls `CreateOffer()` when a combat room is cleared, `Reroll()` from its
 button and `Pick()` when a choice is clicked.
@@ -159,3 +175,8 @@ aren't used by any upgrade yet.
 
 In Play mode, right-click the `UpgradeManager` component: **Test: Create Offer**, **Test: Reroll**,
 **Test: Pick First Choice**. The Console shows the choices.
+
+**Tools > Upgrades > Grant Upgrades (Play mode)** (Editor only, `UpgradeGrantWindow`): every upgrade in the project
+with owned / max and whether it can be offered now. **+1** and **Max** grant copies through `UpgradeManager.Apply`
+(same rules as picking). **Max every upgrade in the pool** empties the pool; **Open upgrade screen** shows an offer
+right away, to check fewer cards and the fallback.

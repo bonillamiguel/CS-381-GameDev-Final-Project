@@ -18,7 +18,8 @@ namespace Game.Upgrades
     /// GameEvents.UpgradePicked, and also GameEvents.FragmentCollected for Imagination upgrades.
     /// The pool is the floor's TechUpgrades (+ FragmentUpgrades if includeImagination), from FloorStarted.
     /// Stacking: an upgrade is never offered (and Apply refuses it) once the run holds its MaxStacks copies;
-    /// MaxStacks 1 = unique.
+    /// MaxStacks 1 = unique. An offer has fewer choices when fewer upgrades are eligible; when none are left,
+    /// the offer is empty and HasFallback says the screen can offer the fallback instead (TakeFallback: heal).
     /// </summary>
     public class UpgradeManager : MonoBehaviour
     {
@@ -39,6 +40,12 @@ namespace Game.Upgrades
                  "offered once. Imagination ones follow their Max Stacks (1).")]
         [SerializeField] private bool techCanRepeat = true;
 
+        [Header("When nothing is left to offer")]
+        [Tooltip("Offer the fallback (a heal) when every upgrade in the pool is owned or at its max.")]
+        [SerializeField] private bool offerFallback = true;
+        [Tooltip("The fallback heals this fraction of max HP (1 = to full).")]
+        [SerializeField, Range(0f, 1f)] private float fallbackHealFraction = 1f;
+
         private readonly List<UpgradeData> currentOffer = new List<UpgradeData>();
         private readonly System.Random rng = new System.Random();
         private PlayerStatsHolder player;
@@ -46,6 +53,9 @@ namespace Game.Upgrades
         public IReadOnlyList<UpgradeData> CurrentOffer => currentOffer;
         public bool HasOffer => currentOffer.Count > 0;
         public int RerollsLeft { get; private set; }
+        public int ChoicesPerOffer => choicesPerOffer;
+        /// <summary>True when the pool has nothing left to offer and the fallback (a heal) can be offered instead.</summary>
+        public bool HasFallback => offerFallback && EligibleCount() == 0;
 
         /// <summary>Raised whenever the offer changes (new offer, reroll, cleared after a pick).</summary>
         public event Action<IReadOnlyList<UpgradeData>> OfferChanged;
@@ -128,6 +138,45 @@ namespace Game.Upgrades
 
         /// <summary>Drops the current offer without picking (e.g. the screen was closed).</summary>
         public void ClearOffer() => SetOffer(new List<UpgradeData>());
+
+        /// <summary>
+        /// Takes the fallback offered when nothing is left: heals Fallback Heal Fraction of max HP. Not an upgrade, so no
+        /// UpgradePicked. False if there is no fallback right now (upgrades are still eligible) or no player.
+        /// </summary>
+        public bool TakeFallback()
+        {
+            if (!HasFallback || player == null)
+                return false;
+            if (player.TryGetComponent(out Health health) && !health.IsDead)
+                health.Heal(health.Max * fallbackHealFraction);
+            ClearOffer();
+            return true;
+        }
+
+        /// <summary>Could this upgrade be offered now (in the pool, not owned at its max)?</summary>
+        public bool IsEligible(UpgradeData upgrade) => upgrade != null && Pool().Contains(upgrade) && Weight(upgrade) > 0f;
+
+        /// <summary>The upgrades that could be offered now (each once).</summary>
+        public List<UpgradeData> EligibleUpgrades()
+        {
+            var result = new List<UpgradeData>();
+            foreach (UpgradeData u in Pool())
+                if (u != null && !result.Contains(u) && Weight(u) > 0f)
+                    result.Add(u);
+            return result;
+        }
+
+        public int EligibleCount() => EligibleUpgrades().Count;
+
+        /// <summary>Every upgrade in the current pool (each once), eligible or not.</summary>
+        public List<UpgradeData> PoolUpgrades()
+        {
+            var result = new List<UpgradeData>();
+            foreach (UpgradeData u in Pool())
+                if (u != null && !result.Contains(u))
+                    result.Add(u);
+            return result;
+        }
 
         // ---------- Testing from the Inspector (right-click the component in Play mode) ----------
 

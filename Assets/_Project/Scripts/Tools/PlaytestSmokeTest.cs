@@ -31,12 +31,18 @@ namespace Game.Tools
     /// Every level: every room is walkable with the player's collider (RoomReachability: each door, entry point and
     /// spawn reachable from each door) and every HUD text has a dark backing. Level 1: stacking rules (no unique or
     /// maxed upgrade is offered or can be applied again, stackable ones keep stacking) and the cards' owned line.
+    /// Build screen (Level 1): opens (paused) with the weapons, upgrades and stats, won't open over the upgrade screen,
+    /// closes (resumed); the HUD lists the weapons carried. Upgrade pool (Level 3): with 2 upgrades left an offer shows
+    /// 2 cards; with none left it shows the fallback card, which heals to full.
+    /// With -smokeshots &lt;folder&gt; (and without -batchmode/-nographics, so there is a screen) it also saves screenshots
+    /// of the screens it opens, for checking layouts by eye.
     /// Every step is logged with "[Smoke]"; it quits with exit code 0 if every step passed and no errors or
     /// exceptions were logged, else 1. Does nothing in normal play.
     /// </summary>
     public class PlaytestSmokeTest : MonoBehaviour
     {
         private const string Flag = "-smoketest";
+        private const string ShotsFlag = "-smokeshots";
         private const string FirstLevelScene = "Level1_Cyberjunk";
         private const int LevelCount = 3;
 
@@ -184,11 +190,19 @@ namespace Game.Tools
             Check(screen != null && screen.IsOpen, $"{tag} upgrade screen opened");
             Check(Time.timeScale == 0f, $"{tag} game paused while choosing");
             if (level == 1 && screen != null && screen.IsOpen)
+            {
                 CheckOwnedOnCards(tag);
+                var build = FindAnyObjectByType<BuildScreen>();
+                Check(build != null && !build.Open() && !build.IsOpen, $"{tag} build screen doesn't open over the upgrade screen");
+            }
             if (screen != null && screen.IsOpen)
                 screen.Pick(0);
             Check(upgradePicked, $"{tag} upgrade picked");
             Check(Time.timeScale == 1f, $"{tag} game resumed");
+            if (level == 1)
+                yield return CheckBuildScreen(tag);
+            if (level == 3)
+                yield return TestPoolRunsOut(tag);
             if (level == 1)
             {
                 yield return TestSlowMotionFireRate(tag);
@@ -621,6 +635,98 @@ namespace Game.Tools
             }
         }
 
+        /// <summary>The build screen opens paused with the weapons, upgrades and stats; the HUD lists the weapons carried.</summary>
+        private IEnumerator CheckBuildScreen(string tag)
+        {
+            var build = FindAnyObjectByType<BuildScreen>();
+            var loadout = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerLoadout>() : null;
+            Check(build != null && build.Panel != null && loadout != null && loadout.CurrentWeapon != null, $"{tag} build screen and loadout present");
+            if (build == null || build.Panel == null || loadout == null || loadout.CurrentWeapon == null)
+                yield break;
+
+            var hud = FindAnyObjectByType<HudController>();
+            string current = loadout.CurrentWeapon.DisplayName;
+            bool hudLists = false;
+            if (hud != null)
+                foreach (Text t in hud.GetComponentsInChildren<Text>(true))
+                    if (t.name == "WeaponsText" && t.text.Contains($"[{current}]"))
+                    {
+                        bool all = true;
+                        foreach (WeaponData w in loadout.Weapons)
+                            all &= t.text.Contains(w.DisplayName);
+                        hudLists = all;
+                    }
+            Check(hudLists, $"{tag} HUD lists the {loadout.Weapons.Count} weapons carried with [{current}] marked");
+
+            Check(build.Open() && build.IsOpen && Time.timeScale == 0f, $"{tag} build screen opens and pauses");
+            string all3 = "";
+            foreach (Text t in build.Panel.GetComponentsInChildren<Text>(true))
+                all3 += t.text + "\n";
+            UpgradeData owned = RunStats.Current.Upgrades.Count > 0 ? RunStats.Current.Upgrades[0] : null;
+            string stacks = owned == null ? "" : owned.IsUnique ? "unique" : $"{RunStats.Current.CountOf(owned)}/{owned.MaxStacks}";
+            Check(all3.Contains(current) && owned != null && all3.Contains(owned.DisplayName) && all3.Contains(stacks) &&
+                  all3.Contains("maxHealth") && all3.Contains(" -> "),
+                $"{tag} build screen shows the weapon in hand, upgrades with stacks ({owned?.DisplayName} {stacks}) and stats");
+            yield return Screenshot("build_screen");
+            build.Close();
+            Check(!build.IsOpen && Time.timeScale > 0f, $"{tag} build screen closes and the game resumes");
+        }
+
+        /// <summary>
+        /// Takes upgrades until only 2 can be offered: the screen shows 2 cards. Then maxes the rest: the screen shows the
+        /// fallback card, and taking it heals to full without counting as an upgrade.
+        /// </summary>
+        private IEnumerator TestPoolRunsOut(string tag)
+        {
+            var manager = FindAnyObjectByType<UpgradeManager>();
+            var screen = FindAnyObjectByType<UpgradeScreen>();
+            if (manager == null || screen == null)
+            {
+                Check(false, $"{tag} upgrade manager and screen to test the pool running out");
+                yield break;
+            }
+
+            int slots = manager.ChoicesPerOffer;
+            int keep = Mathf.Max(1, slots - 1);
+            foreach (UpgradeData u in manager.EligibleUpgrades())
+            {
+                if (manager.EligibleCount() <= keep)
+                    break;
+                while (manager.IsEligible(u) && manager.Apply(u)) { }
+            }
+            Check(manager.EligibleCount() == keep, $"{tag} {keep} upgrades left to offer ({manager.EligibleCount()})");
+            screen.Open();
+            Check(screen.IsOpen && !screen.ShowingFallback && manager.CurrentOffer.Count == keep && screen.VisibleCards == keep,
+                $"{tag} with {keep} upgrades left the screen shows {keep} cards ({screen.VisibleCards} shown, {slots} slots)");
+            bool maxedOffered = false;
+            foreach (UpgradeData u in manager.CurrentOffer)
+                maxedOffered |= RunStats.Current.CountOf(u) >= u.MaxStacks;
+            Check(!maxedOffered, $"{tag} no maxed upgrade among them");
+            yield return new WaitForSecondsRealtime(0.5f); // the screen ignores input for a moment after opening
+            screen.Pick(0);
+            Check(!screen.IsOpen, $"{tag} picked one of the {keep} cards");
+
+            foreach (UpgradeData u in manager.EligibleUpgrades())
+                while (manager.IsEligible(u) && manager.Apply(u)) { }
+            Check(manager.EligibleCount() == 0 && manager.HasFallback, $"{tag} nothing left to offer: fallback available");
+
+            Health health = PlayerLocator.PlayerHealth;
+            health.ReleaseInvincibilityLock();
+            health.TakeDamage(new DamageInfo(health.Max * 0.4f, Team.Enemy));
+            health.AddInvincibilityLock();
+            float hurt = health.Current;
+            int upgradesBefore = RunStats.Current.Upgrades.Count;
+            screen.Open();
+            Check(screen.IsOpen && screen.ShowingFallback && screen.VisibleCards == 1, $"{tag} the screen offers the fallback card ({screen.VisibleCards} shown)");
+            yield return new WaitForSecondsRealtime(0.5f);
+            screen.Pick(0);
+            yield return null;
+            Check(!screen.IsOpen && hurt < health.Max && Mathf.Approximately(health.Current, health.Max) &&
+                  RunStats.Current.Upgrades.Count == upgradesBefore,
+                $"{tag} the fallback healed to full ({hurt:0} -> {health.Current:0}/{health.Max:0}) and isn't an upgrade");
+            Check(Time.timeScale > 0f, $"{tag} game resumed after the fallback");
+        }
+
         /// <summary>With every unique owned, each card shown is a stackable one and shows "owned: n -> n+1".</summary>
         private void CheckOwnedOnCards(string tag)
         {
@@ -752,6 +858,22 @@ namespace Game.Tools
         }
 
         private static void Log(string message) => Debug.Log($"[Smoke] {message}");
+
+        /// <summary>Saves a screenshot to the -smokeshots folder (only when that flag is given and there is a screen).</summary>
+        public static IEnumerator Screenshot(string name)
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, ShotsFlag);
+            if (i < 0 || i + 1 >= args.Length || Application.isBatchMode)
+                yield break;
+            System.IO.Directory.CreateDirectory(args[i + 1]);
+            yield return new WaitForEndOfFrame();
+            string path = System.IO.Path.Combine(args[i + 1], name + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            yield return null;
+            yield return null;
+            Log($"screenshot {path}");
+        }
 
         private void Finish()
         {

@@ -90,6 +90,8 @@ namespace Game.Dungeon
                 entryTrigger.PlayerEntered -= HandlePlayerEntered;
             GameEvents.RoomEntered -= HandleRoomEntered;
             GameEvents.RoomCleared -= HandleRoomCleared;
+            // We stop hearing RoomEntered while disabled, so we can't know we stopped being current.
+            isCurrent = false;
         }
 
         private void HandlePlayerEntered()

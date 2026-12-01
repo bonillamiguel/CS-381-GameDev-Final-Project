@@ -48,6 +48,8 @@ namespace Game.Player
         public float CurrentSpread => currentSpread;
         public float ReloadProgress => IsReloading ? Mathf.Clamp01((Time.time - reloadStartTime) / reloadDuration) : 0f;
         private bool InfiniteAmmo => weapon != null && weapon.MagazineSize <= 0;
+        private bool IsDead => health != null && health.IsDead;
+        private bool CanUseWeapon => weapon != null && weapon.Kind == WeaponKind.Ranged && !IsDead;
 
         private void Awake()
         {
@@ -93,7 +95,7 @@ namespace Game.Player
 
         private void Update()
         {
-            if (weapon == null || weapon.Kind != WeaponKind.Ranged || (health != null && health.IsDead))
+            if (!CanUseWeapon)
                 return;
 
             RecoverSpread();
@@ -108,7 +110,7 @@ namespace Game.Player
         /// <summary>Fires one shot (or burst) if able. Starts a reload when the magazine is empty.</summary>
         public bool TryFire()
         {
-            if (firingBurst || IsReloading || Time.time < nextFireTime)
+            if (!CanUseWeapon || firingBurst || IsReloading || Time.time < nextFireTime)
                 return false;
             if (!InfiniteAmmo && ammo <= 0)
             {
@@ -126,7 +128,7 @@ namespace Game.Player
 
         public bool TryReload()
         {
-            if (InfiniteAmmo || IsReloading || firingBurst || ammo >= weapon.MagazineSize)
+            if (!CanUseWeapon || InfiniteAmmo || IsReloading || firingBurst || ammo >= weapon.MagazineSize)
                 return false;
             reloadRoutine = StartCoroutine(Reload());
             return true;
@@ -137,7 +139,7 @@ namespace Game.Player
             firingBurst = true;
             for (int i = 0; i < weapon.BurstCount; i++)
             {
-                if (!InfiniteAmmo && ammo <= 0)
+                if (IsDead || (!InfiniteAmmo && ammo <= 0))
                     break;
                 FireOne();
                 if (i < weapon.BurstCount - 1)

@@ -43,6 +43,7 @@ namespace Game.Dungeon.EditorTools
             public RectInt[] Accents = new RectInt[0];   // floor cells painted with the accent tile (decoration only)
             public Vector2[] Spawns = new Vector2[0];    // local positions
             public Waves Waves;                          // optional per-room wave config
+            public System.Action<GameObject> Customize;  // optional: add things to the room (pickups, props) before it's saved
         }
 
         /// <summary>The tiles a level is painted with.</summary>
@@ -113,6 +114,8 @@ namespace Game.Dungeon.EditorTools
                     ("entryTrigger", trigger),
                     ("doors", doors),
                     ("enemySpawnPoints", spawns));
+
+                spec.Customize?.Invoke(root);
 
                 if (spec.Waves != null)
                 {

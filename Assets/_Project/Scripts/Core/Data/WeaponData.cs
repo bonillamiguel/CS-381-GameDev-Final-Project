@@ -14,6 +14,7 @@ namespace Game.Core
         None = 0,
         Blink = 1, // Debugger "Step Over": teleport toward the cursor, hurting enemies on the way
         Leap = 2,  // Knives "Pounce": jump toward the cursor, hurting enemies where you land
+        Wave = 3,  // Noonveil "Transient Noonlight": fires the weapon's Projectile Prefab as a wave that passes through enemies
     }
 
     /// <summary>
@@ -35,7 +36,7 @@ namespace Game.Core
         [SerializeField, Min(0.01f)] private float attacksPerSecond = 3f;
         [SerializeField, Min(0f)] private float knockback = 2f;
 
-        [Header("Ranged")]
+        [Header("Ranged (and the Wave special's projectile)")]
         [SerializeField] private GameObject projectilePrefab;
         [SerializeField, Min(0f)] private float projectileSpeed = 18f;
         [SerializeField, Min(0f)] private float projectileLifetime = 1.5f;
@@ -64,7 +65,7 @@ namespace Game.Core
         [SerializeField, Min(0f)] private float specialCooldown = 4f;
         [SerializeField, Min(0f)] private float specialDamage = 20f;
         [SerializeField] private WeaponSpecial specialType = WeaponSpecial.None;
-        [Tooltip("Blink or leap distance in world units.")]
+        [Tooltip("Blink or leap distance in world units. Wave: how far the wave travels.")]
         [SerializeField, Min(0f)] private float specialRange = 5f;
         [Tooltip("Width of the blink path / radius of the leap landing that deals damage.")]
         [SerializeField, Min(0f)] private float specialRadius = 1.5f;

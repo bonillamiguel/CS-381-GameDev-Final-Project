@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Combat;
 using Game.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,6 +13,8 @@ namespace Game.Player
     ///         and damage every enemy on the path (path width = specialRadius). Short invincibility.
     ///   Leap (Knives "Pounce"): jump toward the cursor over leapDuration (invincible), then damage
     ///         everything within specialRadius of the landing spot.
+    ///   Wave (Noonveil "Transient Noonlight"): fires the weapon's Projectile Prefab (a glowing wave that passes
+    ///         through enemies) toward the cursor at Projectile Speed; it travels specialRange.
     /// Damage = specialDamage x Damage x SpecialDamage stats (can crit).
     /// The cooldown is shared: swapping weapons doesn't reset it.
     /// </summary>
@@ -33,6 +36,10 @@ namespace Game.Player
         [SerializeField, Min(0f)] private float leapLandingInvincibility = 0.15f;
         [Tooltip("How much bigger the player looks at the top of the leap.")]
         [SerializeField, Min(1f)] private float leapScale = 1.35f;
+
+        [Header("Wave")]
+        [Tooltip("How far in front of the player the wave starts.")]
+        [SerializeField, Min(0f)] private float waveSpawnOffset = 0.9f;
 
         [Header("Visuals (optional)")]
         [Tooltip("Stretched sprite shown along the blink path for a moment.")]
@@ -134,7 +141,14 @@ namespace Game.Player
             if (!IsReady || leaping || (dash != null && dash.IsDashing))
                 return false;
 
-            bool used = weapon.SpecialType == WeaponSpecial.Blink ? Blink(weapon) : StartLeap(weapon);
+            bool used;
+            switch (weapon.SpecialType)
+            {
+                case WeaponSpecial.Blink: used = Blink(weapon); break;
+                case WeaponSpecial.Leap: used = StartLeap(weapon); break;
+                case WeaponSpecial.Wave: used = FireWave(weapon); break;
+                default: used = false; break;
+            }
             if (!used)
                 return false;
             cooldownLength = Mathf.Max(0.01f, weapon.SpecialCooldown);
@@ -228,6 +242,30 @@ namespace Game.Player
                 landingVisual.transform.localScale = Vector3.one * radius * 2f;
                 ShowVisual(landingVisual);
             }
+        }
+
+        // ---------- Wave ----------
+
+        private bool FireWave(WeaponData weapon)
+        {
+            if (weapon.ProjectilePrefab == null)
+            {
+                Debug.LogWarning($"{weapon.name}: the Wave special needs a Projectile Prefab.", this);
+                return false;
+            }
+            Vector2 dir = AimDirection();
+            bool crit = UnityEngine.Random.value < Stat(StatType.CritChance, 0f);
+            float damage = weapon.SpecialDamage * Stat(StatType.Damage, 1f) * Stat(StatType.SpecialDamage, 1f);
+            if (crit)
+                damage *= Stat(StatType.CritMultiplier, 2f);
+            var hit = new DamageInfo(damage, Team.Player, gameObject, dir, weapon.Knockback * 2f * Stat(StatType.Knockback, 1f), crit);
+
+            float speed = Mathf.Max(0.1f, weapon.ProjectileSpeed);
+            Projectile wave = ProjectilePool.Spawn(weapon.ProjectilePrefab, body.position + dir * waveSpawnOffset);
+            if (wave == null)
+                return false;
+            wave.Launch(hit, dir * speed, weapon.SpecialRange / speed);
+            return true;
         }
 
         // ---------- Helpers ----------

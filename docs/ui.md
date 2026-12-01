@@ -47,7 +47,7 @@ rebuild. Anchors: HP and dash top-left, level top-right, weapon and ammo bottom-
 ### 3. Wording: the components
 
 Text formats are serialized on the components, e.g. `HudController`: `hp = {0}/{1}`, `dash = {0}/{1}`,
-`ammo = {0}/{1}`, `reloading...`, `ammo = null; // knives`, `level {0} // {1}`. These survive a theme change but
+`ammo = {0}/{1}`, `reloading...`, `ammo = null; // {0}` (the melee weapon's name), `level {0} // {1}`. These survive a theme change but
 not a rebuild of the scene; change the default in the script to make it permanent.
 
 ### Swapping in real art

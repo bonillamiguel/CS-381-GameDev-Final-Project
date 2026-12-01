@@ -298,5 +298,27 @@ namespace Game.Enemies.EditorTools
             GameObject prefab = EditorAssetUtil.SavePrefab(root, EnemyBulletPath);
             return prefab != null ? prefab.GetComponent<Projectile>() : null;
         }
+
+        /// <summary>
+        /// A Prefab Variant of the enemy bullet with its own colour and size. Long and thin (x well above y)
+        /// uses the square sprite, e.g. an arrow; otherwise it stays a circle.
+        /// </summary>
+        public static Projectile BulletVariant(string name, string folder, Color color, Vector3 scale)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(EnemyBulletPath) == null)
+                EnemyBullet();
+            var basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyBulletPath);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+            instance.name = name;
+            instance.transform.localScale = scale;
+            if (instance.TryGetComponent(out SpriteRenderer sprite))
+            {
+                sprite.color = color;
+                if (scale.x > scale.y * 1.5f)
+                    sprite.sprite = PlaceholderSprites.Get(PlaceholderShape.Square);
+            }
+            GameObject saved = EditorAssetUtil.SavePrefab(instance, $"{folder}/{name}.prefab");
+            return saved != null ? saved.GetComponent<Projectile>() : null;
+        }
     }
 }

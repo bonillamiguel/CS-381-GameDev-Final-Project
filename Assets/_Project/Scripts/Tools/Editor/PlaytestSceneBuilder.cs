@@ -84,14 +84,15 @@ namespace Game.Tools.EditorTools
             List<GameObject> eldenNecklace = EnemyVariantBuilder.BuildLevel2();
             List<GameObject> core = EnemyVariantBuilder.BuildLevel3();
             GameObject adam = BossAssetBuilder.BuildAdamSmashed();
+            GameObject godrick = BossAssetBuilder.BuildGodrick();
             List<UpgradeData> upgrades = StarterUpgradeBuilder.BuildAll();
             List<UpgradeData> tech = StarterUpgradeBuilder.Tech(upgrades);
             List<UpgradeData> imagination = StarterUpgradeBuilder.Imagination(upgrades);
 
             SetLevelData(FloorAssetBuilder.L1, cyberjunk, adam, tech, imagination);
-            // Levels 2 and 3 use Adam Smashed until their own bosses exist (#30, #31).
-            SetLevelData(FloorAssetBuilder.L2, eldenNecklace, adam, tech, imagination);
-            SetLevelData(FloorAssetBuilder.L3, core, adam, tech, imagination);
+            SetLevelData(FloorAssetBuilder.L2, eldenNecklace, godrick, tech, imagination);
+            // Level 3 uses Godrick until ASSIST exists (#31).
+            SetLevelData(FloorAssetBuilder.L3, core, godrick, tech, imagination);
         }
 
         private static void SetLevelData(FloorAssetBuilder.Level level, List<GameObject> enemies, GameObject boss,

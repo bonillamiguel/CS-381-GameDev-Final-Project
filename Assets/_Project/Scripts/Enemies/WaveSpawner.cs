@@ -17,6 +17,9 @@ namespace Game.Enemies
     ///   Boss:   spawns FloorData.BossPrefab in the middle of the room. The boss raises RoomCleared itself
     ///           when it dies, so the spawner doesn't.
     /// The floor comes from GameEvents.FloorStarted (or the Floor field until then).
+    /// Difficulty (#35): with an Enemy Mix (EnemyMixData, one per level scene), enemies are picked by its weights,
+    /// first rooms and per-wave limits, its extra waves / enemies are added, and its health multiplier applied.
+    /// Without one (or with an Enemy Pool Override), every pool enemy is equally likely, as before.
     /// </summary>
     public class WaveSpawner : MonoBehaviour
     {
@@ -24,6 +27,8 @@ namespace Game.Enemies
         [SerializeField] private FloorData floor;
         [Tooltip("If not empty, used instead of the floor's EnemyPool (for test scenes).")]
         [SerializeField] private List<GameObject> enemyPoolOverride = new List<GameObject>();
+        [Tooltip("This level's difficulty curve (#35): enemy weights, first rooms, per-wave limits, extra enemies, HP.")]
+        [SerializeField] private EnemyMixData mix;
 
         [Header("Waves per Combat room")]
         [SerializeField, Min(1)] private int minWaves = 1;
@@ -65,6 +70,9 @@ namespace Game.Enemies
 
         public bool InEncounter => activeRoom != null;
         public int AliveCount => alive.Count;
+        public EnemyMixData Mix => mix;
+        /// <summary>The mix is used unless a test scene overrides the pool.</summary>
+        private bool UsesMix => mix != null && enemyPoolOverride.Count == 0;
 
         private void OnEnable()
         {
@@ -151,10 +159,12 @@ namespace Game.Enemies
             int highEnemies = config != null ? config.MaxEnemiesPerWave : Mathf.Max(minEnemiesPerWave, maxEnemiesPerWave);
             int perLaterWave = config != null ? config.ExtraEnemiesPerLaterWave : extraEnemiesPerLaterWave;
 
-            int waves = Random.Range(lowWaves, highWaves + 1);
-            int bonus = roomsPerExtraEnemy > 0 ? combatRoomsCleared / roomsPerExtraEnemy : 0;
+            int waves = Random.Range(lowWaves, highWaves + 1) + (UsesMix ? mix.ExtraWaves : 0);
+            int bonus = (roomsPerExtraEnemy > 0 ? combatRoomsCleared / roomsPerExtraEnemy : 0) +
+                        (UsesMix ? mix.ExtraEnemiesPerWave : 0);
             yield return new WaitForSeconds(firstWaveDelay);
 
+            var countsThisWave = new Dictionary<GameObject, int>();
             for (int wave = 0; wave < waves; wave++)
             {
                 if (wave > 0)
@@ -166,14 +176,21 @@ namespace Game.Enemies
                 yield return new WaitForSeconds(spawnWarningTime);
                 HideWarnings();
 
+                countsThisWave.Clear();
                 foreach (Vector2 position in positions)
-                    Spawn(ChooseEnemy(pool, combatRoomsEntered), position, room);
+                {
+                    GameObject enemy = Spawn(ChooseEnemy(pool, combatRoomsEntered, countsThisWave), position, room);
+                    if (UsesMix)
+                        ScaleHealth(enemy, mix.HealthMultiplier);
+                }
 
                 // Wait for the wave to die. Destroyed enemies that never raised EnemyKilled are dropped too.
+                // Before calling it done, pick up living enemies the spawner didn't place itself (summoned minions,
+                // which outlive their summoner), so the room stays locked until they're dead too.
                 while (true)
                 {
                     alive.RemoveWhere(e => e == null);
-                    if (alive.Count == 0)
+                    if (alive.Count == 0 && AdoptOtherEnemies(room) == 0)
                         break;
                     yield return null;
                 }
@@ -210,10 +227,18 @@ namespace Game.Enemies
             return tier >= 2 && suspicion.EliteChance(tier) > 0f && combatRoomNumber >= suspicion.EliteFromRoom;
         }
 
-        /// <summary>A random enemy from the pool; from tier 2 in later rooms, sometimes its elite version.</summary>
-        public GameObject ChooseEnemy(IReadOnlyList<GameObject> pool, int combatRoomNumber)
+        /// <summary>
+        /// An enemy for the Nth combat room: from the level's Enemy Mix when there is one (weights, first rooms, per-wave
+        /// limits counted in countsThisWave, which this adds the pick to), else any pool enemy with equal chance.
+        /// From suspicion tier 2 in later rooms, sometimes its elite version.
+        /// </summary>
+        public GameObject ChooseEnemy(IReadOnlyList<GameObject> pool, int combatRoomNumber, Dictionary<GameObject, int> countsThisWave = null)
         {
-            GameObject chosen = pool[Random.Range(0, pool.Count)];
+            GameObject chosen = UsesMix ? mix.Pick(combatRoomNumber, countsThisWave, () => Random.value) : null;
+            if (chosen == null)
+                chosen = pool[Random.Range(0, pool.Count)];
+            if (countsThisWave != null)
+                countsThisWave[chosen] = countsThisWave.TryGetValue(chosen, out int n) ? n + 1 : 1;
             if (!ElitesAllowed(combatRoomNumber))
                 return chosen;
             int tier = suspicion.TierOf(Game.Meta.RunStats.Current.Suspicion);
@@ -246,6 +271,33 @@ namespace Game.Enemies
                 ai.SetHomeRoom(room.gameObject);
             alive.Add(enemy);
             return enemy;
+        }
+
+        /// <summary>
+        /// Adds every living enemy under the room (e.g. a summoner's minions, which are children of the room) to the
+        /// alive set. Returns how many were added.
+        /// </summary>
+        private int AdoptOtherEnemies(Room room)
+        {
+            int added = 0;
+            foreach (EnemyBase enemy in room.GetComponentsInChildren<EnemyBase>())
+            {
+                if (enemy == null || alive.Contains(enemy.gameObject) ||
+                    (enemy.TryGetComponent(out Health health) && health.IsDead))
+                    continue;
+                alive.Add(enemy.gameObject);
+                added++;
+            }
+            return added;
+        }
+
+        /// <summary>Scales a freshly spawned enemy's max HP (it starts at full health). 1 = unchanged.</summary>
+        private static void ScaleHealth(GameObject enemy, float multiplier)
+        {
+            if (enemy == null || Mathf.Approximately(multiplier, 1f) || !enemy.TryGetComponent(out Health health))
+                return;
+            // Full health either way: more max HP heals by the difference, less clamps Current down to it.
+            health.SetMaxHealth(health.Max * multiplier);
         }
 
         /// <summary>Spawn points in random order, reused with a small random offset if there are more enemies than points.</summary>

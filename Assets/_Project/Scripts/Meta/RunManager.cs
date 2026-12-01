@@ -211,6 +211,7 @@ namespace Game.Meta
                 GameEvents.RaiseFloorCompleted(currentFloor);
             if (currentFloor == null || currentFloor.IsLastFloor)
             {
+                Stats.FinalBossDefeated = true;
                 SaveSystem.Data.gameBeaten = true;
                 SaveSystem.Save();
             }

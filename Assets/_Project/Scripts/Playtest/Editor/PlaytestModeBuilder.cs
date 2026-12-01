@@ -38,6 +38,9 @@ namespace Game.Playtest.EditorTools
         public static void AddToOpening(OpeningSequence opening, Button skipButton) =>
             EditorAssetUtil.Set(Add("PlaytestMode"), ("opening", opening), ("skipButton", skipButton));
 
+        public static void AddToHub(Game.Hub.HubDirector hub) =>
+            EditorAssetUtil.Set(Add("PlaytestMode"), ("hub", hub));
+
         public static void AddToLevel(RunManager run, RunEndScreen endScreen) =>
             EditorAssetUtil.Set(Add("PlaytestMode"), ("run", run), ("endScreen", endScreen));
     }

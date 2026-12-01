@@ -81,7 +81,9 @@ namespace Game.Tools
             yield return WaitScene(TitleScene);
             title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             check(title != null && title.ContinueAvailable, "title: continue() shows when a save exists");
+            yield return Screenshot("title");
             title.AskNewGame();
+            yield return Screenshot("title_confirm");
             check(title.ConfirmOpen && ActiveScene == TitleScene, "new_game() asks before wiping the save");
             title.HideConfirm();
             check(!title.ConfirmOpen && SaveSystem.Data.credits == 999, "saying no keeps the save");
@@ -114,6 +116,8 @@ namespace Game.Tools
             yield return WaitFor(() => editor.IsOpen, 15f);
             check(editor.IsOpen && dialogues.Contains("opening-intro") && editor.Problem != null && editor.Problem.Id == "three-sum",
                 $"opening ({want}): intro line, then the editor opens with Three Sum");
+            if (last)
+                yield return Screenshot("opening_editor");
 
             switch (want)
             {
@@ -144,6 +148,8 @@ namespace Game.Tools
                 yield break;
 
             yield return WaitScene(HubScene, 30f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Screenshot("hub");
             check(dialogues.Contains("opening-morning") && dialogues.Contains("opening-archive"),
                 "opening: the next morning, ASSIST's line, the archive, then the Hub");
             check(SaveSystem.Data.openingSeen, "opening-seen flag saved");
@@ -189,6 +195,7 @@ namespace Game.Tools
             foreach (string key in new[] { "time", "rooms_cleared", "kills", "damage_dealt", "upgrades", "fragments", "suspicion", "credits_earned", "killed_by" })
                 allStats &= stats.Contains(key);
             check(allStats && stats.Contains($"+{earned}"), "death screen: time, rooms, kills, damage dealt, upgrades, fragments, suspicion, credits earned, killed by");
+            yield return Screenshot("death_screen");
             end.Restart();
             yield return WaitScene(HubScene);
             yield return WaitFor(() => dialogues.Contains("hub-first-return"), 3f);
@@ -202,6 +209,7 @@ namespace Game.Tools
             var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
             check(tutorial != null && tutorial.Running && tutorial.CurrentAction == "move" && !SaveSystem.Data.tutorialDone,
                 $"tutorial: first run shows the first prompt ('{tutorial?.CurrentText}')");
+            yield return Screenshot("tutorial_hud_minimap");
             if (tutorial == null || !tutorial.Running)
                 yield break;
             tutorial.Notify("dash");
@@ -238,6 +246,7 @@ namespace Game.Tools
             yield return WaitFor(() => !GamePause.IsPaused, 5f); // arrival line done
             hub.Terminal.Use();
             check(shop.IsOpen && Time.timeScale == 0f, "terminal opens the upgrade shop (paused)");
+            yield return Screenshot("shop");
             MetaUpgradeData maxHp = null;
             foreach (MetaUpgradeData u in shop.Upgrades)
                 if (u != null && u.Kind == MetaUpgradeKind.Stat && u.Stat == StatType.MaxHealth)
@@ -253,8 +262,30 @@ namespace Game.Tools
             bool bought = shop.Buy(maxHp);
             check(bought && PermanentUpgrades.LevelOf(maxHp) == 1 && SaveSystem.Data.credits == credits - cost,
                 $"bought {maxHp?.DisplayName} level 1 for {cost} ({credits} -> {SaveSystem.Data.credits})");
-            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("shop-buy")), 3f);
-            check(dialogues.Exists(d => d.StartsWith("shop-buy")), "ASSIST comments on the purchase");
+            yield return WaitFor(() => dialogues.Contains("shop-first-purchase"), 5f);
+            int his = dialogues.IndexOf("shop-buy-meta-max-hp"), assist = dialogues.IndexOf("shop-first-purchase");
+            check(his >= 0 && assist > his && SaveSystem.Data.firstPurchaseSeen,
+                $"first purchase ever: his Ergonomic Chair line, then ASSIST's ({string.Join(",", dialogues)})");
+            yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying, 5f);
+
+            // A second purchase: only his line for that upgrade.
+            MetaUpgradeData second = null;
+            foreach (MetaUpgradeData u in shop.Upgrades)
+                if (u != null && u.Id == "meta-damage")
+                    second = u;
+            if (second != null && SaveSystem.Data.credits < PermanentUpgrades.NextCost(second))
+                SaveSystem.AddCredits(PermanentUpgrades.NextCost(second) - SaveSystem.Data.credits); // smoke only
+            dialogues.Clear();
+            check(second != null && shop.Buy(second), "bought a second permanent upgrade (Mechanical Keyboard)");
+            yield return WaitFor(() => dialogues.Contains("shop-buy-meta-damage"), 3f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            check(dialogues.Contains("shop-buy-meta-damage") && !dialogues.Contains("shop-first-purchase"),
+                $"later purchases: only his line for that upgrade ({string.Join(",", dialogues)})");
+            int withLines = 0;
+            foreach (MetaUpgradeData u in shop.Upgrades)
+                if (shop.LineFor(u) != null && shop.LineFor(u).Lines.Count > 0 && shop.LineFor(u).Lines[0].speaker == "4471")
+                    withLines++;
+            check(withLines == shop.Upgrades.Count, $"every permanent upgrade has his reaction line ({withLines}/{shop.Upgrades.Count})");
             yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying, 5f);
             shop.Close();
             check(!shop.IsOpen && Time.timeScale > 0f, "shop closes");
@@ -287,12 +318,15 @@ namespace Game.Tools
             check(menu.CanOpen, "the next Esc press can open it");
 
             menu.Open();
+            yield return Screenshot("pause_menu");
             menu.ShowControls();
+            yield return Screenshot("pause_controls");
             string controls = menu.ControlsText;
             check(menu.ControlsShown && controls.Contains("pause") && controls.Contains("Esc") && controls.Contains("flask") &&
                   controls.Contains("build screen") && controls.Contains("Tab") && controls.Contains("swap"), "controls() lists every key");
             menu.ShowMain();
             menu.ShowSettings();
+            yield return Screenshot("pause_settings");
             float before = AudioListener.volume;
             menu.SetVolume(0.5f);
             check(menu.SettingsShown && Mathf.Approximately(AudioListener.volume, 0.5f) && Mathf.Approximately(GameSettings.MasterVolume, 0.5f),
@@ -378,9 +412,103 @@ namespace Game.Tools
             menu?.Open();
             menu?.QuitToHub();
             yield return WaitScene(HubScene);
+            yield return HubMenu();
+        }
+
+        /// <summary>The Hub's Esc menu: resume, controls, settings, quit to title; no build() or quit_to_hub(). Ends on the Title.</summary>
+        public IEnumerator HubMenu()
+        {
+            yield return WaitFor(() => !GamePause.IsPaused, 5f); // the arrival line
+            yield return null;
+            yield return null;
+            var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
+            check(menu != null && menu.CanOpen, "Hub: Esc can open the menu");
+            if (menu == null)
+                yield break;
+            check(menu.Open() && menu.IsOpen && Time.timeScale == 0f, "Hub: Esc opens the menu (paused)");
+            check(!menu.HasBuild && !menu.HasQuitToHub && menu.HasQuitToTitle,
+                $"Hub menu: no build() or quit_to_hub(), has quit_to_title() (build {menu.HasBuild}, hub {menu.HasQuitToHub})");
+            yield return Screenshot("hub_menu");
+            menu.ShowControls();
+            check(menu.ControlsShown && menu.ControlsText.Contains("Hub"), "Hub menu: controls()");
+            menu.ShowMain();
+            menu.ShowSettings();
+            check(menu.SettingsShown, "Hub menu: settings()");
+            menu.ShowMain();
+            menu.Close();
+            check(!menu.IsOpen && !GamePause.IsPaused, "Hub menu: resume()");
+            yield return null;
+            yield return null;
+            menu.Open();
+            menu.QuitToTitle();
+            yield return WaitScene(TitleScene);
         }
 
         private static IEnumerator Screenshot(string name) => PlaytestSmokeTest.Screenshot(name);
+
+        /// <summary>
+        /// The ending (#49): the victory screen after ASSIST continues to it; notifications fill the screen, he walks out
+        /// and says his line, the card (his name, then "Former Employee 4471"), the credits, then the Title; game-beaten.
+        /// </summary>
+        public IEnumerator Ending()
+        {
+            var end = UnityEngine.Object.FindAnyObjectByType<RunEndScreen>();
+            check(end != null && end.IsShown && end.ContinuesToEnding, "victory screen after ASSIST: continue() to the ending");
+            if (end == null)
+                yield break;
+            yield return Screenshot("victory_screen");
+            dialogues.Clear();
+            end.Restart();
+            yield return WaitScene("Ending");
+            var ending = UnityEngine.Object.FindAnyObjectByType<EndingSequence>();
+            check(ending != null, "ending scene plays");
+            if (ending == null)
+                yield break;
+            ending.Speed = 6f; // smoke only
+            int notifications = 0;
+            string card = "", credits = "";
+            var phases = new HashSet<EndingSequence.Phase>();
+            var shots = new HashSet<string>();
+            float deadline = Time.realtimeSinceStartup + 60f;
+            while (ActiveScene == "Ending" && ending != null && Time.realtimeSinceStartup < deadline)
+            {
+                phases.Add(ending.Current);
+                notifications = Mathf.Max(notifications, ending.NotificationsShown);
+                if (ending.CardText.Trim().Length > card.Trim().Length)
+                    card = ending.CardText;
+                if (ending.CreditsText.Length > credits.Length)
+                    credits = ending.CreditsText;
+                if (ending.Current == EndingSequence.Phase.Notifications && notifications == 25 && !shots.Contains("n"))
+                {
+                    shots.Add("n");
+                    yield return Screenshot("ending_notifications");
+                }
+                if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))
+                {
+                    shots.Add("w");
+                    yield return Screenshot("ending_walk");
+                }
+                if (ending.Current == EndingSequence.Phase.Card && card.Contains("Former") && !shots.Contains("c"))
+                {
+                    shots.Add("c");
+                    yield return Screenshot("ending_card");
+                }
+                if (ending.Current == EndingSequence.Phase.Credits && !shots.Contains("r") && ending.CreditsText.Length > 0)
+                {
+                    shots.Add("r");
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Screenshot("ending_credits");
+                }
+                yield return null;
+            }
+            check(notifications >= 3, $"notifications fill the screen ({notifications})");
+            check(phases.Contains(EndingSequence.Phase.WalkOut) && dialogues.Contains("ending-line"), "he walks out and says his line");
+            check(card.Contains("Daniel Cho") && card.Contains("Former Employee 4471"), $"final card: '{card.Replace("\n", " / ")}'");
+            check(credits.Contains("Miguel") && credits.Contains("Qizhang") && credits.Contains("Harrison") && credits.Contains("Santiago") &&
+                  credits.Contains("Eclipse Temurin"), "credits: team names and roles, Eclipse Temurin");
+            yield return WaitScene(TitleScene);
+            check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
+        }
 
         /// <summary>Called on the full run's Level 1: the bought +10 max HP is applied.</summary>
         public void CheckPermanentUpgradeApplied()
@@ -418,6 +546,8 @@ namespace Game.Tools
             foreach (PlaytestMode m in UnityEngine.Object.FindObjectsByType<PlaytestMode>())
                 skip = m;
             check(skip != null && skip.Active && skip.SkipVisible, "opening shows the skip prompt in playtest mode");
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Screenshot("opening_playtest_skip");
             yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<JavaEditorScreen>()?.IsOpen == true, 10f);
             skip?.SkipOpening();
             yield return WaitScene(HubScene);
@@ -433,8 +563,24 @@ namespace Game.Tools
                 "playtest run ends after the Level 1 boss");
             check(end != null && end.ShownTitle.Contains("Thanks for playtesting") && end.ShownStats.Contains("time"),
                 $"thanks card with the run's stats ('{end?.ShownTitle}')");
+            yield return Screenshot("playtest_thanks");
             end?.Restart();
             yield return WaitScene(HubScene);
+
+            // Playtest stays Level 1 only: later levels show as locked and don't start.
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            HubDirector hub = Hub;
+            hub.UseDesk();
+            check(hub.LevelSelectOpen && hub.LevelChoices == 3 && hub.PlayableLevelChoices == 1 &&
+                  hub.LevelLabel(2).Contains("full game only") && hub.LevelLabel(3).Contains("full game only"),
+                $"playtest level select: only Level 1 playable ({hub.PlayableLevelChoices}/{hub.LevelChoices}), the rest '// full game only'");
+            yield return Screenshot("playtest_level_select");
+            hub.StartRun(2, fromLevelSelect: true);
+            hub.StartRun(3, fromLevelSelect: true);
+            yield return null;
+            yield return null;
+            check(ActiveScene == HubScene && hub != null && hub.LevelSelectOpen, "playtest: level_2() and level_3() don't start");
+            hub.CloseLevelSelect();
             byte[] realAfter = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;
             check(realBefore != null && realAfter != null && Convert.ToBase64String(realBefore) == Convert.ToBase64String(realAfter),
                 "playtest never touched the real save");

@@ -64,6 +64,8 @@ namespace Game.Meta
         public int CreditsEarned { get; set; }
         public float DamageDealt { get; set; }
         public int FragmentsCollected { get; set; }
+        /// <summary>The last level's boss (ASSIST) died this run: the victory screen continues to the ending.</summary>
+        public bool FinalBossDefeated { get; set; }
         /// <summary>The highest suspicion tier ASSIST has already warned about this run.</summary>
         public int SuspicionTierAnnounced { get; set; }
         /// <summary>What dealt the killing blow (enemy display name), or empty.</summary>

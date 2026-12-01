@@ -12,6 +12,7 @@ namespace Game.Playtest
     ///   Title:    the playtest() button. It switches to the playtest save slot (wiped each time, the real save is never
     ///             touched) and plays the same flow as a new game.
     ///   Opening:  a skip_opening() button while a playtest is running.
+    ///   Hub:      the desk only starts Level 1; later levels show as locked ("full game only").
     ///   Levels:   while a playtest is running the run is won after Level EndAfterLevel's boss, and the win screen shows
     ///             the thanks card (with the run's stats); its button goes back to the Hub.
     /// Remove: delete Scripts/Playtest, Data/Meta/PlaytestConfig.asset, the `playtest-thanks` section of docs/story.md, and
@@ -28,6 +29,9 @@ namespace Game.Playtest
         [Header("Opening")]
         [SerializeField] private OpeningSequence opening;
         [SerializeField] private Button skipButton;
+
+        [Header("Hub")]
+        [SerializeField] private Game.Hub.HubDirector hub;
 
         [Header("Levels")]
         [SerializeField] private RunManager run;
@@ -52,6 +56,8 @@ namespace Game.Playtest
                 skipButton.gameObject.SetActive(Active && opening != null);
                 skipButton.onClick.AddListener(SkipOpening);
             }
+            if (Active && hub != null)
+                hub.LockLevelsAbove(config.EndAfterLevel, config.LockedLevelNote);
             if (Active && run != null)
                 run.EndRunAfterLevel = config.EndAfterLevel;
             if (Active && endScreen != null && config.ThanksCard != null && config.ThanksCard.Lines.Count > 0)

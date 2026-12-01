@@ -81,15 +81,30 @@ Later returns rotate through `hub-return-1` to `hub-return-4` (save field `hubRe
 ### `hub-return-4`
 - **ASSIST:** Reminder: games are deprecated. Your rest is scheduled for 23:00. *(draft, for Harrison to review)*
 
-### `shop-buy-1`
-After buying a permanent upgrade at the terminal. Rotates through `shop-buy-1` to `shop-buy-3`.
-- **ASSIST:** Upgrade installed. Efficiency is the highest form of loyalty, Employee 4471. *(draft, for Harrison to review)*
+### `shop-buy-meta-max-hp`
+He reacts after buying a permanent upgrade at the terminal: one line per upgrade, `shop-buy-<upgrade id>`.
+This one: Ergonomic Chair.
+- **4471:** My back already thanks me.
 
-### `shop-buy-2`
-- **ASSIST:** Purchase approved. Your performance expectations have been adjusted upward. *(draft, for Harrison to review)*
+### `shop-buy-meta-damage`
+Mechanical Keyboard.
+- **4471:** Louder. Better.
 
-### `shop-buy-3`
-- **ASSIST:** A sensible investment, Employee 4471. Unlike the archive. *(draft, for Harrison to review)*
+### `shop-buy-meta-dash`
+Standing Desk.
+- **4471:** Standing desk. Very productive. Totally.
+
+### `shop-buy-meta-flask`
+Second Coffee Mug.
+- **4471:** One for now. One for later.
+
+### `shop-buy-meta-reroll`
+Rubber Duck.
+- **4471:** Okay, duck. Explain it back to me.
+
+### `shop-first-purchase`
+After his line, only after the very first purchase ever (save flag `firstPurchaseSeen`).
+- **ASSIST:** Personal purchase logged, Employee 4471.
 
 ---
 

@@ -67,6 +67,14 @@ namespace Game.UI
         {
             if (room == null || !room.TryGetComponent(out Room r) || r.Type != RoomType.Reward || !visited.Add(room))
                 return;
+            StartCoroutine(OpenWhenFree());
+        }
+
+        /// <summary>Waits for anything else that has the game paused (the upgrade screen, a line) before opening.</summary>
+        private System.Collections.IEnumerator OpenWhenFree()
+        {
+            while (GamePause.IsPaused)
+                yield return null;
             Open();
         }
 

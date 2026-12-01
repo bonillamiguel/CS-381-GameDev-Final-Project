@@ -11,8 +11,9 @@ namespace Game.Hub
 {
     /// <summary>
     /// The Hub terminal: lists ProgressionData.PermanentUpgrades (one row each: code line, level owned / max, next
-    /// cost, buy button) and the credits. Buying spends credits and saves (PermanentUpgrades.TryBuy), then ASSIST says
-    /// one of Buy Lines (rotating). Pauses while open; Esc or close() closes it.
+    /// cost, buy button) and the credits. Buying spends credits and saves (PermanentUpgrades.TryBuy), then he reacts with
+    /// that upgrade's line (the Buy Lines entry whose id is "shop-buy-" + the upgrade's Id). After the very first purchase
+    /// ever (save flag firstPurchaseSeen) ASSIST follows with First Purchase. Pauses while open; Esc or close() closes it.
     /// </summary>
     public class UpgradeShopScreen : MonoBehaviour
     {
@@ -23,7 +24,11 @@ namespace Game.Hub
         [SerializeField] private Text creditsText;
         [SerializeField] private Button closeButton;
         [SerializeField] private DialogueRunner runner;
+        [Tooltip("His reaction per upgrade: the one whose id is Buy Line Prefix + the upgrade's Id (docs/story.md).")]
         [SerializeField] private List<DialogueData> buyLines = new List<DialogueData>();
+        [SerializeField] private string buyLinePrefix = "shop-buy-";
+        [Tooltip("ASSIST, after his line, only after the first purchase ever.")]
+        [SerializeField] private DialogueData firstPurchase;
 
         [Header("Wording")]
         [SerializeField] private string creditsFormat = "credits = {0};";
@@ -34,7 +39,6 @@ namespace Game.Hub
         [SerializeField] private string maxedLabel = "--";
 
         private bool open;
-        private int purchases;
 
         public bool IsOpen => open;
         public IReadOnlyList<MetaUpgradeData> Upgrades =>
@@ -102,17 +106,39 @@ namespace Game.Hub
             if (!PermanentUpgrades.TryBuy(upgrade))
                 return false;
             Refresh();
-            if (runner != null && buyLines.Count > 0)
+            DialogueData assist = null;
+            if (!SaveSystem.Data.firstPurchaseSeen)
             {
-                DialogueData line = buyLines[purchases % buyLines.Count];
-                purchases++;
-                if (line != null && open)
-                {
-                    // The dialogue pauses on its own; let it show over the shop.
-                    runner.Play(line);
-                }
+                SaveSystem.Data.firstPurchaseSeen = true;
+                SaveSystem.Save();
+                assist = firstPurchase;
             }
+            if (runner != null && open)
+                StartCoroutine(React(LineFor(upgrade), assist)); // the dialogue shows over the shop
             return true;
+        }
+
+        /// <summary>His line for this upgrade, or null.</summary>
+        public DialogueData LineFor(MetaUpgradeData upgrade)
+        {
+            if (upgrade == null)
+                return null;
+            foreach (DialogueData d in buyLines)
+                if (d != null && d.Id == buyLinePrefix + upgrade.Id)
+                    return d;
+            return null;
+        }
+
+        private System.Collections.IEnumerator React(DialogueData his, DialogueData assist)
+        {
+            foreach (DialogueData line in new[] { his, assist })
+            {
+                if (line == null)
+                    continue;
+                while (runner.IsPlaying)
+                    yield return null;
+                runner.Play(line);
+            }
         }
 
         public void Refresh()

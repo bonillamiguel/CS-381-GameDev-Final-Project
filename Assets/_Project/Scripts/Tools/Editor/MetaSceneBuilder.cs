@@ -30,6 +30,7 @@ namespace Game.Tools.EditorTools
     {
         public const string OpeningScenePath = PlaytestSceneBuilder.ScenesFolder + "/Opening.unity";
         public const string HubScenePath = PlaytestSceneBuilder.ScenesFolder + "/Hub.unity";
+        public const string EndingScenePath = PlaytestSceneBuilder.ScenesFolder + "/Ending.unity";
 
         private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
         private static readonly Color HubBackground = new Color(0.36f, 0.32f, 0.29f);   // hazy brown-gray
@@ -103,9 +104,9 @@ namespace Game.Tools.EditorTools
             card.gameObject.SetActive(false);
 
             // PLAYTEST ONLY: skip button (top-right, over the dialogue box, under the Java editor).
-            Canvas skipCanvas = UiFactory.Canvas("PlaytestSkip", 16, theme);
-            Button skip = UiFactory.Button(skipCanvas.transform, "SkipButton", "> skip_opening();", Vector2.one,
-                new Vector2(-230f, -60f), new Vector2(400f, 64f), theme, theme.smallSize + 4);
+            Canvas skipCanvas = UiFactory.Canvas("PlaytestSkip", JavaEditorUiBuilder.SortingOrder + 5, theme); // over the editor
+            Button skip = UiFactory.Button(skipCanvas.transform, "SkipButton", "> skip_opening();  // playtest", new Vector2(0.5f, 1f),
+                new Vector2(-170f, -52f), new Vector2(460f, 56f), theme, theme.smallSize + 2);
             skip.GetComponentInChildren<Text>().color = theme.function;
             PlaytestModeBuilder.AddToOpening(opening, skip);
 
@@ -129,10 +130,11 @@ namespace Game.Tools.EditorTools
             Wall("WallBottom", new Vector2(0f, -size.y / 2f - 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallLeft", new Vector2(-size.x / 2f - 0.5f, 0f), new Vector2(1f, size.y));
             Wall("WallRight", new Vector2(size.x / 2f + 0.5f, 0f), new Vector2(1f, size.y));
-            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 0.8f), DataCenterGlow, -4);
+            // The window in the top wall: orange glow, data centers in silhouette (drawn over the wall).
+            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 0.8f), DataCenterGlow, SortingOrders.Walls + 1);
             for (int i = 0; i < 7; i++)
-                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3.4f + i * 1.15f, 4.35f), new Vector2(0.7f, 0.35f + (i % 3) * 0.12f),
-                    Skyline, -3);
+                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3.4f + i * 1.15f, 4.3f), new Vector2(0.7f, 0.3f + (i % 3) * 0.12f),
+                    Skyline, SortingOrders.Walls + 2);
             Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, new Color(1f, 0.55f, 0.2f, 0.07f), 30); // orange haze over everything
             Shape("Bed", PlaceholderShape.Square, new Vector2(5.2f, -2.4f), new Vector2(2.6f, 1.8f), new Color(0.5f, 0.45f, 0.5f), -5);
 
@@ -164,7 +166,7 @@ namespace Game.Tools.EditorTools
             RectTransform creditsPanel = UiFactory.Panel(canvas.transform, "CreditsPanel", new Vector2(0f, 1f), new Vector2(20f, -20f),
                 vertical: true, TextAnchor.UpperLeft, theme);
             Text credits = UiFactory.LayoutLabel(creditsPanel, "CreditsText", "credits = 0;", theme.bodySize, theme.function, TextAnchor.UpperLeft);
-            UiFactory.LayoutLabel(creditsPanel, "Hint", "// WASD to move, E to use", theme.smallSize, theme.comment, TextAnchor.UpperLeft);
+            UiFactory.LayoutLabel(creditsPanel, "Hint", "// WASD to move, E to use, Esc for menu", theme.smallSize, theme.comment, TextAnchor.UpperLeft);
             RectTransform promptPanel = UiFactory.Panel(canvas.transform, "PromptPanel", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 vertical: false, TextAnchor.MiddleCenter, theme);
             Text prompt = UiFactory.LayoutLabel(promptPanel, "PromptText", "[E] use", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
@@ -172,6 +174,8 @@ namespace Game.Tools.EditorTools
 
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
             UpgradeShopScreen shop = BuildShop(theme, progression, runner);
+            // Esc: resume, controls, settings, quit to title (no build screen or quit to hub here).
+            PauseMenuBuilder.Build(theme, null, progression, StoryImporter.Get("controls"), inHub: true);
             BuildLevelSelect(theme, out GameObject levelSelect, out List<Button> levelButtons, out Button back, out Text note);
 
             var director = new GameObject("HubDirector").AddComponent<HubDirector>();
@@ -181,6 +185,8 @@ namespace Game.Tools.EditorTools
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
                 ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
+
+            PlaytestModeBuilder.AddToHub(director); // PLAYTEST ONLY: Level 1 only at the desk
 
             EditorSceneManager.SaveScene(scene, HubScenePath);
         }
@@ -226,7 +232,9 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(shop,
                 ("root", screen.gameObject), ("progression", progression), ("rowTexts", texts), ("rowButtons", buttons),
                 ("creditsText", credits), ("closeButton", close), ("runner", runner),
-                ("buyLines", StoryImporter.GetAll("shop-buy-1", "shop-buy-2", "shop-buy-3")));
+                ("buyLines", StoryImporter.GetAll("shop-buy-meta-max-hp", "shop-buy-meta-damage", "shop-buy-meta-dash",
+                    "shop-buy-meta-flask", "shop-buy-meta-reroll")),
+                ("firstPurchase", StoryImporter.Get("shop-first-purchase")));
             screen.gameObject.SetActive(false);
             return shop;
         }
@@ -260,6 +268,75 @@ namespace Game.Tools.EditorTools
             back = UiFactory.Button(window, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(360f, 64f), theme);
             root = screen.gameObject;
             root.SetActive(false);
+        }
+
+        // ---------- Ending (#49) ----------
+
+        public static void BuildEnding()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            UiTheme theme = UiFactory.Theme();
+            ProgressionData progression = MetaAssetBuilder.Load();
+            Camera(new Color(0.06f, 0.04f, 0.06f), 5f);
+            Light();
+
+            // Outside: a skyline of data centers with their orange glow, the street he walks along.
+            Shape("Glow", PlaceholderShape.Square, new Vector2(0f, -0.4f), new Vector2(20f, 2.6f), DataCenterGlow * new Color(1f, 1f, 1f, 0.55f), -6);
+            for (int i = 0; i < 9; i++)
+                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-8f + i * 2f, 0.3f + (i % 3) * 0.35f),
+                    new Vector2(1.6f, 2.4f + (i % 3) * 0.7f), Skyline, -5);
+            for (int i = 0; i < 9; i++)
+                Shape($"Light{i}", PlaceholderShape.Square, new Vector2(-8f + i * 2f, 1.2f + (i % 3) * 0.6f), new Vector2(0.25f, 0.12f),
+                    DataCenterGlow, -4);
+            Shape("Street", PlaceholderShape.Square, new Vector2(0f, -3.6f), new Vector2(20f, 2.2f), new Color(0.14f, 0.12f, 0.12f), -3);
+            GameObject him = Shape("Him", PlaceholderShape.Square, new Vector2(-6f, -2.5f), new Vector2(0.9f, 0.9f), PlayerColor, 3);
+
+            UiFactory.EventSystem();
+            DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
+
+            Canvas canvas = UiFactory.Canvas("EndingUi", 20, theme);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform area = UiFactory.Fill(canvas.transform, "Notifications", 40f);
+            RectTransform template = UiFactory.Rect(area, "Notification", center, center, center, Vector2.zero, new Vector2(560f, 84f));
+            UiFactory.Image(template, theme.background);
+            RectTransform stripe = UiFactory.Rect(template, "Stripe", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero, new Vector2(8f, 0f));
+            UiFactory.Image(stripe, theme.danger);
+            UiFactory.Label(UiFactory.Rect(template, "From", new Vector2(0f, 1f), Vector2.one, new Vector2(0f, 1f), new Vector2(24f, -6f),
+                new Vector2(-30f, 26f)), "HR // automated notice", theme.smallSize - 4, theme.dimText, TextAnchor.UpperLeft);
+            UiFactory.Label(UiFactory.Rect(template, "Text", Vector2.zero, Vector2.one, center, new Vector2(12f, -8f), new Vector2(-48f, -30f)),
+                "", theme.bodySize, theme.text, TextAnchor.MiddleLeft, FontStyle.Bold);
+
+            RectTransform card = UiFactory.Fill(canvas.transform, "Card");
+            UiFactory.Image(card, Color.black, raycast: true);
+            Text cardName = UiFactory.Label(UiFactory.Rect(card, "Name", center, center, center, new Vector2(0f, 50f), new Vector2(1600f, 140f)),
+                "", theme.titleSize - 40, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text cardTitle = UiFactory.Label(UiFactory.Rect(card, "Title", center, center, center, new Vector2(0f, -60f), new Vector2(1600f, 60f)),
+                "", theme.headingSize, theme.comment, TextAnchor.MiddleCenter);
+
+            RectTransform creditsRoot = UiFactory.Fill(canvas.transform, "Credits");
+            UiFactory.Image(creditsRoot, Color.black, raycast: true);
+            RectTransform scroll = UiFactory.Rect(creditsRoot, "Scroll", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(1400f, 10f));
+            Text creditsText = UiFactory.Label(scroll, "", theme.bodySize + 4, theme.text, TextAnchor.UpperCenter);
+            creditsText.lineSpacing = 1.2f;
+
+            var ending = new GameObject("EndingSequence").AddComponent<EndingSequence>();
+            EditorAssetUtil.Set(ending,
+                ("progression", progression), ("runner", runner),
+                ("notifications", StoryImporter.Get("ending-notifications")),
+                ("line", StoryImporter.Get("ending-line")),
+                ("card", StoryImporter.Get("ending-card")),
+                ("credits", StoryImporter.Get("credits")),
+                ("notificationTemplate", template), ("notificationArea", area),
+                ("him", him.transform), ("walkFrom", new Vector2(-6f, -2.5f)), ("walkTo", new Vector2(7f, -2.5f)),
+                ("cardRoot", card.gameObject), ("cardName", cardName), ("cardTitle", cardTitle),
+                ("creditsRoot", creditsRoot.gameObject), ("creditsScroll", scroll), ("creditsText", creditsText),
+                ("creditsRoleColor", UiTheme.Hex(theme.comment)));
+            template.gameObject.SetActive(false);
+            card.gameObject.SetActive(false);
+            creditsRoot.gameObject.SetActive(false);
+
+            EditorSceneManager.SaveScene(scene, EndingScenePath);
         }
 
         // ---------- Helpers ----------

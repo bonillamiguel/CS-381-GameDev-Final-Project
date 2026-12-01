@@ -17,7 +17,12 @@ You play a software engineer who dives into the archive of an AI called **ASSIST
 | Attack        | Left click   |
 | Special       | Right click  |
 | Dash          | `Space`      |
+| Reload        | `R`          |
+| Swap weapon   | `Q` (or `1` / `2`) |
+| Flask         | `E`          |
+| Build screen  | `Tab`        |
 | Pause         | `Esc`        |
+| Use (Hub)     | `E` at the desk or the terminal |
 
 ## Setup
 

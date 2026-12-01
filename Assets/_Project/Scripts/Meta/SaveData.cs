@@ -31,6 +31,8 @@ namespace Game.Meta
         public bool tutorialDone;
         public bool firstHubReturnSeen;
         public bool gameBeaten;
+        /// <summary>ASSIST has commented on the first permanent upgrade ever bought.</summary>
+        public bool firstPurchaseSeen;
 
         public int LevelOf(string upgradeId)
         {

@@ -18,7 +18,9 @@ namespace Game.UI.EditorTools
         private static readonly Vector2 WindowSize = new Vector2(900f, 820f);
         private static readonly Vector2 ButtonSize = new Vector2(560f, 76f);
 
-        public static PauseMenu Build(UiTheme theme, BuildScreen buildScreen, ProgressionData progression, DialogueData controls)
+        /// <param name="inHub">The Hub's menu: no build() and no quit_to_hub().</param>
+        public static PauseMenu Build(UiTheme theme, BuildScreen buildScreen, ProgressionData progression, DialogueData controls,
+                                      bool inHub = false)
         {
             Canvas canvas = UiFactory.Canvas("PauseMenu", SortingOrder, theme);
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
@@ -26,14 +28,24 @@ namespace Game.UI.EditorTools
             var center = new Vector2(0.5f, 0.5f);
 
             // Main panel.
-            RectTransform main = Window(screen, "MainPanel", WindowSize, "  paused.java", theme);
+            // Slots: resume, build, controls, settings, quit_to_hub, quit_to_title (the Hub skips build and quit_to_hub).
             string[] labels = { "> resume();  [Esc]", "> build();  [Tab]", "> controls();", "> settings();", "> quit_to_hub();", "> quit_to_title();" };
+            bool[] used = { true, !inHub, true, true, !inHub, true };
+            int shown = 0;
+            foreach (bool u in used)
+                if (u)
+                    shown++;
+            float height = 110f + shown * (ButtonSize.y + 22f) + 20f;
+            RectTransform main = Window(screen, "MainPanel", new Vector2(WindowSize.x, height), inHub ? "  menu.java" : "  paused.java", theme);
             var buttons = new Button[labels.Length];
-            for (int i = 0; i < labels.Length; i++)
+            for (int i = 0, row = 0; i < labels.Length; i++)
             {
+                if (!used[i])
+                    continue;
                 buttons[i] = UiFactory.Button(main, labels[i].Split('(')[0].Substring(2) + "Button", labels[i], new Vector2(0.5f, 1f),
-                    new Vector2(0f, -140f - i * (ButtonSize.y + 22f)), ButtonSize, theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
+                    new Vector2(0f, -110f - row * (ButtonSize.y + 22f)), ButtonSize, theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
                 buttons[i].GetComponentInChildren<Text>().color = i >= 4 ? theme.stringColor : theme.function;
+                row++;
             }
 
             // Controls panel.

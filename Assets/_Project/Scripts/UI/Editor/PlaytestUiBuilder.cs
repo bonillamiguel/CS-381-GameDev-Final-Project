@@ -542,7 +542,7 @@ namespace Game.UI.EditorTools
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
             UiFactory.Image(screen, theme.overlay, raycast: true);
             var center = new Vector2(0.5f, 0.5f);
-            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 760f));
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 900f));
             UiFactory.Image(window, theme.background, raycast: true);
 
             RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
@@ -558,7 +558,7 @@ namespace Game.UI.EditorTools
                 UiFactory.Rect(window, "Subtitle", topLeft, new Vector2(1f, 1f), topLeft, new Vector2(60f, -TabHeight - 110f), new Vector2(-120f, 70f)),
                 "// subtitle", theme.bodySize - 2, theme.comment, TextAnchor.UpperLeft);
             Text stats = UiFactory.Label(
-                UiFactory.Rect(window, "Stats", topLeft, new Vector2(1f, 1f), topLeft, new Vector2(60f, -TabHeight - 200f), new Vector2(-120f, 330f)),
+                UiFactory.Rect(window, "Stats", topLeft, new Vector2(1f, 1f), topLeft, new Vector2(60f, -TabHeight - 190f), new Vector2(-120f, 470f)),
                 "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
             stats.lineSpacing = 1.15f;
 

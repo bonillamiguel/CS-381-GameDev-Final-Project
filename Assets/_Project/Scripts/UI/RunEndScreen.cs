@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Game.Core;
 using Game.Meta;
@@ -37,9 +38,15 @@ namespace Game.UI
         [SerializeField] private Color winColor = new Color(0.45f, 0.9f, 0.5f);
         [SerializeField] private Color keyColor = new Color(0.34f, 0.61f, 0.84f);
         [SerializeField] private Color commentColor = new Color(0.42f, 0.6f, 0.33f);
+        [Tooltip("After the final boss the restart button becomes continue() and loads this scene (the ending). Empty = no ending.")]
+        [SerializeField] private string endingScene = "";
+        [SerializeField] private string continueLabel = "> continue();";
         [SerializeField] private string killedByUnknown = "unknown";
         [SerializeField] private string killedByVitals = "ASSIST (vitals timer)";
-        [SerializeField, Min(20)] private int maxUpgradeNamesChars = 90;
+        [Tooltip("Longest stats line (characters) that fits the window on one line. The upgrades line keeps to it: whole " +
+                 "names, then \"+N more\".")]
+        [SerializeField, Min(30)] private int maxStatsLineChars = 70;
+        [SerializeField] private string moreFormat = " +{0} more";
         [Tooltip("Suspicion tiers for the stats (optional).")]
         [SerializeField] private Game.Meta.SuspicionData suspicion;
 
@@ -53,6 +60,11 @@ namespace Game.UI
         /// <summary>The restart button: loads Restart Scene (the Hub), or reloads this scene if empty.</summary>
         public void Restart()
         {
+            if (finalWin)
+            {
+                SceneFlow.Load(endingScene);
+                return;
+            }
             if (string.IsNullOrEmpty(restartScene))
                 SceneFlow.ReloadCurrent();
             else
@@ -71,6 +83,10 @@ namespace Game.UI
         public string ShownStats => statsText != null ? statsText.text : "";
 
         private bool vitalsExpired;
+        private bool finalWin;
+
+        /// <summary>This is the victory after ASSIST: the button continues to the ending.</summary>
+        public bool ContinuesToEnding => finalWin;
 
         private void OnEnable()
         {
@@ -89,6 +105,10 @@ namespace Game.UI
         private void HandleRunEnded(RunResult result)
         {
             bool won = result == RunResult.Won;
+            finalWin = won && RunStats.Current.FinalBossDefeated && !string.IsNullOrEmpty(endingScene);
+            Text restartLabel = restartButton.GetComponentInChildren<Text>();
+            if (finalWin && restartLabel != null)
+                restartLabel.text = continueLabel;
             bool timedOut = !won && vitalsExpired;
             titleText.text = won ? winTitle : timedOut ? vitalsTitle : deathTitle;
             titleText.color = won ? winColor : deathColor;
@@ -110,14 +130,7 @@ namespace Game.UI
             Line(sb, "damage_dealt", Mathf.RoundToInt(stats.DamageDealt).ToString());
             Line(sb, "damage_taken", Mathf.RoundToInt(stats.DamageTaken).ToString());
 
-            var names = new StringBuilder();
-            foreach (UpgradeData upgrade in stats.Upgrades)
-            {
-                if (names.Length > 0)
-                    names.Append(", ");
-                names.Append(upgrade.DisplayName);
-            }
-            Line(sb, "upgrades", names.Length > 0 ? $"{stats.Upgrades.Count}  {Comment(Shorten(names.ToString()))}" : "0");
+            Line(sb, "upgrades", UpgradesText(stats));
             Line(sb, "fragments", stats.FragmentsCollected.ToString());
             Line(sb, "suspicion", SuspicionText(stats));
             Line(sb, "credits_earned", $"+{stats.CreditsEarned}");
@@ -136,7 +149,41 @@ namespace Game.UI
             return tier > 0 ? $"{stats.Suspicion}  {Comment($"tier {tier}")}" : stats.Suspicion.ToString();
         }
 
-        private string Shorten(string text) => text.Length <= maxUpgradeNamesChars ? text : text.Substring(0, maxUpgradeNamesChars) + "...";
+        public int MaxStatsLineChars => maxStatsLineChars;
+
+        /// <summary>
+        /// "51  // Cold Pizza at 3 A.M., Gorilla Grip Arms x3 +23 more": the count, then whole names (stacks as xN) as long as
+        /// the line fits Max Stats Line Chars, then how many more there are. Never cuts a name.
+        /// </summary>
+        private string UpgradesText(RunStats stats)
+        {
+            if (stats.Upgrades.Count == 0)
+                return "0";
+            var order = new List<UpgradeData>();
+            foreach (UpgradeData u in stats.Upgrades)
+                if (u != null && !order.Contains(u))
+                    order.Add(u);
+            string head = $"{stats.Upgrades.Count}  ";
+            // key column (15) + "= " + head + "// " + ";" and room for " +NN more".
+            int budget = maxStatsLineChars - 17 - head.Length - 3 - 1 - string.Format(moreFormat, 99).Length;
+            var names = new StringBuilder();
+            int shown = 0;
+            foreach (UpgradeData u in order)
+            {
+                int copies = stats.CountOf(u);
+                string name = copies > 1 ? $"{u.DisplayName} x{copies}" : u.DisplayName;
+                int extra = (names.Length > 0 ? 2 : 0) + name.Length;
+                if (shown > 0 && names.Length + extra > budget)
+                    break;
+                if (names.Length > 0)
+                    names.Append(", ");
+                names.Append(name);
+                shown++;
+            }
+            if (shown < order.Count)
+                names.Append(string.Format(moreFormat, order.Count - shown));
+            return head + Comment(names.ToString());
+        }
 
         private void Line(StringBuilder sb, string key, string value) =>
             sb.Append($"<color=#{ColorUtility.ToHtmlStringRGB(keyColor)}>{key,-15}</color>= {value};\n");

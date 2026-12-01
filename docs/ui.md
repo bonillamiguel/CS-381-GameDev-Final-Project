@@ -161,7 +161,7 @@ Titles and subtitles are serialized on `RunEndScreen` (Wording); layout is `Buil
 
 ## Pause menu (#51, `PauseMenu`)
 
-Every level scene. **Esc** opens it, but never on the same press that closed the build screen, the Java editor or a
+Every level scene, and the Hub (there without `build()` and `quit_to_hub()`). **Esc** opens it, but never on the same press that closed the build screen, the Java editor or a
 dialogue (it only opens when the game wasn't paused on the previous frame either). Built by `PauseMenuBuilder`.
 
 | Button | Does |
@@ -179,6 +179,8 @@ Shown on `RunEnded`, with the run's stats from `RunStats.Current`: level reached
 dealt, damage taken, upgrades taken (names), fragments, suspicion (with its tier from `Data/Meta/Suspicion.asset`),
 credits earned (already in the save) and, on a death, what killed you (the enemy that dealt the last hit, or
 "ASSIST (vitals timer)"). `return_to_hub()` goes back to the Hub; `main_menu()` to the Title.
+Every stats line fits the window on one line (`Max Stats Line Chars`, 70): the upgrades line shows the count, then
+whole names (stacks as `x3`) while they fit, then `+N more`.
 
 ## Door icons and minimap (#43)
 

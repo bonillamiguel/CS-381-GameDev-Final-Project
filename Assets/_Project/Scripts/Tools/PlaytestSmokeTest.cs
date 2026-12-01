@@ -826,7 +826,9 @@ namespace Game.Tools
                     index = i;
             EnemyData baseData = index >= 0 ? startedFloor.EnemyPool[index].GetComponent<EnemyBase>().Data : null;
             EnemyData eliteData = elite.GetComponent<EnemyBase>().Data;
-            Check(baseData != null && eliteData.MaxHealth > baseData.MaxHealth && eliteData.AttackDamage > baseData.AttackDamage &&
+            Check(baseData != null && eliteData.MaxHealth > baseData.MaxHealth &&
+                  eliteData.AttackDamage >= baseData.AttackDamage && eliteData.ContactDamage >= baseData.ContactDamage &&
+                  eliteData.AttackDamage + eliteData.ContactDamage > baseData.AttackDamage + baseData.ContactDamage &&
                   elite.transform.Find("EliteMarker") != null,
                 $"{tag} {eliteData.DisplayName}: more HP ({baseData?.MaxHealth} -> {eliteData.MaxHealth}) and damage, with a marker");
         }

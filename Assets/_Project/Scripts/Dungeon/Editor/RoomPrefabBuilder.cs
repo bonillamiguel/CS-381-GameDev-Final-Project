@@ -14,7 +14,8 @@ namespace Game.Dungeon.EditorTools
     /// points, the Room component and, when the spec has one, a RoomWaves component (the room's wave config).
     /// BuildAll first runs RoomValidator on every spec (paths at least 2 tiles wide, everything reachable from
     /// each door) and throws instead of building if a room fails.
-    /// Prefabs are overwritten in place (GUIDs kept), so FloorData references survive a re-run.
+    /// Existing prefabs are kept (create-only); Reset Assets to Defaults overwrites them in place (GUIDs kept), so
+    /// FloorData references survive.
     /// </summary>
     public static class RoomPrefabBuilder
     {

@@ -22,6 +22,7 @@ namespace Game.Tools.EditorTools
 
         public static string ExePath => Path.Combine(OutputFolder, ExeName);
         private const string OutputArg = "-buildOutput";
+        private const string ResetArg = "-resetAssets";
 
         [MenuItem("Tools/Playtest/Build Windows")]
         private static void BuildMenu()
@@ -78,7 +79,11 @@ namespace Game.Tools.EditorTools
             int exitCode = 1;
             try
             {
-                PlaytestSceneBuilder.BuildAll();
+                // -resetAssets: overwrite existing builder-made assets with the defaults first (normally create-only).
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ResetArg) >= 0)
+                    EditorAssetUtil.ResetToDefaults(PlaytestSceneBuilder.ResetScope, PlaytestSceneBuilder.BuildAll);
+                else
+                    PlaytestSceneBuilder.BuildAll();
                 BuildReport report = Build(ArgValue(OutputArg) ?? OutputFolder);
                 exitCode = report.summary.result == BuildResult.Succeeded ? 0 : 1;
             }

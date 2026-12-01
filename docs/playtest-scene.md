@@ -86,12 +86,35 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
 
   Look for `[Smoke] PASS` / `FAIL` lines in `smoke.log`. Without `-smoketest` the game plays normally.
 
+## Builders only create missing assets (tuning is safe)
+
+Every Tools-menu builder (and Build Playable Scenes, and the command-line build) **only creates assets that don't
+exist yet**. Data assets (`WeaponData`, `EnemyData`, `UpgradeData`, `FloorData`, `VitalsTimerData`), prefabs
+(enemies, variants, bosses, rooms, player, projectiles) and tiles that already exist are **kept exactly as they are**,
+so values tuned in the Inspector are never overwritten. The Console lists the assets it kept
+(`[EditorAssetUtil] Kept N existing asset(s) ...`). The scenes themselves are still rebuilt each time (they're
+assembled from those assets), so tune things on the assets, not on scene objects.
+
+To get the builders' default values back (or to pick up a change made in a builder, e.g. a new room spec, a new
+default number or a new component on a builder-made prefab):
+
+- **Tools > Playtest > Reset Assets to Defaults (overwrites tuning)**: asks first, then runs Build Playable Scenes
+  with every existing builder-made asset overwritten in place (GUIDs and references kept). Git can bring back
+  anything you lose.
+- Command line: add `-resetAssets` to the `PlaytestBuild.BuildFromCommandLine` call.
+- For a single asset: delete it and run the builder (or Build Playable Scenes) again.
+- **Tools > Art > Apply Placeholder Colors** is an explicit reset of the Debugger bullet's colour (asks first).
+
+The policy lives in `EditorAssetUtil` (`Set` and `SavePrefab` do nothing on an asset that existed before the run;
+`MayWrite` guards the other writers; `ResetToDefaults` turns overwriting on for one run).
+
 ## Before you commit after a rebuild
 
-- **Build Playable Scenes rewrites the scenes and the room/enemy/player prefabs with new internal object IDs every
-  time, even when nothing changed.** Git shows thousands of changed lines in `Title.unity`, the `Level*.unity` scenes
-  and `Prefabs/Dungeon/Level*/*.prefab`. Only commit them when a builder or a data asset actually changed; otherwise
-  discard them: `git checkout -- Assets/_Project/Scenes Assets/_Project/Prefabs`.
+- **Build Playable Scenes rewrites the scenes with new internal object IDs every time, even when nothing changed.**
+  Git shows thousands of changed lines in `Title.unity` and the `Level*.unity` scenes. Only commit them when the
+  scene builder or the UI builder actually changed; otherwise discard them: `git checkout -- Assets/_Project/Scenes`.
+  (Existing prefabs and data assets are no longer rewritten; after **Reset Assets to Defaults** they are, with the
+  same ID churn, so commit only the ones whose values really changed.)
 - **A player build rewrites the URP settings** (shader-filtering flags in `Assets/Settings/UniversalRP.asset` and
   `UniversalRenderPipelineGlobalSettings.asset`). Always discard that after a build:
   `git checkout -- Assets/Settings`.

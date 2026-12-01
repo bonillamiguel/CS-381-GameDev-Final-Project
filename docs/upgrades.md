@@ -64,8 +64,8 @@ Damage-type stats are multipliers with base 1. Lower `ReloadTime` is faster (a P
 
 ## The upgrade pool (23)
 
-**Tools > Upgrades > Create Upgrades** creates or updates all of them (values live in `StarterUpgradeBuilder`;
-running it again resets the assets to them). Build Playable Scenes puts every Tech upgrade in each floor's
+**Tools > Upgrades > Create Upgrades** creates the missing ones (the defaults live in `StarterUpgradeBuilder`;
+existing, possibly tuned, upgrade assets are kept; Reset Assets to Defaults writes the defaults back). Build Playable Scenes puts every Tech upgrade in each floor's
 **Tech Upgrades** and every Imagination one in **Fragment Upgrades**.
 
 | Upgrade | Pool | Rarity | Line | Effect |

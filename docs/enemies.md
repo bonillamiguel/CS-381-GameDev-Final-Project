@@ -68,5 +68,6 @@ variant automatically.
 
 ## Tuning
 
-Numbers live in `EnemyAssetBuilder` (so they survive a re-run); for quick tests change the `EnemyData` asset or the
-prefab, then copy the value into the builder.
+Tune the `EnemyData` asset or the prefab directly: re-running the builders keeps existing assets as they are.
+`EnemyAssetBuilder` / `EnemyVariantBuilder` hold the defaults (used for new assets and by Reset Assets to Defaults),
+so copy a tuning there if it should survive a reset.

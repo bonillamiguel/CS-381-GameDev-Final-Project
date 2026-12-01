@@ -9,10 +9,98 @@ namespace Game.Tools.EditorTools
     /// <summary>
     /// Small helpers shared by the Tools menu builders: folders, create-or-load assets, and writing
     /// private [SerializeField]s through SerializedObject so the builders never need public setters.
+    ///
+    /// Create-only policy: builders only fill in assets that didn't exist yet. An asset (data asset, prefab, tile)
+    /// that already exists is kept as it is, so values someone tuned in the Inspector are never overwritten:
+    ///   Set(...)          on an existing asset does nothing;
+    ///   SavePrefab(...)   for an existing prefab keeps it (the new one is thrown away);
+    ///   MayWrite(...)     tells other writers (CopySerialized, LoadPrefabContents + SaveAsPrefabAsset, direct field
+    ///                     assignments) whether they may touch an asset.
+    /// Assets created earlier in the same run can still be filled in (a builder creates, then sets). Objects that
+    /// aren't saved assets (scene objects, a prefab being built in memory) are always written; scenes are rebuilt.
+    /// To overwrite existing assets with the builders' defaults, use ResetToDefaults (Tools > Playtest > Reset Assets
+    /// to Defaults), which runs a build with OverwriteExisting on.
     /// </summary>
     public static class EditorAssetUtil
     {
         public const string InputActionsPath = "Assets/Settings/InputSystem_Actions.inputactions";
+
+        // ---------- Create-only policy ----------
+
+        private static readonly HashSet<string> CreatedThisRun = new HashSet<string>();
+        private static readonly HashSet<string> KeptThisRun = new HashSet<string>();
+
+        /// <summary>True only inside ResetToDefaults: builders overwrite existing assets with their defaults.</summary>
+        public static bool OverwriteExisting { get; private set; }
+
+        /// <summary>
+        /// May a builder write this asset path? Yes if it doesn't exist yet, was created during this run, or we're
+        /// resetting to defaults.
+        /// </summary>
+        public static bool MayWrite(string path)
+        {
+            if (OverwriteExisting || string.IsNullOrEmpty(path) || CreatedThisRun.Contains(path))
+                return true;
+            if (AssetDatabase.LoadMainAssetAtPath(path) == null)
+                return true;
+            Keep(path);
+            return false;
+        }
+
+        /// <summary>May a builder write this object? Always for scene / in-memory objects; for saved assets see MayWrite(path).</summary>
+        public static bool MayWrite(Object target) =>
+            target == null || !EditorUtility.IsPersistent(target) || MayWrite(AssetDatabase.GetAssetPath(target));
+
+        /// <summary>Marks a path as created by this run (so the builder may keep filling it in).</summary>
+        public static void MarkCreated(string path)
+        {
+            if (!string.IsNullOrEmpty(path))
+                CreatedThisRun.Add(path);
+        }
+
+        /// <summary>
+        /// Runs a build that overwrites existing assets with the builders' default values (asks first in the Editor).
+        /// Returns false if cancelled.
+        /// </summary>
+        public static bool ResetToDefaults(string what, System.Action build)
+        {
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Reset to defaults",
+                    $"Overwrite {what} with the builders' default values?\n\nEvery value tuned in the Inspector on those assets is lost " +
+                    "(git can bring it back).", "Overwrite", "Cancel"))
+                return false;
+            OverwriteExisting = true;
+            try
+            {
+                build();
+            }
+            finally
+            {
+                OverwriteExisting = false;
+                EndRun();
+            }
+            Debug.Log($"[EditorAssetUtil] Reset {what} to the builders' defaults.");
+            return true;
+        }
+
+        /// <summary>Logs how many existing assets were kept, and starts a new run. Called after each builder menu / build.</summary>
+        public static void EndRun()
+        {
+            if (KeptThisRun.Count > 0)
+                Debug.Log($"[EditorAssetUtil] Kept {KeptThisRun.Count} existing asset(s) as they are (tuned values untouched). " +
+                          "Tools > Playtest > Reset Assets to Defaults overwrites them.\n" + string.Join("\n", KeptThisRun.OrderBy(p => p)));
+            KeptThisRun.Clear();
+            CreatedThisRun.Clear();
+        }
+
+        private static void Keep(string path) => KeptThisRun.Add(path);
+
+        /// <summary>A builder run ends when the Editor ticks again (menu items run in one go), so "created this run" resets.</summary>
+        [InitializeOnLoadMethod]
+        private static void HookEndOfRun() => EditorApplication.update += () =>
+        {
+            if (CreatedThisRun.Count > 0 || KeptThisRun.Count > 0)
+                EndRun();
+        };
 
         public static void EnsureFolder(string path)
         {
@@ -23,7 +111,10 @@ namespace Game.Tools.EditorTools
             AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
         }
 
-        /// <summary>Loads the ScriptableObject at path, or creates it there. Existing assets keep their GUID.</summary>
+        /// <summary>
+        /// Loads the ScriptableObject at path, or creates it there. Existing assets keep their GUID; with the create-only
+        /// policy the builder's Set calls on an existing asset do nothing (created = false), unless resetting.
+        /// </summary>
         public static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -33,6 +124,7 @@ namespace Game.Tools.EditorTools
             EnsureFolder(System.IO.Path.GetDirectoryName(path).Replace('\\', '/'));
             asset = ScriptableObject.CreateInstance<T>();
             AssetDatabase.CreateAsset(asset, path);
+            MarkCreated(path);
             return asset;
         }
 
@@ -50,9 +142,12 @@ namespace Game.Tools.EditorTools
         /// <summary>
         /// Sets serialized fields by name. Supported values: float, int, bool, string, Enum, Color,
         /// Vector2, Vector3, UnityEngine.Object (or null), and IList of UnityEngine.Object.
+        /// Does nothing on an asset that already existed before this run (create-only policy; see the class summary).
         /// </summary>
         public static void Set(Object target, params (string field, object value)[] values)
         {
+            if (!MayWrite(target))
+                return;
             var so = new SerializedObject(target);
             foreach (var (field, value) in values)
                 SetValue(Prop(so, field), value);
@@ -131,14 +226,24 @@ namespace Game.Tools.EditorTools
             return child.gameObject;
         }
 
-        /// <summary>Saves a temporary GameObject as a prefab (overwriting, so GUIDs and references survive) and destroys it.</summary>
+        /// <summary>
+        /// Saves a temporary GameObject as a prefab and destroys it. If the prefab already exists it is kept as it is
+        /// (create-only policy) and returned; when resetting it is overwritten in place, so GUIDs and references survive.
+        /// </summary>
         public static GameObject SavePrefab(GameObject temp, string path)
         {
+            if (!MayWrite(path))
+            {
+                Object.DestroyImmediate(temp);
+                return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            }
             EnsureFolder(System.IO.Path.GetDirectoryName(path).Replace('\\', '/'));
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path, out bool ok);
             Object.DestroyImmediate(temp);
             if (!ok)
                 Debug.LogError($"[EditorAssetUtil] Could not save prefab {path}.");
+            else
+                MarkCreated(path);
             return prefab;
         }
     }

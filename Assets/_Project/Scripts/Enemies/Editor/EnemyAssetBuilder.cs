@@ -12,8 +12,8 @@ namespace Game.Enemies.EditorTools
     /// Junk Drone (melee), Arasucka Security (ranged), Mild-strom Brawler (rusher), MinTac Officer (tank),
     /// Netstroller (summoner, spawns Pop-up Ads) and Flatbread (exploder):
     /// EnemyData assets in Data/Enemies/ and placeholder prefabs (tinted shapes) in Prefabs/Enemies/,
-    /// plus the shared enemy bullet. Safe to run again: assets keep their GUIDs, prefabs are rebuilt.
-    /// Numbers live here so they survive a re-run; tweak them here, or on the assets for quick tests.
+    /// plus the shared enemy bullet. Safe to run again: only missing assets are created; existing ones (and their
+    /// tuned values) are kept. The numbers here are the defaults for new assets and for Reset Assets to Defaults.
     /// </summary>
     public static class EnemyAssetBuilder
     {

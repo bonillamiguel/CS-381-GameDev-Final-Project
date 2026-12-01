@@ -13,7 +13,7 @@ namespace Game.Dungeon.EditorTools
     /// Prefabs/Dungeon/Level2/: a start room, six combat rooms (courtyard, catacomb, bridge, ruins, chapel,
     /// graveyard) and a boss arena, painted with placeholder tiles: gray stone floor with mossy green patches,
     /// dark mossy walls (tiles in Art/Tiles/Level2/). Every combat room has spawn points and its own wave config.
-    /// Safe to run again (GUIDs kept). Change a room in Specs() and run it again.
+    /// Safe to run again: only missing rooms are created. After changing a room in Specs(), run Reset Assets to Defaults (or delete that prefab) to rebuild it.
     /// </summary>
     public static class Level2RoomBuilder
     {

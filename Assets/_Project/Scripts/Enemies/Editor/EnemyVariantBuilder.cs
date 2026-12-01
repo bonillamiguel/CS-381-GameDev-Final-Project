@@ -189,6 +189,8 @@ namespace Game.Enemies.EditorTools
         private static GameObject WithShieldColor(this GameObject variant, Color color)
         {
             string path = AssetDatabase.GetAssetPath(variant);
+            if (!EditorAssetUtil.MayWrite(path))
+                return variant; // existing variant: keep its (possibly tuned) shield colour
             GameObject contents = PrefabUtility.LoadPrefabContents(path);
             try
             {
@@ -204,10 +206,12 @@ namespace Game.Enemies.EditorTools
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        /// <summary>A copy of the base EnemyData at path (GUID kept on re-runs) with the changes applied.</summary>
+        /// <summary>A copy of the base EnemyData at path with the changes applied; an existing one is kept as it is (unless resetting).</summary>
         private static EnemyData CopyData(EnemyData baseData, string path, (string, object)[] changes)
         {
             var data = EditorAssetUtil.LoadOrCreate<EnemyData>(path);
+            if (!EditorAssetUtil.MayWrite(data))
+                return data; // existing data: keep its tuned values
             string keepName = data.name;
             EditorUtility.CopySerialized(baseData, data);
             data.name = keepName;

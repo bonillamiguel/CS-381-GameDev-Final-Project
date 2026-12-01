@@ -58,7 +58,7 @@ namespace Game.Dungeon.EditorTools
             Debug.Log($"[FloorAssetBuilder] Updated {Level1Path}, {Level2Path} and {Level3Path}.", first);
         }
 
-        /// <summary>Loads the level's FloorData (creating it if needed) and resets its identity fields.</summary>
+        /// <summary>Loads the level's FloorData (creating it if needed). Its fields are only written when it was just created (or when resetting).</summary>
         public static FloorData LoadOrCreate(Level level)
         {
             var floor = EditorAssetUtil.LoadOrCreate<FloorData>(level.Path);

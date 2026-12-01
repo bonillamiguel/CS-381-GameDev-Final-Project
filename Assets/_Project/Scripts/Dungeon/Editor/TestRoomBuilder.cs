@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Game.Tools.EditorTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -415,6 +416,11 @@ namespace Game.Dungeon.EditorTools
         {
             EnsureFolder(PrefabFolder);
             bool existed = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null;
+            if (existed && !EditorAssetUtil.MayWrite(PrefabPath))
+            {
+                log.Add($"Kept the existing prefab {PrefabPath} (create-only; Reset Assets to Defaults overwrites it)");
+                return;
+            }
             PrefabUtility.SaveAsPrefabAssetAndConnect(room, PrefabPath, InteractionMode.UserAction, out bool success);
             if (success)
                 log.Add($"{(existed ? "Overwrote" : "Saved")} prefab {PrefabPath}");

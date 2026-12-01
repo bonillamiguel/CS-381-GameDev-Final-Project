@@ -149,7 +149,7 @@ namespace Game.Enemies
             if (Health.IsDead || data == null)
                 return;
 
-            Target = PlayerLocator.PlayerAlive ? PlayerLocator.PlayerTransform : null;
+            Target = PlayerLocator.PlayerTargetable ? PlayerLocator.PlayerTransform : null; // hidden = no target
             stateTimer -= Time.deltaTime;
             cooldownTimer -= Time.deltaTime;
 

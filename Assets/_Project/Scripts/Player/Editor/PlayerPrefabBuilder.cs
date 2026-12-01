@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Game.Combat;
 using Game.Core;
 using Game.Tools.EditorTools;
+using Game.Upgrades;
 using UnityEditor;
 using UnityEngine;
 
@@ -102,6 +103,14 @@ namespace Game.Player.EditorTools
 
             if (player.TryGetComponent(out PlayerWeapon weapon))
                 EditorAssetUtil.Set(weapon, ("startingWeapon", debugger));
+
+            // Upgrade effects (#39): on-hit and dash effects, and the healing flask (E).
+            var effects = EditorAssetUtil.GetOrAdd<PlayerUpgradeEffects>(player);
+            EditorAssetUtil.Set(effects,
+                ("flashSprite", PlaceholderSprites.Get(PlaceholderShape.Circle)),
+                ("flashSortingOrder", SortingOrders.Effects));
+            var flask = EditorAssetUtil.GetOrAdd<PlayerFlask>(player);
+            EditorAssetUtil.Set(flask, ("drinkAction", EditorAssetUtil.ActionRef("Player/Interact")));
         }
 
         private static void AddHitFeedback(GameObject player, List<SpriteRenderer> bodySprites)

@@ -82,7 +82,7 @@ namespace Game.Combat
         {
             remaining = 0f;
             if (!GamePause.IsPaused)
-                Time.timeScale = 1f;
+                Time.timeScale = GamePause.NormalTimeScale; // 1, or slow motion
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

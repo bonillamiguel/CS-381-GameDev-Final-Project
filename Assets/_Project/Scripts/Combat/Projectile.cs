@@ -8,6 +8,8 @@ namespace Game.Combat
     /// and lifetime. Damages the first IDamageable of another team it touches (or, with Pierce above 0, that
     /// many more, each one once: waves, piercing shots); stops on solid (non-trigger) colliders such as walls;
     /// passes through its own team and through other triggers.
+    /// SetHoming(strength) after Launch makes it curve toward the nearest enemy of another team
+    /// (the player's ProjectileHoming stat, e.g. the Smart-ish Link upgrade).
     /// When it is used up or its lifetime ends it goes back to the pool (or is destroyed if it was
     /// Instantiated directly).
     /// Prefab needs: Rigidbody2D (Dynamic, Gravity Scale 0) and a Collider2D with Is Trigger on.
@@ -17,6 +19,11 @@ namespace Game.Combat
     {
         [Tooltip("Turn the sprite to face the direction of travel.")]
         [SerializeField] private bool rotateToVelocity = true;
+        [Header("Homing (only when SetHoming gives it a strength above 0)")]
+        [Tooltip("Degrees per second it can turn at homing strength 1.")]
+        [SerializeField, Min(0f)] private float homingTurnSpeed = 360f;
+        [SerializeField, Min(0f)] private float homingRadius = 7f;
+        [SerializeField, Min(0.02f)] private float homingRetargetInterval = 0.15f;
         [Tooltip("How many targets it can pass through after the first (0 = stops at the first one it hits).")]
         [SerializeField, Min(0)] private int pierce = 0;
 
@@ -29,6 +36,9 @@ namespace Game.Combat
         private Projectile prefab; // set when the pool made this instance
         private readonly System.Collections.Generic.HashSet<IDamageable> hitTargets = new System.Collections.Generic.HashSet<IDamageable>();
         private int hitsLeft;
+        private float homing;
+        private Transform homingTarget;
+        private float nextRetarget;
 
         /// <summary>The team whose bullet this is (from the last Launch).</summary>
         public Team Team => hit.SourceTeam;
@@ -56,6 +66,61 @@ namespace Game.Combat
             lifeLeft = Mathf.Max(0.01f, lifetime);
             hitTargets.Clear();
             hitsLeft = pierce + 1;
+            homing = 0f;
+            homingTarget = null;
+        }
+
+        /// <summary>Makes the shot curve toward the nearest enemy (0 = straight, 1 = strong). Call after Launch.</summary>
+        public void SetHoming(float strength)
+        {
+            homing = Mathf.Max(0f, strength);
+            nextRetarget = 0f;
+        }
+
+        private void FixedUpdate()
+        {
+            if (!launched || spent || homing <= 0f)
+                return;
+            if (Time.time >= nextRetarget)
+            {
+                nextRetarget = Time.time + homingRetargetInterval;
+                homingTarget = FindHomingTarget();
+            }
+            if (homingTarget == null)
+                return;
+            Vector2 velocity = body.linearVelocity;
+            Vector2 to = (Vector2)homingTarget.position - body.position;
+            if (velocity.sqrMagnitude < 0.0001f || to.sqrMagnitude < 0.0001f)
+                return;
+            float current = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
+            float wanted = Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg;
+            float angle = Mathf.MoveTowardsAngle(current, wanted, homingTurnSpeed * homing * Time.fixedDeltaTime) * Mathf.Deg2Rad;
+            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            body.linearVelocity = dir * velocity.magnitude;
+            hit.Direction = dir;
+            if (rotateToVelocity)
+                transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
+        }
+
+        private Transform FindHomingTarget()
+        {
+            Transform best = null;
+            float bestDistance = float.MaxValue;
+            foreach (Collider2D col in Physics2D.OverlapCircleAll(body.position, homingRadius))
+            {
+                var target = col.GetComponentInParent<IDamageable>();
+                if (target == null || target.IsDead || target.Team == hit.SourceTeam || hitTargets.Contains(target))
+                    continue;
+                if (hit.Source != null && col.transform.IsChildOf(hit.Source.transform))
+                    continue;
+                float d = ((Vector2)col.transform.position - body.position).sqrMagnitude;
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = col.transform;
+                }
+            }
+            return best;
         }
 
         private void Update()

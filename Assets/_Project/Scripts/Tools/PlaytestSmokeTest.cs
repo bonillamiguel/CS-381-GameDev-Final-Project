@@ -7,6 +7,7 @@ using Game.Enemies;
 using Game.Meta;
 using Game.Player;
 using Game.UI;
+using Game.Upgrades;
 using UnityEngine;
 
 namespace Game.Tools
@@ -17,7 +18,10 @@ namespace Game.Tools
     /// It plays a whole run by itself: loads Level 1, and on every level makes the player invincible, walks
     /// through a combat room (kills each wave), picks an upgrade on the upgrade screen, jumps to the boss,
     /// pushes it into phase 2 and kills it. After Levels 1 and 2 it waits for the next level to load (and
-    /// checks the upgrades carried over); after Level 3 it waits for the win.
+    /// checks the upgrades carried over); after Level 3 it waits for the win. In Level 1 it also takes every
+    /// upgrade in the pool and checks the special effects (bleed, heal on crit, chain, slow motion, hiding,
+    /// flask, homing); in Level 2 it picks up Noonveil and uses it; in Level 3 it checks ASSIST's copy and the
+    /// vitals timer.
     /// Every step is logged with "[Smoke]"; it quits with exit code 0 if every step passed and no errors or
     /// exceptions were logged, else 1. Does nothing in normal play.
     /// </summary>
@@ -143,6 +147,8 @@ namespace Game.Tools
             roomCleared = false;
             upgradePicked = false;
             MovePlayerInto(generator.Rooms[1]);
+            if (level == 1)
+                yield return TestUpgradeEffects(tag);
             float deadline = Time.realtimeSinceStartup + 40f;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
             {
@@ -194,6 +200,81 @@ namespace Game.Tools
                 Check(!vitalsRunning, $"{tag} vitals timer stopped when ASSIST died");
             }
             done(true);
+        }
+
+        /// <summary>
+        /// Takes every upgrade in the floor's pool (UpgradeManager.Apply, same as picking it) and checks each kind of
+        /// special effect once, against the first wave of the combat room the player is in.
+        /// </summary>
+        private IEnumerator TestUpgradeEffects(string tag)
+        {
+            var manager = FindAnyObjectByType<UpgradeManager>();
+            FloorData floor = startedFloor;
+            int poolSize = floor != null ? floor.TechUpgrades.Count + floor.FragmentUpgrades.Count : 0;
+            Check(poolSize >= 20 && poolSize <= 25, $"{tag} upgrade pool has 20-25 upgrades ({poolSize})");
+            if (manager == null || floor == null)
+                yield break;
+
+            GameObject player = PlayerLocator.Player;
+            Health health = PlayerLocator.PlayerHealth;
+            var holder = player.GetComponent<PlayerStatsHolder>();
+            float maxBefore = health.Max;
+            foreach (UpgradeData u in floor.TechUpgrades)
+                manager.Apply(u);
+            foreach (UpgradeData u in floor.FragmentUpgrades)
+                manager.Apply(u);
+            yield return null;
+            Check(RunStats.Current.Upgrades.Count >= poolSize, $"{tag} took all {poolSize} upgrades");
+            Check(health.Max > maxBefore, $"{tag} max HP went up ({maxBefore} -> {health.Max})");
+            Check(holder.Stats.Get(StatType.ProjectileHoming) > 0f, $"{tag} bullets home (Smart-ish Link)");
+
+            // Wait for the first wave, then hit an enemy the way the player's weapons do (a crit).
+            float waveDeadline = Time.realtimeSinceStartup + 6f;
+            EnemyBase target = null;
+            while (target == null && Time.realtimeSinceStartup < waveDeadline)
+            {
+                yield return new WaitForSecondsRealtime(0.25f);
+                foreach (EnemyBase e in FindObjectsByType<EnemyBase>())
+                    if (e.TryGetComponent(out Health h) && !h.IsDead && h.Current > 15f)
+                        target = e;
+            }
+            Check(target != null, $"{tag} an enemy to test on-hit effects on");
+            if (target != null)
+            {
+                // Lose a little HP first (the invincibility lock is lifted for a moment) so the heals can show.
+                health.ReleaseInvincibilityLock();
+                health.TakeDamage(new DamageInfo(health.Max * 0.5f, Team.Enemy));
+                health.AddInvincibilityLock();
+                float hpBefore = health.Current;
+                var enemyHealth = target.GetComponent<Health>();
+                Health neighbour = null;
+                foreach (EnemyBase e in FindObjectsByType<EnemyBase>())
+                    if (e != target && e.TryGetComponent(out Health h) && !h.IsDead &&
+                        Vector2.Distance(e.transform.position, target.transform.position) < 3.5f)
+                        neighbour = h;
+                float neighbourBefore = neighbour != null ? neighbour.Current : 0f;
+                enemyHealth.TakeDamage(new DamageInfo(1f, Team.Player, player, Vector2.right, 0f, true));
+                if (neighbour != null)
+                    Check(neighbour.Current < neighbourBefore, $"{tag} hit chained to a nearby enemy (Mono-Wi-Fi)");
+                else
+                    Log($"{tag} no second enemy close enough to check the chain hit (skipped)");
+                Check(target.GetComponent<BleedStatus>() != null, $"{tag} hit made the enemy bleed (Creeks of Ketchup)");
+                Check(health.Current > hpBefore, $"{tag} critical hit healed ({hpBefore:0} -> {health.Current:0}) (Assassin's Crimson Spork)");
+
+                var flask = player.GetComponent<PlayerFlask>();
+                float beforeFlask = health.Current;
+                Check(flask != null && flask.MaxCharges >= 1 && flask.TryDrink() && health.Current > beforeFlask,
+                    $"{tag} flask drunk ({beforeFlask:0} -> {health.Current:0}) (Flask of Mild Sadness)");
+            }
+
+            var dash = player.GetComponent<PlayerDash>();
+            Check(dash != null && dash.TryDash(), $"{tag} dashed");
+            yield return null;
+            Check(Time.timeScale < 1f && GamePause.NormalTimeScale < 1f, $"{tag} dash slowed time to {Time.timeScale:0.00} (Sandwichvistan)");
+            Check(PlayerLocator.PlayerHidden, $"{tag} dash hid the player from enemies (Bloodhound's Shuffle)");
+            yield return new WaitForSecondsRealtime(2f);
+            Check(Mathf.Approximately(GamePause.NormalTimeScale, 1f) && !PlayerLocator.PlayerHidden,
+                $"{tag} slow motion and hiding wore off");
         }
 
         /// <summary>Walks onto the Noonveil pickup in the Level 2 start room, then swings it and fires its wave.</summary>

@@ -9,7 +9,10 @@ namespace Game.Bosses
     /// <summary>
     /// Level 1 boss, "Adam Smashed". An EnemyBase whose Telegraph/Attack picks one of these each time:
     ///   Shotgun: red fan of lines toward the player, then a spread of bullets along them.
-    ///   Charge:  red path line (stops at walls), then a fast charge along it that hurts on contact.
+    ///   Charge:  red path line (stops at walls), then a fast charge along it that hurts on contact. It charges
+    ///            chargeCount times (3) in a row: between charges it stops, re-aims at the player with a shorter red
+    ///            line (chargeRetargetTelegraph), then goes again. During the last charge it also shoots at the player
+    ///            every finalChargeShotInterval.
     ///   Turret:  red circle on the floor, then a turret (a RangedEnemy that can't move) appears there.
     ///   Radial:  phase 2 only. A red circle grows around the boss, then a ring of bullets in every direction.
     /// Phase 2 starts at phase2Threshold (50%) HP: short invincibility, red tint, faster telegraphs and cooldowns,
@@ -43,6 +46,14 @@ namespace Game.Bosses
         [SerializeField, Min(0f)] private float chargeKnockback = 10f;
         [Tooltip("Hit radius around the boss centre while charging (more than both colliders' radii).")]
         [SerializeField, Min(0.1f)] private float chargeHitRadius = 1.9f;
+        [Tooltip("Charges in a row per Charge attack.")]
+        [SerializeField, Min(1)] private int chargeCount = 3;
+        [Tooltip("Red-line warning before each charge after the first (re-aims at the player for the first half).")]
+        [SerializeField, Min(0.05f)] private float chargeRetargetTelegraph = 0.45f;
+        [Tooltip("Shoots at the player during the last charge of the combo.")]
+        [SerializeField] private bool shootDuringFinalCharge = true;
+        [SerializeField, Min(0.03f)] private float finalChargeShotInterval = 0.12f;
+        [SerializeField, Min(0f)] private float finalChargeShotSpeed = 9f;
 
         [Header("Turret")]
         [SerializeField] private GameObject turretPrefab;
@@ -84,7 +95,13 @@ namespace Game.Bosses
         private float chargeEndTime;
         private bool chargeHit;
         private bool chargeBlocked;
+        private int chargeIndex;          // 0-based charge in the current combo
+        private bool chargeAiming;        // stopped between charges, showing the next path
+        private float chargeAimStart, chargeAimEnd;
+        private float nextChargeShot;
         private Vector2 turretSpot;
+
+        private bool IsFinalCharge => chargeIndex >= chargeCount - 1;
 
         public bool InPhase2 => phase2;
         public float Phase2Threshold => phase2Threshold;
@@ -116,7 +133,7 @@ namespace Game.Bosses
         protected override bool WantsToAttack(float distance) => true; // always busy when off cooldown
 
         protected override Vector2 ChaseVelocity() =>
-            DistanceToTarget > keepDistance ? DirectionToTarget * MoveSpeed : Vector2.zero;
+            DistanceToTarget > keepDistance ? ChaseDirection * MoveSpeed : Vector2.zero;
 
         protected override float TelegraphDuration
         {
@@ -230,10 +247,8 @@ namespace Game.Bosses
                     break;
 
                 case Attack.Charge:
-                    chargeStart = Position;
-                    chargeHit = false;
-                    chargeBlocked = false;
-                    chargeEndTime = Time.time + chargeDistance / Mathf.Max(0.1f, chargeSpeed) * 1.5f + 0.1f;
+                    chargeIndex = 0;
+                    BeginCharge();
                     break;
 
                 case Attack.Turret:
@@ -256,17 +271,70 @@ namespace Game.Bosses
         {
             if (current != Attack.Charge)
                 return true;
+
+            if (chargeAiming)
+            {
+                // Between charges: stand, re-aim for the first half, show the next path, then go.
+                float duration = Mathf.Max(0.01f, chargeAimEnd - chargeAimStart);
+                float progress = Mathf.Clamp01((Time.time - chargeAimStart) / duration);
+                if (progress < 0.5f && DirectionToTarget != Vector2.zero)
+                {
+                    aimDirection = DirectionToTarget;
+                    chargeDistance = ChargeDistance(aimDirection);
+                }
+                chargeLine.Progress = progress;
+                chargeLine.ShowLine(Position, Position + aimDirection * chargeDistance, chargeWidth);
+                if (Time.time >= chargeAimEnd)
+                {
+                    chargeLine.Hide();
+                    BeginCharge();
+                }
+                return false;
+            }
+
             if (!chargeHit && DamagePlayerInRadius(Position, chargeHitRadius, data.AttackDamage * chargeDamageMultiplier, chargeKnockback))
                 chargeHit = true;
-            return chargeBlocked || Time.time >= chargeEndTime || Vector2.Distance(chargeStart, Position) >= chargeDistance;
+            if (IsFinalCharge && shootDuringFinalCharge && HasTarget && Time.time >= nextChargeShot)
+            {
+                nextChargeShot = Time.time + finalChargeShotInterval;
+                Vector2 dir = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
+                FireProjectile(bulletPrefab, Position + dir * 1.2f, dir, finalChargeShotSpeed, data.AttackDamage, bulletLifetime);
+            }
+
+            bool chargeOver = chargeBlocked || Time.time >= chargeEndTime || Vector2.Distance(chargeStart, Position) >= chargeDistance;
+            if (!chargeOver)
+                return false;
+            chargeIndex++;
+            if (chargeIndex >= chargeCount || !HasTarget)
+                return true;
+            chargeAiming = true;
+            chargeAimStart = Time.time;
+            chargeAimEnd = Time.time + (phase2 ? chargeRetargetTelegraph * phase2TelegraphMultiplier : chargeRetargetTelegraph);
+            return false;
+        }
+
+        private void BeginCharge()
+        {
+            chargeAiming = false;
+            chargeStart = Position;
+            chargeHit = false; // every charge can hit once
+            chargeBlocked = false;
+            chargeEndTime = Time.time + chargeDistance / Mathf.Max(0.1f, chargeSpeed) * 1.5f + 0.1f;
+            nextChargeShot = Time.time;
+        }
+
+        protected override void OnAttackEnd()
+        {
+            chargeAiming = false;
+            chargeLine.Hide(); // e.g. interrupted by phase 2 between charges
         }
 
         protected override Vector2 AttackVelocity() =>
-            current == Attack.Charge && !chargeBlocked ? aimDirection * chargeSpeed : Vector2.zero;
+            current == Attack.Charge && !chargeBlocked && !chargeAiming ? aimDirection * chargeSpeed : Vector2.zero;
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
-            if (CurrentState == State.Attack && current == Attack.Charge && !collision.collider.isTrigger &&
+            if (CurrentState == State.Attack && current == Attack.Charge && !chargeAiming && !collision.collider.isTrigger &&
                 collision.collider.GetComponentInParent<IDamageable>() == null)
                 chargeBlocked = true;
         }

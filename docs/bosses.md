@@ -23,6 +23,12 @@ Godrick and ASSIST derive from `BossBase` (Adam Smashed predates it and has the 
 
 Shotgun fan, charge, turret summon; phase 2 adds a radial burst. Big gold square.
 
+After the Dec 1 playtest (too easy): **1300 HP** (was 650) and **Attack Cooldown 0.7 s** (was 1.1), so it attacks
+and shoots more often. **Charge is a 3-charge combo** (`Charge Count`): after each charge it stops, re-aims at the
+player behind a shorter red line (`Charge Retarget Telegraph`, 0.45 s, shortened in phase 2), and charges again; each
+charge can hit once. During the **third** charge it also fires a bullet at the player every
+`Final Charge Shot Interval` (0.12 s) (`Shoot During Final Charge`).
+
 ## Level 2: Godrick the Glued (`GodrickBoss`)
 
 Big olive circle with mismatched limbs glued on. 950 HP.

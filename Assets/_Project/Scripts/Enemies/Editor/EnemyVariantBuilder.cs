@@ -72,7 +72,7 @@ namespace Game.Enemies.EditorTools
         /// <summary>Builds the Level 2 variants (needs the Level 1 prefabs) and returns the Level 2 enemy pool.</summary>
         public static List<GameObject> BuildLevel2()
         {
-            Projectile arrow = ProjectileVariant("Projectile_Arrow", Level2Prefabs, ArrowColor, new Vector3(0.7f, 0.22f, 1f));
+            Projectile arrow = EnemyAssetBuilder.BulletVariant("Projectile_Arrow", Level2Prefabs, ArrowColor, new Vector3(0.7f, 0.22f, 1f));
             GameObject letter = Variant("Enemy_PopupAd", Level2Prefabs, Level2Data, "Enemy_L2_SpiritLetter", LetterColor, 1f,
                 new[] { F("displayName", "Spirit Letter"), F("maxHealth", 14f), F("moveSpeed", 3f), F("attackDamage", 8f) });
 
@@ -105,7 +105,7 @@ namespace Game.Enemies.EditorTools
         /// <summary>Builds the Level 3 variants (needs the Level 1 prefabs) and returns the Level 3 enemy pool.</summary>
         public static List<GameObject> BuildLevel3()
         {
-            Projectile suggestion = ProjectileVariant("Projectile_Suggestion", Level3Prefabs, SuggestionBulletColor, Vector3.one * 0.35f);
+            Projectile suggestion = EnemyAssetBuilder.BulletVariant("Projectile_Suggestion", Level3Prefabs, SuggestionBulletColor, Vector3.one * 0.35f);
             GameObject listicle = Variant("Enemy_PopupAd", Level3Prefabs, Level3Data, "Enemy_L3_Listicle", ListicleColor, 1f,
                 new[] { F("displayName", "Listicle"), F("maxHealth", 16f), F("moveSpeed", 3.8f), F("attackDamage", 9f) });
 
@@ -213,26 +213,6 @@ namespace Game.Enemies.EditorTools
             data.name = keepName;
             EditorAssetUtil.Set(data, changes);
             return data;
-        }
-
-        /// <summary>A Prefab Variant of the enemy bullet with its own colour and shape (e.g. a long thin arrow).</summary>
-        private static Projectile ProjectileVariant(string name, string folder, Color color, Vector3 scale)
-        {
-            var basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyAssetBuilder.EnemyBulletPath);
-            if (basePrefab == null)
-                EnemyAssetBuilder.EnemyBullet();
-            basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyAssetBuilder.EnemyBulletPath);
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
-            instance.name = name;
-            instance.transform.localScale = scale;
-            if (instance.TryGetComponent(out SpriteRenderer sprite))
-            {
-                sprite.color = color;
-                if (scale.x > scale.y * 1.5f)
-                    sprite.sprite = PlaceholderSprites.Get(PlaceholderShape.Square); // long and thin: an arrow
-            }
-            GameObject saved = EditorAssetUtil.SavePrefab(instance, $"{folder}/{name}.prefab");
-            return saved != null ? saved.GetComponent<Projectile>() : null;
         }
     }
 }

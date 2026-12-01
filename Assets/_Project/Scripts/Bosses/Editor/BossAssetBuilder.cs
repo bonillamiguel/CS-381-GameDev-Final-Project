@@ -9,8 +9,9 @@ using UnityEngine;
 namespace Game.Bosses.EditorTools
 {
     /// <summary>
-    /// Tools > Playtest > Create Boss Assets. Builds the Level 1 boss "Adam Smashed" (big gold square with a
-    /// health bar) and its turret, in Data/Enemies and Prefabs/Enemies. Safe to run again.
+    /// Tools > Playtest > Create Boss Assets. Builds the bosses, in Data/Enemies and Prefabs/Enemies. Safe to run again.
+    ///   Level 1: "Adam Smashed" (big gold square with a health bar) and its turret.
+    ///   Level 2: "Godrick the Glued" (big olive circle with mismatched glued-on limbs), its necklace bullets and fire.
     /// </summary>
     public static class BossAssetBuilder
     {
@@ -18,11 +19,91 @@ namespace Game.Bosses.EditorTools
         public static readonly Color TurretColor = new Color(0.85f, 0.45f, 0.1f);
         private const float BossSize = 2.4f;
 
+        public static readonly Color GodrickColor = new Color(0.62f, 0.6f, 0.36f);
+        private static readonly Color[] GodrickLimbColors =
+        {
+            new Color(0.85f, 0.7f, 0.55f), new Color(0.5f, 0.42f, 0.35f), new Color(0.75f, 0.65f, 0.4f), new Color(0.6f, 0.5f, 0.45f),
+        };
+        public static readonly Color NecklaceColor = new Color(1f, 0.85f, 0.3f);
+        public static readonly Color NecklaceBulletColor = new Color(1f, 0.9f, 0.45f);
+        public static readonly Color FireColor = new Color(1f, 0.5f, 0.1f);
+        private const float GodrickSize = 2.8f;
+
         [MenuItem("Tools/Playtest/Create Boss Assets")]
         private static void BuildMenu()
         {
-            GameObject boss = BuildAdamSmashed();
-            Debug.Log($"[BossAssetBuilder] Built {AssetDatabase.GetAssetPath(boss)}.", boss);
+            GameObject adam = BuildAdamSmashed();
+            GameObject godrick = BuildGodrick();
+            Debug.Log($"[BossAssetBuilder] Built {AssetDatabase.GetAssetPath(adam)} and {AssetDatabase.GetAssetPath(godrick)}.", godrick);
+        }
+
+        /// <summary>Fields every BossBase boss needs from the builder.</summary>
+        private static (string, object)[] BossBaseFields() => new (string, object)[]
+        {
+            ("effectSprite", PlaceholderSprites.Get(PlaceholderShape.Circle)),
+            ("effectSortingOrder", SortingOrders.Effects),
+            ("spawnDelay", 1.2f),
+        };
+
+        // ---------- Level 2: Godrick the Glued (#30) ----------
+
+        public static GameObject BuildGodrick()
+        {
+            string folder = EnemyAssetBuilder.PrefabFolder;
+            Projectile necklaceBullet = EnemyAssetBuilder.BulletVariant("Projectile_Necklace", folder, NecklaceBulletColor, Vector3.one * 0.4f);
+            Projectile fire = EnemyAssetBuilder.BulletVariant("Projectile_Fire", folder, FireColor, Vector3.one * 0.5f);
+
+            EnemyData data = EnemyAssetBuilder.Data("Enemy_GodrickTheGlued",
+                ("displayName", "Godrick the Glued"),
+                ("role", EnemyRole.Boss),
+                ("maxHealth", 950f),
+                ("moveSpeed", 1.9f),
+                ("knockbackResistance", 1f),
+                ("contactDamage", 14f),
+                ("attackDamage", 14f),
+                ("attackRange", 30f),
+                ("attackCooldown", 1.0f),
+                ("telegraphTime", 0.9f),
+                ("preferredDistance", 3.5f));
+
+            var fields = new System.Collections.Generic.List<(string, object)>(BossBaseFields())
+            {
+                ("necklaceBullet", necklaceBullet),
+                ("necklaceSprite", PlaceholderSprites.Get(PlaceholderShape.Ring)),
+                ("necklaceColor", NecklaceColor),
+                ("necklaceSortingOrder", SortingOrders.Enemies + 1),
+                ("fireProjectile", fire),
+                ("keepDistance", 3.5f),
+            };
+            return EnemyAssetBuilder.EnemyPrefab<GodrickBoss>("Boss_GodrickTheGlued", data, PlaceholderShape.Circle,
+                GodrickColor, GodrickSize, root =>
+                {
+                    AddGluedLimbs(root);
+                    AddHealthBar(root, GodrickSize);
+                }, fields.ToArray());
+        }
+
+        /// <summary>Mismatched limbs glued on at odd angles (placeholder art; they don't collide).</summary>
+        private static void AddGluedLimbs(GameObject boss)
+        {
+            Sprite square = PlaceholderSprites.Get(PlaceholderShape.Square);
+            var limbs = new[]
+            {
+                (new Vector3(-1.5f, 0.6f), new Vector3(1.4f, 0.45f), 25f),
+                (new Vector3(1.5f, 0.4f), new Vector3(1.2f, 0.5f), -35f),
+                (new Vector3(-0.9f, -1.3f), new Vector3(0.5f, 1.1f), 15f),
+                (new Vector3(1.0f, -1.2f), new Vector3(0.45f, 1.3f), -20f),
+            };
+            for (int i = 0; i < limbs.Length; i++)
+            {
+                GameObject limb = EditorAssetUtil.Child(boss.transform, $"GluedLimb_{i + 1}", limbs[i].Item1);
+                limb.transform.localRotation = Quaternion.Euler(0f, 0f, limbs[i].Item3);
+                limb.transform.localScale = limbs[i].Item2;
+                var sprite = limb.AddComponent<SpriteRenderer>();
+                sprite.sprite = square;
+                sprite.color = GodrickLimbColors[i % GodrickLimbColors.Length];
+                sprite.sortingOrder = SortingOrders.Enemies - 1;
+            }
         }
 
         public static GameObject BuildAdamSmashed()
@@ -44,7 +125,7 @@ namespace Game.Bosses.EditorTools
                 ("preferredDistance", 4f));
 
             return EnemyAssetBuilder.EnemyPrefab<AdamSmashedBoss>("Boss_AdamSmashed", data, PlaceholderShape.Square,
-                AdamColor, BossSize, AddHealthBar,
+                AdamColor, BossSize, root => AddHealthBar(root, BossSize),
                 ("bulletPrefab", bullet),
                 ("turretPrefab", turret),
                 ("spawnDelay", 1.2f));
@@ -76,9 +157,9 @@ namespace Game.Bosses.EditorTools
                 ("spawnDelay", 0.8f));
         }
 
-        private static void AddHealthBar(GameObject boss)
+        public static void AddHealthBar(GameObject boss, float bossSize)
         {
-            GameObject holder = EditorAssetUtil.Child(boss.transform, "HealthBar", new Vector3(0f, BossSize * 0.5f + 0.6f, 0f));
+            GameObject holder = EditorAssetUtil.Child(boss.transform, "HealthBar", new Vector3(0f, bossSize * 0.5f + 0.6f, 0f));
             GameObject bar = EditorAssetUtil.Child(holder.transform, "Bar");
             Sprite square = PlaceholderSprites.Get(PlaceholderShape.Square);
             const float width = 3f;

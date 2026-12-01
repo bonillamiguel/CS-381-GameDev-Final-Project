@@ -4,6 +4,7 @@ using Game.Dungeon;
 using Game.Dungeon.EditorTools;
 using Game.Enemies;
 using Game.Enemies.EditorTools;
+using Game.Meta;
 using Game.Player;
 using Game.Player.EditorTools;
 using UnityEditor;
@@ -27,6 +28,8 @@ namespace Game.Tools.EditorTools
 
         private const float CameraSize = 8.5f;
         private static readonly Color VoidColor = new Color(0.03f, 0.03f, 0.06f);
+        // No death/win screen yet, so the level reloads by itself after a run ends.
+        private const float AutoRestartDelay = 2.5f;
 
         [MenuItem("Tools/Playtest/Build Playable Scenes")]
         private static void BuildMenu()
@@ -80,6 +83,9 @@ namespace Game.Tools.EditorTools
             WaveSpawnerSetup.Configure(spawner, floor, null);
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
+
+            var run = new GameObject("RunManager").AddComponent<RunManager>();
+            EditorAssetUtil.Set(run, ("startNewRun", true), ("finalLevel", 1), ("autoRestartDelay", AutoRestartDelay));
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, LevelScenePath);

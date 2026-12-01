@@ -81,7 +81,8 @@ namespace Game.Bosses
 
         private void HandleHealthChanged(float currentHp, float maxHp)
         {
-            if (phase2 || Health.IsDead || maxHp <= 0f || currentHp / maxHp > phase2Threshold)
+            // currentHp <= 0: a killing blow; don't start phase 2 (its effects could otherwise heal the boss back up).
+            if (phase2 || Health.IsDead || maxHp <= 0f || currentHp <= 0f || currentHp / maxHp > phase2Threshold)
                 return;
             phase2 = true;
             Interrupt();

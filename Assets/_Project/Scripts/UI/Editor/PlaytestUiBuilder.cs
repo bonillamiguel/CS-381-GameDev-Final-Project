@@ -45,6 +45,12 @@ namespace Game.UI.EditorTools
                 UiFactory.Rect(root, "LevelText", topRight, topRight, topRight, new Vector2(-Margin, -Margin), new Vector2(800f, 44f)),
                 "level 1", theme.bodySize, theme.comment, TextAnchor.UpperRight);
 
+            // Toast: top centre, under the vitals timer.
+            var topCenter = new Vector2(0.5f, 1f);
+            Text toastText = UiFactory.Label(
+                UiFactory.Rect(root, "ToastText", topCenter, topCenter, topCenter, new Vector2(0f, -Margin - 70f), new Vector2(1400f, 44f)),
+                "", theme.bodySize, theme.stringColor, TextAnchor.UpperCenter);
+
             // Weapon and ammo: bottom-right.
             Text weaponText = UiFactory.Label(
                 UiFactory.Rect(root, "WeaponText", bottomRight, bottomRight, bottomRight, new Vector2(-Margin, Margin + 52f), new Vector2(900f, 40f)),
@@ -63,7 +69,8 @@ namespace Game.UI.EditorTools
                 ("ammoText", ammoText),
                 ("normalAmmoColor", theme.text),
                 ("lowAmmoColor", theme.danger),
-                ("levelText", levelText));
+                ("levelText", levelText),
+                ("toastText", toastText));
             return hud;
         }
 

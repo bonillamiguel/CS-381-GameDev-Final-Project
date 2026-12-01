@@ -28,6 +28,8 @@ namespace Game.Core
         public static event Action PlayerDied;
         public static event Action<int, int, float> PlayerDashCooldownChanged; // charges ready, max charges, next charge progress 0..1 (1 = full)
         public static event Action<int, int, bool> PlayerAmmoChanged;     // rounds in magazine, magazine size (0 = infinite), is reloading
+        public static event Action<WeaponData> PlayerWeaponChanged;       // the weapon now in hand (weapon swap)
+        public static event Action<WeaponData> PlayerAttacked;            // a shot fired or a melee swing started (SFX, recoil)
 
         // Combat
         public static event Action<GameObject, EnemyData> EnemyKilled;    // enemy object (about to be destroyed), its data
@@ -52,6 +54,8 @@ namespace Game.Core
         public static void RaisePlayerDied() => PlayerDied?.Invoke();
         public static void RaisePlayerDashCooldownChanged(int ready, int max, float progress) => PlayerDashCooldownChanged?.Invoke(ready, max, progress);
         public static void RaisePlayerAmmoChanged(int current, int magazineSize, bool reloading) => PlayerAmmoChanged?.Invoke(current, magazineSize, reloading);
+        public static void RaisePlayerWeaponChanged(WeaponData weapon) => PlayerWeaponChanged?.Invoke(weapon);
+        public static void RaisePlayerAttacked(WeaponData weapon) => PlayerAttacked?.Invoke(weapon);
         public static void RaiseEnemyKilled(GameObject enemy, EnemyData data) => EnemyKilled?.Invoke(enemy, data);
         public static void RaiseRoomEntered(GameObject room) => RoomEntered?.Invoke(room);
         public static void RaiseRoomCleared(GameObject room) => RoomCleared?.Invoke(room);
@@ -75,6 +79,8 @@ namespace Game.Core
             PlayerDied = null;
             PlayerDashCooldownChanged = null;
             PlayerAmmoChanged = null;
+            PlayerWeaponChanged = null;
+            PlayerAttacked = null;
             EnemyKilled = null;
             RoomEntered = null;
             RoomCleared = null;

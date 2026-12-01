@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 756c00d0eecf6974e82111e669348186, type: 3}
+  m_Name: Dialogue_Placeholder
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
+  id: placeholder
+  lines:
+  - speaker: ASSIST
+    text: '[placeholder] Hello. This line only tests the dialogue box.'
+    portrait: {fileID: 0}
+  - speaker: ENGINEER
+    text: '[placeholder] A second speaker. Space finishes the typing, the next Space goes on.'
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: '[placeholder] A longer line to check wrapping: it keeps going for a while so it has to wrap onto a second line inside the box, and maybe a third one too.'
+    portrait: {fileID: 0}

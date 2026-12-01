@@ -87,6 +87,10 @@ namespace Game.Core
         // Run
         public static event Action<RunResult> RunEnded;
 
+        // Story
+        public static event Action<DialogueData> DialogueStarted;          // a conversation opened (gameplay paused)
+        public static event Action<DialogueData> DialogueEnded;            // it closed after its last line (gameplay resumes)
+
         public static void RaisePlayerSpawned(GameObject player) => PlayerSpawned?.Invoke(player);
         public static void RaisePlayerDamaged(DamageInfo info, float current, float max) => PlayerDamaged?.Invoke(info, current, max);
         public static void RaisePlayerHealthChanged(float current, float max) => PlayerHealthChanged?.Invoke(current, max);
@@ -111,6 +115,8 @@ namespace Game.Core
         public static void RaiseFragmentCollected(UpgradeData upgrade) => FragmentCollected?.Invoke(upgrade);
         public static void RaiseSuspicionChanged(int level) => SuspicionChanged?.Invoke(level);
         public static void RaiseRunEnded(RunResult result) => RunEnded?.Invoke(result);
+        public static void RaiseDialogueStarted(DialogueData dialogue) => DialogueStarted?.Invoke(dialogue);
+        public static void RaiseDialogueEnded(DialogueData dialogue) => DialogueEnded?.Invoke(dialogue);
 
         /// <summary>
         /// Clears every listener when Play starts. Static events survive between Play sessions when
@@ -143,6 +149,8 @@ namespace Game.Core
             FragmentCollected = null;
             SuspicionChanged = null;
             RunEnded = null;
+            DialogueStarted = null;
+            DialogueEnded = null;
         }
     }
 }

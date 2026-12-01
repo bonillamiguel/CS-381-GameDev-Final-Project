@@ -215,7 +215,14 @@ namespace Game.Tools.EditorTools
             // The Java editor (F8 in the Editor opens it with Three Sum).
             JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
             // The dialogue box (F7 in the Editor plays the placeholder conversation).
-            DialogueUiBuilder.Build(UiFactory.Theme());
+            Game.Story.DialogueRunner runner = DialogueUiBuilder.Build(UiFactory.Theme());
+            // ASSIST's lines at key moments (#48): the level intro and the boss intro (docs/story.md).
+            var story = new GameObject("StoryTriggers").AddComponent<Game.Story.StoryTriggers>();
+            EditorAssetUtil.Set(story,
+                ("runner", runner),
+                ("levelIntro", level.Number == 2 ? StoryImporter.Get("level-2-intro") :
+                               level.Number == 3 ? StoryImporter.Get("level-3-intro") : null),
+                ("bossIntro", StoryImporter.Get(level.Number == 1 ? "boss-adam" : level.Number == 2 ? "boss-godrick" : "boss-assist")));
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, ScenePath(level));

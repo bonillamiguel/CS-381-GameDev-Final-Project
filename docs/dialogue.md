@@ -41,3 +41,19 @@ runner.IsPlaying
 - the first press finishes the line, the next goes to line 2
 - a line finishes typing by itself while paused
 - after the last line it closes, raises `DialogueEnded`, and the game resumes
+
+## Story lines (#48)
+
+Every line the game plays is in **`docs/story.md`** (the script; imported into `Data/Dialogue/Story/`). Where they play:
+
+| Lines | Played by |
+| --- | --- |
+| `opening-*` | `OpeningSequence` (Opening scene) |
+| `hub-first-return`, `hub-return-1..4` | `HubDirector` when he comes back to the Hub after a run |
+| `shop-buy-1..3` | `UpgradeShopScreen` after buying a permanent upgrade |
+| `level-2-intro`, `level-3-intro` | `StoryTriggers` (Level 2 / 3 scene) when the floor starts |
+| `boss-adam`, `boss-godrick`, `boss-assist` | `StoryTriggers` the first time the player enters the boss room |
+| `suspicion-tier-1..3` | `SuspicionTracker` when the run's suspicion reaches each tier |
+| `ending-*`, `credits` | `EndingSequence` (Ending scene) |
+
+ASSIST only ever calls him "Employee 4471". Drafted lines are marked in docs/story.md.

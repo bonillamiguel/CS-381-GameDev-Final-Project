@@ -220,6 +220,12 @@ namespace Game.Tools
                 yield return TestDialogue(tag);
             }
 
+            if (level > 1)
+            {
+                string intro = $"level-{level}-intro";
+                yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(intro), 5f);
+                Check(dialoguesSeen.Contains(intro), $"{tag} ASSIST's level intro `{intro}` played");
+            }
             if (level == 2)
                 yield return PickUpNoonveil(tag);
             if (level == 3)
@@ -289,6 +295,8 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(4f);
             EnemyBase boss = FindBoss();
             Check(boss != null, $"{tag} boss spawned ({(boss != null ? boss.name : "none")})");
+            string bossIntro = level == 1 ? "boss-adam" : level == 2 ? "boss-godrick" : "boss-assist";
+            Check(dialoguesSeen.Contains(bossIntro), $"{tag} ASSIST's boss intro `{bossIntro}` played on entering the boss room");
             if (boss == null)
             {
                 done(false);

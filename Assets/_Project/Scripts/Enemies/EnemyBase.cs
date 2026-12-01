@@ -51,6 +51,14 @@ namespace Game.Enemies
         [SerializeField, Min(0.05f)] private float contactInterval = 0.8f;
         [SerializeField, Min(0f)] private float contactKnockback = 4f;
 
+        [Header("Pathfinding")]
+        [Tooltip("When a wall is between the enemy and the player, walk around it (EnemyPathfinder) instead of into it.")]
+        [SerializeField] private bool avoidWalls = true;
+        [Tooltip("Seconds between checks for a wall in the way / new paths (the player keeps moving).")]
+        [SerializeField, Min(0.05f)] private float pathRefreshInterval = 0.3f;
+        [Tooltip("How close to a waypoint counts as reaching it.")]
+        [SerializeField, Min(0.05f)] private float waypointReachedDistance = 0.35f;
+
         [Header("Telegraphs")]
         [Tooltip("1x1 square sprite for line telegraphs (aim lines, charge paths).")]
         [SerializeField] private Sprite telegraphLineSprite;
@@ -74,14 +82,18 @@ namespace Game.Enemies
         private Vector2 knockbackVelocity;
         private float nextContactTime;
         private readonly List<Telegraph> telegraphs = new List<Telegraph>();
+        private readonly List<Vector2> path = new List<Vector2>();
+        private int pathIndex;
+        private float nextPathCheck;
+        private float bodyRadius = -1f; // measured on the first path check (colliders are placed by then)
 
         // ---------- Hooks for subclasses ----------
 
         /// <summary>True when the enemy wants to start an attack now (only asked in Chase, off cooldown).</summary>
         protected virtual bool WantsToAttack(float distance) => distance <= data.AttackRange;
 
-        /// <summary>Velocity while chasing. Default: straight at the target.</summary>
-        protected virtual Vector2 ChaseVelocity() => DirectionToTarget * MoveSpeed;
+        /// <summary>Velocity while chasing. Default: toward the target, around walls (ChaseDirection).</summary>
+        protected virtual Vector2 ChaseVelocity() => ChaseDirection * MoveSpeed;
 
         protected virtual float TelegraphDuration => data.TelegraphTime;
         protected virtual void OnTelegraphStart() { }
@@ -115,6 +127,24 @@ namespace Game.Enemies
                 Debug.LogError($"{name} has no EnemyData.", this);
             else
                 Health.SetMaxHealth(data.MaxHealth); // works whichever Awake runs first
+        }
+
+        /// <summary>Half the narrower side of the enemy's solid colliders: how much room it needs to pass a gap.</summary>
+        private float MeasureBodyRadius()
+        {
+            bool any = false;
+            Bounds b = default;
+            foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
+            {
+                if (col.isTrigger)
+                    continue;
+                if (!any)
+                    b = col.bounds;
+                else
+                    b.Encapsulate(col.bounds);
+                any = true;
+            }
+            return any ? Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.y), 0.15f, 1.5f) : 0.4f;
         }
 
         protected virtual void OnEnable()
@@ -303,6 +333,57 @@ namespace Game.Enemies
                 Vector2 d = TargetPosition - Position;
                 return d.sqrMagnitude > 0.0001f ? d.normalized : Vector2.zero;
             }
+        }
+
+        /// <summary>
+        /// Which way to walk to reach the target: straight at it when nothing is in the way, otherwise along a path around
+        /// the walls of the enemy's room (EnemyPathfinder), refreshed every pathRefreshInterval as the player moves.
+        /// Falls back to straight at the target if there's no way through (e.g. the player is outside the room).
+        /// </summary>
+        protected Vector2 ChaseDirection
+        {
+            get
+            {
+                if (!avoidWalls || !HasTarget)
+                    return DirectionToTarget;
+                if (Time.time >= nextPathCheck)
+                    RefreshPath();
+                if (path.Count == 0)
+                    return DirectionToTarget;
+                while (pathIndex < path.Count - 1 && Vector2.Distance(Position, path[pathIndex]) <= waypointReachedDistance)
+                    pathIndex++;
+                Vector2 d = path[pathIndex] - Position;
+                return d.sqrMagnitude > 0.0001f ? d.normalized : DirectionToTarget;
+            }
+        }
+
+        private void RefreshPath()
+        {
+            nextPathCheck = Time.time + pathRefreshInterval;
+            path.Clear();
+            pathIndex = 0;
+            if (bodyRadius < 0f)
+                bodyRadius = MeasureBodyRadius();
+            // A little wider than the body, so the enemy doesn't scrape along a wall it could just touch.
+            float radius = bodyRadius * 1.05f;
+            if (EnemyPathfinder.PathClear(Position, TargetPosition, radius, transform, Target))
+                return;
+
+            Bounds area;
+            int key = 0;
+            if (HomeRoom != null && HomeRoom.TryGetComponent(out Game.Dungeon.Room room))
+            {
+                area = room.WorldBounds;
+                area.Encapsulate(Position); // a knocked-back enemy can end up in a doorway
+                key = room.GetHashCode(); // one per room object (GetInstanceID is obsolete in Unity 6.6)
+            }
+            else
+            {
+                area = new Bounds(Position, Vector3.zero);
+                area.Encapsulate(TargetPosition);
+                area.Expand(8f);
+            }
+            EnemyPathfinder.FindPath(Position, TargetPosition, bodyRadius, area, key, path, transform, Target);
         }
 
         /// <summary>True if no wall (solid collider that can't be damaged) is between this enemy and the target.</summary>

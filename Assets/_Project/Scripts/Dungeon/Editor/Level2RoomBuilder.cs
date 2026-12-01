@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Game.Player.EditorTools;
 using Game.Tools.EditorTools;
 using UnityEditor;
 using UnityEngine;
@@ -35,7 +36,11 @@ namespace Game.Dungeon.EditorTools
         /// <summary>The rooms. Cells run from -Width/2 to Width/2-1 (same for Y); world (0,0) is the centre.</summary>
         private static IEnumerable<RoomSpec> Specs()
         {
-            yield return new RoomSpec { Name = StartName, Type = RoomType.Start, Width = 14, Height = 10, Doors = Doors.All };
+            yield return new RoomSpec
+            {
+                Name = StartName, Type = RoomType.Start, Width = 14, Height = 10, Doors = Doors.All,
+                Customize = AddNoonveilPickup, // the third weapon is found here (#29)
+            };
 
             yield return new RoomSpec
             {
@@ -118,6 +123,14 @@ namespace Game.Dungeon.EditorTools
             SealedColor = WallColor,
             AccentPattern = Moss,
         };
+
+        /// <summary>Noonveil lies in the lower-left of the start room, away from the start point and the doorways.</summary>
+        private static void AddNoonveilPickup(GameObject room)
+        {
+            GameObject prefab = WeaponAssetBuilder.BuildNoonveilPickup();
+            var pickup = (GameObject)PrefabUtility.InstantiatePrefab(prefab, room.transform);
+            pickup.transform.localPosition = new Vector3(-3.5f, -2.8f, 0f);
+        }
 
         /// <summary>Moss in 2x2 patches, more of it along the walls.</summary>
         private static bool Moss(RoomSpec spec, int x, int y)

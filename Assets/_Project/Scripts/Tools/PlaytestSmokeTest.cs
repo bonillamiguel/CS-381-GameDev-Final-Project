@@ -124,6 +124,14 @@ namespace Game.Tools
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
 
+            if (level == 2)
+                yield return PickUpNoonveil(tag);
+            if (level == 3)
+            {
+                var loadout = PlayerLocator.Player.GetComponent<PlayerLoadout>();
+                Check(loadout != null && HasWeapon(loadout, "Noonveil"), $"{tag} Noonveil carried over from Level 2");
+            }
+
             if (level > 1)
             {
                 var holder = PlayerLocator.Player.GetComponent<PlayerStatsHolder>();
@@ -186,6 +194,39 @@ namespace Game.Tools
                 Check(!vitalsRunning, $"{tag} vitals timer stopped when ASSIST died");
             }
             done(true);
+        }
+
+        /// <summary>Walks onto the Noonveil pickup in the Level 2 start room, then swings it and fires its wave.</summary>
+        private IEnumerator PickUpNoonveil(string tag)
+        {
+            var pickup = FindAnyObjectByType<WeaponPickup>();
+            Check(pickup != null, $"{tag} Noonveil pickup in the start room");
+            if (pickup == null)
+                yield break;
+            GameObject player = PlayerLocator.Player;
+            if (player.TryGetComponent(out Rigidbody2D body))
+                body.position = pickup.transform.position;
+            player.transform.position = pickup.transform.position;
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            var loadout = player.GetComponent<PlayerLoadout>();
+            Check(loadout != null && loadout.CurrentWeapon != null && loadout.CurrentWeapon.DisplayName == "Noonveil",
+                $"{tag} Noonveil picked up and in hand ({loadout?.Weapons.Count} weapons)");
+            var melee = player.GetComponent<PlayerMelee>();
+            if (melee != null && melee.enabled)
+                melee.Swing();
+            var special = player.GetComponent<PlayerSpecial>();
+            Check(special != null && special.TryUse(), $"{tag} Transient Noonlight fired");
+            yield return new WaitForSecondsRealtime(0.5f);
+            loadout?.Equip(0); // back to the Debugger
+        }
+
+        private static bool HasWeapon(PlayerLoadout loadout, string displayName)
+        {
+            foreach (WeaponData w in loadout.Weapons)
+                if (w != null && w.DisplayName == displayName)
+                    return true;
+            return false;
         }
 
         private static EnemyBase FindBoss()

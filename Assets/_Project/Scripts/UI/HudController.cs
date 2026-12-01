@@ -34,7 +34,8 @@ namespace Game.UI
         [SerializeField] private Text ammoText;
         [SerializeField] private string ammoFormat = "ammo = {0}/{1}";
         [SerializeField] private string reloadingText = "reloading...";
-        [SerializeField] private string meleeText = "ammo = null; // knives";
+        [Tooltip("Shown for melee weapons; {0} = the weapon's name in lower case.")]
+        [SerializeField] private string meleeText = "ammo = null; // {0}";
         [SerializeField] private Color normalAmmoColor = Color.white;
         [SerializeField] private Color lowAmmoColor = new Color(1f, 0.35f, 0.35f);
 
@@ -148,13 +149,16 @@ namespace Game.UI
             SetText(dashText, string.Format(dashFormat, ready, max));
         }
 
+        private WeaponData currentWeapon;
+
         private void HandleAmmo(int current, int magazineSize, bool reloading)
         {
             if (ammoText == null)
                 return;
             if (magazineSize <= 0)
             {
-                ammoText.text = meleeText;
+                string weaponName = currentWeapon != null ? currentWeapon.DisplayName.ToLowerInvariant() : "melee";
+                ammoText.text = string.Format(meleeText, weaponName);
                 ammoText.color = normalAmmoColor;
                 return;
             }
@@ -166,6 +170,9 @@ namespace Game.UI
         {
             if (weapon == null)
                 return;
+            currentWeapon = weapon;
+            if (weapon.Kind == WeaponKind.Melee)
+                HandleAmmo(0, 0, false); // the ammo event came first; redo it with the weapon's name
             string special = string.IsNullOrEmpty(weapon.SpecialName) ? "" : $"   [RMB] {weapon.SpecialName}";
             SetText(weaponText, weapon.DisplayName + special);
         }

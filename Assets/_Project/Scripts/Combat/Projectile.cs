@@ -5,8 +5,9 @@ namespace Game.Combat
 {
     /// <summary>
     /// A bullet. Get one from ProjectilePool.Spawn, then call Launch with the hit to deal, its velocity
-    /// and lifetime. Damages the first IDamageable of another team it touches; stops on solid
-    /// (non-trigger) colliders such as walls; passes through its own team and through other triggers.
+    /// and lifetime. Damages the first IDamageable of another team it touches (or, with Pierce above 0, that
+    /// many more, each one once: waves, piercing shots); stops on solid (non-trigger) colliders such as walls;
+    /// passes through its own team and through other triggers.
     /// When it is used up or its lifetime ends it goes back to the pool (or is destroyed if it was
     /// Instantiated directly).
     /// Prefab needs: Rigidbody2D (Dynamic, Gravity Scale 0) and a Collider2D with Is Trigger on.
@@ -16,6 +17,8 @@ namespace Game.Combat
     {
         [Tooltip("Turn the sprite to face the direction of travel.")]
         [SerializeField] private bool rotateToVelocity = true;
+        [Tooltip("How many targets it can pass through after the first (0 = stops at the first one it hits).")]
+        [SerializeField, Min(0)] private int pierce = 0;
 
         private Rigidbody2D body;
         private TrailRenderer trail;
@@ -24,6 +27,8 @@ namespace Game.Combat
         private bool spent;
         private float lifeLeft;
         private Projectile prefab; // set when the pool made this instance
+        private readonly System.Collections.Generic.HashSet<IDamageable> hitTargets = new System.Collections.Generic.HashSet<IDamageable>();
+        private int hitsLeft;
 
         /// <summary>The team whose bullet this is (from the last Launch).</summary>
         public Team Team => hit.SourceTeam;
@@ -49,6 +54,8 @@ namespace Game.Combat
             launched = true;
             spent = false;
             lifeLeft = Mathf.Max(0.01f, lifetime);
+            hitTargets.Clear();
+            hitsLeft = pierce + 1;
         }
 
         private void Update()
@@ -74,8 +81,12 @@ namespace Game.Combat
                     return;
                 if (target.Team == hit.SourceTeam && hit.SourceTeam != Team.Neutral)
                     return; // fly through allies
+                if (!hitTargets.Add(target))
+                    return; // a piercing shot already hit this one (it has several colliders)
                 target.TakeDamage(hit); // false when invincible: the shot is still used up
-                Spend();
+                hitsLeft--;
+                if (hitsLeft <= 0)
+                    Spend();
                 return;
             }
 

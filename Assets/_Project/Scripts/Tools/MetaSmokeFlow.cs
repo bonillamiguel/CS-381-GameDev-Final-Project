@@ -255,6 +255,72 @@ namespace Game.Tools
             check(!shop.IsOpen && Time.timeScale > 0f, "shop closes");
         }
 
+        /// <summary>
+        /// Pause menu (#51) in a level: opens and pauses, never on the frame something else closed, controls lists every
+        /// key, settings change the volume, build() opens the build screen, resume() resumes.
+        /// </summary>
+        public IEnumerator PauseMenuChecks()
+        {
+            var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
+            var build = UnityEngine.Object.FindAnyObjectByType<BuildScreen>();
+            check(menu != null && build != null, "pause menu and build screen in the level");
+            if (menu == null || build == null)
+                yield break;
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            yield return null;
+            check(menu.Open() && menu.IsOpen && Time.timeScale == 0f && GamePause.PlayerInputLocked, "Esc: pause menu opens and pauses");
+            menu.Close();
+            check(!menu.IsOpen && Time.timeScale > 0f, "resume() closes it and the game resumes");
+
+            yield return null;
+            build.Open();
+            yield return null; // a frame with the build screen open
+            build.Close();     // the Esc press that closed it...
+            check(!menu.CanOpen, "...doesn't also open the pause menu on the same press");
+            yield return null;
+            yield return null;
+            check(menu.CanOpen, "the next Esc press can open it");
+
+            menu.Open();
+            menu.ShowControls();
+            string controls = menu.ControlsText;
+            check(menu.ControlsShown && controls.Contains("pause") && controls.Contains("Esc") && controls.Contains("flask") &&
+                  controls.Contains("build screen") && controls.Contains("Tab") && controls.Contains("swap"), "controls() lists every key");
+            menu.ShowMain();
+            menu.ShowSettings();
+            float before = AudioListener.volume;
+            menu.SetVolume(0.5f);
+            check(menu.SettingsShown && Mathf.Approximately(AudioListener.volume, 0.5f) && Mathf.Approximately(GameSettings.MasterVolume, 0.5f),
+                "settings(): master volume changes and is saved");
+            menu.SetVolume(before);
+            menu.ShowMain();
+            menu.OpenBuild();
+            check(!menu.IsOpen && build.IsOpen && Time.timeScale == 0f, "build() opens the build screen");
+            build.Close();
+            yield return null;
+            check(!GamePause.IsPaused, "game resumes after the build screen");
+        }
+
+        /// <summary>A run left through the pause menu: quit_to_hub() goes back to the Hub (a rotating ASSIST line plays).</summary>
+        public IEnumerator QuitToHubRun()
+        {
+            HubDirector hub = Hub;
+            if (hub == null)
+                yield break;
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            hub.UseDesk();
+            yield return WaitScene("Level1_Cyberjunk");
+            yield return new WaitForSecondsRealtime(1f);
+            var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
+            dialogues.Clear();
+            check(menu != null && menu.Open(), "pause menu opens in a new run");
+            menu?.QuitToHub();
+            yield return WaitScene(HubScene);
+            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("hub-return-")), 3f);
+            check(RunStats.Current.Result == RunResult.Quit && dialogues.Exists(d => d.StartsWith("hub-return-")),
+                $"quit_to_hub(): back in the Hub, a later-return line plays ({string.Join(",", dialogues)})");
+        }
+
         /// <summary>Called on the full run's Level 1: the bought +10 max HP is applied.</summary>
         public void CheckPermanentUpgradeApplied()
         {

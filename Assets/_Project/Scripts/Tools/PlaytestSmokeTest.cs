@@ -155,6 +155,7 @@ namespace Game.Tools
             yield return meta.NewGameAndOpening();
             yield return meta.DeathRun(ClearOneRoom);
             yield return meta.BuyUpgrade();
+            yield return meta.QuitToHubRun();
 
             // The full run, from the desk.
             startedFloor = null;
@@ -279,7 +280,10 @@ namespace Game.Tools
             Check(upgradePicked, $"{tag} upgrade picked");
             Check(Time.timeScale == 1f, $"{tag} game resumed");
             if (level == 1)
+            {
                 yield return CheckBuildScreen(tag);
+                yield return meta.PauseMenuChecks();
+            }
             if (level == 3)
                 yield return TestPoolRunsOut(tag);
             if (level == 1)

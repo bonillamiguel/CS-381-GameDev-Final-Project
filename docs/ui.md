@@ -158,3 +158,17 @@ Below: level reached (+ name), time, enemies killed, rooms cleared, damage taken
 from `RunStats.Current`. **> restart();** reloads the level (a fresh run); **> main_menu();** loads `Title`.
 The game stays paused behind it (the RunManager pauses on RunEnded; loading a scene unpauses).
 Titles and subtitles are serialized on `RunEndScreen` (Wording); layout is `BuildRunEndScreen` in `PlaytestUiBuilder`.
+
+## Pause menu (#51, `PauseMenu`)
+
+Every level scene. **Esc** opens it, but never on the same press that closed the build screen, the Java editor or a
+dialogue (it only opens when the game wasn't paused on the previous frame either). Built by `PauseMenuBuilder`.
+
+| Button | Does |
+| --- | --- |
+| `resume();` | closes it (Esc too) |
+| `build();` | opens the build screen (the same panel as Tab) |
+| `controls();` | every key, from the `controls` section of docs/story.md (shared with the Title screen) |
+| `settings();` | master volume slider, fullscreen toggle (`GameSettings`, saved in PlayerPrefs per machine) |
+| `quit_to_hub();` | ends the run (`RunResult.Quit`) and loads the Hub; credits are already saved |
+| `quit_to_title();` | the same, to the Title |

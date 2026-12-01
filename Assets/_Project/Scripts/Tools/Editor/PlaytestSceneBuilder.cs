@@ -7,6 +7,7 @@ using Game.Dungeon;
 using Game.Dungeon.EditorTools;
 using Game.Enemies;
 using Game.Enemies.EditorTools;
+using Game.LeetGrind.EditorTools;
 using Game.Meta;
 using Game.Player;
 using Game.Player.EditorTools;
@@ -144,6 +145,7 @@ namespace Game.Tools.EditorTools
             UiFactory.EventSystem();
             new GameObject("AudioManager").AddComponent<AudioManager>(); // title music
             PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), FloorAssetBuilder.Level1SceneName);
+            LeetGrindSceneSetup.AddCatalog(); // coding problems (the smoke test's Java checks run on this screen)
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             EditorSceneManager.SaveScene(scene, TitleScenePath);
@@ -191,6 +193,7 @@ namespace Game.Tools.EditorTools
                 ("endRunAfterLevel", 0),
                 ("autoRestartDelay", AutoRestartDelay));
 
+            LeetGrindSceneSetup.AddCatalog();
             BuildLevelUi(UiFactory.Theme(), upgradeManager);
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);

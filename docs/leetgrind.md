@@ -48,3 +48,73 @@ the window and Console show the result. **Hello world** and **Infinite loop** fi
 **Smoke test** (`Tools/JavaSmokeChecks.cs`, runs first under `-smoketest`): the JDK is found, hello world prints, a
 compile error is reported on the right line, an endless loop times out at the timeout and its process is gone, the
 main thread keeps running frames meanwhile, a missing JDK gives a clear error, and no temp folder is left behind.
+
+## Problems and the judge (#44)
+
+### A problem is data
+
+`CodingProblem` (Create > Unprompted > Coding Problem, kept in `Data/LeetGrind/`): **Id** (`three-sum`), **Title**,
+**Description** (what the player reads, examples included), **Starter Code** (what the editor starts with),
+**Harness** (how it's graded), **Example Tests** (shown; used by Run), **Hidden Tests** (never shown; Submit uses
+examples + hidden), and a **Reference Solution** (never shown; the smoke test checks it passes every test, so a typo in
+a test's expected answer shows up). Each test is an **input** and an **expected** answer as text, in the harness's
+format; **name** is an optional label.
+
+Build Playable Scenes adds a `LeetGrind` object with a `ProblemCatalog` to every scene, listing every problem in
+`Data/LeetGrind` (`catalog.Find("three-sum")`). It never creates or changes problem assets: they're written by hand.
+
+`Data/LeetGrind/Problem_ThreeSum.asset`: 3 examples, 11 hidden tests (four zeros, duplicates, all positive / negative,
+big values, 300 random numbers with 1101 triplets, 500 zeros). The expected answers were computed independently and
+the reference solution agrees with all of them.
+
+### Three Sum
+
+The player writes LeetCode's signature:
+
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) { ... }
+}
+```
+
+- Test input: `[-1,0,1,2,-1,-4]`. Expected: `[[-1,-1,2],[-1,0,1]]`, `[]` for none.
+- Answers are compared **ignoring the order of the triplets and the order inside each one**; a duplicate triplet or
+  `null` is a wrong answer (`ThreeSumHarness.Matches`).
+
+### How a submission runs (`CodeJudge`)
+
+```csharp
+var judge = new CodeJudge(javaSettings);
+JudgeResult r = await judge.JudgeAsync(problem, code, includeHidden: false); // Run: the examples
+JudgeResult r = await judge.JudgeAsync(problem, code, includeHidden: true);  // Submit: every test
+```
+
+1. The harness writes a Java `Main` that runs each test input through `new Solution()`. Per test it captures what the
+   player prints, catches anything thrown, and prints one marked line (a random marker per run). The inputs go into
+   the program; **the expected answers never do**: they're compared in C#.
+2. `JavaProgram` builds `Main.java`: `import java.util.*;` (as on LeetCode), the player's own `import` lines moved up
+   (Java needs imports before the first class), the harness's `Main` (the source launcher runs the first class), then
+   the player's code line for line. It maps `Main.java:N` back to the player's line N.
+3. `JavaRunner` runs it with the settings' timeout for the whole run.
+
+`JudgeResult`:
+- **Verdict**: `Passed`, `Failed` (wrong answer, exception, or the program stopped early), `CompileError`,
+  `TimedOut` (the tests that finished keep their results) or `CouldNotRun` (no JDK, bad problem data; `Message` says why).
+- **Tests**: one `TestOutcome` each: passed, ran, and for **example tests only** input, expected, actual and what
+  the code printed. Hidden tests only say passed / failed (an exception shows its type and line, not its message).
+- **FirstFailure**, **PassedCount / TotalCount**, **Message** (one line, e.g. `Wrong answer: 4/14 tests passed;
+  first failure: test 1.`).
+- **CompileErrors**: javac's messages with **the player's line numbers** (`line 4: error: illegal start of
+  expression`). An error inside the harness (e.g. no `threeSum` method) adds the signature to write.
+- Exceptions also get the player's line: `java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length
+  3 (line 9)`.
+
+**Adding a problem with a new shape**: add a `ProblemHarness` value (at the end), a class implementing
+`IProblemHarness` (input format, `BuildMain` with `JudgeProtocol.Main`, `Matches`), and a case in
+`ProblemHarnesses.For`. Problems that use the same shape only need a new asset.
+
+**Smoke test** (`JavaSmokeChecks.RunThreeSum`, on the title screen with the catalog's problem):
+- the compare ignores order and rejects duplicates and `null`
+- the reference solution passes all 14 tests (Submit) and the 3 examples (Run, with input/expected/actual)
+- the starter code fails, with hidden tests kept hidden
+- a compile error is reported on the player's own line

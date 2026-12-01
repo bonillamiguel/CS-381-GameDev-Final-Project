@@ -1,6 +1,6 @@
 # Devlog 3: Sprint 2, M2 Phase A: content for all three levels (2026-12-01)
 
-**Author:** Qizhang (drafted with Claude Code from the git history, the PRs and the issues; Qizhang to review)
+**Author:** Harrison (hmin6). Written by Harrison with Claude Code.
 **Milestone:** M2 Final
 
 Covers M2 Phase A: PRs #95-#105, all merged on Nov 30, and PR #106, which is in review. A full run now goes
@@ -118,22 +118,32 @@ The smoke test now plays the whole three-level run by itself: **79 checks pass, 
 
 ## Who did what
 
-The issue owner is credited below. **All Phase A code was written with Claude Code in one session from
-Harrison's account.**
-- Harrison set the order, played the full run twice and wrote the playtest feedback that became PR #105.
-- Harrison merged the stack after testing it.
-- The owners were requested as reviewers on their PRs.
+**Harrison did the Phase A work using Claude Code,** including issues that were first assigned to
+other teammates:
+- He set the order, ran Claude Code (stacked branches, one PR per issue), played the full three-level
+  run twice, wrote the feedback that became PR #105, and merged the stack after testing it.
+- His own issues: floors and level switching (#37, PR #95), the Level 2 and 3 rooms (#38, PR #96) and
+  the upgrade pool (#39, PR #103).
+- Work with no issue of its own: the regenerated assets (PR #104), the playtest fixes (PR #105) and the
+  create-only builders (PR #106, in review).
+- Issues first assigned to other teammates, all done by Harrison with Claude Code:
 
-- **Miguel (weapons and bosses):** Noonveil (#29, PR #102), Godrick the Glued (#30, PR #99, with
-  Qizhang), ASSIST (#31, PR #100, with Qizhang), the vitals timer (#32, PR #101), and reviewer for the
-  upgrade pool (#103) and the playtest fixes (#105).
-- **Qizhang (enemies):** tank, summoner and exploder (#33, PR #97), the Level 2 and 3 enemy variants
-  (#34, PR #98), and the Godrick and ASSIST fights together with Miguel (#30, #31).
-- **Harrison (levels and progression):** floors and level switching (#37, PR #95), the Level 2 and 3
-  rooms (#38, PR #96), the upgrade pool (#39, PR #103), the regenerated assets (PR #104), the playtest
-  fixes (PR #105), and the create-only builders (PR #106).
-- **Santiago (UI, art, audio):** no Phase A issues. The HUD changes in PR #105 build on his HUD (#21).
-  His art direction (#3, PR #75) is still open.
+| Issue | Assigned to | PR |
+| --- | --- | --- |
+| #29 Third weapon: Noonveil | Miguel | #102 |
+| #30 Level 2 boss: Godrick the Glued | Miguel, Qizhang | #99 |
+| #31 Final boss: ASSIST | Miguel, Qizhang | #100 |
+| #32 Vitals timer | Miguel | #101 |
+| #33 Enemy roles: tank, summoner, exploder | Qizhang | #97 |
+| #34 Level 2 and 3 enemy variants | Qizhang | #98 |
+
+**Miguel's own work:**
+- His branches #71, #72 and #74 (player movement, dash, weapon system).
+- His merges of #70 and #74.
+- See Devlog 2. These are the base that Phase A's weapons and bosses build on.
+
+**Santiago:** his PRs #69 (sandbox scene) and #75 (art assets and visual direction, for #3) are still
+open.
 
 ## How we used coding agents
 
@@ -159,8 +169,10 @@ Harrison's account.**
 ## Blockers / risks
 
 - **Still placeholder art and audio,** with two weeks to the final build (Dec 14).
-- **Reviews:** Phase A was reviewed by playing it, but no reviews were submitted on GitHub. Owners should
-  review their areas there.
+- **Reviews:** Phase A was checked by playing it, but no reviews were submitted on GitHub. As in Devlog 2,
+  the issue owners will review their merged PRs after the fact:
+  - Miguel: #99, #100, #101, #102, #103, #105;
+  - Qizhang: #97, #98, #99, #100.
 - **New risk with PR #106:** builder changes no longer reach existing assets on their own. After changing
   a builder, run **Reset Assets to Defaults**, or delete that asset and rebuild.
 
@@ -183,30 +195,28 @@ Harrison's account.**
      issues we filed (label playtest-feedback). Log each note in docs/feedback-log.md too. Devlog 4 (#59) covers
      the playtest in full. -->
 
-- TODO
+- TODO: playtest results go here. Devlog 4 (#59) covers the playtest in full.
 
-## What's next: Phase B
+## What's next
 
-A proposal based on the open M2 issues; change it as we plan.
+**Phase B (the opening and the story):**
+- #26: Java runner prototype
+- #44: Three Sum test harness
+- #45: Java editor UI
+- #46: Opening scene
+- #47: Dialogue system
+- #48: ASSIST lines
+- #49: Ending
 
-- **Opening and coding:** the Java runner prototype (#26), the Three Sum test harness (#44), the Java
-  editor UI (#45), and the opening scene branches with ASSIST lines (#46).
-- **Story and UI:** the dialogue system (#47), ASSIST lines (#48), the ending (#49), the tutorial room
-  (#50), the pause menu (#51), and the victory and defeat screens (#52).
-- **Run structure:**
-  - fragment side rooms (#40) and AI suspicion (#36);
-  - the hub with permanent upgrades and saving (#41), level select (#42), and door icons and a minimap
-    (#43);
-  - the difficulty curve (#35).
-- **Art and audio:** real art in place of the placeholder shapes (#3, PR #75), real SFX and music (#24,
-  #53), and credits.
-- **Process:**
-  - review and merge PR #106;
-  - triage the playtest notes into issues (#28);
-  - finish the lab test and feedback form (#25);
-  - the bug bash, Dec 10-13 (#54);
-  - the final build and `v1.0` tag by Dec 14 (#55);
-  - Devlogs 4 and 5 (#59, #60).
+**Phase C:**
+- #36: suspicion
+- #40: fragment rooms
+- #41: hub and SaveSystem
+- #42: level select
+- #43: door icons and minimap
+- #50: tutorial room
+- #51: pause menu
+- #52: victory and defeat screens
 
 ## Screenshot / GIF
 

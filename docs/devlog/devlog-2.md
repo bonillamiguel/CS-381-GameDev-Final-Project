@@ -1,6 +1,6 @@
 # Devlog 2: Sprint 1, the M1 playtest build (2026-11-30)
 
-**Author:** Miguel (drafted with Claude Code from the git history, the PRs and the issues; Miguel to review)
+**Author:** Harrison (hmin6). Written by Harrison with Claude Code.
 **Milestone:** M1 Playtest
 
 Covers everything merged after Devlog 1 up to the M1 playtest build freeze: Nov 24 to Nov 30.
@@ -77,27 +77,42 @@ plays itself in a smoke test.
 
 ## Who did what
 
-The issue owner is credited below. Most of the M1 code was written with Claude Code.
+**Harrison did the M1 work using Claude Code,** including issues that were first assigned to other
+teammates:
+- He picked the order, ran Claude Code and merged the PRs.
+- His own issues: Java runtime setup (#27, PR #68), room templates (#15, PR #70), the floor generator
+  (#16, PR #82), the Level 1 rooms (#17, PR #83), `RunManager` (#18, PR #84) and the upgrade logic
+  (#19, PR #85).
+- Issues first assigned to other teammates, all done by Harrison with Claude Code:
 
-- **Miguel:** player movement (#5), dash (#6), weapon system and Debugger (#7), Knives and specials
-  (#8), hit feedback (#9), and the Adam Smashed boss together with Qizhang (#10).
-  - PRs #71, #72 and #74 are Miguel's own branches, written with Claude Code. Miguel merged them.
-  - #76, #77, #86 and #87 were written with Claude Code from Harrison's account, with Miguel as the
-    requested reviewer.
-- **Qizhang:** enemy base (#11), Arasucka Security (#12), Mild-strom Brawler (#13), the wave spawner
-  (#14), and the Adam Smashed boss together with Miguel (#10).
-  - PRs #78-#81 and #86 were written with Claude Code from Harrison's account, with Qizhang as the
-    requested reviewer.
-- **Harrison:** Java runtime setup (#27, PR #68), room templates (#15, PR #70, merged by Miguel), the
-  floor generator (#16), the Level 1 rooms (#17), `RunManager` (#18), the upgrade logic (#19), and the
-  playtest-build tooling and smoke test (PR #94). All of it was written with Claude Code.
-- **Santiago:** the upgrade screen (#20), HUD (#21), title and controls screens (#22), death and win
-  screens (#23), placeholder audio (#24), the playtest build issue (#25), and art direction (#3).
-  - PRs #88-#93 were written with Claude Code from Harrison's account, with Santiago as the requested
-    reviewer.
-  - Still open: #24 (real SFX and Level 1 music), #25 (lab-machine test and feedback form), and
-    Santiago's own PRs #69 (sandbox scene) and #75 (art assets and visual direction, for #3).
-- **Everyone:** project setup (#4).
+| Issue | Assigned to | PR |
+| --- | --- | --- |
+| #7 Weapon system: pooled projectiles, 3-round burst (on top of Miguel's #74) | Miguel | #76 |
+| #8 Mantis Butter Knives, weapon swap, specials | Miguel | #77 |
+| #9 Hit feedback | Miguel | #87 |
+| #10 Level 1 boss: Adam Smashed | Miguel, Qizhang | #86 |
+| #11 Enemy base | Qizhang | #78 |
+| #12 Ranged enemy: Arasucka Security | Qizhang | #79 |
+| #13 Rusher enemy: Mild-strom Brawler | Qizhang | #80 |
+| #14 Wave spawner | Qizhang | #81 |
+| #20 Upgrade screen | Santiago | #89 |
+| #21 HUD | Santiago | #88 |
+| #22 Title and controls screens | Santiago | #90 |
+| #23 Death and win screens | Santiago | #91 |
+| #24 Placeholder audio (issue reopened: real SFX and music still to do) | Santiago | #92 |
+| #25 Playtest build tooling and smoke test (issue reopened: lab test and feedback form still to do) | Santiago | #94 |
+| #3 Placeholder art (issue stays open for the real art) | Santiago | #93 |
+
+**Miguel's own work:**
+- Player movement (#5, PR #71), dash (#6, PR #72), and the weapon system with the first Debugger
+  (#7, PR #74).
+- These are his own branches, written with Claude Code. He merged #71, #72 and #74, and also merged
+  Harrison's room templates PR (#70).
+
+**Santiago:** his PRs #69 (sandbox scene) and #75 (art assets and visual direction, for #3) are still
+open.
+
+**Everyone:** project setup (#4).
 
 ## How we used coding agents
 
@@ -118,12 +133,20 @@ The issue owner is credited below. Most of the M1 code was written with Claude C
 
 ## Blockers / risks
 
-- **Most M1 PRs went through one account (Harrison's).** The issue owners were requested as reviewers,
-  but no reviews were submitted on GitHub. We should review each other's PRs on GitHub from now on, so
-  the history shows who checked what.
 - **Most PRs merged on the last day of the milestone (Nov 30),** so very little time was left for
   playtesting before the freeze.
 - **The art is still placeholder shapes.** Real art (#3) has to land before the final build.
+
+## Lessons learned
+
+- **Review on GitHub, not only by playing.**
+  - Harrison opened and merged most M1 PRs, with the issue owners requested as reviewers. No reviews
+    were submitted on GitHub, so the history doesn't show who checked what.
+  - **Action:** the issue owners will review their merged PRs after the fact and leave a review on
+    each one:
+    - Miguel: #76, #77, #86, #87;
+    - Qizhang: #78, #79, #80, #81, #86;
+    - Santiago: #88, #89, #90, #91, #92, #93, #94.
 
 ## Decisions made
 
@@ -137,7 +160,7 @@ The issue owner is credited below. Most of the M1 code was written with Claude C
 ## Play-test highlights
 
 - No outside playtest yet. The M1 build is frozen and ready for the lab test (#25).
-- We play-tested every PR in the Editor ourselves. The smoke test plays a full Level 1 run.
+- The smoke test plays a full Level 1 run by itself in every build.
 - `docs/feedback-log.md` is ready for the playtest notes.
 
 ## Next up

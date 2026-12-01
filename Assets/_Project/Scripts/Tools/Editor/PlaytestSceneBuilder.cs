@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Bosses.EditorTools;
+using Game.Combat;
 using Game.Core;
 using Game.Dungeon;
 using Game.Dungeon.EditorTools;
@@ -94,6 +95,8 @@ namespace Game.Tools.EditorTools
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
 
+            new GameObject("HitStop").AddComponent<HitStop>();
+
             var upgradeManager = new GameObject("UpgradeManager").AddComponent<UpgradeManager>();
             EditorAssetUtil.Set(upgradeManager, ("floor", floor));
 
@@ -119,6 +122,7 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(follow, ("target", target), ("damping", 0.12f), ("aimLookAhead", 0.15f),
                 ("aimSource", target.GetComponent<PlayerAim>()));
             go.AddComponent<CameraRoomSnap>();
+            go.AddComponent<ScreenShake>();
             return camera;
         }
 

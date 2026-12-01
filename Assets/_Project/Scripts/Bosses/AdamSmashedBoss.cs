@@ -62,6 +62,7 @@ namespace Game.Bosses
         [SerializeField, Range(0.1f, 1f)] private float phase2CooldownMultiplier = 0.7f;
         [SerializeField, Min(0f)] private float phaseChangeInvincibility = 1.2f;
         [SerializeField] private Color phase2Tint = new Color(1f, 0.45f, 0.35f);
+        [SerializeField, Min(0f)] private float phaseChangeShake = 0.45f;
 
         [Header("Movement")]
         [Tooltip("Doesn't walk closer than this while chasing.")]
@@ -280,6 +281,7 @@ namespace Game.Bosses
             Health.SetInvincibleFor(phaseChangeInvincibility);
             if (bodySprite != null)
                 bodySprite.color = phase2Tint;
+            ScreenShake.Shake(phaseChangeShake, 0.4f);
         }
 
         protected override void OnDeath(DamageInfo killingBlow)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Combat;
 using Game.Core;
 using Game.Tools.EditorTools;
 using UnityEditor;
@@ -23,6 +24,7 @@ namespace Game.Player.EditorTools
         private static readonly Color BlinkColor = new Color(0.3f, 0.9f, 1f, 0.5f);
         private static readonly Color LandingColor = new Color(1f, 0.85f, 0.3f, 0.7f);
         private const float InvincibilityAfterHit = 0.6f;
+        private static readonly Color PlayerHitFlash = new Color(1f, 0.3f, 0.3f);
 
         [MenuItem("Tools/Playtest/Build Player Prefab")]
         public static void BuildMenu()
@@ -53,8 +55,11 @@ namespace Game.Player.EditorTools
                 if (player.TryGetComponent(out Health health))
                     EditorAssetUtil.Set(health, ("team", Team.Player), ("invincibilityAfterHit", InvincibilityAfterHit));
 
-                foreach (SpriteRenderer sprite in player.GetComponentsInChildren<SpriteRenderer>(true))
+                var bodySprites = new List<SpriteRenderer>(player.GetComponentsInChildren<SpriteRenderer>(true));
+                foreach (SpriteRenderer sprite in bodySprites)
                     sprite.sortingOrder = SortingOrders.Player; // above the floor tilemap
+
+                AddHitFeedback(player, bodySprites);
 
                 AddCombat(player, debugger, knives);
 
@@ -93,6 +98,16 @@ namespace Game.Player.EditorTools
 
             if (player.TryGetComponent(out PlayerWeapon weapon))
                 EditorAssetUtil.Set(weapon, ("startingWeapon", debugger));
+        }
+
+        private static void AddHitFeedback(GameObject player, List<SpriteRenderer> bodySprites)
+        {
+            var flash = EditorAssetUtil.GetOrAdd<DamageFlash>(player);
+            EditorAssetUtil.Set(flash,
+                ("health", player.GetComponent<Health>()),
+                ("renderers", bodySprites),
+                ("flashColor", PlayerHitFlash));
+            EditorAssetUtil.GetOrAdd<PlayerKnockback>(player);
         }
 
         /// <summary>A switched-off child sprite used as a short effect.</summary>

@@ -66,6 +66,7 @@ works by moving its right anchor, so any sprite works.
 | `PlayerAmmoChanged` | `ammo = 9/12` (red at 25% or less), `reloading...`, or the melee text when magazine size is 0 |
 | `PlayerWeaponChanged` | weapon name + `[RMB] Special` |
 | `FloorStarted` | `level 1 // Cyberjunk 2177` |
+| `BossCopiedUpgrades` | toast (top centre, 4 s): `// ASSIST.copy("Ruin Arc", ...);` |
 
 ## Upgrade screen (#20)
 

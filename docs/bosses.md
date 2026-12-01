@@ -36,3 +36,22 @@ Big olive circle with mismatched limbs glued on. 950 HP.
 
 Tuning: every number above is a serialized field on `GodrickBoss` (set in `BossAssetBuilder.BuildGodrick`, or on the
 prefab for quick tests); HP, damage, speed and cooldown are in `Data/Enemies/Enemy_GodrickTheGlued`.
+
+## Level 3: ASSIST (`AssistBoss`)
+
+Big near-black diamond with a cyan eye, 1100 HP. Keeps its distance (6 units).
+
+| Attack | Telegraph | What happens |
+| --- | --- | --- |
+| **Predictive shots** (twice as likely) | red aim line at **where you're going**: your position + your velocity × the bullet's flight time (`Lead Factor` 1). It follows you for 75% of the telegraph, then locks. | a 3-bullet volley along the line. Change direction after the lock and it misses. |
+| **Partition walls** | red bars where the walls will go: a line across the arena with one 3.2-unit gap, never within 1.8 units of you or ASSIST | solid walls for 6 s (they fade out at the end) that close off part of the arena and block bullets both ways. If one appears on you anyway, you're pushed out to the nearer side. **Phase 2: two lines at once** (one each way). One set at a time. |
+| **Token ring** | red circle grows around it | a ring of 22 bullets with a 40° gap aimed at you: the gap is the safe spot |
+
+**Phase 2** (50% HP): ASSIST **copies up to 3 of your upgrades** (picked at random from `RunStats.Current.Upgrades`) and
+turns their stat changes into its own: damage bonuses → more bullet damage, crit chance → its bullets can crit (×2),
+speed/dash → faster movement, fire rate/reload/dash cooldown → shorter cooldowns, max HP → it heals 4 HP per point.
+Its bullets switch to the player's pale-yellow look, and it raises **`GameEvents.BossCopiedUpgrades`**: the HUD shows
+`// ASSIST.copy("Ruin Arc", "Hot-Swap Holster");` for 4 s (or "Nothing here worth copying." with no upgrades).
+A killing blow never starts phase 2 (so the copied HP can't save it).
+
+Defeating ASSIST raises `BossDefeated`; Level 3 is the last floor, so the run ends as a win.

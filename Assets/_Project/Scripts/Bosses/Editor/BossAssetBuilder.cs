@@ -12,6 +12,7 @@ namespace Game.Bosses.EditorTools
     /// Tools > Playtest > Create Boss Assets. Builds the bosses, in Data/Enemies and Prefabs/Enemies. Safe to run again.
     ///   Level 1: "Adam Smashed" (big gold square with a health bar) and its turret.
     ///   Level 2: "Godrick the Glued" (big olive circle with mismatched glued-on limbs), its necklace bullets and fire.
+    ///   Level 3: "ASSIST" (big near-black diamond with a cyan eye), its bullets and partition walls.
     /// </summary>
     public static class BossAssetBuilder
     {
@@ -29,12 +30,22 @@ namespace Game.Bosses.EditorTools
         public static readonly Color FireColor = new Color(1f, 0.5f, 0.1f);
         private const float GodrickSize = 2.8f;
 
+        public static readonly Color AssistColor = new Color(0.08f, 0.1f, 0.14f);
+        public static readonly Color AssistEyeColor = new Color(0.3f, 0.9f, 1f);
+        public static readonly Color AssistPhase2Tint = new Color(0.45f, 0.08f, 0.12f);
+        public static readonly Color AssistBulletColor = new Color(0.3f, 0.85f, 1f);
+        public static readonly Color CopiedBulletColor = new Color(1f, 0.95f, 0.6f); // like the player's Debugger bullets
+        public static readonly Color PartitionColor = new Color(0.25f, 0.55f, 0.95f, 0.95f);
+        private const float AssistSize = 2.6f;
+
         [MenuItem("Tools/Playtest/Create Boss Assets")]
         private static void BuildMenu()
         {
             GameObject adam = BuildAdamSmashed();
             GameObject godrick = BuildGodrick();
-            Debug.Log($"[BossAssetBuilder] Built {AssetDatabase.GetAssetPath(adam)} and {AssetDatabase.GetAssetPath(godrick)}.", godrick);
+            GameObject assist = BuildAssist();
+            Debug.Log($"[BossAssetBuilder] Built {AssetDatabase.GetAssetPath(adam)}, {AssetDatabase.GetAssetPath(godrick)} " +
+                      $"and {AssetDatabase.GetAssetPath(assist)}.", assist);
         }
 
         /// <summary>Fields every BossBase boss needs from the builder.</summary>
@@ -80,6 +91,50 @@ namespace Game.Bosses.EditorTools
                 {
                     AddGluedLimbs(root);
                     AddHealthBar(root, GodrickSize);
+                }, fields.ToArray());
+        }
+
+        // ---------- Level 3: ASSIST (#31) ----------
+
+        public static GameObject BuildAssist()
+        {
+            string folder = EnemyAssetBuilder.PrefabFolder;
+            Projectile bullet = EnemyAssetBuilder.BulletVariant("Projectile_Assist", folder, AssistBulletColor, Vector3.one * 0.38f);
+            Projectile copiedBullet = EnemyAssetBuilder.BulletVariant("Projectile_AssistCopied", folder, CopiedBulletColor, new Vector3(0.55f, 0.3f, 1f));
+
+            EnemyData data = EnemyAssetBuilder.Data("Enemy_Assist",
+                ("displayName", "ASSIST"),
+                ("role", EnemyRole.Boss),
+                ("maxHealth", 1100f),
+                ("moveSpeed", 2f),
+                ("knockbackResistance", 1f),
+                ("contactDamage", 12f),
+                ("attackDamage", 13f),
+                ("attackRange", 30f),
+                ("attackCooldown", 1.1f),
+                ("telegraphTime", 0.9f),
+                ("preferredDistance", 6f));
+
+            var fields = new System.Collections.Generic.List<(string, object)>(BossBaseFields())
+            {
+                ("bulletPrefab", bullet),
+                ("copiedBulletPrefab", copiedBullet),
+                ("wallSprite", PlaceholderSprites.Get(PlaceholderShape.Square)),
+                ("wallColor", PartitionColor),
+                ("wallSortingOrder", SortingOrders.Walls),
+                ("phase2Tint", AssistPhase2Tint),
+                ("keepDistance", 6f),
+            };
+            return EnemyAssetBuilder.EnemyPrefab<AssistBoss>("Boss_Assist", data, PlaceholderShape.Diamond,
+                AssistColor, AssistSize, root =>
+                {
+                    GameObject eye = EditorAssetUtil.Child(root.transform, "Eye");
+                    eye.transform.localScale = Vector3.one * 0.7f;
+                    var sprite = eye.AddComponent<SpriteRenderer>();
+                    sprite.sprite = PlaceholderSprites.Get(PlaceholderShape.Circle);
+                    sprite.color = AssistEyeColor;
+                    sprite.sortingOrder = SortingOrders.Enemies + 1;
+                    AddHealthBar(root, AssistSize);
                 }, fields.ToArray());
         }
 

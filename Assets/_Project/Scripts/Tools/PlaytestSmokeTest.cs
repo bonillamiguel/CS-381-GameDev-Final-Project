@@ -31,6 +31,7 @@ namespace Game.Tools
         private int failures;
         private bool roomCleared;
         private bool upgradePicked;
+        private int bossCopiedCount = -1;
         private FloorData startedFloor;
         private RunResult? runResult;
 
@@ -54,6 +55,7 @@ namespace Game.Tools
             GameEvents.FloorStarted += f => { startedFloor = f; Log($"FloorStarted {f.LevelNumber} {f.DisplayName}"); };
             GameEvents.FloorCompleted += f => Log($"FloorCompleted {f.DisplayName}");
             GameEvents.RunEnded += r => { runResult = r; Log($"RunEnded {r}"); };
+            GameEvents.BossCopiedUpgrades += (b, copied) => { bossCopiedCount = copied.Count; Log($"BossCopiedUpgrades {copied.Count}"); };
         }
 
         private void OnDisable() => Application.logMessageReceived -= HandleLog;
@@ -157,6 +159,8 @@ namespace Game.Tools
             health.TakeDamage(new DamageInfo(health.Max * (1f - threshold + 0.05f), Team.Player));
             yield return new WaitForSecondsRealtime(0.5f);
             Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
+            if (boss is AssistBoss)
+                Check(bossCopiedCount >= 1, $"{tag} ASSIST copied the player's upgrades ({bossCopiedCount})");
             yield return new WaitForSecondsRealtime(5f); // let it use phase-2 attacks
             health.Kill();
             done(true);

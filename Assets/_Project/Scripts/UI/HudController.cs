@@ -97,6 +97,10 @@ namespace Game.UI
         [SerializeField] private Text levelText;
         [SerializeField] private string levelFormat = "level {0} // {1}";
 
+        [Header("Credits (meta currency, kept on death)")]
+        [SerializeField] private Text creditsText;
+        [SerializeField] private string creditsFormat = "credits = {0};";
+
         [Header("Vitals timer (final fight)")]
         [SerializeField] private Text vitalsText;
         [Tooltip("The backing panel around the vitals timer; hidden with it. Optional.")]
@@ -140,6 +144,8 @@ namespace Game.UI
             GameEvents.PlayerSpawned += HandlePlayerSpawned;
             GameEvents.DialogueStarted += HandleDialogueStarted;
             GameEvents.DialogueEnded += HandleDialogueEnded;
+            GameEvents.CreditsChanged += HandleCredits;
+            HandleCredits(Game.Meta.SaveSystem.Data.credits, 0);
             SetHudShown(true);
             if (toastText != null)
                 toastText.text = "";
@@ -165,7 +171,14 @@ namespace Game.UI
             GameEvents.PlayerSpawned -= HandlePlayerSpawned;
             GameEvents.DialogueStarted -= HandleDialogueStarted;
             GameEvents.DialogueEnded -= HandleDialogueEnded;
+            GameEvents.CreditsChanged -= HandleCredits;
             SetLoadout(null);
+        }
+
+        private void HandleCredits(int total, int delta)
+        {
+            if (creditsText != null)
+                creditsText.text = string.Format(creditsFormat, total);
         }
 
         // ---------- Dialogue ----------

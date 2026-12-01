@@ -52,8 +52,13 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    Nothing references anything else by name: systems talk through `GameEvents`. The only scene references are the
    ones set by the builder (camera → player, upgrade screen → upgrade manager, generator/spawner → floor data).
 
-4. **Build settings** (File > Build Profiles): `Title` (0) → `Level1_Cyberjunk` (1) → `Level2_EldenNecklace` (2) →
-   `Level3_Core` (3).
+4. **`Scenes/Opening.unity`** (night at the desk, the Java editor, the branch lines) and **`Scenes/Hub.unity`** (his
+   apartment: desk, terminal shop), built by `MetaSceneBuilder`. Every level scene also gets a `CreditsAwarder`, the
+   RunManager's `Progression` asset and (playtest only) a `PlaytestMode`. Lines come from `docs/story.md`
+   (imported first). See `docs/meta.md`.
+
+5. **Build settings** (File > Build Profiles): `Title` (0) → `Opening` (1) → `Hub` (2) → `Level1_Cyberjunk` (3) →
+   `Level2_EldenNecklace` (4) → `Level3_Core` (5).
 
 ## One run, three levels
 
@@ -80,7 +85,9 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
       -executeMethod Game.Tools.EditorTools.PlaytestBuild.BuildFromCommandLine -logFile build.log
   ```
 
-- **Smoke test** of a build (no window; plays a whole run by itself: on each of the three levels a combat room, the
+- **Smoke test** of a build (no window; first the meta flow: title, new game with its confirm, all four opening
+  branches, the Hub, a run that dies after earning credits, back to the Hub with them, buying a permanent upgrade; then
+  from the desk it plays a whole run by itself: on each of the three levels a combat room, the
   upgrade screen and the boss (phase 2, then dead), then the level change, and the win after Level 3; checks the
   events; exit code 0 = all passed):
 
@@ -88,6 +95,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   Builds\Windows\Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log
   ```
 
+  At the end it starts `playtest()` and checks it ends after the Level 1 boss with the thanks card and never touches
+  the real save. Its saves go to a `smoketest` subfolder, never your own.
   Look for `[Smoke] PASS` / `FAIL` lines in `smoke.log`. Without `-smoketest` the game plays normally.
   To look at the screens it opens, run it with a window and a screenshot folder instead:
   `Builds\Windows\Unprompted.exe -smoketest -smokeshots C:\Temp\shots -logFile smoke.log`.

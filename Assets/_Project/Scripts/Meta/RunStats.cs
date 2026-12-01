@@ -46,6 +46,27 @@ namespace Game.Meta
         public bool Ended => Result.HasValue;
         public RunResult? Result { get; set; }
 
+        // ---------- Meta (Hub, saves, level select) ----------
+
+        /// <summary>Started from the Hub desk (RunLauncher.Begin): the first level's RunManager keeps this RunStats.</summary>
+        public bool Launched { get; set; }
+        /// <summary>A level's RunManager has taken over this run (so a later level scene continues it).</summary>
+        public bool Started { get; set; }
+        /// <summary>The Hub already reacted to this run ending (return line played).</summary>
+        public bool HubReturnHandled { get; set; }
+        public int StartLevel { get; set; } = 1;
+        /// <summary>Started from the level select at the desk (the tutorial is skipped).</summary>
+        public bool FromLevelSelect { get; set; }
+        /// <summary>Extra rerolls for the whole run (permanent upgrade), used when an offer's own rerolls run out.</summary>
+        public int BonusRerolls { get; set; }
+        /// <summary>Free upgrade picks still owed for skipped levels (level select).</summary>
+        public int PendingFreePicks { get; set; }
+        public int CreditsEarned { get; set; }
+        public float DamageDealt { get; set; }
+        public int FragmentsCollected { get; set; }
+        /// <summary>What dealt the killing blow (enemy display name), or empty.</summary>
+        public string KilledBy { get; set; } = "";
+
         /// <summary>
         /// The player's HP when they left the last level, as a fraction of max HP (null = start at full HP).
         /// Set by the RunManager before it loads the next level, applied when the next player spawns.

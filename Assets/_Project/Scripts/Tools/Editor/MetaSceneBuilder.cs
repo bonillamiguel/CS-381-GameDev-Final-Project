@@ -1,0 +1,285 @@
+using System.Collections.Generic;
+using Game.Core;
+using Game.Hub;
+using Game.LeetGrind;
+using Game.LeetGrind.EditorTools;
+using Game.Meta;
+using Game.Meta.EditorTools;
+using Game.Playtest.EditorTools;
+using Game.Story;
+using Game.Story.EditorTools;
+using Game.UI;
+using Game.UI.EditorTools;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Game.Tools.EditorTools
+{
+    /// <summary>
+    /// Builds the story / meta scenes for Build Playable Scenes, from placeholder shapes:
+    ///   Opening.unity  night at his desk, the Java editor, the branch lines, the morning, the archive (OpeningSequence);
+    ///   Hub.unity      his apartment: walk (WASD), desk starts a run, terminal sells permanent upgrades (HubDirector).
+    /// Lines come from docs/story.md (StoryImporter). Numbers are layout only; tunables live on the components / assets.
+    /// </summary>
+    public static class MetaSceneBuilder
+    {
+        public const string OpeningScenePath = PlaytestSceneBuilder.ScenesFolder + "/Opening.unity";
+        public const string HubScenePath = PlaytestSceneBuilder.ScenesFolder + "/Hub.unity";
+
+        private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
+        private static readonly Color HubBackground = new Color(0.36f, 0.32f, 0.29f);   // hazy brown-gray
+        private static readonly Color HubFloor = new Color(0.42f, 0.37f, 0.33f);
+        private static readonly Color HubWall = new Color(0.22f, 0.19f, 0.17f);
+        private static readonly Color DataCenterGlow = new Color(1f, 0.55f, 0.18f);   // orange glow outside
+        private static readonly Color Skyline = new Color(0.12f, 0.1f, 0.1f);
+        private static readonly Color DeskColor = new Color(0.45f, 0.3f, 0.2f);
+        private static readonly Color ScreenColor = new Color(0.35f, 0.6f, 0.95f);
+        private static readonly Color TerminalColor = new Color(0.25f, 0.85f, 0.45f);
+        private static readonly Color PlayerColor = new Color(0.3f, 0.9f, 1f);
+
+        // ---------- Opening ----------
+
+        public static void BuildOpening()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            UiTheme theme = UiFactory.Theme();
+            ProgressionData progression = MetaAssetBuilder.Load();
+            Camera(NightBackground, 5f);
+            Light();
+
+            // His desk at night: desk, monitor, chair, a window with the data centers far off.
+            Shape("Window", PlaceholderShape.Square, new Vector2(0f, 2.6f), new Vector2(7f, 2.6f), new Color(0.08f, 0.08f, 0.16f), -5);
+            for (int i = 0; i < 6; i++)
+                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3f + i * 1.2f, 1.75f + (i % 3) * 0.2f),
+                    new Vector2(0.8f, 0.9f + (i % 3) * 0.4f), Skyline, -4);
+            Shape("Glow", PlaceholderShape.Square, new Vector2(0f, 1.45f), new Vector2(7f, 0.3f), DataCenterGlow * new Color(1f, 1f, 1f, 0.6f), -3);
+            Shape("Desk", PlaceholderShape.Square, new Vector2(0f, -1.6f), new Vector2(6f, 0.6f), DeskColor, 0);
+            Shape("Monitor", PlaceholderShape.Square, new Vector2(0f, -0.3f), new Vector2(2.6f, 1.7f), new Color(0.15f, 0.15f, 0.17f), 1);
+            Shape("Screen", PlaceholderShape.Square, new Vector2(0f, -0.25f), new Vector2(2.3f, 1.4f), ScreenColor, 2);
+            Shape("Him", PlaceholderShape.Square, new Vector2(0f, -3.1f), new Vector2(1f, 1f), PlayerColor, 3);
+
+            UiFactory.EventSystem();
+            Canvas canvas = UiFactory.Canvas("OpeningUi", 5, theme);
+            RectTransform tintRect = UiFactory.Fill(canvas.transform, "Tint");
+            Image tint = UiFactory.Image(tintRect, new Color(0.02f, 0.03f, 0.12f, 0.6f));
+
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform archive = UiFactory.Rect(canvas.transform, "ArchiveIcon", center, center, center, new Vector2(0f, 120f), new Vector2(460f, 120f));
+            UiFactory.Image(archive, theme.hudBacking);
+            RectTransform folder = UiFactory.Rect(archive, "Folder", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(20f, 0f), new Vector2(80f, 64f));
+            UiFactory.Image(folder, theme.function);
+            UiFactory.Label(UiFactory.Rect(archive, "Label", Vector2.zero, Vector2.one, center, new Vector2(50f, 0f), new Vector2(-120f, 0f)),
+                "archive/  <color=#6A9955>// 3 items</color>", theme.bodySize, theme.text, TextAnchor.MiddleLeft);
+
+            Canvas cardCanvas = UiFactory.Canvas("Card", 30, theme);
+            RectTransform card = UiFactory.Fill(cardCanvas.transform, "Card");
+            UiFactory.Image(card, Color.black, raycast: true);
+            Text cardText = UiFactory.Label(card, "Text", "", theme.headingSize, theme.text, TextAnchor.MiddleCenter);
+
+            DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
+            ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
+            CodingProblem threeSum = LeetGrindSceneSetup.DebugProblem(catalog);
+            JavaEditorScreen editor = JavaEditorUiBuilder.Build(theme, threeSum);
+
+            var opening = new GameObject("OpeningSequence").AddComponent<OpeningSequence>();
+            EditorAssetUtil.Set(opening,
+                ("runner", runner), ("editor", editor), ("problem", threeSum), ("progression", progression),
+                ("tint", tint), ("card", card.gameObject), ("cardText", cardText), ("archiveIcon", archive.gameObject),
+                ("intro", StoryImporter.Get("opening-intro")),
+                ("passed", StoryImporter.Get("opening-passed")),
+                ("failed", StoryImporter.Get("opening-failed")),
+                ("gaveUp", StoryImporter.Get("opening-gave-up")),
+                ("couldntRun", StoryImporter.Get("opening-couldnt-run")),
+                ("morningCard", StoryImporter.Get("opening-morning-card")),
+                ("morning", StoryImporter.Get("opening-morning")),
+                ("archive", StoryImporter.Get("opening-archive")));
+            archive.gameObject.SetActive(false);
+            card.gameObject.SetActive(false);
+
+            // PLAYTEST ONLY: skip button (top-right, over the dialogue box, under the Java editor).
+            Canvas skipCanvas = UiFactory.Canvas("PlaytestSkip", 16, theme);
+            Button skip = UiFactory.Button(skipCanvas.transform, "SkipButton", "> skip_opening();", Vector2.one,
+                new Vector2(-230f, -60f), new Vector2(400f, 64f), theme, theme.smallSize + 4);
+            skip.GetComponentInChildren<Text>().color = theme.function;
+            PlaytestModeBuilder.AddToOpening(opening, skip);
+
+            EditorSceneManager.SaveScene(scene, OpeningScenePath);
+        }
+
+        // ---------- Hub ----------
+
+        public static void BuildHub()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            UiTheme theme = UiFactory.Theme();
+            ProgressionData progression = MetaAssetBuilder.Load();
+            Camera(HubBackground, 5.5f);
+            Light();
+
+            // The apartment: 14 x 8 floor, walls with colliders, a window strip with the data centers glowing orange.
+            var size = new Vector2(14f, 8f);
+            Shape("Floor", PlaceholderShape.Square, Vector2.zero, size, HubFloor, -10);
+            Wall("WallTop", new Vector2(0f, size.y / 2f + 0.5f), new Vector2(size.x + 2f, 1f));
+            Wall("WallBottom", new Vector2(0f, -size.y / 2f - 0.5f), new Vector2(size.x + 2f, 1f));
+            Wall("WallLeft", new Vector2(-size.x / 2f - 0.5f, 0f), new Vector2(1f, size.y));
+            Wall("WallRight", new Vector2(size.x / 2f + 0.5f, 0f), new Vector2(1f, size.y));
+            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 0.8f), DataCenterGlow, -4);
+            for (int i = 0; i < 7; i++)
+                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3.4f + i * 1.15f, 4.35f), new Vector2(0.7f, 0.35f + (i % 3) * 0.12f),
+                    Skyline, -3);
+            Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, new Color(1f, 0.55f, 0.2f, 0.07f), 30); // orange haze over everything
+            Shape("Bed", PlaceholderShape.Square, new Vector2(5.2f, -2.4f), new Vector2(2.6f, 1.8f), new Color(0.5f, 0.45f, 0.5f), -5);
+
+            HubInteractable desk = Interactable("Desk", new Vector2(-4.8f, 2.4f), new Vector2(3f, 1.1f), DeskColor,
+                "[E] desk.start_run();");
+            Shape("DeskScreen", PlaceholderShape.Square, new Vector2(-4.8f, 2.9f), new Vector2(1.3f, 0.6f), ScreenColor, 1);
+            HubInteractable terminal = Interactable("Terminal", new Vector2(4.8f, 2.6f), new Vector2(1.4f, 1.4f), new Color(0.15f, 0.17f, 0.16f),
+                "[E] terminal.upgrades();");
+            Shape("TerminalScreen", PlaceholderShape.Square, new Vector2(4.8f, 2.7f), new Vector2(1f, 0.8f), TerminalColor, 1);
+
+            // Him.
+            var him = new GameObject("Him");
+            him.transform.position = new Vector3(0f, -1.5f, 0f);
+            var sr = him.AddComponent<SpriteRenderer>();
+            sr.sprite = PlaceholderSprites.Get(PlaceholderShape.Square);
+            sr.color = PlayerColor;
+            sr.sortingOrder = SortingOrders.Player;
+            him.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+            var body = him.AddComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.constraints = RigidbodyConstraints2D.FreezeRotation;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            him.AddComponent<BoxCollider2D>();
+            him.AddComponent<HubWalker>();
+
+            // UI.
+            UiFactory.EventSystem();
+            Canvas canvas = UiFactory.Canvas("HubUi", PlaytestUiBuilder.HudOrder, theme);
+            RectTransform creditsPanel = UiFactory.Panel(canvas.transform, "CreditsPanel", new Vector2(0f, 1f), new Vector2(20f, -20f),
+                vertical: true, TextAnchor.UpperLeft, theme);
+            Text credits = UiFactory.LayoutLabel(creditsPanel, "CreditsText", "credits = 0;", theme.bodySize, theme.function, TextAnchor.UpperLeft);
+            UiFactory.LayoutLabel(creditsPanel, "Hint", "// WASD to move, E to use", theme.smallSize, theme.comment, TextAnchor.UpperLeft);
+            RectTransform promptPanel = UiFactory.Panel(canvas.transform, "PromptPanel", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                vertical: false, TextAnchor.MiddleCenter, theme);
+            Text prompt = UiFactory.LayoutLabel(promptPanel, "PromptText", "[E] use", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
+            promptPanel.gameObject.SetActive(false);
+
+            DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
+            UpgradeShopScreen shop = BuildShop(theme, progression, runner);
+
+            var director = new GameObject("HubDirector").AddComponent<HubDirector>();
+            EditorAssetUtil.Set(director,
+                ("progression", progression), ("runner", runner), ("desk", desk), ("terminal", terminal), ("shop", shop),
+                ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
+                ("firstReturn", StoryImporter.Get("hub-first-return")),
+                ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
+
+            EditorSceneManager.SaveScene(scene, HubScenePath);
+        }
+
+        private static UpgradeShopScreen BuildShop(UiTheme theme, ProgressionData progression, DialogueRunner runner)
+        {
+            Canvas canvas = UiFactory.Canvas("UpgradeShop", PlaytestUiBuilder.MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, theme.overlay, raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1300f, 860f));
+            UiFactory.Image(window, theme.background, raycast: true);
+            RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero,
+                new Vector2(0f, 52f));
+            UiFactory.Image(tabBar, theme.panel);
+            UiFactory.Label(tabBar, "Tab", "  terminal://permanent_upgrades", theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
+            Text credits = UiFactory.Label(
+                UiFactory.Rect(window, "Credits", new Vector2(0f, 1f), Vector2.one, new Vector2(0f, 1f), new Vector2(50f, -70f), new Vector2(-100f, 50f)),
+                "credits = 0;", theme.bodySize, theme.function, TextAnchor.MiddleLeft);
+
+            var texts = new List<Text>();
+            var buttons = new List<Button>();
+            int rows = Mathf.Max(5, progression != null ? progression.PermanentUpgrades.Count : 5);
+            const float rowHeight = 112f;
+            for (int i = 0; i < rows; i++)
+            {
+                RectTransform row = UiFactory.Rect(window, $"Row{i}", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
+                    new Vector2(0f, -140f - i * (rowHeight + 10f)), new Vector2(-80f, rowHeight));
+                UiFactory.Image(row, theme.panel);
+                Text text = UiFactory.Label(
+                    UiFactory.Rect(row, "Text", Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(-300f, -16f)),
+                    "", theme.smallSize + 2, theme.text, TextAnchor.MiddleLeft);
+                texts.Add(text);
+                Button buy = UiFactory.Button(row, "BuyButton", "buy();", new Vector2(1f, 0.5f), new Vector2(-130f, 0f),
+                    new Vector2(220f, 70f), theme, theme.bodySize);
+                buy.GetComponentInChildren<Text>().color = theme.function;
+                buttons.Add(buy);
+            }
+            Button close = UiFactory.Button(window, "CloseButton", "< close  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 50f),
+                new Vector2(360f, 64f), theme);
+
+            var shop = canvas.gameObject.AddComponent<UpgradeShopScreen>();
+            EditorAssetUtil.Set(shop,
+                ("root", screen.gameObject), ("progression", progression), ("rowTexts", texts), ("rowButtons", buttons),
+                ("creditsText", credits), ("closeButton", close), ("runner", runner),
+                ("buyLines", StoryImporter.GetAll("shop-buy-1", "shop-buy-2", "shop-buy-3")));
+            screen.gameObject.SetActive(false);
+            return shop;
+        }
+
+        // ---------- Helpers ----------
+
+        private static void Camera(Color background, float size)
+        {
+            var go = new GameObject("Main Camera") { tag = "MainCamera" };
+            go.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = go.AddComponent<UnityEngine.Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = size;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = background;
+            go.AddComponent<AudioListener>();
+        }
+
+        private static void Light()
+        {
+            var light = new GameObject("Global Light 2D").AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Global;
+            light.intensity = 1f;
+            light.color = Color.white;
+        }
+
+        private static GameObject Shape(string name, PlaceholderShape shape, Vector2 position, Vector2 size, Color color, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = PlaceholderSprites.Get(shape);
+            sr.color = color;
+            sr.sortingOrder = order;
+            return go;
+        }
+
+        private static void Wall(string name, Vector2 position, Vector2 size)
+        {
+            GameObject wall = Shape(name, PlaceholderShape.Square, position, size, HubWall, SortingOrders.Walls);
+            wall.AddComponent<BoxCollider2D>();
+        }
+
+        private static HubInteractable Interactable(string name, Vector2 position, Vector2 size, Color color, string prompt)
+        {
+            GameObject go = Shape(name, PlaceholderShape.Square, position, size, color, 0);
+            go.AddComponent<BoxCollider2D>(); // solid
+            var trigger = new GameObject("UseZone");
+            trigger.transform.SetParent(go.transform, false);
+            var zone = trigger.AddComponent<BoxCollider2D>();
+            zone.isTrigger = true;
+            zone.size = new Vector2(1f + 2.4f / size.x, 1f + 2.4f / size.y); // reach ~1.2 units past the object
+            var interactable = trigger.AddComponent<HubInteractable>();
+            EditorAssetUtil.Set(interactable, ("prompt", prompt));
+            return interactable;
+        }
+    }
+}

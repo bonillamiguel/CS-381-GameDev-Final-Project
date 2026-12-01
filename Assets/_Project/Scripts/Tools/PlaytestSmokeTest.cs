@@ -60,6 +60,10 @@ namespace Game.Tools
         private RunResult? runResult;
         private readonly HashSet<string> abilitiesSeen = new HashSet<string>();
         private DialogueData dialogueStarted, dialogueEnded;
+        private readonly List<string> dialoguesSeen = new List<string>();
+        /// <summary>Story dialogue (opening, hub lines, boss intros) is clicked through so the run never waits on it.</summary>
+        private bool autoAdvanceDialogue = true;
+        private MetaSmokeFlow meta;
         private ProblemSnapshot problemSnapshot;
 
         /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
@@ -114,11 +118,20 @@ namespace Game.Tools
             };
             GameEvents.BossCopiedUpgrades += (b, copied) => { bossCopiedCount = copied.Count; Log($"BossCopiedUpgrades {copied.Count}"); };
             GameEvents.PlayerAbilityChanged += s => { if (s.Visible) abilitiesSeen.Add(s.Id); };
-            GameEvents.DialogueStarted += d => { dialogueStarted = d; Log($"DialogueStarted {d?.name}"); };
+            GameEvents.DialogueStarted += d => { dialogueStarted = d; dialoguesSeen.Add(d != null ? d.Id : ""); Log($"DialogueStarted {d?.name}"); };
             GameEvents.DialogueEnded += d => { dialogueEnded = d; Log($"DialogueEnded {d?.name}"); };
         }
 
         private void OnDisable() => Application.logMessageReceived -= HandleLog;
+
+        private void Update()
+        {
+            if (!autoAdvanceDialogue)
+                return;
+            var runner = FindAnyObjectByType<Game.Story.DialogueRunner>();
+            if (runner != null && runner.IsPlaying)
+                runner.Advance();
+        }
 
         private void HandleLog(string message, string stack, LogType type)
         {
@@ -136,7 +149,20 @@ namespace Game.Tools
             if (threeSum != null)
                 problemSnapshot = ProblemSnapshot.Of(threeSum); // compared at the end: nothing may write into the asset
             yield return JavaSmokeChecks.RunThreeSum(threeSum, Check, Log);
-            SceneFlow.Load(FirstLevelScene);
+
+            // Meta flow: new game -> every opening branch -> Hub -> a run that dies -> Hub (credits kept) -> shop.
+            meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);
+            yield return meta.NewGameAndOpening();
+            yield return meta.DeathRun(ClearOneRoom);
+            yield return meta.BuyUpgrade();
+
+            // The full run, from the desk.
+            startedFloor = null;
+            runResult = null;
+            var hub = meta.Hub;
+            Check(hub != null, "hub: start the full run from the desk");
+            if (hub != null)
+                hub.UseDesk();
 
             for (int level = 1; level <= LevelCount; level++)
             {
@@ -163,6 +189,9 @@ namespace Game.Tools
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
             CheckProblemAfterRun();
             yield return CheckDraftsClearOnNewGame();
+
+            // Playtest: its own save, ends after the Level 1 boss with the thanks card, back to the Hub.
+            yield return meta.Playtest(ClearOneRoom, KillLevelBoss);
             Finish();
         }
 
@@ -178,6 +207,8 @@ namespace Game.Tools
                 yield break;
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            if (level == 1)
+                meta?.CheckPermanentUpgradeApplied();
             CheckRoomsWalkable(tag, generator);
             CheckHudBacking(tag);
             if (level == 1)
@@ -761,6 +792,7 @@ namespace Game.Tools
                 yield break;
 
             dialogueStarted = dialogueEnded = null;
+            autoAdvanceDialogue = false;
             var hud = FindAnyObjectByType<HudController>();
             Check(runner.Play(data) && runner.IsPlaying && Time.timeScale == 0f && dialogueStarted == data,
                 $"{tag} dialogue starts paused and raises DialogueStarted");
@@ -787,6 +819,7 @@ namespace Game.Tools
             Check(!runner.IsPlaying && dialogueEnded == data && Time.timeScale > 0f && !GamePause.PlayerInputLocked,
                 $"{tag} dialogue ends after the last line, raises DialogueEnded and the game resumes");
             Check(hud != null && hud.IsShown, $"{tag} the HUD is back after the dialogue");
+            autoAdvanceDialogue = true;
         }
 
         /// <summary>The build screen opens paused with the weapons, upgrades and stats; the HUD lists the weapons carried.</summary>
@@ -988,6 +1021,48 @@ namespace Game.Tools
                 if (enemy.Data != null && enemy.Data.Role == EnemyRole.Boss && enemy.TryGetComponent(out Health h) && !h.IsDead)
                     return enemy;
             return null;
+        }
+
+        /// <summary>Level start: invincible, into the first combat room, kill every wave, pick an upgrade.</summary>
+        private IEnumerator ClearOneRoom()
+        {
+            var generator = FindAnyObjectByType<FloorGenerator>();
+            if (generator == null || generator.Rooms.Count < 2 || PlayerLocator.Player == null)
+            {
+                Check(false, "a floor and a player to clear a room in");
+                yield break;
+            }
+            PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            roomCleared = false;
+            MovePlayerInto(generator.Rooms[1]);
+            float deadline = Time.realtimeSinceStartup + 40f;
+            while (!roomCleared && Time.realtimeSinceStartup < deadline)
+            {
+                yield return new WaitForSecondsRealtime(1.5f);
+                KillAll<EnemyBase>();
+            }
+            Check(roomCleared, "cleared a combat room");
+            var screen = FindAnyObjectByType<UpgradeScreen>();
+            yield return MetaSmokeFlow.WaitFor(() => screen != null && screen.IsOpen, 5f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (screen != null && screen.IsOpen)
+                screen.Pick(0);
+        }
+
+        /// <summary>Into the boss room, then the boss dies.</summary>
+        private IEnumerator KillLevelBoss()
+        {
+            var generator = FindAnyObjectByType<FloorGenerator>();
+            if (generator == null)
+                yield break;
+            MovePlayerInto(generator.BossRoom);
+            EnemyBase boss = null;
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while ((boss = FindBoss()) == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Check(boss != null, "the level's boss spawned");
+            if (boss != null)
+                boss.GetComponent<Health>().Kill();
         }
 
         private void MovePlayerInto(Room room)

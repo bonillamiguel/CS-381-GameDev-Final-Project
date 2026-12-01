@@ -1,3 +1,4 @@
+using Game.Core;
 using Game.Meta;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,56 +8,103 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// Title scene menu: Play (loads the first level), Controls (shows the controls panel), Quit.
-    /// The controls text is a serialized field (data, not code). Esc or Back closes the controls panel.
+    /// Title scene menu:
+    ///   continue()  only when the real save exists: loads the Hub (or the Opening if it was never finished);
+    ///   new_game()  asks first, then wipes the real save and plays the Opening;
+    ///   controls()  shows the controls panel (text from the `controls` DialogueData, docs/story.md);
+    ///   quit().
+    /// (The playtest() button is owned by PlaytestMode, not this script.) Esc closes the controls or the confirm panel.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
-        [Tooltip("Scene loaded by Play. Must be in the build settings.")]
-        [SerializeField] private string firstLevelScene = "Level1_Cyberjunk";
-        [SerializeField] private Button playButton;
+        [SerializeField] private ProgressionData progression;
+        [SerializeField] private Button continueButton;
+        [SerializeField] private Button newGameButton;
         [SerializeField] private Button controlsButton;
         [SerializeField] private Button quitButton;
+
+        [Header("New game confirm")]
+        [SerializeField] private GameObject confirmPanel;
+        [SerializeField] private Button confirmYesButton;
+        [SerializeField] private Button confirmNoButton;
 
         [Header("Controls panel")]
         [SerializeField] private GameObject controlsPanel;
         [SerializeField] private Text controlsText;
         [SerializeField] private Button controlsBackButton;
-        [SerializeField, TextArea(6, 20)] private string controls =
-            "// controls\n" +
-            "move     = WASD / arrows;\n" +
-            "aim      = mouse;\n" +
-            "attack   = left click;      // hold to keep firing / swinging\n" +
-            "special  = right click;     // Step Over (Debugger), Pounce (Knives)\n" +
-            "dash     = space;           // invincible while dashing\n" +
-            "reload   = R;\n" +
-            "weapon   = 1 / 2 / Q;\n" +
-            "upgrade  = 1 / 2 / 3 or click;  reroll = R;";
+        [SerializeField] private DialogueData controls;
+
+        public bool ConfirmOpen => confirmPanel != null && confirmPanel.activeSelf;
+        public bool ContinueAvailable => continueButton != null && continueButton.gameObject.activeSelf;
 
         private void Awake()
         {
-            playButton.onClick.AddListener(Play);
+            continueButton.onClick.AddListener(Continue);
+            newGameButton.onClick.AddListener(AskNewGame);
             controlsButton.onClick.AddListener(ShowControls);
             quitButton.onClick.AddListener(SceneFlow.Quit);
             controlsBackButton.onClick.AddListener(HideControls);
+            confirmYesButton.onClick.AddListener(NewGame);
+            confirmNoButton.onClick.AddListener(HideConfirm);
             if (controlsText != null)
-                controlsText.text = controls;
+                controlsText.text = ControlsFormatter.Format(controls);
         }
 
         private void Start()
         {
             GamePause.ResetAll(); // coming back from a run that ended paused
-            HideControls();
+            SaveSystem.UseSlot(SaveSystem.MainSlot); // the title always starts on the real save (playtest switches)
+            continueButton.gameObject.SetActive(SaveSystem.Exists(SaveSystem.MainSlot));
+            controlsPanel.SetActive(false);
+            confirmPanel.SetActive(false);
+            Select(ContinueAvailable ? continueButton : newGameButton);
         }
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && controlsPanel.activeSelf)
+            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+                return;
+            if (controlsPanel.activeSelf)
                 HideControls();
+            else if (confirmPanel.activeSelf)
+                HideConfirm();
         }
 
-        public void Play() => SceneFlow.Load(firstLevelScene);
+        /// <summary>Loads the real save and goes to the Hub (or the Opening, if it was never seen).</summary>
+        public void Continue()
+        {
+            SaveSystem.UseSlot(SaveSystem.MainSlot);
+            RunStats.StartNew(); // nothing from an earlier session counts as "coming back from a run"
+            SceneFlow.Load(SaveSystem.Data.openingSeen ? progression.HubScene : progression.OpeningScene);
+        }
+
+        /// <summary>Shows the "wipe the save?" prompt, or starts straight away if there's no save to lose.</summary>
+        public void AskNewGame()
+        {
+            if (!SaveSystem.Exists(SaveSystem.MainSlot))
+            {
+                NewGame();
+                return;
+            }
+            confirmPanel.SetActive(true);
+            Select(confirmNoButton);
+        }
+
+        /// <summary>Wipes the real save and plays the Opening.</summary>
+        public void NewGame()
+        {
+            SaveSystem.UseSlot(SaveSystem.MainSlot);
+            SaveSystem.Wipe();
+            RunStats.StartNew();
+            SceneFlow.Load(progression.OpeningScene);
+        }
+
+        public void HideConfirm()
+        {
+            confirmPanel.SetActive(false);
+            Select(newGameButton);
+        }
 
         public void ShowControls()
         {
@@ -67,7 +115,7 @@ namespace Game.UI
         public void HideControls()
         {
             controlsPanel.SetActive(false);
-            Select(playButton);
+            Select(ContinueAvailable ? continueButton : newGameButton);
         }
 
         private static void Select(Button button)

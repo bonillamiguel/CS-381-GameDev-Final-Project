@@ -84,6 +84,9 @@ namespace Game.Core
         public static event Action<UpgradeData> FragmentCollected;        // an imagination fragment was taken
         public static event Action<int> SuspicionChanged;                 // new suspicion level for this run
 
+        // Meta
+        public static event Action<int, int> CreditsChanged;               // total credits now, change (+ earned, - spent); saved right away
+
         // Run
         public static event Action<RunResult> RunEnded;
 
@@ -114,6 +117,7 @@ namespace Game.Core
         public static void RaiseUpgradePicked(UpgradeData upgrade) => UpgradePicked?.Invoke(upgrade);
         public static void RaiseFragmentCollected(UpgradeData upgrade) => FragmentCollected?.Invoke(upgrade);
         public static void RaiseSuspicionChanged(int level) => SuspicionChanged?.Invoke(level);
+        public static void RaiseCreditsChanged(int total, int delta) => CreditsChanged?.Invoke(total, delta);
         public static void RaiseRunEnded(RunResult result) => RunEnded?.Invoke(result);
         public static void RaiseDialogueStarted(DialogueData dialogue) => DialogueStarted?.Invoke(dialogue);
         public static void RaiseDialogueEnded(DialogueData dialogue) => DialogueEnded?.Invoke(dialogue);
@@ -148,6 +152,7 @@ namespace Game.Core
             UpgradePicked = null;
             FragmentCollected = null;
             SuspicionChanged = null;
+            CreditsChanged = null;
             RunEnded = null;
             DialogueStarted = null;
             DialogueEnded = null;

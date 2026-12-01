@@ -60,6 +60,11 @@ namespace Game.UI.EditorTools
                 vertical: false, TextAnchor.UpperRight, theme);
             Text levelText = UiFactory.LayoutLabel(levelPanel, "LevelText", "level 1", theme.bodySize, theme.comment, TextAnchor.UpperRight);
 
+            // Credits (meta currency): top-right, under the level.
+            RectTransform creditsPanel = UiFactory.Panel(root, "CreditsPanel", topRight, new Vector2(-Margin + pad, -Margin + pad - 64f),
+                vertical: false, TextAnchor.UpperRight, theme);
+            Text creditsText = UiFactory.LayoutLabel(creditsPanel, "CreditsText", "credits = 0;", theme.smallSize + 2, theme.function, TextAnchor.UpperRight);
+
             // Vitals timer (final fight only): top centre.
             RectTransform vitalsPanel = UiFactory.Panel(root, "VitalsPanel", topCenter, new Vector2(0f, -Margin + pad),
                 vertical: false, TextAnchor.UpperCenter, theme);
@@ -111,6 +116,7 @@ namespace Game.UI.EditorTools
                 ("normalAmmoColor", theme.text),
                 ("lowAmmoColor", theme.danger),
                 ("levelText", levelText),
+                ("creditsText", creditsText),
                 ("toastText", toastText),
                 ("toastPanel", toastPanel.gameObject),
                 ("vitalsText", vitalsText),
@@ -352,7 +358,12 @@ namespace Game.UI.EditorTools
 
         private static readonly Vector2 MenuButtonSize = new Vector2(520f, 72f);
 
-        public static TitleScreen BuildTitle(UiTheme theme, string firstLevelScene)
+        /// <summary>
+        /// The title menu: continue / new_game / playtest / controls / quit, a "wipe the save?" confirm panel and the
+        /// controls panel. The playtest button is returned for PlaytestMode (it isn't wired to the TitleScreen).
+        /// </summary>
+        public static TitleScreen BuildTitle(UiTheme theme, Game.Meta.ProgressionData progression, Game.Core.DialogueData controlsData,
+                                             out Button playtestButton)
         {
             Canvas canvas = UiFactory.Canvas("TitleMenu", MenuOrder, theme);
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
@@ -360,30 +371,50 @@ namespace Game.UI.EditorTools
             var center = new Vector2(0.5f, 0.5f);
 
             UiFactory.Label(
-                UiFactory.Rect(screen, "Comment", center, center, center, new Vector2(0f, 300f), new Vector2(1400f, 50f)),
+                UiFactory.Rect(screen, "Comment", center, center, center, new Vector2(0f, 390f), new Vector2(1400f, 50f)),
                 "// archive/assist/run_0.exe", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
             UiFactory.Label(
-                UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 190f), new Vector2(1600f, 170f)),
+                UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 280f), new Vector2(1600f, 170f)),
                 $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
                 theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiFactory.Label(
-                UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 80f), new Vector2(1400f, 50f)),
+                UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 170f), new Vector2(1400f, 50f)),
                 $"<color={UiTheme.Hex(theme.stringColor)}>\"Three games. One assistant. No prompt.\"</color>",
                 theme.bodySize, theme.text, TextAnchor.MiddleCenter);
 
-            Button play = MenuButton(screen, "PlayButton", "> play();", new Vector2(0f, -40f), theme);
-            Button controls = MenuButton(screen, "ControlsButton", "> controls();", new Vector2(0f, -130f), theme);
-            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -220f), theme);
+            Button cont = MenuButton(screen, "ContinueButton", "> continue();", new Vector2(0f, 70f), theme);
+            Button newGame = MenuButton(screen, "NewGameButton", "> new_game();", new Vector2(0f, -20f), theme);
+            playtestButton = MenuButton(screen, "PlaytestButton", "> playtest();", new Vector2(0f, -110f), theme);
+            Button controls = MenuButton(screen, "ControlsButton", "> controls();", new Vector2(0f, -200f), theme);
+            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -290f), theme);
 
             UiFactory.Label(
                 UiFactory.Rect(screen, "Footer", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                     new Vector2(0f, 30f), new Vector2(1600f, 40f)),
-                "// playtest build. mouse or arrows + enter", theme.smallSize, theme.dimText, TextAnchor.MiddleCenter);
+                "// mouse or arrows + enter", theme.smallSize, theme.dimText, TextAnchor.MiddleCenter);
+
+            // New game confirm.
+            RectTransform confirm = UiFactory.Fill(canvas.transform, "ConfirmPanel");
+            UiFactory.Image(confirm, theme.overlay, raycast: true);
+            RectTransform confirmWindow = UiFactory.Rect(confirm, "Window", center, center, center, Vector2.zero, new Vector2(1000f, 360f));
+            UiFactory.Image(confirmWindow, theme.background, raycast: true);
+            UiFactory.Label(
+                UiFactory.Rect(confirmWindow, "Question", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -40f),
+                    new Vector2(-80f, 150f)),
+                $"<color={UiTheme.Hex(theme.keyword)}>new_game</color>();  <color={UiTheme.Hex(theme.comment)}>// this deletes your save: " +
+                "credits, permanent upgrades, unlocked levels.</color>\nStart over?",
+                theme.bodySize, theme.text, TextAnchor.UpperCenter);
+            Button yes = UiFactory.Button(confirmWindow, "YesButton", "> yes, wipe it", new Vector2(0.5f, 0f), new Vector2(-220f, 70f),
+                new Vector2(380f, 72f), theme, theme.headingSize - 10);
+            yes.GetComponentInChildren<Text>().color = theme.danger;
+            Button no = UiFactory.Button(confirmWindow, "NoButton", "> no  [Esc]", new Vector2(0.5f, 0f), new Vector2(220f, 70f),
+                new Vector2(380f, 72f), theme, theme.headingSize - 10);
+            no.GetComponentInChildren<Text>().color = theme.function;
 
             // Controls panel on top of the menu.
             RectTransform panel = UiFactory.Fill(canvas.transform, "ControlsPanel");
             UiFactory.Image(panel, theme.overlay, raycast: true);
-            RectTransform window = UiFactory.Rect(panel, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 640f));
+            RectTransform window = UiFactory.Rect(panel, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 860f));
             UiFactory.Image(window, theme.background, raycast: true);
             RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
                 Vector2.zero, new Vector2(0f, TabHeight));
@@ -391,22 +422,28 @@ namespace Game.UI.EditorTools
             UiFactory.Label(tabBar, "Tab", "  controls.cfg", theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
             Text controlsText = UiFactory.Label(
                 UiFactory.Rect(window, "ControlsText", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
-                    new Vector2(60f, -TabHeight - 30f), new Vector2(-120f, 440f)),
-                "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
-            controlsText.lineSpacing = 1.2f;
+                    new Vector2(60f, -TabHeight - 24f), new Vector2(-120f, 640f)),
+                "", theme.bodySize - 2, theme.text, TextAnchor.UpperLeft);
+            controlsText.lineSpacing = 1.1f;
             Button back = UiFactory.Button(window, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 new Vector2(360f, 64f), theme);
 
             var title = canvas.gameObject.AddComponent<TitleScreen>();
             EditorAssetUtil.Set(title,
-                ("firstLevelScene", firstLevelScene),
-                ("playButton", play),
+                ("progression", progression),
+                ("continueButton", cont),
+                ("newGameButton", newGame),
                 ("controlsButton", controls),
                 ("quitButton", quit),
+                ("confirmPanel", confirm.gameObject),
+                ("confirmYesButton", yes),
+                ("confirmNoButton", no),
                 ("controlsPanel", panel.gameObject),
                 ("controlsText", controlsText),
-                ("controlsBackButton", back));
+                ("controlsBackButton", back),
+                ("controls", controlsData));
             panel.gameObject.SetActive(false);
+            confirm.gameObject.SetActive(false);
             return title;
         }
 
@@ -446,7 +483,7 @@ namespace Game.UI.EditorTools
                 "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
             stats.lineSpacing = 1.15f;
 
-            Button restart = UiFactory.Button(window, "RestartButton", "> restart();", new Vector2(0.5f, 0f), new Vector2(-220f, 70f),
+            Button restart = UiFactory.Button(window, "RestartButton", "> return_to_hub();", new Vector2(0.5f, 0f), new Vector2(-220f, 70f),
                 new Vector2(400f, 72f), theme, theme.headingSize - 8);
             restart.GetComponentInChildren<Text>().color = theme.function;
             Button menu = UiFactory.Button(window, "MainMenuButton", "> main_menu();", new Vector2(0.5f, 0f), new Vector2(220f, 70f),

@@ -10,6 +10,8 @@ using Game.Enemies.EditorTools;
 using Game.LeetGrind.EditorTools;
 using Game.Story.EditorTools;
 using Game.Meta;
+using Game.Meta.EditorTools;
+using Game.Playtest.EditorTools;
 using Game.Player;
 using Game.Player.EditorTools;
 using Game.Upgrades;
@@ -21,6 +23,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Game.Tools.EditorTools
 {
@@ -86,8 +89,14 @@ namespace Game.Tools.EditorTools
             PlaceholderArtBuilder.StyleDebuggerProjectile();
             PlayerPrefabBuilder.Build();
             BuildLevelData();
+            StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play)
+            MetaAssetBuilder.Build();
+            PlaytestModeBuilder.Config();
 
-            var paths = new List<string> { TitleScenePath };
+            var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath };
+            EditorAssetUtil.EnsureFolder(ScenesFolder);
+            MetaSceneBuilder.BuildOpening();
+            MetaSceneBuilder.BuildHub();
             foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
             {
                 BuildLevelScene(level);
@@ -145,7 +154,8 @@ namespace Game.Tools.EditorTools
 
             UiFactory.EventSystem();
             new GameObject("AudioManager").AddComponent<AudioManager>(); // title music
-            PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), FloorAssetBuilder.Level1SceneName);
+            PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), MetaAssetBuilder.Load(), StoryImporter.Get("controls"), out Button playtest);
+            PlaytestModeBuilder.AddToTitle(playtest); // PLAYTEST ONLY
             LeetGrindSceneSetup.AddCatalog(); // coding problems (the smoke test's Java checks run on this screen)
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
@@ -192,10 +202,14 @@ namespace Game.Tools.EditorTools
                 ("startNewRun", level.Number == 1),
                 ("firstLevelScene", FloorAssetBuilder.Level1SceneName),
                 ("endRunAfterLevel", 0),
-                ("autoRestartDelay", AutoRestartDelay));
+                ("autoRestartDelay", AutoRestartDelay),
+                ("progression", MetaAssetBuilder.Load()));
+            var credits = new GameObject("CreditsAwarder").AddComponent<CreditsAwarder>();
+            EditorAssetUtil.Set(credits, ("progression", MetaAssetBuilder.Load()));
 
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
-            BuildLevelUi(UiFactory.Theme(), upgradeManager);
+            RunEndScreen endScreen = BuildLevelUi(UiFactory.Theme(), upgradeManager);
+            PlaytestModeBuilder.AddToLevel(run, endScreen); // PLAYTEST ONLY
             // The Java editor (F8 in the Editor opens it with Three Sum).
             JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
             // The dialogue box (F7 in the Editor plays the placeholder conversation).
@@ -205,14 +219,15 @@ namespace Game.Tools.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath(level));
         }
 
-        private static void BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
+        private static RunEndScreen BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
         {
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
             PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
             PlaytestUiBuilder.BuildBuildScreen(theme);
-            PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
-                FloorAssetBuilder.Level1SceneName);
+            // Death and win both go back to the Hub (credits are already saved).
+            return PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
+                System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.HubScenePath));
         }
 
         private static Camera CreateCamera(Transform target)

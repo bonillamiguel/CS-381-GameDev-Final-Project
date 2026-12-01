@@ -111,7 +111,7 @@ namespace Game.Upgrades.EditorTools
                 UpgradeRarity.Rare, 1, Mod(StatType.MoveSpeed, ModifierType.PercentAdd, 0.2f));
             yield return Imagination("GrandpasLuckyDice", "Grandpa's Lucky Dice",
                 "He swore the dice remembered him.", "+5% crit chance, critical hits do +50% more.",
-                UpgradeRarity.Epic, 2, Mod(StatType.CritChance, ModifierType.Flat, 0.05f), Mod(StatType.CritMultiplier, ModifierType.Flat, 0.5f));
+                UpgradeRarity.Epic, 1, Mod(StatType.CritChance, ModifierType.Flat, 0.05f), Mod(StatType.CritMultiplier, ModifierType.Flat, 0.5f));
             yield return Imagination("MomsFridgeDrawing", "Mom's Fridge Drawing",
                 "You drew it in second grade. It's still on the fridge.", "+20 max HP.",
                 UpgradeRarity.Rare, 1, Mod(StatType.MaxHealth, ModifierType.Flat, 20f));

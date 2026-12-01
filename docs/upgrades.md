@@ -106,7 +106,7 @@ existing, possibly tuned, upgrade assets are kept; Reset Assets to Defaults writ
 | Twinblade Coupon | Tech | Common | `ranged.damage *= 1.25;` | +25% ranged damage |
 | Great Rune of the Unemployed | Tech | Epic | `maxHP += 25; knockback *= 1.3;` | +25 max HP, +30% knockback |
 | Speedrunner's Notes | Imagination | Rare | "You've done this route a hundred times. Go faster." | +20% speed, 1 suspicion |
-| Grandpa's Lucky Dice | Imagination | Epic | "He swore the dice remembered him." | +5% crit chance, +0.5 crit multiplier, 2 suspicion |
+| Grandpa's Lucky Dice | Imagination | Epic | "He swore the dice remembered him." | +5% crit chance, +0.5 crit multiplier, 1 suspicion |
 | Mom's Fridge Drawing | Imagination | Rare | "You drew it in second grade. It's still on the fridge." | +20 max HP, 1 suspicion |
 | Cold Pizza at 3 A.M. | Imagination | Rare | "The best code you ever wrote, you wrote at 3 a.m." | +15% attack speed, +10% speed, 1 suspicion |
 

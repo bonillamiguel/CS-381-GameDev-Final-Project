@@ -58,7 +58,7 @@ namespace Game.Enemies.EditorTools
                 ("attackCooldown", 1.6f),
                 ("telegraphTime", 0.6f),
                 ("preferredDistance", 0f));
-            return EnemyPrefab<MeleeEnemy>("Enemy_JunkDrone", data, PlaceholderShape.Square, JunkDroneColor, 1f);
+            return EnemyPrefab<MeleeEnemy>("Enemy_JunkDrone", data, PlaceholderShape.Square, JunkDroneColor, 1f, null);
         }
 
         public static GameObject BuildArasuckaSecurity(Projectile bullet)
@@ -75,7 +75,7 @@ namespace Game.Enemies.EditorTools
                 ("attackCooldown", 2f),
                 ("telegraphTime", 0.8f),
                 ("preferredDistance", 6.5f));
-            return EnemyPrefab<RangedEnemy>("Enemy_ArasuckaSecurity", data, PlaceholderShape.Triangle, ArasuckaColor, 1f,
+            return EnemyPrefab<RangedEnemy>("Enemy_ArasuckaSecurity", data, PlaceholderShape.Triangle, ArasuckaColor, 1f, null,
                 ("bulletPrefab", bullet),
                 ("bulletSpeed", 9f),
                 ("shotCount", 1));
@@ -95,7 +95,7 @@ namespace Game.Enemies.EditorTools
                 ("attackCooldown", 1.8f),
                 ("telegraphTime", 0.65f),
                 ("preferredDistance", 0f));
-            return EnemyPrefab<RusherEnemy>("Enemy_MildstromBrawler", data, PlaceholderShape.Diamond, BrawlerColor, 1.1f,
+            return EnemyPrefab<RusherEnemy>("Enemy_MildstromBrawler", data, PlaceholderShape.Diamond, BrawlerColor, 1.1f, null,
                 ("lungeDistance", 5.5f),
                 ("lungeSpeed", 16f));
         }
@@ -114,7 +114,8 @@ namespace Game.Enemies.EditorTools
         /// Child "Body": the tinted placeholder sprite, so effects can scale/flash it without touching physics.
         /// </summary>
         public static GameObject EnemyPrefab<T>(string prefabName, EnemyData data, PlaceholderShape shape, Color color,
-                                                float size, params (string field, object value)[] aiFields)
+                                                float size, System.Action<GameObject> customize,
+                                                params (string field, object value)[] aiFields)
             where T : EnemyBase
         {
             var root = new GameObject(prefabName);
@@ -152,6 +153,7 @@ namespace Game.Enemies.EditorTools
                 EditorAssetUtil.Set(ai, fields.ToArray());
 
                 AddExtras(root);
+                customize?.Invoke(root);
             }
             catch
             {

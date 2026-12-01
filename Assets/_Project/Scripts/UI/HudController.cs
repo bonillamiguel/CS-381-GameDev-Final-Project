@@ -11,6 +11,8 @@ namespace Game.UI
     ///   PlayerAmmoChanged -> "ammo = 9/12", "reloading...", or the melee text
     ///   PlayerWeaponChanged -> weapon name
     ///   FloorStarted -> "level 1 // Cyberjunk 2177"
+    ///   VitalsTimerChanged -> "vitals = 2:59" at the top centre during the final fight (danger colour + blinking
+    ///                         under the warning time); hidden when the timer stops
     ///   BossCopiedUpgrades -> a toast line for a few seconds, e.g. "// ASSIST copied: Ruin Arc, Hot-Swap Holster"
     /// Bars are RectTransforms whose right anchor is set to the fraction, so they need no sprite.
     /// Text formats are serialized so they can be changed without code.
@@ -40,6 +42,15 @@ namespace Game.UI
         [SerializeField] private Text levelText;
         [SerializeField] private string levelFormat = "level {0} // {1}";
 
+        [Header("Vitals timer (final fight)")]
+        [SerializeField] private Text vitalsText;
+        [SerializeField] private string vitalsFormat = "vitals = {0};  // heart rate: stable-ish";
+        [SerializeField] private string vitalsExpiredText = "vitals = 0:00;  // flatline";
+        [Tooltip("Below this many seconds the timer turns the danger colour and blinks.")]
+        [SerializeField, Min(0f)] private float vitalsWarningSeconds = 30f;
+        [SerializeField] private Color vitalsColor = Color.white;
+        [SerializeField] private Color vitalsWarningColor = new Color(1f, 0.35f, 0.35f);
+
         [Header("Toast (short messages, top centre)")]
         [SerializeField] private Text toastText;
         [SerializeField, Min(0.1f)] private float toastSeconds = 4f;
@@ -56,8 +67,11 @@ namespace Game.UI
             GameEvents.PlayerWeaponChanged += HandleWeapon;
             GameEvents.FloorStarted += HandleFloor;
             GameEvents.BossCopiedUpgrades += HandleBossCopied;
+            GameEvents.VitalsTimerChanged += HandleVitals;
             if (toastText != null)
                 toastText.text = "";
+            if (vitalsText != null)
+                vitalsText.gameObject.SetActive(false);
         }
 
         private void OnDisable()
@@ -68,6 +82,25 @@ namespace Game.UI
             GameEvents.PlayerWeaponChanged -= HandleWeapon;
             GameEvents.FloorStarted -= HandleFloor;
             GameEvents.BossCopiedUpgrades -= HandleBossCopied;
+            GameEvents.VitalsTimerChanged -= HandleVitals;
+        }
+
+        private void HandleVitals(float secondsLeft, float totalSeconds, bool running)
+        {
+            if (vitalsText == null)
+                return;
+            vitalsText.gameObject.SetActive(running || secondsLeft <= 0f);
+            if (secondsLeft <= 0f)
+            {
+                vitalsText.text = vitalsExpiredText;
+                vitalsText.color = vitalsWarningColor;
+                return;
+            }
+            int total = Mathf.CeilToInt(secondsLeft);
+            vitalsText.text = string.Format(vitalsFormat, $"{total / 60}:{total % 60:00}");
+            bool warning = secondsLeft <= vitalsWarningSeconds;
+            bool blinkOff = warning && Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.25f;
+            vitalsText.color = warning ? (blinkOff ? vitalsColor : vitalsWarningColor) : vitalsColor;
         }
 
         private void Update()

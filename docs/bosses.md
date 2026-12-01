@@ -55,3 +55,17 @@ Its bullets switch to the player's pale-yellow look, and it raises **`GameEvents
 A killing blow never starts phase 2 (so the copied HP can't save it).
 
 Defeating ASSIST raises `BossDefeated`; Level 3 is the last floor, so the run ends as a win.
+
+## Vitals timer (final fight)
+
+While you're in the archive, your body is still in the chair. During the ASSIST fight a **vitals timer** counts down
+at the top of the screen: `vitals = 2:59;`. It turns red and blinks under 30 s (`Vitals Warning Seconds` on the HUD).
+
+- `VitalsTimer` is on the ASSIST prefab: it **starts when ASSIST spawns** and **stops when ASSIST dies** (or you die).
+  It counts game time, so it stops while the game is paused (upgrade screen, hit-stop).
+- **Data**: `Data/Bosses/Vitals_Assist.asset` (`VitalsTimerData`, Create > Unprompted > Vitals Timer):
+  `Duration Seconds` (180), `On Expiry` (**Kill Player**, or **Damage Over Time** at `Damage Per Second`).
+  `BossAssetBuilder.BuildVitalsData` resets it on a re-run, so change the numbers there to keep them.
+- **Events**: `GameEvents.VitalsTimerChanged(secondsLeft, totalSeconds, running)` ~10 times a second (the HUD listens),
+  and `GameEvents.VitalsExpired` once at zero. The death screen then says `Unhandled exception: VitalsExpired`.
+- Editor only: **F11** during the fight sets the timer to 10 s, to test the ending.

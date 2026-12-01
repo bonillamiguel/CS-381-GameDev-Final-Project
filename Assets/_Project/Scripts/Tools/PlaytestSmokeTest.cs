@@ -32,6 +32,8 @@ namespace Game.Tools
         private bool roomCleared;
         private bool upgradePicked;
         private int bossCopiedCount = -1;
+        private float vitalsFirst = -1f, vitalsLast = -1f;
+        private bool vitalsRunning;
         private FloorData startedFloor;
         private RunResult? runResult;
 
@@ -55,6 +57,17 @@ namespace Game.Tools
             GameEvents.FloorStarted += f => { startedFloor = f; Log($"FloorStarted {f.LevelNumber} {f.DisplayName}"); };
             GameEvents.FloorCompleted += f => Log($"FloorCompleted {f.DisplayName}");
             GameEvents.RunEnded += r => { runResult = r; Log($"RunEnded {r}"); };
+            GameEvents.VitalsTimerChanged += (left, total, running) =>
+            {
+                if (running && vitalsFirst < 0f)
+                {
+                    vitalsFirst = left;
+                    Log($"VitalsTimer started at {left:0.0}/{total:0} s");
+                }
+                if (running)
+                    vitalsLast = left;
+                vitalsRunning = running;
+            };
             GameEvents.BossCopiedUpgrades += (b, copied) => { bossCopiedCount = copied.Count; Log($"BossCopiedUpgrades {copied.Count}"); };
         }
 
@@ -160,9 +173,18 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(0.5f);
             Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
             if (boss is AssistBoss)
+            {
                 Check(bossCopiedCount >= 1, $"{tag} ASSIST copied the player's upgrades ({bossCopiedCount})");
+                Check(vitalsRunning && vitalsFirst > 0f && vitalsLast < vitalsFirst,
+                    $"{tag} vitals timer running and counting down ({vitalsFirst:0.0} -> {vitalsLast:0.0})");
+            }
             yield return new WaitForSecondsRealtime(5f); // let it use phase-2 attacks
             health.Kill();
+            if (boss is AssistBoss)
+            {
+                yield return null;
+                Check(!vitalsRunning, $"{tag} vitals timer stopped when ASSIST died");
+            }
             done(true);
         }
 

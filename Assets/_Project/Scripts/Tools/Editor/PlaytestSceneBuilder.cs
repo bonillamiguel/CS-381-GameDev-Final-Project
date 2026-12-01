@@ -210,6 +210,8 @@ namespace Game.Tools.EditorTools
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             RunEndScreen endScreen = BuildLevelUi(UiFactory.Theme(), upgradeManager);
             PlaytestModeBuilder.AddToLevel(run, endScreen); // PLAYTEST ONLY
+            if (level.Number == 1)
+                PlaytestUiBuilder.BuildTutorial(UiFactory.Theme(), StoryImporter.Get("tutorial-prompts")); // first room of the first run
             // The Java editor (F8 in the Editor opens it with Three Sum).
             JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
             // The dialogue box (F7 in the Editor plays the placeholder conversation).

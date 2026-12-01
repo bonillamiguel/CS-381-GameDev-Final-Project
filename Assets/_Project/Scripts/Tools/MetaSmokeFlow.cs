@@ -166,6 +166,7 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(1.5f);
             check(SaveSystem.Data.runCount == runsBefore + 1 && RunStats.Current.Launched, $"desk starts a run (run count {SaveSystem.Data.runCount})");
 
+            yield return Tutorial();
             yield return clearOneRoom();
             int earned = RunStats.Current.CreditsEarned;
             check(earned > 0 && SaveSystem.Data.credits == earned, $"clearing a room earned credits ({earned}, saved {SaveSystem.Data.credits})");
@@ -188,6 +189,35 @@ namespace Game.Tools
             yield return WaitFor(() => dialogues.Contains("hub-first-return"), 3f);
             check(SaveSystem.Data.credits == earned, $"back in the Hub with the credits kept ({SaveSystem.Data.credits})");
             check(dialogues.Contains("hub-first-return") && SaveSystem.Data.firstHubReturnSeen, "ASSIST's first-return line plays once");
+        }
+
+        /// <summary>First run, first room: every prompt in order, each gone once done; the flag is saved.</summary>
+        private IEnumerator Tutorial()
+        {
+            var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
+            check(tutorial != null && tutorial.Running && tutorial.CurrentAction == "move" && !SaveSystem.Data.tutorialDone,
+                $"tutorial: first run shows the first prompt ('{tutorial?.CurrentText}')");
+            if (tutorial == null || !tutorial.Running)
+                yield break;
+            tutorial.Notify("dash");
+            check(tutorial.CurrentAction == "move", "tutorial: doing something else doesn't skip a prompt");
+            var order = new[] { "move", "shoot", "dash", "special", "swap", "flask", "build", "pause" };
+            bool inOrder = true;
+            foreach (string action in order)
+            {
+                inOrder &= tutorial.CurrentAction == action;
+                tutorial.Notify(action);
+                yield return null;
+            }
+            check(inOrder && !tutorial.Running, "tutorial: move, shoot, dash, special, swap, flask, build, pause, one at a time");
+            check(SaveSystem.Data.tutorialDone, "tutorial-done flag saved");
+        }
+
+        /// <summary>Called on the full run's Level 1: the tutorial is over for good.</summary>
+        public void CheckNoTutorial()
+        {
+            var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
+            check(tutorial != null && !tutorial.Running, "tutorial: not shown again on the next run");
         }
 
         /// <summary>Buys the max-HP permanent upgrade at the terminal.</summary>

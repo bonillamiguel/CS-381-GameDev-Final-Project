@@ -62,6 +62,13 @@ Night tint -> `opening-intro` -> the Java editor opens on Three Sum -> one branc
 Then the "next morning" card, the tint lifts, `opening-morning`, the archive folder appears, `opening-archive`, the
 Hub. Sets `openingSeen`.
 
+## Tutorial room (#50, `TutorialPrompts`)
+
+The first room of the first run only: Level 1's start room, while the save's `tutorialDone` is false and the run
+wasn't started from the level select. One prompt at a time (`tutorial-prompts` in docs/story.md), each gone once
+done: move (WASD), shoot (`PlayerAttacked`), dash (`PlayerDashed`), special (right click), swap (`PlayerWeaponChanged`),
+flask (E), build screen (Tab), pause (Esc). Doing the last one, or leaving the room, ends it and saves `tutorialDone`.
+
 ## Playtest mode (remove after the Dec 1 playtest)
 
 Everything is in `Scripts/Playtest` (`PlaytestMode`, `PlaytestConfig`) and `Data/Meta/PlaytestConfig.asset`

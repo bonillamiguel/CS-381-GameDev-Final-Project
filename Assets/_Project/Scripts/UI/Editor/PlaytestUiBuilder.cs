@@ -455,6 +455,22 @@ namespace Game.UI.EditorTools
             button.GetComponentInChildren<Text>().color = theme.function;
             return button;
         }
+        // ---------- Tutorial prompts (#50) ----------
+
+        /// <summary>One prompt at a time, bottom centre above the weapon panel's height, on a dark panel.</summary>
+        public static TutorialPrompts BuildTutorial(UiTheme theme, Game.Core.DialogueData prompts)
+        {
+            Canvas canvas = UiFactory.Canvas("Tutorial", HudOrder + 1, theme);
+            RectTransform panel = UiFactory.Panel(canvas.transform, "TutorialPanel", new Vector2(0.5f, 0f), new Vector2(0f, 170f),
+                vertical: false, TextAnchor.MiddleCenter, theme);
+            Text text = UiFactory.LayoutLabel(panel, "PromptText", "// move: W A S D", theme.headingSize - 6, theme.function,
+                TextAnchor.MiddleCenter);
+            var tutorial = canvas.gameObject.AddComponent<TutorialPrompts>();
+            EditorAssetUtil.Set(tutorial, ("prompts", prompts), ("panel", panel.gameObject), ("promptText", text));
+            panel.gameObject.SetActive(false);
+            return tutorial;
+        }
+
         // ---------- Death and win screens (#23) ----------
 
         public static RunEndScreen BuildRunEndScreen(UiTheme theme, string titleScene, string restartScene = "")

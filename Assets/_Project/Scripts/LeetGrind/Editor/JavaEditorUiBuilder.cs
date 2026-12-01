@@ -79,11 +79,11 @@ namespace Game.LeetGrind.EditorTools
             Button run = RowButton(window, "RunButton", "run();", rightX, rowY, 170f, theme);
             Button submit = RowButton(window, "SubmitButton", "submit();", rightX + 182f, rowY, 190f, theme);
             Button reset = RowButton(window, "ResetButton", "reset();", rightX + 384f, rowY, 170f, theme);
-            Button exit = RowButton(window, "ExitButton", "exit();  [Esc]", rightX + rightWidth - 230f, rowY, 230f, theme);
+            Button exit = RowButton(window, "ExitButton", "exit();  [Esc]", rightX + rightWidth - 280f, rowY, 280f, theme);
             const float statusLeft = 574f; // after the three buttons
             Text status = UiFactory.Label(
                 UiFactory.Rect(window, "Status", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(rightX + statusLeft, rowY), new Vector2(rightWidth - statusLeft - 246f, ButtonRowHeight)),
+                    new Vector2(rightX + statusLeft, rowY), new Vector2(rightWidth - statusLeft - 296f, ButtonRowHeight)),
                 "", theme.smallSize - 2, theme.comment, TextAnchor.MiddleLeft);
 
             float outputTop = rowY - ButtonRowHeight - 16f;

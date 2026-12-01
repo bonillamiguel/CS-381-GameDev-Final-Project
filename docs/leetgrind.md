@@ -138,7 +138,10 @@ never moves the player). The build screen won't open either, because it doesn't 
 the game, or while a text field has focus. Run/Submit use `CodeJudge` off the main thread, and the screen keeps
 rendering. Closing it while a run is going stops the run (and kills the process).
 
-The code typed so far is kept per problem until the game quits; `reset();` brings the starter code back.
+**Drafts**: the code typed so far is kept per problem **for the current run** (`RunStats.Current.CodeDraft(id)`).
+Closing and reopening the editor brings it back. A new game (`RunStats.StartNew`) or a new Play session starts from
+the starter code again, and `reset();` brings the starter code back at any time. Drafts are **never** written into the
+`CodingProblem` asset (it has no setters); the smoke test checks the asset is unchanged after a run.
 
 **For the code that opens it** (terminals, #46):
 

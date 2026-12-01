@@ -5,7 +5,9 @@ namespace Game.Meta
 {
     /// <summary>
     /// Numbers for the current run, kept by the RunManager and read by the end screens.
-    /// RunStats.Current survives scene loads (so a run can span levels); StartNew() resets it.
+    /// RunStats.Current survives scene loads (so a run can span levels); StartNew() resets it. It also resets when
+    /// Play mode starts: the project skips the domain reload, so without that a run (upgrades, code drafts) would
+    /// leak from one Play session into the next.
     /// </summary>
     public class RunStats
     {
@@ -15,6 +17,22 @@ namespace Game.Meta
         {
             Current = new RunStats();
             return Current;
+        }
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOnPlay() => Current = new RunStats();
+
+        private readonly Dictionary<string, string> codeDrafts = new Dictionary<string, string>();
+
+        /// <summary>The code the player last left in the Java editor for this problem id this run, or null.</summary>
+        public string CodeDraft(string problemId) =>
+            problemId != null && codeDrafts.TryGetValue(problemId, out string code) ? code : null;
+
+        /// <summary>Keeps the player's code for a problem for the rest of this run (never written to the problem asset).</summary>
+        public void SetCodeDraft(string problemId, string code)
+        {
+            if (!string.IsNullOrEmpty(problemId))
+                codeDrafts[problemId] = code ?? "";
         }
 
         public int LevelReached { get; set; } = 1;

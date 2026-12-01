@@ -22,7 +22,8 @@ namespace Game.LeetGrind
     /// Open(problem) pauses the game (GamePause: time stops, the player's controls are off), so typing never moves the
     /// player and Tab can't open the build screen. Run and Submit go through CodeJudge off the main thread; while it
     /// works the status reads "Running..." and the screen stays responsive (closing it stops the run).
-    /// The code typed so far is kept per problem until the game quits.
+    /// The code typed so far is kept per problem for the current run (RunStats.Current), never in the problem asset;
+    /// a new game (or a new Play session) starts from the starter code again, and reset() brings it back any time.
     ///
     /// For the code that opens it (terminals, #46): Open(problem), then listen to Submitted (every Submit result) and
     /// Closed (problem, solved). Editor only: F8 opens it with Debug Problem (Three Sum).
@@ -59,8 +60,6 @@ namespace Game.LeetGrind
         [Header("Debug (Editor only)")]
         [SerializeField] private CodingProblem debugProblem;
         [SerializeField] private Key debugOpenKey = Key.F8;
-
-        private static readonly Dictionary<string, string> SavedCode = new Dictionary<string, string>();
 
         private CodeJudge judge;
         private CodingProblem problem;
@@ -132,7 +131,7 @@ namespace Game.LeetGrind
                 titleText.text = problem.Title;
             if (descriptionText != null)
                 descriptionText.text = problem.Description;
-            Code = SavedCode.TryGetValue(SaveKey(problem), out string saved) ? saved : problem.StarterCode;
+            Code = RunStats.Current.CodeDraft(SaveKey(problem)) ?? problem.StarterCode;
             SetOutput(emptyOutputText);
             SetStatus(readyText);
             SetButtons(true);
@@ -148,7 +147,7 @@ namespace Game.LeetGrind
             if (waiting != null)
                 StopCoroutine(waiting); // a stale result must never show up in a later session
             waiting = null;
-            SavedCode[SaveKey(problem)] = Code;
+            RunStats.Current.SetCodeDraft(SaveKey(problem), Code);
             open = false;
             running = false;
             if (EventSystem.current != null)

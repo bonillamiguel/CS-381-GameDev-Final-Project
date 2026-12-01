@@ -96,15 +96,21 @@ namespace Game.Dungeon.EditorTools
                 Level1RoomBuilder.LoadCombatRooms(), Level1RoomBuilder.Load(Level1RoomBuilder.BossName));
         }
 
-        /// <summary>Level 2 rooms. Until the Elden Necklace rooms exist (#38) it reuses the Level 1 rooms.</summary>
-        public static FloorData BuildLevel2Rooms() =>
-            SetRooms(L2, Level1RoomBuilder.Load(Level1RoomBuilder.StartName),
-                Level1RoomBuilder.LoadCombatRooms(), Level1RoomBuilder.Load(Level1RoomBuilder.BossName));
+        /// <summary>Builds the Level 2 (Elden Necklace) rooms and points the floor at them.</summary>
+        public static FloorData BuildLevel2Rooms()
+        {
+            Level2RoomBuilder.BuildAll();
+            return SetRooms(L2, Level2RoomBuilder.Load(Level2RoomBuilder.StartName),
+                Level2RoomBuilder.LoadCombatRooms(), Level2RoomBuilder.Load(Level2RoomBuilder.BossName));
+        }
 
-        /// <summary>Level 3 rooms. Until the Core rooms exist (#38) it reuses the Level 1 rooms.</summary>
-        public static FloorData BuildLevel3Rooms() =>
-            SetRooms(L3, Level1RoomBuilder.Load(Level1RoomBuilder.StartName),
-                Level1RoomBuilder.LoadCombatRooms(), Level1RoomBuilder.Load(Level1RoomBuilder.BossName));
+        /// <summary>Builds the Level 3 (Core) rooms and points the floor at them.</summary>
+        public static FloorData BuildLevel3Rooms()
+        {
+            Level3RoomBuilder.BuildAll();
+            return SetRooms(L3, Level3RoomBuilder.Load(Level3RoomBuilder.StartName),
+                Level3RoomBuilder.LoadCombatRooms(), Level3RoomBuilder.Load(Level3RoomBuilder.BossName));
+        }
 
         private static FloorData SetRooms(Level level, GameObject start, List<GameObject> combat, GameObject boss)
         {

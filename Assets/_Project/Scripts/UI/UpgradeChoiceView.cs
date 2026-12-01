@@ -9,7 +9,8 @@ namespace Game.UI
     /// <summary>
     /// One choice card on the upgrade screen: the code line (Tech) or quoted human line (Imagination),
     /// the name with a rarity tag and how many you own ("// owned: 1 -> 2 (max 3)" for stackable upgrades,
-    /// "// unique" otherwise), and the effect text. UpgradeScreen fills it with Bind().
+    /// "// unique" otherwise), and the effect text. UpgradeScreen fills it with Bind(), or BindFallback() for the
+    /// card offered when no upgrade is left (texts come from the UpgradeScreen's fields).
     /// </summary>
     public class UpgradeChoiceView : MonoBehaviour
     {
@@ -54,6 +55,25 @@ namespace Game.UI
                 keyText.text = $"[{index + 1}]";
             if (rarityStripe != null)
                 rarityStripe.color = rarityColor;
+        }
+
+        /// <summary>A card that isn't an upgrade (the fallback when nothing is left): code line, name, description.</summary>
+        public void BindFallback(string code, string title, string description, int index)
+        {
+            Upgrade = null;
+            gameObject.SetActive(true);
+            if (theme == null)
+                return;
+            if (codeText != null)
+                codeText.text = HighlightCode(code);
+            if (nameText != null)
+                nameText.text = title;
+            if (descriptionText != null)
+                descriptionText.text = description;
+            if (keyText != null)
+                keyText.text = $"[{index + 1}]";
+            if (rarityStripe != null)
+                rarityStripe.color = theme.win;
         }
 
         /// <summary>"// owned: 1 -> 2 (max 3)" for a stackable upgrade, "// unique" for a unique one.</summary>

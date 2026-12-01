@@ -59,7 +59,8 @@ works by moving its right anchor, so any sprite works.
 
 ## HUD (#21)
 
-`HudController` listens to GameEvents only, with no references to the player.
+`HudController` listens to GameEvents, with no scene references to the player. The one thing it reads off the player
+is its `PlayerLoadout`, taken from `GameEvents.PlayerSpawned`, for the weapons line.
 
 Every text group sits on a **semi-transparent dark panel** (UiTheme **Hud Backing**, code-editor dark at 72%) that
 sizes itself to its text (layout groups + ContentSizeFitter), so the HUD reads on every floor, including Level 3's
@@ -73,6 +74,7 @@ toast top centre (their panels hide with them), weapon / special / ammo / reload
 | `PlayerDashCooldownChanged` | `dash = 1/2` + recharge bar (full when every charge is ready) |
 | `PlayerAmmoChanged` | `ammo = 9/12` (red at 25% or less), `reloading...`, or the melee text when magazine size is 0 |
 | `PlayerWeaponChanged` | weapon name + `[RMB] Special` |
+| `PlayerSpawned` + `PlayerLoadout.LoadoutChanged` | weapons line above it: every weapon carried, the one in hand in brackets, `[Debugger]  Mantis Butter Knives  // [Q] swap` |
 | `PlayerAbilityChanged` | cooldowns, charges and timers, see below |
 | `FloorStarted` | `level 1 // Cyberjunk 2177` |
 | `BossCopiedUpgrades` | toast (top centre, 4 s): `// ASSIST.copy("Ruin Arc", ...);` |
@@ -112,6 +114,32 @@ three choice cards and a `reroll();` button.
 Restyle: colours come from the theme (`background`, `panel`, `panelHover`, `gutter`, `keyword`, `number`,
 `stringColor`, `comment`, rarity colours). Window and card sizes are constants at the top of the
 "Upgrade screen" section in `PlaytestUiBuilder`. The reroll wording is on `UpgradeScreen` (`Reroll Format`).
+
+## Build screen (#108)
+
+**Tab** opens it, **Tab** or **Esc** closes it, and the game is paused (`GamePause`) while it's open. It doesn't open
+while something else has paused the game (upgrade screen, later the code editor and dialogue), while a text field has
+focus, or after the run ended.
+
+`BuildScreen` (Tab, pause) hosts a `BuildPanel`, which draws three columns, each on a HUD-style dark panel (theme
+`hudBacking`) over the dimmed game:
+
+- **weapons**: every weapon carried, the one in hand marked `>` and `// in hand`, with damage, rate (attacks per
+  second and seconds between), ammo and reload (ranged) or reach and combo (melee), and the special's damage and
+  cooldown. Each number is the `WeaponData` value after the player's stats (`Damage` x `RangedDamage` / `MeleeDamage`,
+  `FireRate`, `ReloadTime`, `SpecialDamage`), shown `10 -> 12.5` (highlighted) when a modifier changed it.
+- **upgrades**: every owned upgrade once, in the order taken: name (rarity colour; imagination ones orange), stacks
+  `2/3` (bright at max) or `unique`, and the first line of its description.
+- **stats**: every `StatType` as `base -> current`; changed ones are highlighted.
+
+Nothing is copied: it reads `PlayerLocator.Player` (its `PlayerStatsHolder` and `PlayerLoadout`), each `WeaponData`,
+and `RunStats.Current.Upgrades`, and refreshes on `UpgradePicked`, `PlayerWeaponChanged` and `PlayerHealthChanged`.
+
+**Reusing it** (e.g. the pause menu, #51): `PlaytestUiBuilder.BuildBuildPanel(parent, theme)` builds the panel into
+any canvas. Switching it on refreshes it; `Refresh()` does it by hand. Column widths are constants in the
+"Build screen" section of `PlaytestUiBuilder`; wording is on `BuildPanel`.
+
+Note for #51: when the build screen is open, Esc closes it, so the pause menu should not also open on that press.
 
 ## Title and controls (#22)
 

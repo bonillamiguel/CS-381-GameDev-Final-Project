@@ -16,6 +16,8 @@ namespace Game.UI
     /// rooms (not the boss room, not after the run ended), pauses the game (GamePause) while open, and uses
     /// the UpgradeManager API: CreateOffer, Reroll, Pick. Choose with the mouse, the 1/2/3 keys, or
     /// arrows + Enter; R or the reroll button rerolls.
+    /// An offer shows as many cards as there are eligible upgrades (up to 3). When none is left (every upgrade owned
+    /// or at its max), it shows one fallback card instead (UpgradeManager.TakeFallback: heal to full).
     /// </summary>
     public class UpgradeScreen : MonoBehaviour
     {
@@ -28,6 +30,12 @@ namespace Game.UI
         [SerializeField] private string rerollFormat = "reroll();  // {0} left  [R]";
         [SerializeField] private string noRerollText = "// no rerolls left";
 
+        [Header("Fallback card (nothing left to offer)")]
+        [SerializeField] private string fallbackCode = "hp = maxHP;";
+        [SerializeField] private string fallbackName = "Restore Defaults";
+        [SerializeField] private string fallbackDescription = "// Nothing left to install. Heals you to full.";
+        [SerializeField] private string fallbackRerollText = "// nothing to reroll";
+
         [Header("Timing (real seconds)")]
         [Tooltip("Wait after the room is cleared, so the last kill and the doors opening can be seen.")]
         [SerializeField, Min(0f)] private float openDelay = 0.6f;
@@ -35,10 +43,25 @@ namespace Game.UI
         [SerializeField, Min(0f)] private float inputGrace = 0.35f;
 
         private bool open;
+        private bool fallback;
         private float openedAt;
         private bool runOver;
 
         public bool IsOpen => open;
+        /// <summary>Open with the fallback card (no upgrade was left to offer).</summary>
+        public bool ShowingFallback => open && fallback;
+        /// <summary>Cards shown right now.</summary>
+        public int VisibleCards
+        {
+            get
+            {
+                int n = 0;
+                foreach (UpgradeChoiceView c in choices)
+                    if (c != null && c.gameObject.activeSelf)
+                        n++;
+                return n;
+            }
+        }
 
         private void Awake()
         {
@@ -99,9 +122,10 @@ namespace Game.UI
         public void Open()
         {
             IReadOnlyList<UpgradeData> offer = upgrades.CreateOffer();
-            if (offer.Count == 0)
+            fallback = offer.Count == 0;
+            if (fallback && !upgrades.HasFallback)
             {
-                Debug.LogWarning("[UpgradeScreen] The upgrade pool is empty; nothing to offer.", this);
+                Debug.LogWarning("[UpgradeScreen] Nothing to offer (empty pool, fallback off).", this);
                 return;
             }
             open = true;
@@ -114,6 +138,7 @@ namespace Game.UI
         private void Close()
         {
             open = false;
+            fallback = false;
             root.SetActive(false);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
@@ -124,13 +149,19 @@ namespace Game.UI
         {
             IReadOnlyList<UpgradeData> offer = upgrades.CurrentOffer;
             for (int i = 0; i < choices.Count; i++)
-                choices[i].Bind(i < offer.Count ? offer[i] : null, i);
+            {
+                if (fallback && i == 0)
+                    choices[i].BindFallback(fallbackCode, fallbackName, fallbackDescription, i);
+                else
+                    choices[i].Bind(!fallback && i < offer.Count ? offer[i] : null, i);
+            }
 
-            int rerolls = upgrades.RerollsLeft;
+            int rerolls = fallback ? 0 : upgrades.RerollsLeft;
             if (rerollButton != null)
                 rerollButton.interactable = rerolls > 0;
             if (rerollText != null)
-                rerollText.text = rerolls > 0 ? string.Format(rerollFormat, rerolls) : noRerollText;
+                rerollText.text = fallback ? fallbackRerollText
+                    : rerolls > 0 ? string.Format(rerollFormat, rerolls) : noRerollText;
 
             if (EventSystem.current != null && choices.Count > 0 && choices[0].gameObject.activeSelf)
                 EventSystem.current.SetSelectedGameObject(choices[0].Button.gameObject);
@@ -142,6 +173,15 @@ namespace Game.UI
         {
             if (!open || Time.unscaledTime < openedAt + inputGrace)
                 return;
+            if (fallback)
+            {
+                if (index == 0)
+                {
+                    upgrades.TakeFallback();
+                    Close();
+                }
+                return;
+            }
             IReadOnlyList<UpgradeData> offer = upgrades.CurrentOffer;
             if (index < 0 || index >= offer.Count)
                 return;
@@ -151,7 +191,7 @@ namespace Game.UI
 
         public void Reroll()
         {
-            if (!open || Time.unscaledTime < openedAt + inputGrace)
+            if (!open || fallback || Time.unscaledTime < openedAt + inputGrace)
                 return;
             if (upgrades.Reroll())
                 Refresh();

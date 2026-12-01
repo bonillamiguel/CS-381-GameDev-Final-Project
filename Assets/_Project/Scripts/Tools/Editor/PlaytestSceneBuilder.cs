@@ -202,6 +202,7 @@ namespace Game.Tools.EditorTools
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
             PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
+            PlaytestUiBuilder.BuildBuildScreen(theme);
             PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
                 FloorAssetBuilder.Level1SceneName);
         }

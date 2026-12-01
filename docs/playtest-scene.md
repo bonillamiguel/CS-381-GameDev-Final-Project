@@ -44,6 +44,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | HUD | `HudController` | HP, dash, ammo, weapon (and the weapons carried), level |
    | UpgradeScreen | `UpgradeScreen` | pick-1-of-3 after combat rooms (pauses); fewer cards or a heal when the pool runs out |
    | BuildScreen | `BuildScreen` + `BuildPanel` | Tab: weapons, upgrades, stats (pauses) |
+   | LeetGrind | `ProblemCatalog` | the coding problems in `Data/LeetGrind` (also in Title) |
+   | JavaEditor | `JavaEditorScreen` | the Java editor (pauses); F8 opens Three Sum (Editor only) |
    | RunEndScreen | `RunEndScreen` | death / win screen |
 
    Nothing references anything else by name: systems talk through `GameEvents`. The only scene references are the
@@ -126,5 +128,7 @@ The policy lives in `EditorAssetUtil` (`Set` and `SavePrefab` do nothing on an a
 
 - **F9**: clear the room you're in (doors open, upgrade screen if it's a combat room).
 - **F10**: jump into the boss room.
+- **F8**: open the Java editor on Three Sum.
+- **Tools > LeetGrind > Java Runner Test**: run any Java with the bundled JDK (no Play mode needed).
 - **Tools > Upgrades > Grant Upgrades (Play mode)**: grant any upgrade, max one or the whole pool, open the upgrade
   screen (see `docs/upgrades.md`).

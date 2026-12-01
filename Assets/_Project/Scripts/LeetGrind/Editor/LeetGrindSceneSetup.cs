@@ -33,6 +33,17 @@ namespace Game.LeetGrind.EditorTools
             return problems;
         }
 
+        public const string DebugProblemId = "three-sum";
+
+        /// <summary>The problem the editor's debug key opens: Three Sum, or the first one.</summary>
+        public static CodingProblem DebugProblem(ProblemCatalog catalog)
+        {
+            if (catalog == null)
+                return null;
+            CodingProblem p = catalog.Find(DebugProblemId);
+            return p != null ? p : catalog.Problems.Count > 0 ? catalog.Problems[0] : null;
+        }
+
         /// <summary>Adds the catalog object to the open scene.</summary>
         public static ProblemCatalog AddCatalog()
         {

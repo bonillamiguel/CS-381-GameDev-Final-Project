@@ -118,3 +118,51 @@ JudgeResult r = await judge.JudgeAsync(problem, code, includeHidden: true);  // 
 - the reference solution passes all 14 tests (Submit) and the 3 examples (Run, with input/expected/actual)
 - the starter code fails, with hidden tests kept hidden
 - a compile error and an exception are reported on the player's own lines
+
+## The Java editor (#45)
+
+`JavaEditorScreen` (scene object `JavaEditor`, built by Build Playable Scenes into the three level scenes) is a
+terminal-style UGUI screen:
+
+- **Left**: the problem's title and description (from the `CodingProblem`).
+- **Code box**: a multi-line TMP input (`CodeInputField`) in a **monospace** font, with **line numbers** that follow
+  its scrolling. **Tab types 4 spaces** (`Spaces Per Tab`). Esc doesn't undo what you typed.
+- **Buttons**: `run();` (the example tests), `submit();` (every test), `reset();` (back to the starter code),
+  `exit();` (also **Esc**).
+- **Status line**: `Running...` while the judge works, then e.g. `Accepted  14/14  0.71s`.
+- **Output** (scrolls): the verdict and message; per example test the input, expected, actual, what it threw, and
+  what it printed; hidden tests as `[pass] / [fail] hidden test 7`; compile errors on the player's lines.
+
+**While it's open** the game is paused through `GamePause` (time stops and the Player input map is off, so typing
+never moves the player). The build screen won't open either, because it doesn't open while something else has paused
+the game, or while a text field has focus. Run/Submit use `CodeJudge` off the main thread, and the screen keeps
+rendering. Closing it while a run is going stops the run (and kills the process).
+
+The code typed so far is kept per problem until the game quits; `reset();` brings the starter code back.
+
+**For the code that opens it** (terminals, #46):
+
+```csharp
+editor.Open(problem);                  // false if already open
+editor.Submitted += result => ...;     // every Submit's JudgeResult
+editor.Closed += (problem, solved) => ...; // solved = a Submit passed every test while it was open
+```
+
+Tunables on the component: **Java** (`JavaRunnerSettings`: timeout 5 s, JVM args, output cap), the texts, and
+**Max Answer Chars** (how much of an answer the output shows).
+
+**Font**: `TmpMonoFont` makes a TMP font asset at runtime from the theme's installed OS fonts (Consolas, then
+Cascadia Mono, then Courier New), like `UiFontApplier` does for the legacy UI, so no font file is shipped. TMP needs
+**TMP Essential Resources** (`Assets/TextMesh Pro`, imported once from the ugui package; don't edit it). The screen
+references TMP's mobile SDF shader (`Font Shader`) so it's in the build.
+
+**Debug (Editor only)**: **F8** in a level opens the editor on **Debug Problem** (Three Sum).
+
+**Smoke test** (Level 1, `PlaytestSmokeTest.TestJavaEditor`):
+- opens on Three Sum paused, with the controls off and the starter code shown
+- the build screen won't open over it
+- Tab types 4 spaces
+- Run shows `Running...`, the UI keeps rendering frames, then the 3 example results
+- Submit with the reference solution passes 14/14
+- Submit with the starter code fails, without showing hidden inputs
+- it closes and the game resumes

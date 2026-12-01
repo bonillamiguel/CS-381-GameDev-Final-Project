@@ -75,7 +75,8 @@ namespace Game.Hub
                 }
                 else if (returnLines.Count > 0)
                 {
-                    ArrivalLine = returnLines[save.hubReturns % returnLines.Count];
+                    // hubReturns already counts the first return, so the second one gets line 1.
+                    ArrivalLine = returnLines[Mathf.Max(0, save.hubReturns - 1) % returnLines.Count];
                 }
                 save.hubReturns++;
                 SaveSystem.Save();

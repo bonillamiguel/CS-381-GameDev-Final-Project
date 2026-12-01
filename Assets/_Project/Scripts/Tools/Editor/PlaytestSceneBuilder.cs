@@ -233,7 +233,8 @@ namespace Game.Tools.EditorTools
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
             PlaytestUiBuilder.BuildUpgradeScreen(theme, upgradeManager);
-            PlaytestUiBuilder.BuildBuildScreen(theme);
+            BuildScreen build = PlaytestUiBuilder.BuildBuildScreen(theme);
+            PauseMenuBuilder.Build(theme, build, MetaAssetBuilder.Load(), StoryImporter.Get("controls")); // Esc (#51)
             // Death and win both go back to the Hub (credits are already saved).
             return PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
                 System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.HubScenePath));

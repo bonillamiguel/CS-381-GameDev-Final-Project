@@ -60,6 +60,26 @@ namespace Game.Tools
         private RunResult? runResult;
         private readonly HashSet<string> abilitiesSeen = new HashSet<string>();
         private DialogueData dialogueStarted, dialogueEnded;
+        private ProblemSnapshot problemSnapshot;
+
+        /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
+        private sealed class ProblemSnapshot
+        {
+            public string StarterCode;
+            public string Fingerprint;
+
+            public static ProblemSnapshot Of(Game.LeetGrind.CodingProblem p)
+            {
+                var sb = new System.Text.StringBuilder();
+                sb.Append(p.Id).Append('\u0001').Append(p.Title).Append('\u0001').Append(p.Description).Append('\u0001')
+                  .Append(p.StarterCode).Append('\u0001').Append(p.Harness).Append('\u0001').Append(p.ReferenceSolution);
+                foreach (Game.LeetGrind.ProblemTest t in p.ExampleTests)
+                    sb.Append('\u0002').Append(t.name).Append('\u0001').Append(t.input).Append('\u0001').Append(t.expected);
+                foreach (Game.LeetGrind.ProblemTest t in p.HiddenTests)
+                    sb.Append('\u0003').Append(t.name).Append('\u0001').Append(t.input).Append('\u0001').Append(t.expected);
+                return new ProblemSnapshot { StarterCode = p.StarterCode, Fingerprint = sb.ToString() };
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -112,7 +132,10 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(1f);
             yield return JavaSmokeChecks.Run(Check, Log); // on the title screen, before the run
             var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
-            yield return JavaSmokeChecks.RunThreeSum(catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null, Check, Log);
+            Game.LeetGrind.CodingProblem threeSum = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;
+            if (threeSum != null)
+                problemSnapshot = ProblemSnapshot.Of(threeSum); // compared at the end: nothing may write into the asset
+            yield return JavaSmokeChecks.RunThreeSum(threeSum, Check, Log);
             SceneFlow.Load(FirstLevelScene);
 
             for (int level = 1; level <= LevelCount; level++)
@@ -138,6 +161,8 @@ namespace Game.Tools
             Check(runResult == RunResult.Won, "run ended as a win after the last boss");
             Check(FindAnyObjectByType<RunEndScreen>() != null, "end screen present");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
+            CheckProblemAfterRun();
+            yield return CheckDraftsClearOnNewGame();
             Finish();
         }
 
@@ -698,7 +723,16 @@ namespace Game.Tools
                   editor.Status.Contains($"{all}/{all}") && editor.Output.Contains("hidden test"),
                 $"{tag} Submit: the reference solution passes all {all} tests ({editor.Status})");
 
+            // Drafts: kept per problem for this run (closing and reopening brings the code back), never in the asset.
+            string draft = editor.Code;
+            editor.Close();
+            Check(editor.Open(problem) && editor.Code == draft && RunStats.Current.CodeDraft(problem.Id) == draft,
+                $"{tag} the draft comes back after closing and reopening the editor (kept for this run)");
+            Check(problem.StarterCode == problemSnapshot?.StarterCode && problem.StarterCode != draft,
+                $"{tag} the draft isn't written into the problem asset (starter code unchanged)");
+
             editor.ResetCode();
+            Check(editor.Code == problem.StarterCode, $"{tag} reset() restores the starter code");
             editor.Submit();
             deadline = Time.realtimeSinceStartup + 20f;
             while (editor.IsRunning && Time.realtimeSinceStartup < deadline)
@@ -727,8 +761,10 @@ namespace Game.Tools
                 yield break;
 
             dialogueStarted = dialogueEnded = null;
+            var hud = FindAnyObjectByType<HudController>();
             Check(runner.Play(data) && runner.IsPlaying && Time.timeScale == 0f && dialogueStarted == data,
                 $"{tag} dialogue starts paused and raises DialogueStarted");
+            Check(hud != null && !hud.IsShown, $"{tag} the HUD is hidden while dialogue is open (no overlap with the weapon panel)");
             yield return null;
             yield return null;
             Check(runner.IsTyping && runner.VisibleCharacters < data.Lines[0].text.Length && runner.ShownSpeaker == data.Lines[0].speaker,
@@ -750,6 +786,7 @@ namespace Game.Tools
                 runner.Advance();
             Check(!runner.IsPlaying && dialogueEnded == data && Time.timeScale > 0f && !GamePause.PlayerInputLocked,
                 $"{tag} dialogue ends after the last line, raises DialogueEnded and the game resumes");
+            Check(hud != null && hud.IsShown, $"{tag} the HUD is back after the dialogue");
         }
 
         /// <summary>The build screen opens paused with the weapons, upgrades and stats; the HUD lists the weapons carried.</summary>
@@ -784,6 +821,19 @@ namespace Game.Tools
             Check(all3.Contains(current) && owned != null && all3.Contains(owned.DisplayName) && all3.Contains(stacks) &&
                   all3.Contains("maxHealth") && all3.Contains(" -> "),
                 $"{tag} build screen shows the weapon in hand, upgrades with stacks ({owned?.DisplayName} {stacks}) and stats");
+            int fullDescriptions = 0, ownedKinds = 0;
+            var counted = new HashSet<UpgradeData>();
+            foreach (UpgradeData u in RunStats.Current.Upgrades)
+            {
+                if (u == null || !counted.Add(u) || string.IsNullOrWhiteSpace(u.Description))
+                    continue;
+                ownedKinds++;
+                string full = string.Join(" ", u.Description.Split(new[] { ' ', '\n', '\r', '\t' }, System.StringSplitOptions.RemoveEmptyEntries));
+                if (all3.Contains("// " + full))
+                    fullDescriptions++;
+            }
+            Check(ownedKinds > 0 && fullDescriptions == ownedKinds,
+                $"{tag} build screen shows every upgrade description in full ({fullDescriptions}/{ownedKinds})");
             yield return Screenshot("build_screen");
             build.Close();
             Check(!build.IsOpen && Time.timeScale > 0f, $"{tag} build screen closes and the game resumes");
@@ -965,6 +1015,42 @@ namespace Game.Tools
                 }
             }
             return count;
+        }
+
+        /// <summary>After the whole run (editor used, drafts typed), the Three Sum asset is exactly as it was at the start.</summary>
+        private void CheckProblemAfterRun()
+        {
+            var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
+            Game.LeetGrind.CodingProblem problem = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;
+            Check(problem != null && problemSnapshot != null && ProblemSnapshot.Of(problem).Fingerprint == problemSnapshot.Fingerprint,
+                "the Three Sum problem asset is unchanged after the run (starter code, tests, text)");
+        }
+
+        /// <summary>A draft left in the editor is gone once a new game starts (RunStats.StartNew, as the RunManager does).</summary>
+        private IEnumerator CheckDraftsClearOnNewGame()
+        {
+            var editor = FindAnyObjectByType<Game.LeetGrind.JavaEditorScreen>();
+            var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
+            Game.LeetGrind.CodingProblem problem = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;
+            if (editor == null || problem == null)
+            {
+                Check(false, "Java editor and Three Sum to check drafts on a new game");
+                yield break;
+            }
+            const string leftover = "// a draft from the last run";
+            if (editor.Open(problem))
+            {
+                editor.Code = leftover;
+                editor.Close();
+            }
+            bool kept = RunStats.Current.CodeDraft(problem.Id) == leftover;
+            RunStats.StartNew();
+            yield return null;
+            bool reopened = editor.Open(problem);
+            string code = editor.Code;
+            editor.Close();
+            Check(kept && reopened && code == problem.StarterCode,
+                $"a new game clears the editor drafts (draft kept before: {kept}, starter code after: {code == problem.StarterCode})");
         }
 
         private void Check(bool ok, string what)

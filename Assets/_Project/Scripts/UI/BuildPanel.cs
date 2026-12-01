@@ -40,8 +40,6 @@ namespace Game.UI
         [SerializeField] private string noUpgradesText = "// no upgrades yet";
         [SerializeField] private string uniqueText = "unique";
         [SerializeField] private string arrow = " -> ";
-        [Tooltip("Upgrade descriptions are cut to their first line and this many characters.")]
-        [SerializeField, Min(10)] private int maxDescriptionLength = 70;
         [Tooltip("With more different upgrades than this, the list is split over both upgrade columns.")]
         [SerializeField, Min(1)] private int upgradesPerColumn = 10;
 
@@ -160,7 +158,7 @@ namespace Game.UI
                 Color nameColor = u.Pool == UpgradePool.Imagination ? theme.stringColor : theme.RarityColor(u.Rarity);
                 sb.Append(Paint(u.DisplayName, nameColor)).Append("  ")
                   .Append(Paint(stacks, count >= u.MaxStacks ? theme.function : theme.number));
-                string description = ShortDescription(u.Description);
+                string description = FullDescription(u.Description);
                 if (description.Length > 0)
                     sb.Append("\n  ").Append(Paint("// " + description, theme.comment));
                 entries.Add(sb.ToString());
@@ -168,12 +166,13 @@ namespace Game.UI
             return entries;
         }
 
-        private string ShortDescription(string description)
+        /// <summary>The whole description as one paragraph (the label wraps it); never cut short.</summary>
+        private static string FullDescription(string description)
         {
             if (string.IsNullOrEmpty(description))
                 return "";
-            string line = description.Split('\n')[0].Trim();
-            return line.Length <= maxDescriptionLength ? line : line.Substring(0, maxDescriptionLength - 3).TrimEnd() + "...";
+            string[] words = description.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            return string.Join(" ", words);
         }
 
         // ---------- Stats ----------

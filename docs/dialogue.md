@@ -26,6 +26,8 @@ runner.IsPlaying
 - **Space**, **Enter** or a **left click**: the first press finishes the line being typed; the next press goes to the
   next line. After the last line the box closes. Presses in the first 0.2 s are ignored (`Input Grace`), so the key
   that started the conversation doesn't skip its first line. `// [Space] continue` shows when a line is fully typed.
+- **The HUD hides** while a conversation is open (`HudController`, `Hide During Dialogue`), so the box never covers
+  or sits under the weapon panel; it comes back when the conversation ends.
 - **Gameplay is paused** (`GamePause`) while it plays: time stops and the player's controls are off. The build
   screen won't open either.
 - **Events** (`GameEvents`): `DialogueStarted(DialogueData)` when it opens, `DialogueEnded(DialogueData)` when it

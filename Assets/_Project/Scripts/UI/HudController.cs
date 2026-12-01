@@ -22,6 +22,8 @@ namespace Game.UI
     ///   VitalsTimerChanged -> "vitals = 2:59" at the top centre during the final fight (danger colour + blinking
     ///                         under the warning time); hidden when the timer stops
     ///   BossCopiedUpgrades -> a toast line for a few seconds, e.g. "// ASSIST copied: Ruin Arc, Hot-Swap Holster"
+    ///   DialogueStarted / DialogueEnded -> the whole HUD hides while a conversation is open (Hide During Dialogue), so
+    ///                    the dialogue box never sits on top of the weapon panel
     /// Bars are RectTransforms whose right anchor is set to the fraction, so they need no sprite.
     /// Every text group sits on a dark see-through panel that sizes itself (built by PlaytestUiBuilder); the vitals
     /// and toast panels are hidden together with their text.
@@ -106,6 +108,10 @@ namespace Game.UI
         [SerializeField] private Color vitalsColor = Color.white;
         [SerializeField] private Color vitalsWarningColor = new Color(1f, 0.35f, 0.35f);
 
+        [Header("Dialogue")]
+        [Tooltip("Hide the whole HUD (this canvas) while a conversation is open.")]
+        [SerializeField] private bool hideDuringDialogue = true;
+
         [Header("Toast (short messages, top centre)")]
         [SerializeField] private Text toastText;
         [Tooltip("The backing panel around the toast; hidden with it. Optional.")]
@@ -115,6 +121,7 @@ namespace Game.UI
         [SerializeField] private string copiedNothingText = "// ASSIST: \"Nothing here worth copying.\"";
 
         private float toastHideTime;
+        private Canvas hudCanvas;
         private Game.Player.PlayerLoadout loadout;
         private readonly Dictionary<string, int> abilityRows = new Dictionary<string, int>();
         private bool reloadShown;
@@ -131,6 +138,9 @@ namespace Game.UI
             GameEvents.VitalsTimerChanged += HandleVitals;
             GameEvents.PlayerAbilityChanged += HandleAbility;
             GameEvents.PlayerSpawned += HandlePlayerSpawned;
+            GameEvents.DialogueStarted += HandleDialogueStarted;
+            GameEvents.DialogueEnded += HandleDialogueEnded;
+            SetHudShown(true);
             if (toastText != null)
                 toastText.text = "";
             SetToastVisible(false);
@@ -153,7 +163,38 @@ namespace Game.UI
             GameEvents.VitalsTimerChanged -= HandleVitals;
             GameEvents.PlayerAbilityChanged -= HandleAbility;
             GameEvents.PlayerSpawned -= HandlePlayerSpawned;
+            GameEvents.DialogueStarted -= HandleDialogueStarted;
+            GameEvents.DialogueEnded -= HandleDialogueEnded;
             SetLoadout(null);
+        }
+
+        // ---------- Dialogue ----------
+
+        private void HandleDialogueStarted(DialogueData _)
+        {
+            if (hideDuringDialogue)
+                SetHudShown(false);
+        }
+
+        private void HandleDialogueEnded(DialogueData _) => SetHudShown(true);
+
+        /// <summary>Shows or hides the HUD canvas. The component stays enabled, so it keeps following every event.</summary>
+        private void SetHudShown(bool shown)
+        {
+            if (hudCanvas == null)
+                hudCanvas = GetComponent<Canvas>();
+            if (hudCanvas != null)
+                hudCanvas.enabled = shown;
+        }
+
+        /// <summary>True while the HUD is drawn (false during dialogue).</summary>
+        public bool IsShown
+        {
+            get
+            {
+                Canvas canvas = hudCanvas != null ? hudCanvas : GetComponent<Canvas>();
+                return canvas == null || canvas.enabled;
+            }
         }
 
         // ---------- Weapons carried ----------

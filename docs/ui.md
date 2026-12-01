@@ -130,7 +130,7 @@ panel (theme `hudBacking`):
   cooldown. Each number is the `WeaponData` value after the player's stats (`Damage` x `RangedDamage` / `MeleeDamage`,
   `FireRate`, `ReloadTime`, `SpecialDamage`), shown `10 -> 12.5` (highlighted) when a modifier changed it.
 - **upgrades**: every owned upgrade once, in the order taken: name (rarity colour; imagination ones orange), stacks
-  `2/3` (bright at max) or `unique`, and the first line of its description. Past `Upgrades Per Column` (10)
+  `2/3` (bright at max) or `unique`, and its **whole** description (wrapped, never cut). Past `Upgrades Per Column` (10)
   different upgrades, the list is split over two halves of the column.
 - **stats**: every `StatType` as `base -> current`; changed ones are highlighted.
 

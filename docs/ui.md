@@ -14,6 +14,7 @@ in `Level1_Cyberjunk` or `Title` are lost. Restyle through the theme or the buil
 | --- | --- | --- | --- |
 | HUD | Level1_Cyberjunk | `HudController` | 0 |
 | UpgradeScreen | Level1_Cyberjunk | `UpgradeScreen`, `UpgradeChoiceView` x3 | 10 |
+| TitleMenu | Title | `TitleScreen` (menu + controls panel) | 10 |
 
 The level scene also has an `EventSystem` with the Input System UI module (the project uses the new Input
 System only; the old `StandaloneInputModule` would throw errors).
@@ -83,3 +84,10 @@ three choice cards and a `reroll();` button.
 Restyle: colours come from the theme (`background`, `panel`, `panelHover`, `gutter`, `keyword`, `number`,
 `stringColor`, `comment`, rarity colours). Window and card sizes are constants at the top of the
 "Upgrade screen" section in `PlaytestUiBuilder`. The reroll wording is on `UpgradeScreen` (`Reroll Format`).
+
+## Title and controls (#22)
+
+`Title.unity` is the first scene in the build. `TitleScreen` wires **play();** (loads `First Level Scene`,
+`Level1_Cyberjunk`), **controls();** (opens the `controls.cfg` panel; **Esc** or **< back** closes it) and **quit();**.
+The controls text is the serialized `Controls` field on `TitleScreen` (data, not code); edit it there, or change the
+default in the script so a rebuild keeps it. Layout: `BuildTitle` in `PlaytestUiBuilder`.

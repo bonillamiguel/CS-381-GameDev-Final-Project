@@ -57,7 +57,11 @@ namespace Game.Player.EditorTools
 
                 var bodySprites = new List<SpriteRenderer>(player.GetComponentsInChildren<SpriteRenderer>(true));
                 foreach (SpriteRenderer sprite in bodySprites)
+                {
                     sprite.sortingOrder = SortingOrders.Player; // above the floor tilemap
+                    // Placeholder colours (#3): body cyan, the gun barrel on the aim pivot near white.
+                    sprite.color = sprite.gameObject == player ? PlaceholderArtBuilder.PlayerColor : PlaceholderArtBuilder.PlayerGunColor;
+                }
 
                 AddHitFeedback(player, bodySprites);
 

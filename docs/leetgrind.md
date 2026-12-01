@@ -117,4 +117,4 @@ JudgeResult r = await judge.JudgeAsync(problem, code, includeHidden: true);  // 
 - the compare ignores order and rejects duplicates and `null`
 - the reference solution passes all 14 tests (Submit) and the 3 examples (Run, with input/expected/actual)
 - the starter code fails, with hidden tests kept hidden
-- a compile error is reported on the player's own line
+- a compile error and an exception are reported on the player's own lines

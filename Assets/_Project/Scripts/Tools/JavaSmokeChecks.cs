@@ -116,6 +116,17 @@ namespace Game.Tools
             yield return Await(judge.JudgeAsync(problem, string.Join("\n", broken), includeHidden: false), r => compile = r);
             check(compile.Verdict == JudgeVerdict.CompileError && compile.CompileErrors.Contains($"line {badLine}: error"),
                 $"three sum: compile error mapped to the player's line {badLine} ({compile.Verdict}: {compile.CompileErrors.Split('\n')[0]})");
+
+            // An exception thrown on a known line of the player's code.
+            int methodLine = Array.FindIndex(lines, l => l.Contains("threeSum("));
+            var throwing = new System.Collections.Generic.List<string>(lines);
+            throwing.Insert(methodLine + 1, "        int[] none = new int[0]; none[1] = 1;");
+            int throwLine = methodLine + 2;
+            JudgeResult crash = null;
+            yield return Await(judge.JudgeAsync(problem, string.Join("\n", throwing), includeHidden: false), r => crash = r);
+            string error = crash.FirstFailure?.Error ?? "";
+            check(crash.Verdict == JudgeVerdict.Failed && error.Contains("ArrayIndexOutOfBoundsException") && error.Contains($"(line {throwLine})"),
+                $"three sum: an exception is reported on the player's line {throwLine} ('{error}')");
         }
 
         /// <summary>Waits for the task without blocking the main thread, then hands over its result.</summary>

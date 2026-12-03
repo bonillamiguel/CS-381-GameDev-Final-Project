@@ -100,6 +100,7 @@ window glow and haze.
 | `l1.enemy.tank.shield` | MinTac's shield bar | colour only | 1, 0.75, 0.95 |
 | `l1.enemy.summoner` | Netstroller: helmet with antenna | 31, 1 | 0.95, 0.55, 0.92 |
 | `l1.enemy.minion` | Pop-up Ad: "!" pop-up | 36, 13 | 1, 0.78, 0.95 |
+| `l1.enemy.minion.ranged` | Pop-up Banner (ranged minion): long banner bar | 24, 15 | 1, 0.7, 0.9 |
 | `l1.enemy.exploder` | Flatbread: flat loaf | 34, 19 | 0.9, 0.48, 0.66 |
 | `l1.boss` | Adam Smashed: hulking hooded heavy | 24, 9 | 0.88, 0.32, 0.72 |
 | `l1.boss.turret` | Adam's turret: small sentry robot | 28, 9 | 0.8, 0.42, 0.86 |
@@ -120,6 +121,7 @@ window glow and haze.
 | `l2.enemy.tank.shield` | Knight's shield bar | colour only | 0.75, 0.85, 1 |
 | `l2.enemy.summoner` | Spirit Mailer Snail: snail | 31, 8 | 0.55, 0.75, 0.98 |
 | `l2.enemy.minion` | Spirit Letter: ghost | 27, 8 | 0.82, 0.9, 1 |
+| `l2.enemy.minion.ranged` | Spirit Postcard (ranged minion): parchment | 32, 15 | 0.78, 0.86, 1 |
 | `l2.enemy.exploder` | Leaky Jar: flask | 40, 11 | 0.5, 0.66, 1 |
 | `l2.arrow` | Archer's arrows | 29, 21 | 1, 0.55, 0.12 |
 | `l2.boss` | Godrick the Glued: ogre | 30, 8 | 0.55, 0.62, 0.95 |
@@ -144,6 +146,7 @@ window glow and haze.
 | `l3.enemy.tank.shield` | Firewall's shield bar | colour only | 0.6, 0.32, 0.78 |
 | `l3.enemy.summoner` | Content Farm: cow | 29, 7 | 0.44, 0.24, 0.58 |
 | `l3.enemy.minion` | Listicle: list | 33, 15 | 0.58, 0.36, 0.75 |
+| `l3.enemy.minion.ranged` | Clickbait (ranged minion): warning sign | 35, 21 | 0.62, 0.4, 0.8 |
 | `l3.enemy.exploder` | Fork Bomb: bomb | 45, 9 | 0.28, 0.12, 0.34 |
 | `l3.bullet` | Suggestion Bot's shots: ring | 39, 13 | 1, 0.55, 0.12 |
 | `l3.boss` | ASSIST: smiling face (was the chat-bubble icon, whose thick square frame read as a dark box once tinted near-black) | 35, 14 | 0.15, 0.08, 0.2 |

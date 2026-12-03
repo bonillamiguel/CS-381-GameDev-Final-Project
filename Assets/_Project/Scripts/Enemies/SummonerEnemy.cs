@@ -12,19 +12,24 @@ namespace Game.Enemies
     /// than AttackRange, otherwise drifts sideways.
     /// Attack (summon): when fewer than maxMinions of its minions are alive and the player is in AttackRange,
     /// red circles grow on the free spots around it for the telegraph time (the body pulses), then a minion
-    /// appears on each. Minions belong to its room. When the summoner dies its minions die with it
-    /// (killMinionsOnDeath), so a room never stays locked on orphans the wave spawner doesn't know about.
+    /// appears on each, alternating melee (minionPrefab) and ranged (rangedMinionPrefab). Minions belong to its room (they're children of it). They keep fighting after the summoner
+    /// dies, until the player kills them; the WaveSpawner counts every living enemy in the room, so the room stays
+    /// locked until they're gone. Tick minionsDieWithSummoner to remove them when the summoner dies instead.
     /// </summary>
     public class SummonerEnemy : EnemyBase
     {
         [Header("Summoning")]
+        [Tooltip("Melee minion. Minions alternate melee, ranged, melee, ... within each summon.")]
         [SerializeField] private GameObject minionPrefab;
+        [Tooltip("Ranged minion, every second one summoned. Empty = all melee.")]
+        [SerializeField] private GameObject rangedMinionPrefab;
         [SerializeField, Min(1)] private int minionsPerSummon = 2;
         [SerializeField, Min(1)] private int maxMinions = 4;
         [Tooltip("How far from the summoner the minions appear.")]
         [SerializeField] private Vector2 summonDistance = new Vector2(1.4f, 2.4f);
         [SerializeField, Min(0.1f)] private float summonCircleRadius = 0.6f;
-        [SerializeField] private bool killMinionsOnDeath = true;
+        [Tooltip("Off: minions keep fighting after the summoner dies, until the player kills them.")]
+        [SerializeField] private bool minionsDieWithSummoner; // replaces killMinionsOnDeath (was on)
 
         [Header("Movement")]
         [SerializeField, Min(0f)] private float distanceBand = 1.5f;
@@ -42,6 +47,8 @@ namespace Game.Enemies
         private Vector3 visualBaseScale = Vector3.one;
         private float driftSign = 1f;
         private float driftTimer;
+        private int summonedCount;
+        private bool warnedNoRanged;
 
         public int AliveMinions
         {
@@ -82,7 +89,7 @@ namespace Game.Enemies
             float preferred = data.PreferredDistance > 0f ? data.PreferredDistance : data.AttackRange * 0.7f;
             Vector2 toTarget = DirectionToTarget;
             if (distance > data.AttackRange)
-                return toTarget * MoveSpeed;
+                return ChaseDirection * MoveSpeed; // around walls
             if (distance < preferred - distanceBand)
                 return -toTarget * MoveSpeed;
             return new Vector2(-toTarget.y, toTarget.x) * driftSign * MoveSpeed * driftSpeedFraction;
@@ -118,9 +125,17 @@ namespace Game.Enemies
         protected override void OnAttackStart()
         {
             Transform parent = HomeRoom != null ? HomeRoom.transform : null;
-            foreach (Vector2 spot in spots)
+            if (rangedMinionPrefab == null && !warnedNoRanged)
             {
-                GameObject minion = Instantiate(minionPrefab, spot, Quaternion.identity, parent);
+                warnedNoRanged = true;
+                Debug.LogWarning($"[SummonerEnemy] {name} has no Ranged Minion Prefab, so every minion is melee. " +
+                                 "Run Tools > Playtest > Create Enemy Variants (Levels 2-3) to create and assign them.", this);
+            }
+            for (int i = 0; i < spots.Count; i++)
+            {
+                // One melee, one ranged, one melee, ... (counted across summons, so a 1-minion top-up alternates too)
+                GameObject prefab = summonedCount++ % 2 == 1 && rangedMinionPrefab != null ? rangedMinionPrefab : minionPrefab;
+                GameObject minion = Instantiate(prefab, spots[i], Quaternion.identity, parent);
                 if (minion.TryGetComponent(out EnemyBase ai))
                     ai.SetHomeRoom(HomeRoom);
                 minions.Add(minion);
@@ -130,8 +145,11 @@ namespace Game.Enemies
 
         protected override void OnDeath(DamageInfo killingBlow)
         {
-            if (!killMinionsOnDeath)
+            if (!minionsDieWithSummoner)
+            {
+                minions.Clear(); // they live on as ordinary enemies of the room
                 return;
+            }
             foreach (GameObject minion in minions)
                 if (minion != null && minion.TryGetComponent(out Health h))
                     h.Kill(gameObject);

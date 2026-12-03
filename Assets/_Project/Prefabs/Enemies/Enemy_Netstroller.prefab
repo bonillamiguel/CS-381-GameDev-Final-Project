@@ -107,6 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Art.SpriteOutline
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
+  worldPixels: 0
 --- !u!1 &3911666279961812892
 GameObject:
   m_ObjectHideFlags: 0
@@ -244,16 +245,20 @@ MonoBehaviour:
   corpseTime: 0
   contactInterval: 0.8
   contactKnockback: 4
+  avoidWalls: 1
+  pathRefreshInterval: 0.3
+  waypointReachedDistance: 0.35
   telegraphLineSprite: {fileID: 21300000, guid: 1eb6798bf265b6e4c88a69f7f841d8ef, type: 3}
   telegraphAreaSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
   telegraphColor: {r: 1, g: 0.12, b: 0.12, a: 0.55}
   telegraphSortingOrder: 3
   minionPrefab: {fileID: 4718945748706404105, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
+  rangedMinionPrefab: {fileID: 8041878430177024663, guid: 4f92c4d91d6240a4baae3d550a3f66d1, type: 3}
   minionsPerSummon: 2
   maxMinions: 4
   summonDistance: {x: 1.4, y: 2.4}
   summonCircleRadius: 0.6
-  killMinionsOnDeath: 1
+  minionsDieWithSummoner: 0
   distanceBand: 1.5
   driftSpeedFraction: 0.4
   driftSwitchTime: 1.8

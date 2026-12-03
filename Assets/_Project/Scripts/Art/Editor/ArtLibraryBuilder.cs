@@ -83,6 +83,7 @@ namespace Game.Art.EditorTools
             yield return C("l1.enemy.tank.shield", Rgb(1f, 0.75f, 0.95f), "MinTac's shield bar (placeholder bar kept)");
             yield return D("l1.enemy.summoner", 31, 1, Rgb(0.95f, 0.55f, 0.92f), "Netstroller: helmet with antenna");
             yield return D("l1.enemy.minion", 36, 13, Rgb(1f, 0.78f, 0.95f), "Pop-up Ad: \"!\" pop-up");
+            yield return D("l1.enemy.minion.ranged", 24, 15, Rgb(1f, 0.7f, 0.9f), "Pop-up Banner (ranged minion): long banner bar");
             yield return D("l1.enemy.exploder", 34, 19, Rgb(0.9f, 0.48f, 0.66f), "Flatbread: flat loaf");
             yield return D("l1.boss", 24, 9, Rgb(0.88f, 0.32f, 0.72f), "Adam Smashed: hulking hooded heavy");
             yield return D("l1.boss.turret", 28, 9, Rgb(0.8f, 0.42f, 0.86f), "Adam's turret: small sentry robot");
@@ -100,6 +101,7 @@ namespace Game.Art.EditorTools
             yield return C("l2.enemy.tank.shield", Rgb(0.75f, 0.85f, 1f), "Knight's shield bar (placeholder bar kept)");
             yield return D("l2.enemy.summoner", 31, 8, Rgb(0.55f, 0.75f, 0.98f), "Spirit Mailer Snail: snail");
             yield return D("l2.enemy.minion", 27, 8, Rgb(0.82f, 0.9f, 1f), "Spirit Letter: ghost");
+            yield return D("l2.enemy.minion.ranged", 32, 15, Rgb(0.78f, 0.86f, 1f), "Spirit Postcard (ranged minion): parchment");
             yield return D("l2.enemy.exploder", 40, 11, Rgb(0.5f, 0.66f, 1f), "Leaky Jar: flask");
             yield return D("l2.arrow", 29, 21, EnemyShot, "Archer's arrows");
             yield return D("l2.boss", 30, 8, Rgb(0.55f, 0.62f, 0.95f), "Godrick the Glued: ogre");
@@ -124,6 +126,7 @@ namespace Game.Art.EditorTools
             yield return C("l3.enemy.tank.shield", Rgb(0.6f, 0.32f, 0.78f), "Firewall's shield bar (placeholder bar kept)");
             yield return D("l3.enemy.summoner", 29, 7, Rgb(0.44f, 0.24f, 0.58f), "Content Farm: cow");
             yield return D("l3.enemy.minion", 33, 15, Rgb(0.58f, 0.36f, 0.75f), "Listicle: list");
+            yield return D("l3.enemy.minion.ranged", 35, 21, Rgb(0.62f, 0.4f, 0.8f), "Clickbait (ranged minion): warning sign");
             yield return D("l3.enemy.exploder", 45, 9, Rgb(0.28f, 0.12f, 0.34f), "Fork Bomb: bomb");
             yield return D("l3.bullet", 39, 13, EnemyShot, "Suggestion Bot's shots: ring");
             yield return D("l3.boss", 35, 14, Rgb(0.15f, 0.08f, 0.2f),

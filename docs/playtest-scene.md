@@ -17,6 +17,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Rooms | Tools > Dungeon > Generate Level 1 Rooms | `Prefabs/Dungeon/Level1/Room_L1_*.prefab` (8) |
    | Floors | Tools > Dungeon > Create Floor Data (Levels 1-3) | `Data/Floors/Floor_L1_Cyberjunk`, `Floor_L2_EldenNecklace`, `Floor_L3_Core` (chained through Next Floor) |
    | Enemies | Tools > Playtest > Create Enemy Assets | `Data/Enemies/*`, `Prefabs/Enemies/*` |
+   | Enemy mixes (#35) | Tools > Playtest > Create Enemy Mixes (Levels 1-3) | `Data/Enemies/Mix/EnemyMix_L1..L3` (each level's WaveSpawner Mix) |
    | Boss | Tools > Playtest > Create Boss Assets | `Boss_AdamSmashed`, `Enemy_AdamTurret` |
    | Upgrades | Tools > Upgrades > Create Upgrades | `Data/Upgrades/Upgrade_*.asset` (23) |
    | UI theme | (created on first use) | `Data/UI/UiTheme.asset` |

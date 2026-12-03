@@ -185,13 +185,13 @@ namespace Game.Bosses.EditorTools
             EnemyData data = EnemyAssetBuilder.Data("Enemy_AdamSmashed",
                 ("displayName", "Adam Smashed"),
                 ("role", EnemyRole.Boss),
-                ("maxHealth", 650f),
+                ("maxHealth", 1300f), // was 650: too easy at the Dec 1 playtest
                 ("moveSpeed", 2.2f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 12f),
                 ("attackDamage", 12f),
                 ("attackRange", 30f),
-                ("attackCooldown", 1.1f),
+                ("attackCooldown", 0.7f), // was 1.1: attacks (and shoots) more often
                 ("telegraphTime", 0.8f),
                 ("preferredDistance", 4f));
 

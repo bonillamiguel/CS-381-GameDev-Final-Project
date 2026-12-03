@@ -173,6 +173,11 @@ MonoBehaviour:
     tint: {r: 1, g: 0.78, b: 0.95, a: 1}
     flipX: 0
     note: 'Pop-up Ad: "!" pop-up [Kenney 1-Bit kenney_c36_r13]'
+  - key: l1.enemy.minion.ranged
+    sprite: {fileID: 1440729194, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.7, b: 0.9, a: 1}
+    flipX: 0
+    note: 'Pop-up Banner (ranged minion): long banner bar [Kenney 1-Bit kenney_c24_r15]'
   - key: l1.enemy.exploder
     sprite: {fileID: -1563360291, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.9, g: 0.48, b: 0.66, a: 1}
@@ -248,6 +253,11 @@ MonoBehaviour:
     tint: {r: 0.82, g: 0.9, b: 1, a: 1}
     flipX: 0
     note: 'Spirit Letter: ghost [Kenney 1-Bit kenney_c27_r08]'
+  - key: l2.enemy.minion.ranged
+    sprite: {fileID: 1637340499, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.86, b: 1, a: 1}
+    flipX: 0
+    note: 'Spirit Postcard (ranged minion): parchment [Kenney 1-Bit kenney_c32_r15]'
   - key: l2.enemy.exploder
     sprite: {fileID: -810681863, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.5, g: 0.66, b: 1, a: 1}
@@ -358,6 +368,11 @@ MonoBehaviour:
     tint: {r: 0.58, g: 0.36, b: 0.75, a: 1}
     flipX: 0
     note: 'Listicle: list [Kenney 1-Bit kenney_c33_r15]'
+  - key: l3.enemy.minion.ranged
+    sprite: {fileID: -102893019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.4, b: 0.8, a: 1}
+    flipX: 0
+    note: 'Clickbait (ranged minion): warning sign [Kenney 1-Bit kenney_c35_r21]'
   - key: l3.enemy.exploder
     sprite: {fileID: 880017048, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.28, g: 0.12, b: 0.34, a: 1}

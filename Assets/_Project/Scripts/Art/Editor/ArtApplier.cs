@@ -47,6 +47,7 @@ namespace Game.Art.EditorTools
             (Enemies + "/Enemy_MinTacOfficer.prefab", "l1.enemy.tank"),
             (Enemies + "/Enemy_Netstroller.prefab", "l1.enemy.summoner"),
             (Enemies + "/Enemy_PopupAd.prefab", "l1.enemy.minion"),
+            (Enemies + "/Enemy_PopupBanner.prefab", "l1.enemy.minion.ranged"),
             (Enemies + "/Enemy_Flatbread.prefab", "l1.enemy.exploder"),
             (Enemies + "/Boss_AdamSmashed.prefab", "l1.boss"),
             (Enemies + "/Enemy_AdamTurret.prefab", "l1.boss.turret"),
@@ -57,12 +58,14 @@ namespace Game.Art.EditorTools
             (Enemies + "/Level2/Enemy_L2_CrucibleNightShiftKnight.prefab", "l2.enemy.tank"),
             (Enemies + "/Level2/Enemy_L2_SpiritMailerSnail.prefab", "l2.enemy.summoner"),
             (Enemies + "/Level2/Enemy_L2_SpiritLetter.prefab", "l2.enemy.minion"),
+            (Enemies + "/Level2/Enemy_L2_SpiritPostcard.prefab", "l2.enemy.minion.ranged"),
             (Enemies + "/Level2/Enemy_L2_LeakyJar.prefab", "l2.enemy.exploder"),
             (Enemies + "/Level3/Enemy_L3_Autocomplete.prefab", "l3.enemy.rusher"),
             (Enemies + "/Level3/Enemy_L3_SuggestionBot.prefab", "l3.enemy.ranged"),
             (Enemies + "/Level3/Enemy_L3_Firewall.prefab", "l3.enemy.tank"),
             (Enemies + "/Level3/Enemy_L3_ContentFarm.prefab", "l3.enemy.summoner"),
             (Enemies + "/Level3/Enemy_L3_Listicle.prefab", "l3.enemy.minion"),
+            (Enemies + "/Level3/Enemy_L3_Clickbait.prefab", "l3.enemy.minion.ranged"),
             (Enemies + "/Level3/Enemy_L3_ForkBomb.prefab", "l3.enemy.exploder"),
         };
 
@@ -215,7 +218,7 @@ namespace Game.Art.EditorTools
             if (root.TryGetComponent(out EnemyBase enemy))
                 changed |= Field(enemy, "telegraphColor", TintOf("telegraph"));
             if (root.TryGetComponent(out RangedEnemy ranged))
-                changed |= AimPivot(root, ranged, key.StartsWith("l1.") ? "l1.enemy.ranged.weapon" : key + ".weapon");
+                changed |= AimPivot(root, ranged, key.Substring(0, 2) + ".enemy.ranged.weapon"); // the level ranged enemy weapon (minions and the turret too)
             if (root.TryGetComponent(out RusherEnemy rusher))
                 changed |= Field(rusher, "turnToLunge", false); // upright characters squash instead of turning
             if (root.TryGetComponent(out ExploderEnemy exploder))

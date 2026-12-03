@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: minionsPerSummon
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 2285504473136146011, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
+      propertyPath: rangedMinionPrefab
+      value: 
+      objectReference: {fileID: 5383310759706899700, guid: e52931c62187dd648a66efdad6d06d4c, type: 3}
     - target: {fileID: 3911666279961812892, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
       propertyPath: m_Name
       value: Enemy_L3_ContentFarm

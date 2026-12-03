@@ -65,7 +65,7 @@ namespace Game.Bosses
         protected override bool WantsToAttack(float distance) => true;
 
         protected override Vector2 ChaseVelocity() =>
-            DistanceToTarget > keepDistance ? DirectionToTarget * MoveSpeed : Vector2.zero;
+            DistanceToTarget > keepDistance ? ChaseDirection * MoveSpeed : Vector2.zero;
 
         protected override float CooldownDuration =>
             phase2 ? base.CooldownDuration * phase2CooldownMultiplier : base.CooldownDuration;

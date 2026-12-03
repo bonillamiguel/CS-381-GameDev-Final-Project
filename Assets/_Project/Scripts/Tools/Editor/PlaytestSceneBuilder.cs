@@ -81,7 +81,7 @@ namespace Game.Tools.EditorTools
         private static bool CanReset() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         public const string ResetScope =
-            "every builder-made asset (weapons, enemies and variants, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
+            "every builder-made asset (weapons, enemies and variants, enemy mixes, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
             "player prefab, Debugger bullet colour, art library)";
 
         /// <summary>Builds all assets and scenes. Also used by the command-line build.</summary>
@@ -122,6 +122,9 @@ namespace Game.Tools.EditorTools
             List<GameObject> cyberjunk = EnemyAssetBuilder.BuildAll();
             List<GameObject> eldenNecklace = EnemyVariantBuilder.BuildLevel2();
             List<GameObject> core = EnemyVariantBuilder.BuildLevel3();
+            // Difficulty curve (#35): one enemy mix per level, after the enemies it points at exist.
+            foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
+                EnemyMixBuilder.Build(level.Number);
             GameObject adam = BossAssetBuilder.BuildAdamSmashed();
             GameObject godrick = BossAssetBuilder.BuildGodrick();
             GameObject assist = BossAssetBuilder.BuildAssist();
@@ -210,7 +213,8 @@ namespace Game.Tools.EditorTools
             var spawner = new GameObject("WaveSpawner").AddComponent<WaveSpawner>();
             WaveSpawnerSetup.Configure(spawner, floor, null);
             EditorAssetUtil.Set(spawner, ("suspicion", MetaAssetBuilder.Suspicion()),
-                ("warningColor", ArtApplier.TintOf("telegraph"))); // spawn warnings use the same red as every telegraph
+                ("warningColor", ArtApplier.TintOf("telegraph")), // spawn warnings use the same red as every telegraph
+                ("mix", AssetDatabase.LoadAssetAtPath<EnemyMixData>(EnemyMixBuilder.PathFor(level.Number)))); // #35
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
 

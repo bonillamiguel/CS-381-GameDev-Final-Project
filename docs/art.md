@@ -1,0 +1,209 @@
+# Art: Kenney 1-Bit Pack, tinted per place
+
+Everything in the world is drawn with sprites from the **Kenney 1-Bit Pack** (CC0, `Assets/ThirdParty/kenney_1-bit-pack`),
+tinted with each place's palette. The pack's files aren't changed; we only reference its sprites. Santiago's art
+(#3, PR #75) can replace any of them later without code changes (see [Swapping in other art](#swapping-in-other-art)).
+
+## How it fits together
+
+| Step | Menu item | What it does |
+| --- | --- | --- |
+| Import | Tools > Art > Import Kenney 1-Bit Pack | Import settings of every texture in the pack: Pixels Per Unit 16, Point filter, no compression, no mipmaps, Full Rect. Slices `Tilesheet/monochrome-transparent_packed.png` (white on transparent, 49 x 22 cells of 16 px) into one sprite per non-empty cell, named `kenney_cCC_rRR` (column, row from the top-left). (`KenneyPack`) |
+| Library | Tools > Art > Create Art Library | `Data/Art/ArtLibrary.asset`: one entry per key below (sprite, tint, flip, note). Create-only: missing keys are added, existing entries are kept. (`ArtLibraryBuilder`) |
+| Apply | Tools > Art > Apply Art Library | Copies the library onto the tiles, room prefabs (locked/sealed doors, the fragment in fragment rooms), player, enemies, bosses, projectiles and pickups. (`ArtApplier`) |
+| Reset | Tools > Art > Reset Art Library to Defaults | Puts every entry back to the defaults below (asks first), then Applies. Touches nothing but the library and the looks. Command line: `-executeMethod Game.Art.EditorTools.ArtLibraryBuilder.ResetFromCommandLine`. |
+| Scenes | Tools > Playtest > Build Playable Scenes | Runs all three, then builds the scenes; the Hub props, door icons, camera backgrounds and spawn-warning colour are read from the library. |
+
+**Looks are tuned on the ArtLibrary, not on prefabs.** Apply only writes looks (sprites, tints, flips, the outline / glow
+/ aim-flip / per-level tint / held-weapon components, each weapon's Held Sprite, the visual "Aim" pivot of ranged enemies, the floating fragment) and the telegraph colour. It never
+touches gameplay numbers, but a sprite or tint set by hand on a prefab is replaced on the next Apply. Code:
+`Scripts/Art/` (runtime: `ArtLibrary`, `SpriteOutline`, `GlowBob`, `AimFlip`, `FragmentVisual`) and `Scripts/Art/Editor/`.
+
+## Camera
+
+Level cameras and the Hub camera have a **Pixel Perfect Camera** (URP): 16 assets PPU, reference 480 x 270 in the levels
+(orthographic size 8.44, about the old 8.5) and 320 x 180 in the Hub (5.63). Crop Frame is Stretch Fill: the world renders
+at a whole multiple of the reference resolution (4x at 1920 x 1080) and is stretched to the window, so the view is the
+same size at every resolution. Pixel Snapping is on. The HUD and every menu are Screen Space Overlay canvases, drawn on
+top at full resolution, so the HUD is unaffected. The Opening and Ending scenes keep their plain camera.
+
+## Readability rules
+
+| Rule | How |
+| --- | --- |
+| The player is the brightest, most saturated thing on screen | Neon green (`player.body`), the same in every level. Every other tint is less saturated or darker. A dark 1 px outline (`SpriteOutline`, colour `outline`) is drawn around the player, enemies and bosses, so they also read on the Core's white floor. |
+| Every enemy telegraph uses the same red | `telegraph` is written into every enemy's and boss's Telegraph Color and the WaveSpawner's spawn warnings. The smoke test checks that all live enemies share one colour. Nothing else on screen uses that red. |
+| Enemies use a hue the walls don't | Each level has one enemy hue family that its walls and floor never use: magenta/pink in Cyberjunk (cyan walls), spectral blue in Elden Necklace (gold-gray walls, gray and moss floor), dark violet in the Core (gray-blue walls). Roles differ by sprite and lightness. Bosses and turrets too. Never red (telegraphs), orange (enemy shots) or green (the player). |
+| Every projectile is outlined | A dark 1 px outline on every projectile, player and enemy (`SpriteOutline` with World Pixels on, so it stays one world pixel on tiny scaled sprites). |
+| Player and enemy projectiles use different colours | Player: pale lime (`player.bullet`, `player.wave`), darker green on the Core's white floor (`l3.player.bullet`, `l3.player.wave`, picked per level at runtime by `PlaceTint`). Enemies: orange (`enemy.bullet` and every other enemy projectile, including ASSIST's copies of your bullets, which keep your bullet's shape). |
+| Pickups and fragments glow and bob | `GlowBob`: a bigger, translucent copy of the sprite behind it that pulses, plus a bob (weapon pickups already bob through `WeaponPickup`). Reward gold in every level. The fragment floats in the middle of each fragment room and goes away once a fragment is taken there or the player has left. |
+
+## Palettes
+
+| Place | Background (shows through the floor pattern) | Floor | Walls | Accent | Enemies |
+| --- | --- | --- | --- | --- | --- |
+| Level 1, Cyberjunk 2177 | near-black | metal grate, dim magenta | framed panels, cyan | locked bars bright cyan | neon magenta and pink |
+| Level 2, Elden Necklace | dark gray | gray cobblestones | stone bricks, gray with a gold cast | moss patches (mossy green cobbles); locked bars muted gold | spectral blue |
+| Level 3, the Core | pale gray | white slabs | solid pale gray blocks | pale cold-blue circuit chips; locked bars cold blue | dark violet (reads on the white floor) |
+| Hub | hazy brown-gray | floorboards | dark bricks | orange glow through the window, orange haze | |
+
+The floor sprites are white on transparent, so the camera background is the floor's base colour (and the void between
+rooms).
+
+## Mapping
+
+Cells are `column, row` of `monochrome-transparent_packed.png`, counted from 0 at the top-left; the sprite is
+`kenney_cCC_rRR`. Tints are RGB 0-1. "Placeholder" means a placeholder shape is kept on purpose (reason in the note).
+
+### Every level
+
+| Key | Used for | Cell | Tint |
+| --- | --- | --- | --- |
+| `player.body` | Player (and "Him" in the Hub, Opening and Ending): plain human | 25, 0 | 0.25, 1, 0.4 |
+| `player.gun` | Tint of the held weapon on the aim pivot (`AimFlip` keeps it upright; `HeldWeaponView` swaps the sprite with the weapon) | 37, 9 | 0.8, 1, 0.85 |
+| `weapon.debugger.held` | Debugger in hand: pistol (flipped to point right). Written to the weapon's Held Sprite | 37, 9 | sprite only |
+| `weapon.knives.held` | Mantis Butter Knives in hand: knife | 35, 6 | sprite only |
+| `weapon.noonveil.held` | Noonveil in hand: sword | 36, 9 | sprite only |
+| `player.bullet` | Debugger bullets: bullet | 42, 2 | 0.7, 1, 0.45 |
+| `player.wave` | Noonveil's Noonlight wave: placeholder crescent (the pack's crescents are diagonal, projectiles turn to face +X) | placeholder Slash | 0.75, 1, 0.6 |
+| `outline` | Outline of the player, enemies, bosses | colour only | 0.03, 0.03, 0.05, a 0.85 |
+| `telegraph` | Every enemy telegraph and spawn warning | colour only | 1, 0.12, 0.12, a 0.55 |
+| `enemy.bullet` | Level 1 enemy bullets, Adam Smashed, turrets: orb | 43, 12 | 1, 0.55, 0.12 |
+| `pickup.noonveil` | Noonveil pickup (Level 2 start room): sword | 36, 9 | 1, 0.9, 0.45 |
+| `pickup.ring` | Ring under weapon pickups | 39, 13 | 1, 0.9, 0.45, a 0.5 |
+| `pickup.glow` | Pickup halo | colour only | 1, 0.9, 0.45, a 0.5 |
+| `fragment` | Fragment in fragment rooms: gem | 32, 10 | 1, 0.9, 0.45 |
+| `fragment.glow` | Fragment halo | colour only | 1, 0.9, 0.45, a 0.55 |
+| `door.icon.combat` | Door icon, combat room behind: crossed swords (off-white: orange is only for enemy shots) | 30, 11 | 0.92, 0.9, 0.85 |
+| `door.icon.fragment` | Door icon, fragment room behind: gem | 32, 10 | 1, 0.9, 0.45 |
+| `door.icon.boss` | Door icon, boss room behind: skull | 34, 12 | 0.85, 0.4, 1 |
+| `elite.marker` | Gold ring around elites | 39, 13 | 1, 0.82, 0.2 |
+| `fx.blast` | Explosion and boss impact flash (colour comes from the attack) | 27, 12 | white |
+
+Kept as placeholder shapes on purpose: telegraph lines and circles (clean red geometry reads best), boss health bars,
+tank shield bars (tinted per level), the melee slash, ASSIST's partition walls (tinted `l3.boss.partition`), the Hub's
+window glow and haze.
+
+### Level 1: Cyberjunk 2177
+
+| Key | Used for | Cell | Tint |
+| --- | --- | --- | --- |
+| `l1.void` | Background | colour only | 0.04, 0.03, 0.07 |
+| `l1.floor` | Floor tile (`Art/Tiles/Floor`): metal grate | 19, 12 | 0.13, 0.06, 0.17 |
+| `l1.wall` | Wall tile (`Art/Tiles/Wall`) and sealed doorways: framed panel | 5, 13 | 0.16, 0.5, 0.58 |
+| `l1.locked` | Locked doors: bars (bright cyan: magenta is the enemies' hue) | 16, 5 | 0.45, 0.92, 1 |
+| `l1.enemy.melee` | Junk Drone: boxy robot | 30, 6 | 0.92, 0.45, 0.82 |
+| `l1.enemy.ranged` | Arasucka Security: masked guard | 28, 1 | 0.86, 0.3, 0.72 |
+| `l1.enemy.ranged.weapon` | Arasucka's and the turret's gun: pistol (flipped) | 37, 9 | 0.98, 0.62, 0.88 |
+| `l1.enemy.rusher` | Mild-strom Brawler: big brawler | 25, 9 | 0.95, 0.32, 0.58 |
+| `l1.enemy.tank` | MinTac Officer: helmeted officer | 26, 4 | 0.72, 0.3, 0.88 |
+| `l1.enemy.tank.shield` | MinTac's shield bar | colour only | 1, 0.75, 0.95 |
+| `l1.enemy.summoner` | Netstroller: helmet with antenna | 31, 1 | 0.95, 0.55, 0.92 |
+| `l1.enemy.minion` | Pop-up Ad: "!" pop-up | 36, 13 | 1, 0.78, 0.95 |
+| `l1.enemy.minion.ranged` | Pop-up Banner (ranged minion): long banner bar | 24, 15 | 1, 0.7, 0.9 |
+| `l1.enemy.exploder` | Flatbread: flat loaf | 34, 19 | 0.9, 0.48, 0.66 |
+| `l1.boss` | Adam Smashed: hulking hooded heavy | 24, 9 | 0.88, 0.32, 0.72 |
+| `l1.boss.turret` | Adam's turret: small sentry robot | 28, 9 | 0.8, 0.42, 0.86 |
+
+### Level 2: Elden Necklace
+
+| Key | Used for | Cell | Tint |
+| --- | --- | --- | --- |
+| `l2.void` | Background | colour only | 0.12, 0.12, 0.11 |
+| `l2.floor` | Floor tile (`L2_Stone`): cobblestones | 4, 0 | 0.34, 0.34, 0.32 |
+| `l2.accent` | Moss patches (`L2_Moss`): same cobbles | 4, 0 | 0.27, 0.39, 0.2 |
+| `l2.wall` | Wall tile (`L2_Wall`) and sealed doorways: stone bricks | 10, 17 | 0.58, 0.56, 0.48 |
+| `l2.locked` | Locked doors: bars | 16, 5 | 0.8, 0.66, 0.3 |
+| `l2.enemy.rusher` | Rotten Stray: dog | 31, 7 | 0.45, 0.6, 0.92 |
+| `l2.enemy.ranged` | Lord-Sworn-At Archer: skeleton | 29, 6 | 0.72, 0.82, 1 |
+| `l2.enemy.ranged.weapon` | Archer's aim: arrow pointer | 29, 20 | 0.62, 0.74, 1 |
+| `l2.enemy.tank` | Crucible Night-Shift Knight: knight | 27, 3 | 0.42, 0.52, 0.88 |
+| `l2.enemy.tank.shield` | Knight's shield bar | colour only | 0.75, 0.85, 1 |
+| `l2.enemy.summoner` | Spirit Mailer Snail: snail | 31, 8 | 0.55, 0.75, 0.98 |
+| `l2.enemy.minion` | Spirit Letter: ghost | 27, 8 | 0.82, 0.9, 1 |
+| `l2.enemy.minion.ranged` | Spirit Postcard (ranged minion): parchment | 32, 15 | 0.78, 0.86, 1 |
+| `l2.enemy.exploder` | Leaky Jar: flask | 40, 11 | 0.5, 0.66, 1 |
+| `l2.arrow` | Archer's arrows | 29, 21 | 1, 0.55, 0.12 |
+| `l2.boss` | Godrick the Glued: ogre | 30, 8 | 0.55, 0.62, 0.95 |
+| `l2.boss.limb.1`-`4` | Godrick's glued-on limbs: glove, other glove, greaves, boots | 41, 0 / 42, 0 / 39, 0 / 40, 1 | blues: 0.45, 0.55, 0.85 / 0.62, 0.72, 0.98 / 0.5, 0.58, 0.8 / 0.68, 0.78, 1 |
+| `l2.boss.necklace` | Godrick's orbiting necklaces | 43, 7 | 1, 0.85, 0.35 |
+| `l2.boss.bullet` | Necklace bullets: ring | 43, 6 | 1, 0.55, 0.12 |
+| `l2.boss.fire` | Fire breath: burst | 27, 11 | 1, 0.55, 0.12 |
+
+### Level 3: the Core
+
+| Key | Used for | Cell | Tint |
+| --- | --- | --- | --- |
+| `l3.void` | Background | colour only | 0.7, 0.73, 0.78 |
+| `l3.floor` | Floor tile (`L3_Floor`): white slabs (mostly solid) | 11, 1 | 0.93, 0.94, 0.96 |
+| `l3.accent` | Circuit tile (`L3_Circuit`): chip, pale so it doesn't compete with the blue enemies | 13, 15 | 0.7, 0.79, 0.97 |
+| `l3.wall` | Wall tile (`L3_Wall`) and sealed doorways: solid block | 11, 1 | 0.62, 0.66, 0.72 |
+| `l3.locked` | Locked doors: bars | 16, 5 | 0.3, 0.5, 0.95 |
+| `l3.enemy.rusher` | Autocomplete: mouse cursor | 35, 10 | 0.48, 0.22, 0.68 |
+| `l3.enemy.ranged` | Suggestion Bot: robot | 27, 9 | 0.4, 0.2, 0.52 |
+| `l3.enemy.ranged.weapon` | Suggestion Bot's aim: arrow pointer | 29, 20 | 0.65, 0.36, 0.85 |
+| `l3.enemy.tank` | Firewall: grille-faced robot | 26, 3 | 0.32, 0.14, 0.42 |
+| `l3.enemy.tank.shield` | Firewall's shield bar | colour only | 0.6, 0.32, 0.78 |
+| `l3.enemy.summoner` | Content Farm: cow | 29, 7 | 0.44, 0.24, 0.58 |
+| `l3.enemy.minion` | Listicle: list | 33, 15 | 0.58, 0.36, 0.75 |
+| `l3.enemy.minion.ranged` | Clickbait (ranged minion): warning sign | 35, 21 | 0.62, 0.4, 0.8 |
+| `l3.enemy.exploder` | Fork Bomb: bomb | 45, 9 | 0.28, 0.12, 0.34 |
+| `l3.bullet` | Suggestion Bot's shots: ring | 39, 13 | 1, 0.55, 0.12 |
+| `l3.boss` | ASSIST: smiling face (was the chat-bubble icon, whose thick square frame read as a dark box once tinted near-black) | 35, 14 | 0.15, 0.08, 0.2 |
+| `l3.boss.eye` | ASSIST's status light (above the bubble) | 27, 20 | 0.9, 0.5, 1 |
+| `l3.boss.bullet` | ASSIST's bullets: orb | 43, 12 | 1, 0.55, 0.12 |
+| `l3.boss.copied` | ASSIST's copies of your bullets: your bullet's shape, enemy colour | 42, 2 | 1, 0.55, 0.12 |
+| `l3.player.bullet` | Your Debugger bullets on the Core (darker so they read on white) | colour only | 0.1, 0.5, 0.16 |
+| `l3.player.wave` | Noonveil's wave on the Core | colour only | 0.12, 0.55, 0.22, a 0.9 |
+| `l3.boss.partition` | ASSIST's partition walls | colour only | 0.3, 0.5, 0.95 |
+
+### Hub
+
+| Key | Used for | Cell | Tint |
+| --- | --- | --- | --- |
+| `hub.void` | Background | colour only | 0.3, 0.27, 0.25 |
+| `hub.floor` | Floor (tiled): floorboards | 13, 16 | 0.47, 0.4, 0.35 |
+| `hub.wall` | Walls (tiled): bricks | 10, 17 | 0.2, 0.17, 0.15 |
+| `hub.window` | Window frames along the top wall (tiled; the glow shows through) | 17, 7 | 0.16, 0.12, 0.1 |
+| `hub.glow` | Orange glow of the data centers | colour only | 1, 0.55, 0.18 |
+| `hub.skyline` | Data-center silhouettes | 3, 21 | 0.1, 0.08, 0.08 |
+| `hub.haze` | Orange haze over the room | colour only | 1, 0.55, 0.2, a 0.07 |
+| `hub.desk` | Desk (starts a run) | 16, 10 | 0.55, 0.4, 0.28 |
+| `hub.monitor` | Monitor on the desk | 17, 10 | 0.45, 0.65, 0.95 |
+| `hub.terminal` | Terminal (permanent upgrades) | 11, 6 | 0.35, 0.7, 0.55 |
+| `hub.bed` | Bed | 5, 8 | 0.6, 0.52, 0.55 |
+
+## Swapping in other art
+
+1. Import the art (e.g. Santiago's packs from PR #75 once merged) and slice it.
+2. Select `Data/Art/ArtLibrary.asset`, find the key, drag the new sprite in. For a full-colour sprite set the tint to
+   white; tick Flip X if it's drawn facing left.
+3. Run **Tools > Art > Apply Art Library** (or Build Playable Scenes) and commit the library and the prefabs it changed.
+
+Sizes stay as the builders set them (an enemy's Body is about one unit), so a sprite that is 16 px tall at 16 PPU
+fills the same space. Upright character art: ranged enemies already turn only their "Aim" pivot, rushers don't turn
+(`Turn To Lunge` off). Tools > Art > Reset Art Library to Defaults puts the Kenney defaults back (only the library and looks).
+
+### What PR #75 has, role by role
+
+PR #75 (`3-art-direction`) wasn't merged when this was done, so everything above is Kenney. When it is, these are the
+candidates (all under `Assets/ThirdParty/` on that branch):
+
+| Key(s) | PR #75 candidate | Notes |
+| --- | --- | --- |
+| `l1.enemy.ranged`, `l1.boss.turret` | `Cyberjunk/SteamRobots/Characters/PistolRobot-Sheet.png` | animated sheet: pick one frame; redistribution not yet confirmed (his CREDITS.md) |
+| `l1.enemy.exploder` | `Cyberjunk/SteamRobots/Characters/ExplodingRobot-Sheet.png` or `EnemyDrone/mine_drone_idle.png` | 0.9, 0.48, 0.66 |
+| `l1.enemy.melee`, `l1.enemy.summoner` | `Cyberjunk/EnemyDrone/elec_drone_idle.png` | same licence note |
+| `l1.enemy.ranged.weapon`, `player.gun` | `Cyberjunk/SteamRobots/Weapons/Pistol-Sheet.png` | same licence note |
+| `l1.floor`, `l1.wall` | `Cyberjunk/NeoZero/Envierment/neo_zero_tileset_03.png` | 16 x 16 tiles; same licence note |
+| `player.body` | `Cyberjunk/NeoZero/Characters/neo_zero_char_01.png` | 32 x 32 frames: half-size at 16 PPU unless re-imported at 32 PPU |
+| `l2.floor`, `l2.accent`, `l2.wall` | `EldenNecklace/DungeonTileset2/Environment/atlas_floor-16x16.png`, `atlas_walls_low-16x16.png` | CC0 |
+| `l2.enemy.*`, `l2.boss` | `EldenNecklace/DungeonTileset2/Characters/*_idle_anim_f0.png` (e.g. `skelet` for the archer, `knight_m` for the knight, `slug` for the snail, `ogre` or `big_demon` for Godrick) | CC0, full colour: set tints to white |
+| `l2.enemy.ranged.weapon`, `pickup.noonveil` | `EldenNecklace/DungeonTileset2/Weapons/` | CC0 |
+| bosses (`l1.boss`, `l2.boss`, `l3.boss`) | none: his boss designs aren't in the PR yet | |
+| Level 3 (Core) and Hub | none | |
+
+## Credits
+
+Kenney 1-Bit Pack (Kenney, CC0, [kenney.nl](https://kenney.nl/assets/1-bit-pack)) is credited in the README and in the
+game's credits roll (`credits` in `docs/story.md`).

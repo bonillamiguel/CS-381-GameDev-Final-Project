@@ -398,7 +398,7 @@ namespace Game.UI.EditorTools
             UiFactory.Label(
                 UiFactory.Rect(screen, "Footer", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                     new Vector2(0f, 30f), new Vector2(1600f, 40f)),
-                "// mouse or arrows + enter", theme.smallSize, theme.dimText, TextAnchor.MiddleCenter);
+                "// mouse recommended    // menus: mouse or arrows + enter", theme.smallSize, theme.dimText, TextAnchor.MiddleCenter);
 
             // New game confirm.
             RectTransform confirm = UiFactory.Fill(canvas.transform, "ConfirmPanel");
@@ -469,12 +469,17 @@ namespace Game.UI.EditorTools
         {
             Canvas canvas = UiFactory.Canvas("Minimap", HudOrder, theme);
             var bottomLeft = new Vector2(0f, 0f);
+            // Small, tucked in the corner, and fades out while the player or an enemy is behind it (MinimapView).
             RectTransform panel = UiFactory.Rect(canvas.transform, "MinimapPanel", bottomLeft, bottomLeft, bottomLeft,
-                new Vector2(Margin, Margin), new Vector2(340f, 260f));
+                new Vector2(Margin, Margin), new Vector2(240f, 180f));
             UiFactory.Image(panel, theme.hudBacking);
-            RectTransform container = UiFactory.Fill(panel, "Rooms", 12f);
+            var fade = panel.gameObject.AddComponent<CanvasGroup>();
+            fade.blocksRaycasts = false;
+            fade.interactable = false;
+            RectTransform container = UiFactory.Fill(panel, "Rooms", 8f);
             var minimap = canvas.gameObject.AddComponent<MinimapView>();
             EditorAssetUtil.Set(minimap, ("generator", generator), ("container", container),
+                ("cellSize", 18f), ("gap", 4f), ("fadeGroup", fade),
                 ("currentColor", theme.dash), ("bossColor", theme.epic), ("fragmentColor", theme.function));
             return minimap;
         }

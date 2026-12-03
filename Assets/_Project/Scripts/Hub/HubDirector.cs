@@ -73,8 +73,9 @@ namespace Game.Hub
 
         public bool LevelSelectOpen => levelSelect != null && levelSelect.activeSelf;
 
-        /// <summary>Levels the desk offers: 1 up to the save's highest unlocked level.</summary>
-        public int UnlockedLevels => Mathf.Clamp(SaveSystem.Data.highestUnlockedLevel, 1, progression != null ? progression.LevelCount : 1);
+        /// <summary>Levels the desk offers: 1 up to the save's highest unlocked level (every level in a build started with -unlockAll).</summary>
+        public int UnlockedLevels => Mathf.Clamp(LaunchFlags.UnlockAll ? int.MaxValue : SaveSystem.Data.highestUnlockedLevel,
+                                                 1, progression != null ? progression.LevelCount : 1);
 
         /// <summary>
         /// Levels above maxLevel show in the level select as locked (with the note) and can't be started, whatever the save
@@ -86,7 +87,7 @@ namespace Game.Hub
             lockedNote = note ?? "";
         }
 
-        public bool IsLevelLocked(int level) => level > levelCap;
+        public bool IsLevelLocked(int level) => level > levelCap && !LaunchFlags.UnlockAll;
 
         /// <summary>How many level buttons can be started right now.</summary>
         public int PlayableLevelChoices

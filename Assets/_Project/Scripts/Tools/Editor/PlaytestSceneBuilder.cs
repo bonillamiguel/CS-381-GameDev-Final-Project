@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Art.EditorTools;
 using Game.Audio;
 using Game.Bosses.EditorTools;
 using Game.Combat;
@@ -42,7 +43,8 @@ namespace Game.Tools.EditorTools
         public const string Level2ScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level2SceneName + ".unity";
         public const string Level3ScenePath = ScenesFolder + "/" + FloorAssetBuilder.Level3SceneName + ".unity";
 
-        private const float CameraSize = 8.5f;
+        private const float CameraSize = 8.5f; // the Pixel Perfect Camera replaces it with 270 / 2 / 16 = 8.44 at runtime
+        private const int PixelPerfectWidth = 480, PixelPerfectHeight = 270; // 16:9, 4x = 1920 x 1080
         private static readonly Color VoidColor = new Color(0.03f, 0.03f, 0.06f);
         // 0: the death/win screen offers Restart instead of reloading by itself.
         private const float AutoRestartDelay = 0f;
@@ -80,15 +82,17 @@ namespace Game.Tools.EditorTools
 
         public const string ResetScope =
             "every builder-made asset (weapons, enemies and variants, enemy mixes, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
-            "player prefab, Debugger bullet colour)";
+            "player prefab, Debugger bullet colour, art library)";
 
         /// <summary>Builds all assets and scenes. Also used by the command-line build.</summary>
         public static void BuildAll()
         {
             PlaceholderSprites.GenerateAll();
+            ArtLibraryBuilder.Build(); // Kenney 1-Bit Pack import settings + Data/Art/ArtLibrary (docs/art.md)
             PlaceholderArtBuilder.StyleDebuggerProjectile();
             PlayerPrefabBuilder.Build();
             BuildLevelData();
+            ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
             StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play)
             MetaAssetBuilder.Build();
             PlaytestModeBuilder.Config();
@@ -187,17 +191,21 @@ namespace Game.Tools.EditorTools
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.transform.position = Vector3.zero;
 
-            CreateCamera(player.transform);
+            // The camera background shows through the floor tiles' transparent pixels, so it's the floor's base colour.
+            CreateCamera(player.transform, ArtApplier.TintOf($"l{level.Number}.void"));
             CreateGlobalLight();
 
             var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
             EditorAssetUtil.Set(generator, ("floor", floor));
-            // Door reward icons (#43): what's behind each door, placeholder shapes.
+            // Door reward icons (#43): what's behind each door (sprites and colours from the art library).
             var doorIcons = new GameObject("DoorIcons").AddComponent<DoorIcons>();
             EditorAssetUtil.Set(doorIcons, ("generator", generator),
-                ("combatSprite", PlaceholderSprites.Get(PlaceholderShape.Square)),
-                ("fragmentSprite", PlaceholderSprites.Get(PlaceholderShape.Diamond)),
-                ("bossSprite", PlaceholderSprites.Get(PlaceholderShape.Triangle)),
+                ("combatSprite", ArtApplier.SpriteOf("door.icon.combat")),
+                ("fragmentSprite", ArtApplier.SpriteOf("door.icon.fragment")),
+                ("bossSprite", ArtApplier.SpriteOf("door.icon.boss")),
+                ("combatColor", ArtApplier.TintOf("door.icon.combat")),
+                ("fragmentColor", ArtApplier.TintOf("door.icon.fragment")),
+                ("bossColor", ArtApplier.TintOf("door.icon.boss")),
                 ("sortingOrder", SortingOrders.WorldUI));
             var debugKeys = generator.gameObject.AddComponent<FloorDebugKeys>(); // F10: jump to the boss (Editor only)
             EditorAssetUtil.Set(debugKeys, ("generator", generator));
@@ -205,6 +213,7 @@ namespace Game.Tools.EditorTools
             var spawner = new GameObject("WaveSpawner").AddComponent<WaveSpawner>();
             WaveSpawnerSetup.Configure(spawner, floor, null);
             EditorAssetUtil.Set(spawner, ("suspicion", MetaAssetBuilder.Suspicion()),
+                ("warningColor", ArtApplier.TintOf("telegraph")), // spawn warnings use the same red as every telegraph
                 ("mix", AssetDatabase.LoadAssetAtPath<EnemyMixData>(EnemyMixBuilder.PathFor(level.Number)))); // #35
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
@@ -271,7 +280,7 @@ namespace Game.Tools.EditorTools
             return endScreen;
         }
 
-        private static Camera CreateCamera(Transform target)
+        private static Camera CreateCamera(Transform target, Color background)
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             go.transform.position = new Vector3(0f, 0f, -10f);
@@ -279,8 +288,9 @@ namespace Game.Tools.EditorTools
             camera.orthographic = true;
             camera.orthographicSize = CameraSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = VoidColor;
+            camera.backgroundColor = background;
             go.AddComponent<AudioListener>();
+            AddPixelPerfect(go, PixelPerfectWidth, PixelPerfectHeight);
 
             var follow = go.AddComponent<CameraFollow>();
             EditorAssetUtil.Set(follow, ("target", target), ("damping", 0.12f), ("aimLookAhead", 0.15f),
@@ -288,6 +298,22 @@ namespace Game.Tools.EditorTools
             go.AddComponent<CameraRoomSnap>();
             go.AddComponent<ScreenShake>();
             return camera;
+        }
+
+        /// <summary>
+        /// Pixel Perfect Camera (URP) for the 16 px art: renders at a whole multiple of width x height (4x at 1080p) and
+        /// stretches that to the window, so the view is always the same 30 x 17 units (orthographic size 8.44, about the
+        /// old 8.5) and pixels stay square. Only the world goes through it: the HUD and menus are Screen Space Overlay
+        /// canvases, drawn on top at full resolution.
+        /// </summary>
+        public static void AddPixelPerfect(GameObject camera, int width, int height)
+        {
+            var ppc = camera.AddComponent<PixelPerfectCamera>();
+            ppc.assetsPPU = Game.Art.EditorTools.KenneyPack.PixelsPerUnit;
+            ppc.refResolutionX = width;
+            ppc.refResolutionY = height;
+            ppc.cropFrame = PixelPerfectCamera.CropFrame.StretchFill;
+            ppc.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
         }
 
         private static void CreateGlobalLight()

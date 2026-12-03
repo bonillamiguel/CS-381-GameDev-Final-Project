@@ -26,6 +26,9 @@ namespace Game.Enemies
         [Tooltip("Sprite squashed during the crouch. Empty = the first child sprite.")]
         [SerializeField] private Transform crouchVisual;
         [SerializeField] private Vector2 crouchScale = new Vector2(1.25f, 0.65f);
+        [Tooltip("Turn the crouch sprite to face the lunge (good for shapes). Off for upright character art: it just " +
+                 "squashes, and the red lunge line shows the direction.")]
+        [SerializeField] private bool turnToLunge = true;
 
         private Telegraph pathLine;
         private Vector2 lungeDirection = Vector2.right;
@@ -63,7 +66,7 @@ namespace Game.Enemies
                 lungeDirection = DirectionToTarget;
             pathLine.Progress = progress;
             pathLine.ShowLine(Position, Position + lungeDirection * lungeDistance, pathLineWidth);
-            if (crouchVisual != null)
+            if (crouchVisual != null && turnToLunge)
                 crouchVisual.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(lungeDirection.y, lungeDirection.x) * Mathf.Rad2Deg);
         }
 

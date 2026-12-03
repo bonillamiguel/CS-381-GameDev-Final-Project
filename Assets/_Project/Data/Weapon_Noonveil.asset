@@ -15,6 +15,8 @@ MonoBehaviour:
   displayName: Noonveil
   description: 'A katana that is mostly reflection. Wide, slow slashes. Right click: Transient Noonlight, a glowing wave that cuts through everything in a line.'
   icon: {fileID: 0}
+  heldSprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  heldSpriteFlipX: 0
   kind: 1
   damage: 20
   attacksPerSecond: 2.2

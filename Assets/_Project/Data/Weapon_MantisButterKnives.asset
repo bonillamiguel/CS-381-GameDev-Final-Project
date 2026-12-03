@@ -15,6 +15,8 @@ MonoBehaviour:
   displayName: Mantis Butter Knives
   description: Arm blades, technically cutlery. Three-hit combo; the third hit knocks enemies back.
   icon: {fileID: 0}
+  heldSprite: {fileID: 1322084703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  heldSpriteFlipX: 0
   kind: 1
   damage: 12
   attacksPerSecond: 4

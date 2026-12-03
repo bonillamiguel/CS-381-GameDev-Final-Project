@@ -10,6 +10,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Step | Menu item | Output |
    | --- | --- | --- |
    | Placeholder shapes | Tools > Art > Generate Placeholder Sprites | `Art/Placeholders/*.png` |
+   | Kenney pack + art library | Tools > Art > Import Kenney 1-Bit Pack, Tools > Art > Create Art Library | pack import settings and slicing, `Data/Art/ArtLibrary.asset` (see `docs/art.md`) |
    | Bullet colour | Tools > Art > Apply Placeholder Colors | `Prefabs/Projectile_Debugger.prefab` |
    | Weapons | Tools > Playtest > Create Weapon Assets | `Data/Weapon_Debugger`, `Data/Weapon_MantisButterKnives` |
    | Player | Tools > Playtest > Build Player Prefab | `Prefabs/Player_Playtest.prefab` (variant of `Player.prefab`) |
@@ -22,6 +23,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | UI theme | (created on first use) | `Data/UI/UiTheme.asset` |
 
    Each floor asset is then filled in: rooms, enemy pool, boss prefab, tech and fragment upgrades.
+   Then **Tools > Art > Apply Art Library** puts the library's sprites and tints on the tiles, rooms, player, enemies,
+   bosses, projectiles and pickups (looks only; see `docs/art.md`).
 
 2. **`Scenes/Title.unity`**: Main Camera, `EventSystem` (Input System UI module), `AudioManager` (music),
    `TitleMenu` canvas (`TitleScreen`).
@@ -86,6 +89,10 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
       -executeMethod Game.Tools.EditorTools.PlaytestBuild.BuildFromCommandLine -logFile build.log
   ```
 
+- **Unlock every level for testing**: start a build with `-unlockAll` (e.g. `Builds\Windows\Unprompted.exe -unlockAll`).
+  The desk then offers Levels 1-3 (and ignores the playtest Level 1 cap) without beating any boss; picking Level 2 or 3
+  gives the usual free picks for the skipped levels. Only honoured in a player build started with the flag (never in the
+  Editor), and the save is not changed (`Scripts/Meta/LaunchFlags.cs`).
 - **Smoke test** of a build (no window; first the meta flow: title, new game with its confirm, all four opening
   branches, the Hub, a run that dies after earning credits, back to the Hub with them, buying a permanent upgrade; then
   from the desk it plays a whole run by itself: on each of the three levels a combat room, the

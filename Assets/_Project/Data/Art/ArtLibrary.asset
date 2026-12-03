@@ -1,0 +1,475 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e9734c861790174a9c1927372f36b2b, type: 3}
+  m_Name: ArtLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.ArtLibrary
+  entries:
+  - key: player.body
+    sprite: {fileID: -1664241511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 1, b: 0.4, a: 1}
+    flipX: 0
+    note: 'Player (Employee 4471): plain human [Kenney 1-Bit kenney_c25_r00]'
+  - key: player.gun
+    sprite: {fileID: -845403791, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 1, b: 0.85, a: 1}
+    flipX: 1
+    note: 'Player''s held weapon on the aim pivot: tint for every weapon; the sprite comes from weapon.*.held [Kenney 1-Bit kenney_c37_r09]'
+  - key: weapon.debugger.held
+    sprite: {fileID: -845403791, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 1
+    note: 'Debugger, held: pistol (drawn pointing left). Only sprite and flip are used (tint: player.gun) [Kenney 1-Bit kenney_c37_r09]'
+  - key: weapon.knives.held
+    sprite: {fileID: 1322084703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 0
+    note: 'Mantis Butter Knives, held: knife. Only sprite and flip are used [Kenney 1-Bit kenney_c35_r06]'
+  - key: weapon.noonveil.held
+    sprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 0
+    note: 'Noonveil, held: sword (same as its pickup). Only sprite and flip are used [Kenney 1-Bit kenney_c36_r09]'
+  - key: player.bullet
+    sprite: {fileID: -445636545, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 1, b: 0.45, a: 1}
+    flipX: 0
+    note: 'Debugger bullets: bullet pointing right [Kenney 1-Bit kenney_c42_r02]'
+  - key: player.wave
+    sprite: {fileID: 21300000, guid: 176b1d89b644efb45ac7a2c4971102aa, type: 3}
+    tint: {r: 0.75, g: 1, b: 0.6, a: 0.9}
+    flipX: 0
+    note: 'Noonveil''s Noonlight wave: placeholder crescent kept (the pack''s crescents are diagonal and projectiles turn to face +X)'
+  - key: outline
+    sprite: {fileID: 0}
+    tint: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
+    flipX: 0
+    note: Dark outline around the player, enemies and bosses
+  - key: telegraph
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.12, b: 0.12, a: 0.55}
+    flipX: 0
+    note: Every enemy telegraph and spawn warning (alpha pulses)
+  - key: enemy.bullet
+    sprite: {fileID: -2138773366, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'Enemy bullets (Level 1 enemies, Adam Smashed, turrets): orb [Kenney 1-Bit kenney_c43_r12]'
+  - key: pickup.noonveil
+    sprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.9, b: 0.45, a: 1}
+    flipX: 0
+    note: 'Noonveil weapon pickup (Level 2 start room): sword [Kenney 1-Bit kenney_c36_r09]'
+  - key: pickup.ring
+    sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.9, b: 0.45, a: 0.5}
+    flipX: 0
+    note: 'Ring under weapon pickups [Kenney 1-Bit kenney_c39_r13]'
+  - key: pickup.glow
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.9, b: 0.45, a: 0.5}
+    flipX: 0
+    note: Pulsing halo of pickups
+  - key: fragment
+    sprite: {fileID: 163430644, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.9, b: 0.45, a: 1}
+    flipX: 0
+    note: 'Fragment floating in fragment rooms: gem [Kenney 1-Bit kenney_c32_r10]'
+  - key: fragment.glow
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.9, b: 0.45, a: 0.55}
+    flipX: 0
+    note: Pulsing halo of fragments
+  - key: door.icon.combat
+    sprite: {fileID: 1854025766, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.92, g: 0.9, b: 0.85, a: 0.95}
+    flipX: 0
+    note: 'Door icon: combat room behind (crossed swords) [Kenney 1-Bit kenney_c30_r11]'
+  - key: door.icon.fragment
+    sprite: {fileID: 163430644, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.9, b: 0.45, a: 0.95}
+    flipX: 0
+    note: 'Door icon: fragment room behind (gem) [Kenney 1-Bit kenney_c32_r10]'
+  - key: door.icon.boss
+    sprite: {fileID: -1192950090, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.4, b: 1, a: 0.95}
+    flipX: 0
+    note: 'Door icon: boss room behind (skull) [Kenney 1-Bit kenney_c34_r12]'
+  - key: elite.marker
+    sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.2, a: 0.95}
+    flipX: 0
+    note: 'Gold ring around elite enemies [Kenney 1-Bit kenney_c39_r13]'
+  - key: fx.blast
+    sprite: {fileID: 273946115, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    flipX: 0
+    note: 'Explosion / boss impact flash (colour comes from the attack) [Kenney 1-Bit kenney_c27_r12]'
+  - key: l1.void
+    sprite: {fileID: 0}
+    tint: {r: 0.04, g: 0.03, b: 0.07, a: 1}
+    flipX: 0
+    note: Camera background; shows through the floor pattern
+  - key: l1.floor
+    sprite: {fileID: -1922808305, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.13, g: 0.06, b: 0.17, a: 1}
+    flipX: 0
+    note: 'Floor: metal grate, dim magenta [Kenney 1-Bit kenney_c19_r12]'
+  - key: l1.wall
+    sprite: {fileID: 280686827, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.16, g: 0.5, b: 0.58, a: 1}
+    flipX: 0
+    note: 'Walls (and sealed doorways): framed panel, cyan [Kenney 1-Bit kenney_c05_r13]'
+  - key: l1.locked
+    sprite: {fileID: 25817465, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.92, b: 1, a: 1}
+    flipX: 0
+    note: 'Locked door: bars, bright cyan (magenta is the enemies'' hue) [Kenney 1-Bit kenney_c16_r05]'
+  - key: l1.enemy.melee
+    sprite: {fileID: 350076028, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.92, g: 0.45, b: 0.82, a: 1}
+    flipX: 0
+    note: 'Junk Drone: boxy robot [Kenney 1-Bit kenney_c30_r06]'
+  - key: l1.enemy.ranged
+    sprite: {fileID: -745712148, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.86, g: 0.3, b: 0.72, a: 1}
+    flipX: 0
+    note: 'Arasucka Security: masked guard [Kenney 1-Bit kenney_c28_r01]'
+  - key: l1.enemy.ranged.weapon
+    sprite: {fileID: -845403791, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.98, g: 0.62, b: 0.88, a: 1}
+    flipX: 1
+    note: 'Arasucka''s (and the turret''s) gun: pistol [Kenney 1-Bit kenney_c37_r09]'
+  - key: l1.enemy.rusher
+    sprite: {fileID: -295702, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.95, g: 0.32, b: 0.58, a: 1}
+    flipX: 0
+    note: 'Mild-strom Brawler: big brawler [Kenney 1-Bit kenney_c25_r09]'
+  - key: l1.enemy.tank
+    sprite: {fileID: 2746580, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.72, g: 0.3, b: 0.88, a: 1}
+    flipX: 0
+    note: 'MinTac Officer: helmeted officer [Kenney 1-Bit kenney_c26_r04]'
+  - key: l1.enemy.tank.shield
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.75, b: 0.95, a: 1}
+    flipX: 0
+    note: MinTac's shield bar (placeholder bar kept)
+  - key: l1.enemy.summoner
+    sprite: {fileID: -97612953, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.95, g: 0.55, b: 0.92, a: 1}
+    flipX: 0
+    note: 'Netstroller: helmet with antenna [Kenney 1-Bit kenney_c31_r01]'
+  - key: l1.enemy.minion
+    sprite: {fileID: -612040932, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.78, b: 0.95, a: 1}
+    flipX: 0
+    note: 'Pop-up Ad: "!" pop-up [Kenney 1-Bit kenney_c36_r13]'
+  - key: l1.enemy.minion.ranged
+    sprite: {fileID: 1440729194, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.7, b: 0.9, a: 1}
+    flipX: 0
+    note: 'Pop-up Banner (ranged minion): long banner bar [Kenney 1-Bit kenney_c24_r15]'
+  - key: l1.enemy.exploder
+    sprite: {fileID: -1563360291, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.9, g: 0.48, b: 0.66, a: 1}
+    flipX: 0
+    note: 'Flatbread: flat loaf [Kenney 1-Bit kenney_c34_r19]'
+  - key: l1.boss
+    sprite: {fileID: 1901672168, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.88, g: 0.32, b: 0.72, a: 1}
+    flipX: 0
+    note: 'Adam Smashed: hulking hooded heavy [Kenney 1-Bit kenney_c24_r09]'
+  - key: l1.boss.turret
+    sprite: {fileID: -1191161175, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.42, b: 0.86, a: 1}
+    flipX: 0
+    note: 'Adam''s turret: small sentry robot [Kenney 1-Bit kenney_c28_r09]'
+  - key: l2.void
+    sprite: {fileID: 0}
+    tint: {r: 0.12, g: 0.12, b: 0.11, a: 1}
+    flipX: 0
+    note: Camera background; shows through the floor pattern
+  - key: l2.floor
+    sprite: {fileID: -43315575, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.34, g: 0.34, b: 0.32, a: 1}
+    flipX: 0
+    note: 'Floor: gray cobblestones [Kenney 1-Bit kenney_c04_r00]'
+  - key: l2.accent
+    sprite: {fileID: -43315575, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.27, g: 0.39, b: 0.2, a: 1}
+    flipX: 0
+    note: 'Moss patches: the same cobbles, mossy green [Kenney 1-Bit kenney_c04_r00]'
+  - key: l2.wall
+    sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.58, g: 0.56, b: 0.48, a: 1}
+    flipX: 0
+    note: 'Walls (and sealed doorways): stone bricks [Kenney 1-Bit kenney_c10_r17]'
+  - key: l2.locked
+    sprite: {fileID: 25817465, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.66, b: 0.3, a: 1}
+    flipX: 0
+    note: 'Locked door: bars, muted gold [Kenney 1-Bit kenney_c16_r05]'
+  - key: l2.enemy.rusher
+    sprite: {fileID: 1758931904, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.6, b: 0.92, a: 1}
+    flipX: 0
+    note: 'Rotten Stray: dog [Kenney 1-Bit kenney_c31_r07]'
+  - key: l2.enemy.ranged
+    sprite: {fileID: -2005318965, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.72, g: 0.82, b: 1, a: 1}
+    flipX: 0
+    note: 'Lord-Sworn-At Archer: skeleton [Kenney 1-Bit kenney_c29_r06]'
+  - key: l2.enemy.ranged.weapon
+    sprite: {fileID: 2010876387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.74, b: 1, a: 1}
+    flipX: 0
+    note: 'Archer''s aim: arrow pointer [Kenney 1-Bit kenney_c29_r20]'
+  - key: l2.enemy.tank
+    sprite: {fileID: 360191563, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.52, b: 0.88, a: 1}
+    flipX: 0
+    note: 'Crucible Night-Shift Knight: knight [Kenney 1-Bit kenney_c27_r03]'
+  - key: l2.enemy.tank.shield
+    sprite: {fileID: 0}
+    tint: {r: 0.75, g: 0.85, b: 1, a: 1}
+    flipX: 0
+    note: Knight's shield bar (placeholder bar kept)
+  - key: l2.enemy.summoner
+    sprite: {fileID: -1181780687, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.75, b: 0.98, a: 1}
+    flipX: 0
+    note: 'Spirit Mailer Snail: snail [Kenney 1-Bit kenney_c31_r08]'
+  - key: l2.enemy.minion
+    sprite: {fileID: 2129862392, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.82, g: 0.9, b: 1, a: 1}
+    flipX: 0
+    note: 'Spirit Letter: ghost [Kenney 1-Bit kenney_c27_r08]'
+  - key: l2.enemy.minion.ranged
+    sprite: {fileID: 1637340499, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.86, b: 1, a: 1}
+    flipX: 0
+    note: 'Spirit Postcard (ranged minion): parchment [Kenney 1-Bit kenney_c32_r15]'
+  - key: l2.enemy.exploder
+    sprite: {fileID: -810681863, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.66, b: 1, a: 1}
+    flipX: 0
+    note: 'Leaky Jar: flask [Kenney 1-Bit kenney_c40_r11]'
+  - key: l2.arrow
+    sprite: {fileID: 1726573532, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'Archer''s arrows [Kenney 1-Bit kenney_c29_r21]'
+  - key: l2.boss
+    sprite: {fileID: 1503583703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.62, b: 0.95, a: 1}
+    flipX: 0
+    note: 'Godrick the Glued: ogre [Kenney 1-Bit kenney_c30_r08]'
+  - key: l2.boss.limb.1
+    sprite: {fileID: -190406319, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.55, b: 0.85, a: 1}
+    flipX: 0
+    note: 'Godrick''s glued-on limb 1: glove [Kenney 1-Bit kenney_c41_r00]'
+  - key: l2.boss.limb.2
+    sprite: {fileID: 461372861, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.72, b: 0.98, a: 1}
+    flipX: 0
+    note: 'Godrick''s glued-on limb 2: other glove [Kenney 1-Bit kenney_c42_r00]'
+  - key: l2.boss.limb.3
+    sprite: {fileID: -438834359, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.58, b: 0.8, a: 1}
+    flipX: 0
+    note: 'Godrick''s glued-on limb 3: greaves [Kenney 1-Bit kenney_c39_r00]'
+  - key: l2.boss.limb.4
+    sprite: {fileID: 583434362, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.68, g: 0.78, b: 1, a: 1}
+    flipX: 0
+    note: 'Godrick''s glued-on limb 4: boots [Kenney 1-Bit kenney_c40_r01]'
+  - key: l2.boss.necklace
+    sprite: {fileID: 1006982135, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.35, a: 1}
+    flipX: 0
+    note: 'Godrick''s orbiting necklaces [Kenney 1-Bit kenney_c43_r07]'
+  - key: l2.boss.bullet
+    sprite: {fileID: -229439047, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'Godrick''s necklace bullets: ring [Kenney 1-Bit kenney_c43_r06]'
+  - key: l2.boss.fire
+    sprite: {fileID: -1858401615, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'Godrick''s fire breath: burst [Kenney 1-Bit kenney_c27_r11]'
+  - key: l3.void
+    sprite: {fileID: 0}
+    tint: {r: 0.7, g: 0.73, b: 0.78, a: 1}
+    flipX: 0
+    note: Camera background; shows through the floor pattern
+  - key: l3.floor
+    sprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.93, g: 0.94, b: 0.96, a: 1}
+    flipX: 0
+    note: 'Floor: white slabs [Kenney 1-Bit kenney_c11_r01]'
+  - key: l3.accent
+    sprite: {fileID: 391764038, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 0.79, b: 0.97, a: 1}
+    flipX: 0
+    note: 'Circuit lines: chip, pale cold blue [Kenney 1-Bit kenney_c13_r15]'
+  - key: l3.wall
+    sprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.66, b: 0.72, a: 1}
+    flipX: 0
+    note: 'Walls (and sealed doorways): solid pale gray block [Kenney 1-Bit kenney_c11_r01]'
+  - key: l3.locked
+    sprite: {fileID: 25817465, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.5, b: 0.95, a: 1}
+    flipX: 0
+    note: 'Locked door: bars, cold blue [Kenney 1-Bit kenney_c16_r05]'
+  - key: l3.enemy.rusher
+    sprite: {fileID: 1265749176, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.48, g: 0.22, b: 0.68, a: 1}
+    flipX: 0
+    note: 'Autocomplete: mouse cursor [Kenney 1-Bit kenney_c35_r10]'
+  - key: l3.enemy.ranged
+    sprite: {fileID: 201167882, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.4, g: 0.2, b: 0.52, a: 1}
+    flipX: 0
+    note: 'Suggestion Bot: robot [Kenney 1-Bit kenney_c27_r09]'
+  - key: l3.enemy.ranged.weapon
+    sprite: {fileID: 2010876387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.65, g: 0.36, b: 0.85, a: 1}
+    flipX: 0
+    note: 'Suggestion Bot''s aim: arrow pointer [Kenney 1-Bit kenney_c29_r20]'
+  - key: l3.enemy.tank
+    sprite: {fileID: -909366004, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.32, g: 0.14, b: 0.42, a: 1}
+    flipX: 0
+    note: 'Firewall: grille-faced robot [Kenney 1-Bit kenney_c26_r03]'
+  - key: l3.enemy.tank.shield
+    sprite: {fileID: 0}
+    tint: {r: 0.6, g: 0.32, b: 0.78, a: 1}
+    flipX: 0
+    note: Firewall's shield bar (placeholder bar kept)
+  - key: l3.enemy.summoner
+    sprite: {fileID: 604643510, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.44, g: 0.24, b: 0.58, a: 1}
+    flipX: 0
+    note: 'Content Farm: cow [Kenney 1-Bit kenney_c29_r07]'
+  - key: l3.enemy.minion
+    sprite: {fileID: -333899754, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.58, g: 0.36, b: 0.75, a: 1}
+    flipX: 0
+    note: 'Listicle: list [Kenney 1-Bit kenney_c33_r15]'
+  - key: l3.enemy.minion.ranged
+    sprite: {fileID: -102893019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.4, b: 0.8, a: 1}
+    flipX: 0
+    note: 'Clickbait (ranged minion): warning sign [Kenney 1-Bit kenney_c35_r21]'
+  - key: l3.enemy.exploder
+    sprite: {fileID: 880017048, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.28, g: 0.12, b: 0.34, a: 1}
+    flipX: 0
+    note: 'Fork Bomb: bomb [Kenney 1-Bit kenney_c45_r09]'
+  - key: l3.bullet
+    sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'Suggestion Bot''s shots: ring [Kenney 1-Bit kenney_c39_r13]'
+  - key: l3.boss
+    sprite: {fileID: 2059011445, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.15, g: 0.08, b: 0.2, a: 1}
+    flipX: 0
+    note: 'ASSIST: smiling face (the round face is the silhouette; a filled-frame icon tinted this dark reads as a box) [Kenney 1-Bit kenney_c35_r14]'
+  - key: l3.boss.eye
+    sprite: {fileID: -471968744, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.9, g: 0.5, b: 1, a: 1}
+    flipX: 0
+    note: 'ASSIST''s status light [Kenney 1-Bit kenney_c27_r20]'
+  - key: l3.boss.bullet
+    sprite: {fileID: -2138773366, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'ASSIST''s bullets: orb [Kenney 1-Bit kenney_c43_r12]'
+  - key: l3.boss.copied
+    sprite: {fileID: -445636545, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.55, b: 0.12, a: 1}
+    flipX: 0
+    note: 'ASSIST''s copies of your bullets: your bullet''s shape, enemy colour [Kenney 1-Bit kenney_c42_r02]'
+  - key: l3.player.bullet
+    sprite: {fileID: 0}
+    tint: {r: 0.1, g: 0.5, b: 0.16, a: 1}
+    flipX: 0
+    note: 'Your Debugger bullets on the Core: darker green so they read on the white floor'
+  - key: l3.player.wave
+    sprite: {fileID: 0}
+    tint: {r: 0.12, g: 0.55, b: 0.22, a: 0.9}
+    flipX: 0
+    note: 'Noonveil''s wave on the Core: darker green'
+  - key: l3.boss.partition
+    sprite: {fileID: 0}
+    tint: {r: 0.3, g: 0.5, b: 0.95, a: 0.95}
+    flipX: 0
+    note: ASSIST's partition walls
+  - key: hub.void
+    sprite: {fileID: 0}
+    tint: {r: 0.3, g: 0.27, b: 0.25, a: 1}
+    flipX: 0
+    note: Camera background; shows through the floorboards
+  - key: hub.floor
+    sprite: {fileID: 1914710278, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.47, g: 0.4, b: 0.35, a: 1}
+    flipX: 0
+    note: 'Floor: floorboards [Kenney 1-Bit kenney_c13_r16]'
+  - key: hub.wall
+    sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.2, g: 0.17, b: 0.15, a: 1}
+    flipX: 0
+    note: 'Walls: bricks [Kenney 1-Bit kenney_c10_r17]'
+  - key: hub.window
+    sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.16, g: 0.12, b: 0.1, a: 1}
+    flipX: 0
+    note: 'Window frames along the top wall (the glow shows through) [Kenney 1-Bit kenney_c17_r07]'
+  - key: hub.glow
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.55, b: 0.18, a: 1}
+    flipX: 0
+    note: Orange glow of the data centers outside
+  - key: hub.skyline
+    sprite: {fileID: 1030668160, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.1, g: 0.08, b: 0.08, a: 1}
+    flipX: 0
+    note: 'Data-center silhouettes in the window [Kenney 1-Bit kenney_c03_r21]'
+  - key: hub.haze
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.55, b: 0.2, a: 0.07}
+    flipX: 0
+    note: Orange haze over the room
+  - key: hub.desk
+    sprite: {fileID: -32534107, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.4, b: 0.28, a: 1}
+    flipX: 0
+    note: 'Desk (starts a run) [Kenney 1-Bit kenney_c16_r10]'
+  - key: hub.monitor
+    sprite: {fileID: 427657138, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.65, b: 0.95, a: 1}
+    flipX: 0
+    note: 'Monitor on the desk [Kenney 1-Bit kenney_c17_r10]'
+  - key: hub.terminal
+    sprite: {fileID: -735886108, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.7, b: 0.55, a: 1}
+    flipX: 0
+    note: 'Terminal (permanent upgrades) [Kenney 1-Bit kenney_c11_r06]'
+  - key: hub.bed
+    sprite: {fileID: -1836085011, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.6, g: 0.52, b: 0.55, a: 1}
+    flipX: 0
+    note: 'Bed [Kenney 1-Bit kenney_c05_r08]'

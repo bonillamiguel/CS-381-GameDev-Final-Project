@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: controls
   lines:
+  - speaker: 
+    text: // mouse recommended
+    portrait: {fileID: 0}
   - speaker: move
     text: W A S D / arrows
     portrait: {fileID: 0}

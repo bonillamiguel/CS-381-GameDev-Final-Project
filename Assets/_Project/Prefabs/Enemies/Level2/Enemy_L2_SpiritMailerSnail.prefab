@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: minionPrefab
       value: 
       objectReference: {fileID: 5441804240034769799, guid: 94e4a0e458aa35a428264b113899f533, type: 3}
+    - target: {fileID: 2285504473136146011, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
+      propertyPath: rangedMinionPrefab
+      value: 
+      objectReference: {fileID: 8438446340109002725, guid: d97a5306c4394354b91a893d3105fa96, type: 3}
     - target: {fileID: 3911666279961812892, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
       propertyPath: m_Name
       value: Enemy_L2_SpiritMailerSnail
@@ -89,16 +93,20 @@ PrefabInstance:
       value: 1.2074999
       objectReference: {fileID: 0}
     - target: {fileID: 8556126745360925899, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -1181780687, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - target: {fileID: 8556126745360925899, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
       propertyPath: m_Color.b
-      value: 1
+      value: 0.98
       objectReference: {fileID: 0}
     - target: {fileID: 8556126745360925899, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
       propertyPath: m_Color.g
-      value: 0.7
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 8556126745360925899, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
       propertyPath: m_Color.r
-      value: 0.65
+      value: 0.55
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

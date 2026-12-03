@@ -29,6 +29,9 @@ MonoBehaviour:
   - speaker: Bundled Java runtime
     text: Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
     portrait: {fileID: 0}
+  - speaker: Sprites
+    text: 1-Bit Pack by Kenney (kenney.nl, CC0)
+    portrait: {fileID: 0}
   - speaker: Thanks for playing
     text: Unprompted
     portrait: {fileID: 0}

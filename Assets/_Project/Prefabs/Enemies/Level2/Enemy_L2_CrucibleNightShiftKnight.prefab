@@ -90,7 +90,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4985158332971217133, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
       propertyPath: m_Color.b
-      value: 0.45
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4985158332971217133, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
       propertyPath: m_Color.g
@@ -98,19 +98,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4985158332971217133, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
       propertyPath: m_Color.r
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 5261490313587304019, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
       propertyPath: maxHealth
       value: 130
       objectReference: {fileID: 0}
     - target: {fileID: 8979385316761985973, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 360191563, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - target: {fileID: 8979385316761985973, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
       propertyPath: m_Color.b
-      value: 0.25
+      value: 0.88
+      objectReference: {fileID: 0}
+    - target: {fileID: 8979385316761985973, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.52
       objectReference: {fileID: 0}
     - target: {fileID: 8979385316761985973, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
       propertyPath: m_Color.r
-      value: 0.78
+      value: 0.42
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

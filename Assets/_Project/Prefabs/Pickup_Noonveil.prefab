@@ -169,8 +169,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 819d4edad449a43468017049b08d2ac1, type: 3}
-  m_Color: {r: 1, g: 0.92, b: 0.6, a: 0.45}
+  m_Sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  m_Color: {r: 1, g: 0.9, b: 0.45, a: 0.5}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -190,6 +190,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6947368784728069473}
   - component: {fileID: 8847366043568684665}
+  - component: {fileID: 2462796951560276164}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -205,9 +206,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6831872499670841410}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.9, y: 1.4, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7564830567117014007}
@@ -261,8 +262,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 176b1d89b644efb45ac7a2c4971102aa, type: 3}
-  m_Color: {r: 1, g: 0.92, b: 0.6, a: 1}
+  m_Sprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  m_Color: {r: 1, g: 0.9, b: 0.45, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -272,3 +273,22 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &2462796951560276164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6831872499670841410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab64468dad5d3449a2481ac5c88daaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.GlowBob
+  bob: 0
+  bobHeight: 0.12
+  bobSpeed: 2.4
+  glowColor: {r: 1, g: 0.9, b: 0.45, a: 0.5}
+  glowScale: 1.6
+  glowPulse: 0.6
+  pulseSpeed: 3

@@ -9,16 +9,20 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1379938824256415053, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -333899754, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - target: {fileID: 1379938824256415053, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
       propertyPath: m_Color.b
-      value: 0.42
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 1379938824256415053, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
       propertyPath: m_Color.g
-      value: 0.4
+      value: 0.36
       objectReference: {fileID: 0}
     - target: {fileID: 1379938824256415053, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
       propertyPath: m_Color.r
-      value: 0.1
+      value: 0.58
       objectReference: {fileID: 0}
     - target: {fileID: 4240666051394864224, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
       propertyPath: m_LocalPosition.x

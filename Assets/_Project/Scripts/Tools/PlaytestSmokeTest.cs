@@ -142,7 +142,16 @@ namespace Game.Tools
         private IEnumerator Start()
         {
             Log("start");
+            Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
+                $"{LaunchFlags.UnlockAllFlag} is only on when the build was started with it ({LaunchFlags.UnlockAll})");
             yield return new WaitForSecondsRealtime(1f);
+            if (LaunchFlags.UnlockAll)
+            {
+                // -smoketest -unlockAll: only the unlock checks (the full flow expects locked levels).
+                yield return new MetaSmokeFlow(Check, Log, dialoguesSeen).UnlockAll();
+                Finish();
+                yield break;
+            }
             yield return JavaSmokeChecks.Run(Check, Log); // on the title screen, before the run
             var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
             Game.LeetGrind.CodingProblem threeSum = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;
@@ -227,6 +236,9 @@ namespace Game.Tools
             }
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
+            CheckLevelArt(tag, generator);
+            if (level == 1)
+                yield return TestMinimapFade(tag);
             if (level <= 2)
                 yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
             CheckHudBacking(tag);
@@ -244,7 +256,10 @@ namespace Game.Tools
                 Check(dialoguesSeen.Contains(intro), $"{tag} ASSIST's level intro `{intro}` played");
             }
             if (level == 2)
+            {
                 yield return PickUpNoonveil(tag);
+                yield return TestHeldWeapons(tag);
+            }
             if (level == 3)
             {
                 var loadout = PlayerLocator.Player.GetComponent<PlayerLoadout>();
@@ -273,6 +288,11 @@ namespace Game.Tools
                 yield return TestUpgradeEffects(tag);
                 CheckDoorIconsAndMinimap(tag, generator, before: false);
             }
+            yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
+            yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
+            CheckEnemyArt(tag);
+            yield return FireAndCheckShots(tag);
+            yield return Screenshot($"level{level}_combat");
             float deadline = Time.realtimeSinceStartup + 40f;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
             {
@@ -327,6 +347,8 @@ namespace Game.Tools
                 done(false);
                 yield break;
             }
+            CheckEnemyArt(tag);
+            yield return Screenshot($"level{level}_boss");
 
             var health = boss.GetComponent<Health>();
             var phased = boss as IPhasedBoss;
@@ -1223,6 +1245,166 @@ namespace Game.Tools
         }
 
         /// <summary>Every HUD text sits on a dark, mostly opaque backing (so it reads on any floor).</summary>
+        // ---------- Art (docs/art.md) ----------
+
+        private static readonly HashSet<string> PlaceholderTextures = new HashSet<string>
+            { "Square", "Circle", "Ring", "Triangle", "Diamond", "Slash" };
+
+        private static bool IsArt(Sprite sprite) => sprite != null && !PlaceholderTextures.Contains(sprite.texture.name);
+
+        /// <summary>The player, the floor and walls, and the fragment in a fragment room use real sprites, not placeholder shapes.</summary>
+        private void CheckLevelArt(string tag, FloorGenerator generator)
+        {
+            GameObject player = PlayerLocator.Player;
+            var body = player != null ? player.GetComponent<SpriteRenderer>() : null;
+            Check(body != null && IsArt(body.sprite) && player.GetComponent<Game.Art.SpriteOutline>() != null,
+                $"{tag} player drawn with a real sprite and outlined ({(body != null && body.sprite != null ? body.sprite.name : "none")})");
+
+            Room start = generator.Rooms[0];
+            var floor = start.transform.Find("Grid/Floor")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var walls = start.transform.Find("Grid/Walls")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            Vector3Int corner = walls != null ? walls.cellBounds.min : Vector3Int.zero;
+            Check(floor != null && walls != null && IsArt(floor.GetSprite(Vector3Int.zero)) && IsArt(walls.GetSprite(corner)),
+                $"{tag} floor and wall tiles drawn with real sprites");
+
+            if (generator.SideRooms.Count > 0)
+            {
+                var fragment = generator.SideRooms[0].GetComponentInChildren<Game.Art.FragmentVisual>(true);
+                var sprite = fragment != null ? fragment.GetComponent<SpriteRenderer>() : null;
+                Check(sprite != null && IsArt(sprite.sprite) && fragment.GetComponent<Game.Art.GlowBob>() != null,
+                    $"{tag} fragment room has a glowing, bobbing fragment");
+            }
+        }
+
+        /// <summary>Every live enemy has a real sprite, and every enemy telegraph uses the same colour.</summary>
+        private void CheckEnemyArt(string tag)
+        {
+            List<EnemyBase> enemies = LiveEnemies();
+            var placeholders = new List<string>();
+            var colours = new HashSet<Color>();
+            foreach (EnemyBase enemy in enemies)
+            {
+                Transform body = enemy.transform.Find("Body");
+                if (body == null || !body.TryGetComponent(out SpriteRenderer sprite) || !IsArt(sprite.sprite))
+                    placeholders.Add(enemy.name);
+                colours.Add(enemy.TelegraphColor);
+            }
+            Check(enemies.Count > 0 && placeholders.Count == 0,
+                $"{tag} {enemies.Count} enemies drawn with real sprites{(placeholders.Count > 0 ? " (placeholder: " + string.Join(", ", placeholders) + ")" : "")}");
+            Check(colours.Count <= 1, $"{tag} every enemy telegraph is the same colour ({colours.Count} colours)");
+        }
+
+        /// <summary>
+        /// Fires a few Debugger shots, then: every live projectile has a dark outline, and the player's shots and the
+        /// enemies' shots never share a colour.
+        /// </summary>
+        private IEnumerator FireAndCheckShots(string tag)
+        {
+            var weapon = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerWeapon>() : null;
+            var loadout = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerLoadout>() : null;
+            loadout?.Equip(0); // the Debugger
+            if (weapon != null)
+                yield return FullMagazine(weapon); // earlier tests may have emptied it
+            // Sample every frame while firing: a shot that hits a nearby wall is gone within a frame or two.
+            var seen = new HashSet<Projectile>();
+            var playerColours = new HashSet<Color>();
+            var enemyColours = new HashSet<Color>();
+            int shots = 0, outlined = 0;
+            float end = Time.realtimeSinceStartup + 0.8f;
+            while (weapon != null && Time.realtimeSinceStartup < end)
+            {
+                weapon.TryFire();
+                yield return null;
+                foreach (Projectile p in FindObjectsByType<Projectile>())
+                {
+                    if (!p.isActiveAndEnabled || !p.TryGetComponent(out SpriteRenderer sprite) || !seen.Add(p))
+                        continue;
+                    shots++;
+                    if (p.GetComponent<Game.Art.SpriteOutline>() != null)
+                        outlined++;
+                    (p.Team == Team.Player ? playerColours : enemyColours).Add(sprite.color);
+                }
+            }
+            Check(shots > 0 && outlined == shots, $"{tag} every projectile on screen is outlined ({outlined}/{shots})");
+            playerColours.IntersectWith(enemyColours);
+            Check(playerColours.Count == 0, $"{tag} player and enemy shots never share a colour");
+        }
+
+        /// <summary>
+        /// The minimap is small and fades while the player is behind it: with the camera held still, the player is put
+        /// where the panel is on screen, then back.
+        /// </summary>
+        private IEnumerator TestMinimapFade(string tag)
+        {
+            var minimap = FindAnyObjectByType<MinimapView>();
+            var follow = FindAnyObjectByType<CameraFollow>();
+            Camera cam = Camera.main;
+            GameObject player = PlayerLocator.Player;
+            RectTransform panel = minimap != null ? minimap.Panel : null;
+            Check(panel != null && panel.rect.width <= 260f && panel.rect.height <= 200f,
+                $"{tag} the minimap is small ({(panel != null ? panel.rect.size.ToString() : "none")})");
+            if (panel == null || follow == null || cam == null || player == null)
+                yield break;
+            Vector3 home = player.transform.position;
+            var corners = new Vector3[4];
+            panel.GetWorldCorners(corners);
+            Vector3 behind = cam.ScreenToWorldPoint((corners[0] + corners[2]) * 0.5f);
+            behind.z = home.z;
+            follow.enabled = false;
+            Place(player, behind);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(minimap.SomethingBehind && minimap.Alpha < 0.5f,
+                $"{tag} the minimap fades while the player is behind it (alpha {minimap.Alpha:0.00})");
+            Place(player, home);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(minimap.SomethingBehind || minimap.Alpha > 0.9f, $"{tag} the minimap comes back when nothing is behind it (alpha {minimap.Alpha:0.00})");
+            follow.enabled = true;
+        }
+
+        private static void Place(GameObject player, Vector3 position)
+        {
+            if (player.TryGetComponent(out Rigidbody2D body))
+                body.position = position;
+            player.transform.position = position;
+        }
+
+        /// <summary>Each weapon in the loadout shows its own held sprite, and it swaps with the weapon.</summary>
+        private IEnumerator TestHeldWeapons(string tag)
+        {
+            GameObject player = PlayerLocator.Player;
+            var loadout = player != null ? player.GetComponent<PlayerLoadout>() : null;
+            var view = player != null ? player.GetComponentInChildren<Game.Art.HeldWeaponView>() : null;
+            Check(loadout != null && view != null, $"{tag} the player's hand shows the current weapon (HeldWeaponView)");
+            if (loadout == null || view == null)
+                yield break;
+            var sprites = new HashSet<Sprite>();
+            bool allMatch = true;
+            for (int i = 0; i < loadout.Weapons.Count; i++)
+            {
+                loadout.Equip(i);
+                yield return null;
+                WeaponData w = loadout.CurrentWeapon;
+                bool match = w != null && w.HeldSprite != null && view.Shown == w && view.Sprite == w.HeldSprite;
+                allMatch &= match;
+                sprites.Add(view.Sprite);
+                Log($"{tag} holding {w?.DisplayName}: {(view.Sprite != null ? view.Sprite.name : "none")}");
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Screenshot($"held_{i + 1}_{(w != null ? w.DisplayName.Replace(" ", "") : "none")}");
+            }
+            Check(allMatch && sprites.Count == loadout.Weapons.Count,
+                $"{tag} each of the {loadout.Weapons.Count} weapons shows its own held sprite and it swaps with the weapon");
+            loadout.Equip(0);
+        }
+
+        private static List<EnemyBase> LiveEnemies()
+        {
+            var list = new List<EnemyBase>();
+            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>())
+                if (enemy.TryGetComponent(out Health h) && !h.IsDead)
+                    list.Add(enemy);
+            return list;
+        }
+
         private void CheckHudBacking(string tag)
         {
             var hud = FindAnyObjectByType<HudController>();
@@ -1263,6 +1445,8 @@ namespace Game.Tools
             Check(pickup != null, $"{tag} Noonveil pickup in the start room");
             if (pickup == null)
                 yield break;
+            Check(pickup.GetComponentInChildren<Game.Art.GlowBob>() != null, $"{tag} Noonveil pickup glows");
+            yield return Screenshot("level2_pickup");
             GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
                 body.position = pickup.transform.position;

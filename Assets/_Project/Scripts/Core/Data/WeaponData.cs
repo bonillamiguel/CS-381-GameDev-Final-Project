@@ -28,6 +28,11 @@ namespace Game.Core
         [SerializeField] private string displayName;
         [SerializeField, TextArea(2, 4)] private string description;
         [SerializeField] private Sprite icon;
+        [Tooltip("What the player holds on the aim pivot, drawn pointing right (+X). Set by Tools > Art > Apply Art Library " +
+                 "from the art library (weapon.<name>.held); empty keeps the previous weapon's look.")]
+        [SerializeField] private Sprite heldSprite;
+        [Tooltip("Mirror the held sprite (e.g. a gun drawn pointing left).")]
+        [SerializeField] private bool heldSpriteFlipX;
         [SerializeField] private WeaponKind kind = WeaponKind.Ranged;
 
         [Header("Primary attack (left click)")]
@@ -73,6 +78,8 @@ namespace Game.Core
         public string DisplayName => displayName;
         public string Description => description;
         public Sprite Icon => icon;
+        public Sprite HeldSprite => heldSprite;
+        public bool HeldSpriteFlipX => heldSpriteFlipX;
         public WeaponKind Kind => kind;
         public float Damage => damage;
         public float AttacksPerSecond => attacksPerSecond;

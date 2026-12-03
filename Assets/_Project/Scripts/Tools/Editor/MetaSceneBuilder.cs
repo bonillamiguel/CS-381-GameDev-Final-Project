@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Art.EditorTools;
 using Game.Core;
 using Game.Hub;
 using Game.LeetGrind;
@@ -33,15 +34,10 @@ namespace Game.Tools.EditorTools
         public const string EndingScenePath = PlaytestSceneBuilder.ScenesFolder + "/Ending.unity";
 
         private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
-        private static readonly Color HubBackground = new Color(0.36f, 0.32f, 0.29f);   // hazy brown-gray
-        private static readonly Color HubFloor = new Color(0.42f, 0.37f, 0.33f);
-        private static readonly Color HubWall = new Color(0.22f, 0.19f, 0.17f);
         private static readonly Color DataCenterGlow = new Color(1f, 0.55f, 0.18f);   // orange glow outside
         private static readonly Color Skyline = new Color(0.12f, 0.1f, 0.1f);
         private static readonly Color DeskColor = new Color(0.45f, 0.3f, 0.2f);
         private static readonly Color ScreenColor = new Color(0.35f, 0.6f, 0.95f);
-        private static readonly Color TerminalColor = new Color(0.25f, 0.85f, 0.45f);
-        private static readonly Color PlayerColor = new Color(0.3f, 0.9f, 1f);
 
         // ---------- Opening ----------
 
@@ -62,7 +58,7 @@ namespace Game.Tools.EditorTools
             Shape("Desk", PlaceholderShape.Square, new Vector2(0f, -1.6f), new Vector2(6f, 0.6f), DeskColor, 0);
             Shape("Monitor", PlaceholderShape.Square, new Vector2(0f, -0.3f), new Vector2(2.6f, 1.7f), new Color(0.15f, 0.15f, 0.17f), 1);
             Shape("Screen", PlaceholderShape.Square, new Vector2(0f, -0.25f), new Vector2(2.3f, 1.4f), ScreenColor, 2);
-            Shape("Him", PlaceholderShape.Square, new Vector2(0f, -3.1f), new Vector2(1f, 1f), PlayerColor, 3);
+            Prop("Him", "player.body", new Vector2(0f, -3.1f), 1f, 3);
 
             UiFactory.EventSystem();
             Canvas canvas = UiFactory.Canvas("OpeningUi", 5, theme);
@@ -120,44 +116,37 @@ namespace Game.Tools.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             UiTheme theme = UiFactory.Theme();
             ProgressionData progression = MetaAssetBuilder.Load();
-            Camera(HubBackground, 5.5f);
+            Camera(ArtApplier.TintOf("hub.void"), 5.5f, pixelPerfect: true);
             Light();
 
             // The apartment: 14 x 8 floor, walls with colliders, a window strip with the data centers glowing orange.
+            // Sprites and tints come from the art library (docs/art.md); the floor and walls are tiled, not stretched.
             var size = new Vector2(14f, 8f);
-            Shape("Floor", PlaceholderShape.Square, Vector2.zero, size, HubFloor, -10);
+            Tiled("Floor", "hub.floor", Vector2.zero, size, -10);
             Wall("WallTop", new Vector2(0f, size.y / 2f + 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallBottom", new Vector2(0f, -size.y / 2f - 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallLeft", new Vector2(-size.x / 2f - 0.5f, 0f), new Vector2(1f, size.y));
             Wall("WallRight", new Vector2(size.x / 2f + 0.5f, 0f), new Vector2(1f, size.y));
-            // The window in the top wall: orange glow, data centers in silhouette (drawn over the wall).
-            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 0.8f), DataCenterGlow, SortingOrders.Walls + 1);
+            // The window in the top wall: orange glow, data centers in silhouette, window frames over them.
+            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 1f), ArtApplier.TintOf("hub.glow"), SortingOrders.Walls + 1);
             for (int i = 0; i < 7; i++)
-                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3.4f + i * 1.15f, 4.3f), new Vector2(0.7f, 0.3f + (i % 3) * 0.12f),
-                    Skyline, SortingOrders.Walls + 2);
-            Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, new Color(1f, 0.55f, 0.2f, 0.07f), 30); // orange haze over everything
-            Shape("Bed", PlaceholderShape.Square, new Vector2(5.2f, -2.4f), new Vector2(2.6f, 1.8f), new Color(0.5f, 0.45f, 0.5f), -5);
+                Prop($"DataCenter{i}", "hub.skyline", new Vector2(-3.4f + i * 1.15f, 4.4f - (i % 3) * 0.1f), 0.7f, SortingOrders.Walls + 2);
+            Tiled("Window", "hub.window", new Vector2(0f, 4.5f), new Vector2(8f, 1f), SortingOrders.Walls + 3);
+            Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, ArtApplier.TintOf("hub.haze"), 30); // orange haze over everything
+            Prop("Bed", "hub.bed", new Vector2(5.2f, -2.4f), 2f, -5);
 
-            HubInteractable desk = Interactable("Desk", new Vector2(-4.8f, 2.4f), new Vector2(3f, 1.1f), DeskColor,
-                "[E] desk.start_run();");
-            Shape("DeskScreen", PlaceholderShape.Square, new Vector2(-4.8f, 2.9f), new Vector2(1.3f, 0.6f), ScreenColor, 1);
-            HubInteractable terminal = Interactable("Terminal", new Vector2(4.8f, 2.6f), new Vector2(1.4f, 1.4f), new Color(0.15f, 0.17f, 0.16f),
-                "[E] terminal.upgrades();");
-            Shape("TerminalScreen", PlaceholderShape.Square, new Vector2(4.8f, 2.7f), new Vector2(1f, 0.8f), TerminalColor, 1);
+            HubInteractable desk = Interactable("Desk", "hub.desk", new Vector2(-4.8f, 2.4f), 2f, "[E] desk.start_run();");
+            Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
+            HubInteractable terminal = Interactable("Terminal", "hub.terminal", new Vector2(4.8f, 2.6f), 2f, "[E] terminal.upgrades();");
 
             // Him.
-            var him = new GameObject("Him");
-            him.transform.position = new Vector3(0f, -1.5f, 0f);
-            var sr = him.AddComponent<SpriteRenderer>();
-            sr.sprite = PlaceholderSprites.Get(PlaceholderShape.Square);
-            sr.color = PlayerColor;
-            sr.sortingOrder = SortingOrders.Player;
-            him.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+            GameObject him = Prop("Him", "player.body", new Vector2(0f, -1.5f), 1f, SortingOrders.Player);
+            him.AddComponent<Game.Art.SpriteOutline>();
             var body = him.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
             body.constraints = RigidbodyConstraints2D.FreezeRotation;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            him.AddComponent<BoxCollider2D>();
+            him.AddComponent<BoxCollider2D>().size = new Vector2(0.75f, 0.9f);
             him.AddComponent<HubWalker>();
 
             // UI.
@@ -289,7 +278,7 @@ namespace Game.Tools.EditorTools
                 Shape($"Light{i}", PlaceholderShape.Square, new Vector2(-8f + i * 2f, 1.2f + (i % 3) * 0.6f), new Vector2(0.25f, 0.12f),
                     DataCenterGlow, -4);
             Shape("Street", PlaceholderShape.Square, new Vector2(0f, -3.6f), new Vector2(20f, 2.2f), new Color(0.14f, 0.12f, 0.12f), -3);
-            GameObject him = Shape("Him", PlaceholderShape.Square, new Vector2(-6f, -2.5f), new Vector2(0.9f, 0.9f), PlayerColor, 3);
+            GameObject him = Prop("Him", "player.body", new Vector2(-6f, -2.5f), 1f, 3);
 
             UiFactory.EventSystem();
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
@@ -341,7 +330,7 @@ namespace Game.Tools.EditorTools
 
         // ---------- Helpers ----------
 
-        private static void Camera(Color background, float size)
+        private static void Camera(Color background, float size, bool pixelPerfect = false)
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             go.transform.position = new Vector3(0f, 0f, -10f);
@@ -351,6 +340,28 @@ namespace Game.Tools.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = background;
             go.AddComponent<AudioListener>();
+            if (pixelPerfect)
+                PlaytestSceneBuilder.AddPixelPerfect(go, 320, 180); // orthographic size 5.63, 6x at 1080p
+        }
+
+        /// <summary>A sprite from the art library at a uniform scale (16 px = 1 unit at scale 1).</summary>
+        private static GameObject Prop(string name, string key, Vector2 position, float scale, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            go.transform.localScale = new Vector3(scale, scale, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            ArtApplier.Paint(sr, key);
+            sr.sortingOrder = order;
+            return go;
+        }
+
+        /// <summary>A sprite from the art library repeated over size (world units).</summary>
+        private static GameObject Tiled(string name, string key, Vector2 position, Vector2 size, int order)
+        {
+            GameObject go = Prop(name, key, position, 1f, order);
+            ArtApplier.Tile(go.GetComponent<SpriteRenderer>(), size);
+            return go;
         }
 
         private static void Light()
@@ -375,19 +386,19 @@ namespace Game.Tools.EditorTools
 
         private static void Wall(string name, Vector2 position, Vector2 size)
         {
-            GameObject wall = Shape(name, PlaceholderShape.Square, position, size, HubWall, SortingOrders.Walls);
-            wall.AddComponent<BoxCollider2D>();
+            GameObject wall = Tiled(name, "hub.wall", position, size, SortingOrders.Walls);
+            wall.AddComponent<BoxCollider2D>().size = size;
         }
 
-        private static HubInteractable Interactable(string name, Vector2 position, Vector2 size, Color color, string prompt)
+        private static HubInteractable Interactable(string name, string key, Vector2 position, float scale, string prompt)
         {
-            GameObject go = Shape(name, PlaceholderShape.Square, position, size, color, 0);
-            go.AddComponent<BoxCollider2D>(); // solid
+            GameObject go = Prop(name, key, position, scale, 0);
+            go.AddComponent<BoxCollider2D>().size = Vector2.one; // solid (one 16 px cell, scaled)
             var trigger = new GameObject("UseZone");
             trigger.transform.SetParent(go.transform, false);
             var zone = trigger.AddComponent<BoxCollider2D>();
             zone.isTrigger = true;
-            zone.size = new Vector2(1f + 2.4f / size.x, 1f + 2.4f / size.y); // reach ~1.2 units past the object
+            zone.size = Vector2.one * (1f + 2.4f / scale); // reach ~1.2 units past the object
             var interactable = trigger.AddComponent<HubInteractable>();
             EditorAssetUtil.Set(interactable, ("prompt", prompt));
             return interactable;

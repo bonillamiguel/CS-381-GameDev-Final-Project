@@ -189,3 +189,6 @@ whole names (stacks as `x3`) while they fit, then `+N more`.
 - **Minimap** (`MinimapView`, bottom-left on a dark panel): one square per room on the floor grid. Shows the rooms
   you've visited, the current one (highlighted) and the known neighbours of visited rooms; boss and fragment rooms
   are coloured once known. The **Hand-Drawn Map** imagination upgrade (`RevealFloor`) shows every room.
+  The panel is small (240 x 180 at 1920 x 1080, 18 px cells) and fades to `Faded Alpha` (25%) while the player or an
+  enemy is behind it on screen (`Fade Group`, checked with a physics overlap of the panel's area in the world), so it
+  never hides the fight.

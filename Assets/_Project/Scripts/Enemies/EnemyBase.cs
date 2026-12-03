@@ -72,6 +72,8 @@ namespace Game.Enemies
         protected Transform Target { get; private set; }
 
         public EnemyData Data => data;
+        /// <summary>Colour of this enemy's telegraphs (the same red on every enemy; set from the ArtLibrary).</summary>
+        public Color TelegraphColor => telegraphColor;
         public State CurrentState { get; private set; } = State.Idle;
         /// <summary>The room that spawned this enemy (set by the wave spawner). Can be null.</summary>
         public GameObject HomeRoom { get; private set; }

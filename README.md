@@ -2,27 +2,82 @@
 
 **Unprompted** is a top-down 2D roguelite shooter for Windows, built in Unity 6 for CS 381 (Game Development).
 
-You play a software engineer who dives into the archive of an AI called **ASSIST**, which is full of parody games. Fight your way through three levels:
+You play a software engineer who dives into the archive of an AI called **ASSIST**, which is full of parody games.
+Fight your way through three levels:
 
 1. **Cyberjunk 2177**: a sci-fi parody
 2. **Elden Necklace**: a fantasy parody
-3. **The AI's Core**: where ASSIST lives
+3. **The Core**: where ASSIST lives
+
+## Play it
+
+Windows 10 or 11, 64-bit. Nothing to install: unzip the build anywhere and run **`Unprompted.exe`**. Java is
+included (see [Java](#java) below). A mouse is recommended.
+
+To make your own build from the project, see [Building](#building).
+
+## How to play
+
+1. **Title screen.** `new_game()` starts the story (it asks first if there's a save to wipe); `continue()` picks up
+   where you left off.
+2. **Opening.** It's late, and he's grinding a coding problem (Three Sum) in a Java editor. Write a solution and press
+   **Submit**, or press `Esc` to give up: the story goes on either way, and reacts to how it went. Then ASSIST
+   arrives.
+3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run, or at the **terminal** to
+   spend credits on permanent upgrades.
+4. **A run.** Each level is a set of rooms joined by doors; the icon over a door shows what's behind it (a fight, an
+   imagination fragment, or the boss). Doors lock until every wave in the room is dead.
+   - After a fight, pick **1 of 3 upgrades** (`1` `2` `3` or click; `R` rerolls the offer while you have rerolls left). `Tab` shows your build.
+   - A **fragment room** offers 1 of 2 imagination upgrades. They're strong, but each one you take raises ASSIST's
+     **suspicion**: elite enemies appear, and ASSIST gets extra attacks in the final fight.
+   - Beat the level's **boss** to move on to the next level. Your upgrades, HP and weapons carry over.
+5. **Death** sends you back to the Hub. You keep the **credits** you earned (per room cleared and per boss), and each
+   boss you beat unlocks its next level at the desk. A run that starts at a later level gets free upgrade picks.
+6. Beat ASSIST in Level 3 to see the ending.
+
+The first room of your first run teaches the controls. `Esc` pauses (resume, your build, controls, settings, quit to the Hub or the Title).
 
 ## Controls
 
+Mouse and keyboard; **mouse recommended** (you aim with it).
+
 | Action        | Input        |
 | ------------- | ------------ |
-| Move          | `W` `A` `S` `D` |
+| Move          | `W` `A` `S` `D` or the arrow keys |
 | Aim           | Mouse        |
-| Attack        | Left click   |
+| Attack        | Left click (hold to keep firing / swinging) |
 | Special       | Right click  |
-| Dash          | `Space`      |
+| Dash          | `Space` (you can't be hit while dashing) |
 | Reload        | `R`          |
-| Swap weapon   | `Q` (or `1` / `2`) |
-| Flask         | `E`          |
+| Swap weapon   | `Q`, or `1` / `2` |
+| Flask (heal)  | `E`          |
 | Build screen  | `Tab`        |
 | Pause         | `Esc`        |
-| Use (Hub)     | `E` at the desk or the terminal |
+| Pick an upgrade | `1` / `2` / `3` or click; `R` rerolls |
+| Dialogue      | `Space`, `Enter` or click |
+| Java editor   | `Esc` closes it |
+| Hub           | `E` at the desk or the terminal |
+
+The same list is on the title screen and in the pause menu.
+
+## Settings and save
+
+- **Settings** (pause menu, `settings()`): master volume and fullscreen. They're kept per machine.
+- **Save**: one slot, saved after every change (credits, permanent upgrades, unlocked levels, story progress), at
+  `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Unprompted\save.json`. `new_game()` wipes it; deleting the file
+  does the same.
+
+## Java
+
+The Opening's coding problem runs **real Java**: your code is compiled and run against hidden tests by a Java runtime
+(Eclipse Temurin 21) that **ships with the build**, in `Unprompted_Data/StreamingAssets/jdk`. You don't need Java
+installed. Code runs in a separate process, never freezes the game, and is stopped after a time limit.
+
+**Without it** (for example if that folder was removed, or an antivirus blocks `java.exe`), the editor still opens,
+but **Run** and **Submit** show that the code couldn't run. The story treats it as "the old compiler's broken again"
+and carries on, so the game is fully playable without Java. Java is only used in the Opening.
+
+When building from the project, the JDK must be downloaded first: see [step 4 of Setup](#4-download-the-bundled-java-runtime).
 
 ### Demo / grading shortcut: `-unlockAll`
 
@@ -113,6 +168,24 @@ If you opened Unity before copying the JDK, Unity may have deleted `Assets/Strea
 git restore Assets/StreamingAssets.meta
 ```
 
+## Building
+
+With the project open (and the JDK from step 4 in place), use **Tools → Playtest → Build Windows**. It rebuilds the
+scenes from their builders and writes `Builds/Windows/Unprompted.exe` (`Builds/` is ignored by Git). A build doesn't
+leave changes in Git unless something really changed: see
+[`docs/playtest-scene.md`](docs/playtest-scene.md#before-you-commit-after-a-rebuild).
+
+From the command line (Unity closed):
+
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe" -batchmode -quit -projectPath . `
+  -executeMethod Game.Tools.EditorTools.PlaytestBuild.BuildFromCommandLine -logFile build.log
+```
+
+**Smoke test.** `Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log` plays the whole game by itself
+(title to ending, about 9 minutes) and ends with `done: 0 failed checks, 0 errors/exceptions logged` when everything
+works. Details in [`docs/playtest-scene.md`](docs/playtest-scene.md).
+
 ## How we work
 
 1. **Issue.** Every piece of work starts as a GitHub issue that uses the Task or Bug template. Label it (`area:*`, `type:*`, `priority:*`) and add it to a milestone.
@@ -138,11 +211,22 @@ Other conventions:
 | Harrison | Rooms, floors, progression, repo setup, Java coding opening (LeetGrind) | Save data / meta-progression |
 | Santiago | UI, upgrade menus, tutorial, story, art and audio | Play-test notes and feedback log |
 
-### Third-party assets
+Parts of the code and documentation were written with AI coding assistants; the PRs and devlogs say where.
 
-Add a row here for every asset you import into `Assets/ThirdParty/`.
+### Third-party assets and licenses
 
-| Asset | Author | License | Link |
-| ----- | ------ | ------- | ---- |
-| Eclipse Temurin 21 (JDK, bundled at runtime) | Eclipse Adoptium | GPLv2 with Classpath Exception | [adoptium.net](https://adoptium.net/temurin/) |
-| 1-Bit Pack 1.2 (all world sprites, `Assets/ThirdParty/kenney_1-bit-pack`; see [`docs/art.md`](docs/art.md)) | Kenney | CC0 | [kenney.nl](https://kenney.nl/assets/1-bit-pack) |
+Everything below ships in the game build. Add a row for every asset the game uses.
+
+| Asset | Author | License | Used for |
+| ----- | ------ | ------- | -------- |
+| [Eclipse Temurin 21](https://adoptium.net/temurin/) (JDK) | Eclipse Adoptium | GPLv2 with Classpath Exception | Running Java in the Opening (bundled, unmodified; its license files are in `jdk/legal`) |
+| [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) 1.2 | Kenney | CC0 | All world sprites ([`docs/art.md`](docs/art.md)) |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | CC0 | Sound effects ([`docs/audio.md`](docs/audio.md)) |
+| [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 | Level 1 music |
+| [Whispers in the Fog](https://opengameart.org/content/whispers-in-the-fog) | Ruhinre | CC0 | Level 2 music |
+
+Made by us: the remaining sounds and the title / Level 3 music loop are generated in code (`SynthClips`). The UI font
+is the system's monospace font (Consolas, or Cascadia Mono / Courier New), not bundled.
+
+Other packs are in the repository for later art work but **aren't used by the game**; they're listed with their
+licenses and open questions in [`docs/CREDITS.md`](docs/CREDITS.md).

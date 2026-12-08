@@ -64,15 +64,26 @@ their fights last longer, and the curve now rises through the levels instead of 
 - Level 1: no Level 1 enemy, mix or boss value changed.
 - Regular enemies in Levels 2 and 3: the room numbers already rise, and nobody asked for more.
 
-## Open question: Adam Smashed's builder defaults
+## Open question: #128's stat changes never reached the assets
 
-After the playtest, `BossAssetBuilder` was changed to give Adam Smashed **1300 HP and Attack Cooldown 0.7**
-(commit 749dafa). Builders only create missing assets, so the committed `Enemy_AdamSmashed.asset` still has **650 HP and
-1.1**, and that's what every build since has shipped. Its 3-charge combo is code, so that part did ship.
+After the playtest, PR #128 changed these **builder defaults**. Builders only create missing assets, so the committed
+assets kept their old values, and every build since has shipped those:
 
-Running **Reset Assets to Defaults** would double the Level 1 boss's HP and make it attack faster. This review keeps the
-shipped values (Level 1 is not to get harder). The team should either set the builder back to 650 / 1.1 or decide
-to ship 1300 / 0.7 on purpose.
+| Enemy | Field | Builder default (#128) | Shipped asset |
+| --- | --- | --- | --- |
+| Adam Smashed (Level 1 boss) | Max Health / Attack Cooldown | 1300 / 0.7 | **650 / 1.1** |
+| Junk Drone (Level 1 melee) | Move Speed | 4.6 | **2.2** |
+| Flatbread (Level 1 exploder) | Move Speed | 5.2 | **4.6** |
+| Leaky Jar (Level 2 exploder) | Move Speed | 4.4 | **3.8** |
+| Fork Bomb (Level 3 exploder) | Move Speed | 5.6 | **5** |
+
+The code parts of #128 did ship: the enemy mixes, the tank shield that breaks, summoners alternating minions, and
+Adam's 3-charge combo.
+
+Running **Reset Assets to Defaults** would apply the whole table at once: Level 1's boss would get twice the HP and its
+melee enemy twice the speed. This review keeps the shipped values, because Level 1 isn't to get harder for new players
+and nobody at the playtest reported difficulty problems. The team should either set those builder defaults back to the
+shipped values or apply them on purpose. Applying only the Level 2 and 3 rows would fit this review.
 
 ## Re-measuring
 

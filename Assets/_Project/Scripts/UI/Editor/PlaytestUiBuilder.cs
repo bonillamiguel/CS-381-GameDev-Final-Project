@@ -366,11 +366,9 @@ namespace Game.UI.EditorTools
         private static readonly Vector2 MenuButtonSize = new Vector2(520f, 72f);
 
         /// <summary>
-        /// The title menu: continue / new_game / playtest / controls / quit, a "wipe the save?" confirm panel and the
-        /// controls panel. The playtest button is returned for PlaytestMode (it isn't wired to the TitleScreen).
+        /// The title menu: continue / new_game / controls / quit, a "wipe the save?" confirm panel and the controls panel.
         /// </summary>
-        public static TitleScreen BuildTitle(UiTheme theme, Game.Meta.ProgressionData progression, Game.Core.DialogueData controlsData,
-                                             out Button playtestButton)
+        public static TitleScreen BuildTitle(UiTheme theme, Game.Meta.ProgressionData progression, Game.Core.DialogueData controlsData)
         {
             Canvas canvas = UiFactory.Canvas("TitleMenu", MenuOrder, theme);
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
@@ -391,9 +389,8 @@ namespace Game.UI.EditorTools
 
             Button cont = MenuButton(screen, "ContinueButton", "> continue();", new Vector2(0f, 70f), theme);
             Button newGame = MenuButton(screen, "NewGameButton", "> new_game();", new Vector2(0f, -20f), theme);
-            playtestButton = MenuButton(screen, "PlaytestButton", "> playtest();", new Vector2(0f, -110f), theme);
-            Button controls = MenuButton(screen, "ControlsButton", "> controls();", new Vector2(0f, -200f), theme);
-            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -290f), theme);
+            Button controls = MenuButton(screen, "ControlsButton", "> controls();", new Vector2(0f, -110f), theme);
+            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -200f), theme);
 
             UiFactory.Label(
                 UiFactory.Rect(screen, "Footer", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),

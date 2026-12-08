@@ -13,7 +13,7 @@ namespace Game.UI
     ///   new_game()  asks first, then wipes the real save and plays the Opening;
     ///   controls()  shows the controls panel (text from the `controls` DialogueData, docs/story.md);
     ///   quit().
-    /// (The playtest() button is owned by PlaytestMode, not this script.) Esc closes the controls or the confirm panel.
+    /// Esc closes the controls or the confirm panel.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
@@ -53,7 +53,7 @@ namespace Game.UI
         private void Start()
         {
             GamePause.ResetAll(); // coming back from a run that ended paused
-            SaveSystem.UseSlot(SaveSystem.MainSlot); // the title always starts on the real save (playtest switches)
+            SaveSystem.UseSlot(SaveSystem.MainSlot);
             continueButton.gameObject.SetActive(SaveSystem.Exists(SaveSystem.MainSlot));
             controlsPanel.SetActive(false);
             confirmPanel.SetActive(false);

@@ -8,7 +8,7 @@ namespace Game.Meta
     /// <summary>
     /// The save file: SaveData as JSON in Application.persistentDataPath. One slot is active at a time:
     ///   "save"     the real save (continue / new game);
-    ///   any other  a separate file, e.g. the playtest slot, which never touches the real save.
+    ///   any other  a separate save file.
     /// Every change goes through here and is written straight away (Save()).
     ///
     ///   SaveSystem.UseSlot(SaveSystem.MainSlot);  SaveSystem.Wipe();          // new game
@@ -47,7 +47,7 @@ namespace Game.Meta
             data = Load(slot);
         }
 
-        /// <summary>Deletes the active slot's file and starts it fresh (new game / playtest).</summary>
+        /// <summary>Deletes the active slot's file and starts it fresh.</summary>
         public static void Wipe()
         {
             try

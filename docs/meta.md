@@ -1,6 +1,6 @@
 # Meta progression: title, opening, Hub, saves (#46, #41)
 
-Everything outside a run. Code: `Scripts/Meta`, `Scripts/Hub`, `Scripts/Story/OpeningSequence.cs`, `Scripts/Playtest`.
+Everything outside a run. Code: `Scripts/Meta`, `Scripts/Hub`, `Scripts/Story/OpeningSequence.cs`.
 Lines: `docs/story.md` (see the top of that file for how it becomes `DialogueData` assets).
 
 ## Flow
@@ -8,7 +8,6 @@ Lines: `docs/story.md` (see the top of that file for how it becomes `DialogueDat
 ```
 Title --continue()--> Hub                (or Opening if it was never finished)
       --new_game()--> confirm (wipes the save) --> Opening --> Hub
-      --playtest()--> (playtest save, wiped) --> Opening (skippable) --> Hub     PLAYTEST ONLY
 Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
              \-> death screen --return_to_hub()--> Hub (credits kept)
 ```
@@ -16,7 +15,7 @@ Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
 ## Save (`SaveSystem`, `SaveData`)
 
 - JSON at `Application.persistentDataPath/save.json` (Windows: `%USERPROFILE%\AppData\LocalLow\<company>\<product>\`).
-  The playtest uses `playtest.json` in the same folder. With `-smoketest`, both live in a `smoketest` subfolder.
+  With `-smoketest`, saves live in a `smoketest` subfolder.
 - Fields: `credits`, `upgradeLevels` (permanent upgrade id -> level), `highestUnlockedLevel`, `runCount`,
   `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`, `firstPurchaseSeen`.
 - Every change is written straight away (`SaveSystem.Save()`), so quitting never loses credits.
@@ -91,16 +90,6 @@ The first room of the first run only: Level 1's start room, while the save's `tu
 wasn't started from the level select. One prompt at a time (`tutorial-prompts` in docs/story.md), each gone once
 done: move (WASD), shoot (`PlayerAttacked`), dash (`PlayerDashed`), special (right click), swap (`PlayerWeaponChanged`),
 flask (E), build screen (Tab), pause (Esc). Doing the last one, or leaving the room, ends it and saves `tutorialDone`.
-
-## Playtest mode (remove after the Dec 1 playtest)
-
-Everything is in `Scripts/Playtest` (`PlaytestMode`, `PlaytestConfig`) and `Data/Meta/PlaytestConfig.asset`
-(**Enabled** is the one toggle). `playtest()` switches to the playtest save (wiped each time; the real save file is
-never opened for writing), plays the same flow as a new game with a `skip_opening()` button, and wins the run after
-the Level 1 boss with the `playtest-thanks` card and the run's stats; its button goes back to the Hub. In the Hub the desk
-only starts Level 1: once the playtest's boss is beaten, the level select shows `level_2()` and `level_3()` locked
-("// full game only", `PlaytestConfig.Locked Level Note`) and won't start them. The playtest save is its own file, so
-nothing it unlocks ever reaches the real save.
 
 ## Debug
 

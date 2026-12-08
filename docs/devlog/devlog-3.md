@@ -191,11 +191,7 @@ open.
 
 ## Playtest results (Dec 1)
 
-<!-- TODO: fill in after the Dec 1 playtest. Who played which build, what worked, what broke, quotes, and the
-     issues we filed (label playtest-feedback). Log each note in docs/feedback-log.md too. Devlog 4 (#59) covers
-     the playtest in full. -->
-
-- TODO: playtest results go here. Devlog 4 (#59) covers the playtest in full.
+The Dec 1 playtest and what we changed afterwards are in [Devlog 4](devlog-4.md).
 
 ## What's next
 

@@ -27,7 +27,7 @@ namespace Game.Meta
         [Tooltip("Scene a restart goes back to (the first level). Empty = reload this scene.")]
         [SerializeField] private string firstLevelScene = "";
         [Tooltip("0 = the run is won after the boss of the last floor (the one with no Next Floor). " +
-                 "Above 0: also win after this level's boss (e.g. 1 for a Level-1-only playtest).")]
+                 "Above 0: also win after this level's boss (e.g. 1 for a Level-1-only demo build).")]
         [SerializeField, Min(0)] private int endRunAfterLevel = 0;
         [Tooltip("Seconds (real time) between dying and RunEnded(Died).")]
         [SerializeField, Min(0f)] private float deathScreenDelay = 1.2f;
@@ -49,7 +49,7 @@ namespace Game.Meta
         public RunStats Stats => RunStats.Current;
         public ProgressionData Progression => progression;
 
-        /// <summary>0 = win after the last floor. Above 0: the run is also won after this level's boss (e.g. a playtest).</summary>
+        /// <summary>0 = win after the last floor. Above 0: the run is also won after this level's boss (e.g. a demo build).</summary>
         public int EndRunAfterLevel
         {
             get => endRunAfterLevel;

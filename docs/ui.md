@@ -188,4 +188,5 @@ whole names (stacks as `x3`) while they fit, then `+N more`.
   are coloured once known. The **Hand-Drawn Map** imagination upgrade (`RevealFloor`) shows every room.
   The panel is small (240 x 180 at 1920 x 1080, 18 px cells) and fades to `Faded Alpha` (25%) while the player or an
   enemy is behind it on screen (`Fade Group`, checked with a physics overlap of the panel's area in the world), so it
-  never hides the fight.
+  never hides the fight. It also fades out (`Dialogue Alpha`, 0) while a conversation is open, because the dialogue box covers
+  part of that corner.

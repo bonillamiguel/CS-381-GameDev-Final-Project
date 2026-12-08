@@ -34,6 +34,9 @@ namespace Game.UI
         [SerializeField, Min(0.1f)] private float fadeSpeed = 6f;
         [Tooltip("Extra world units around the panel that also count as behind it.")]
         [SerializeField, Min(0f)] private float fadeMargin = 0.4f;
+        [Tooltip("Alpha while a conversation is open: the dialogue box covers part of this corner.")]
+        [SerializeField, Range(0f, 1f)] private float dialogueAlpha = 0f;
+        private bool dialogueOpen;
 
         private readonly Dictionary<Room, Image> cells = new Dictionary<Room, Image>();
         private readonly Collider2D[] behind = new Collider2D[32];
@@ -59,6 +62,8 @@ namespace Game.UI
             GameEvents.RoomEntered += HandleRoomEntered;
             GameEvents.UpgradePicked += HandleUpgradePicked;
             GameEvents.PlayerSpawned += HandlePlayerSpawned;
+            GameEvents.DialogueStarted += HandleDialogueStarted;
+            GameEvents.DialogueEnded += HandleDialogueEnded;
         }
 
         private void OnDisable()
@@ -66,7 +71,13 @@ namespace Game.UI
             GameEvents.RoomEntered -= HandleRoomEntered;
             GameEvents.UpgradePicked -= HandleUpgradePicked;
             GameEvents.PlayerSpawned -= HandlePlayerSpawned;
+            GameEvents.DialogueStarted -= HandleDialogueStarted;
+            GameEvents.DialogueEnded -= HandleDialogueEnded;
+            dialogueOpen = false;
         }
+
+        private void HandleDialogueStarted(DialogueData _) => dialogueOpen = true;
+        private void HandleDialogueEnded(DialogueData _) => dialogueOpen = false;
 
         private void Start()
         {
@@ -82,7 +93,7 @@ namespace Game.UI
             if (fadeGroup == null)
                 return;
             SomethingBehind = AnythingBehind();
-            float target = SomethingBehind ? fadedAlpha : 1f;
+            float target = dialogueOpen ? dialogueAlpha : SomethingBehind ? fadedAlpha : 1f;
             fadeGroup.alpha = Mathf.MoveTowards(fadeGroup.alpha, target, fadeSpeed * Time.unscaledDeltaTime);
         }
 

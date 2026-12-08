@@ -932,6 +932,8 @@ namespace Game.Tools
                 human &= u.Pool == UpgradePool.Imagination && !u.CodeLine.Contains(";");
             Check(screen.IsOpen && Time.timeScale == 0f && human,
                 $"{tag} fragment room offers {expected} imagination upgrades as human lines ({screen.Offer.Count}; {available} not taken yet)");
+            Check(screen.HeadingShown == (screen.Offer.Count > 0),
+                $"{tag} fragment room shows \"take one?\" only when it offers something ({screen.Offer.Count} offered)");
             yield return Screenshot("fragment_room");
             if (pick)
             {
@@ -1212,12 +1214,18 @@ namespace Game.Tools
             while (runner.IsTyping && Time.realtimeSinceStartup < deadline)
                 yield return null; // let it type on its own (unscaled time while paused)
             Check(runner.ShownText == data.Lines[1].text, $"{tag} a line finishes typing by itself while the game is paused");
+            var minimap = FindAnyObjectByType<MinimapView>();
+            yield return MetaSmokeFlow.WaitFor(() => minimap == null || minimap.Alpha <= 0.05f, 2f);
+            Check(minimap != null && minimap.Alpha <= 0.05f,
+                $"{tag} the minimap hides while dialogue is open (the box covers its corner; alpha {(minimap != null ? minimap.Alpha : -1f):0.00})");
 
             for (int i = 0; i < 2 * data.Lines.Count && runner.IsPlaying; i++)
                 runner.Advance();
             Check(!runner.IsPlaying && dialogueEnded == data && Time.timeScale > 0f && !GamePause.PlayerInputLocked,
                 $"{tag} dialogue ends after the last line, raises DialogueEnded and the game resumes");
             Check(hud != null && hud.IsShown, $"{tag} the HUD is back after the dialogue");
+            yield return MetaSmokeFlow.WaitFor(() => minimap == null || minimap.Alpha >= 0.2f, 2f);
+            Check(minimap != null && minimap.Alpha >= 0.2f, $"{tag} the minimap is back after the dialogue (alpha {(minimap != null ? minimap.Alpha : -1f):0.00})");
             autoAdvanceDialogue = true;
         }
 

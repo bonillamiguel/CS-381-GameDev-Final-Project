@@ -256,7 +256,8 @@ namespace Game.Tools.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             UiTheme theme = UiFactory.Theme();
             ProgressionData progression = MetaAssetBuilder.Load();
-            Camera(new Color(0.06f, 0.04f, 0.06f), 5f);
+            // Camera 1.3 lower than the scene's centre: the street he walks along stays above the dialogue box.
+            Camera(new Color(0.06f, 0.04f, 0.06f), 5f, cameraY: EndingCameraY);
             Light();
 
             // Outside: a skyline of data centers with their orange glow, the street he walks along.
@@ -320,10 +321,12 @@ namespace Game.Tools.EditorTools
 
         // ---------- Helpers ----------
 
-        private static void Camera(Color background, float size, bool pixelPerfect = false)
+        private const float EndingCameraY = -1.3f;
+
+        private static void Camera(Color background, float size, bool pixelPerfect = false, float cameraY = 0f)
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
-            go.transform.position = new Vector3(0f, 0f, -10f);
+            go.transform.position = new Vector3(0f, cameraY, -10f);
             var camera = go.AddComponent<UnityEngine.Camera>();
             camera.orthographic = true;
             camera.orthographicSize = size;

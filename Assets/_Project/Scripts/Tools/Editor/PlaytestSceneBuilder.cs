@@ -79,7 +79,7 @@ namespace Game.Tools.EditorTools
         private static bool CanReset() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         public const string ResetScope =
-            "every builder-made asset (weapons, enemies and variants, enemy mixes, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
+            "every builder-made asset (weapons, enemies and variants, enemy mixes, enemy navigation, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
             "player prefab, Debugger bullet colour, art library)";
 
         /// <summary>Builds all assets and scenes. Also used by the command-line build.</summary>
@@ -213,6 +213,10 @@ namespace Game.Tools.EditorTools
                 ("mix", AssetDatabase.LoadAssetAtPath<EnemyMixData>(EnemyMixBuilder.PathFor(level.Number)))); // #35
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
+
+            // Flow-field pathing for enemies (#129): tunables in Data/Enemies/EnemyNavigation.asset.
+            var navigator = new GameObject("EnemyNavigator").AddComponent<EnemyNavigator>();
+            EditorAssetUtil.Set(navigator, ("settings", EnemyNavigationBuilder.Build()));
 
             new GameObject("HitStop").AddComponent<HitStop>();
             new GameObject("AudioManager").AddComponent<AudioManager>();

@@ -240,6 +240,8 @@ namespace Game.Tools
                 yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
             CheckHudBacking(tag);
             CheckEnemyMix(tag);
+            // #129: every enemy type reaches the player from behind walls in every room template of the level.
+            yield return new PathingSmokeChecks(Check, Log).Run(tag, generator.Floor);
             if (level == 1)
             {
                 yield return TestJavaEditor(tag);
@@ -1611,6 +1613,12 @@ namespace Game.Tools
 
         private void Finish()
         {
+            var stuck = new List<string>();
+            foreach (KeyValuePair<string, int> e in EnemyNavigator.StuckFallbacksByEnemy)
+                stuck.Add($"{e.Key} {e.Value}");
+            Log($"stuck fallbacks during the run: {EnemyNavigator.StuckFallbacks - PathingSmokeChecks.ForcedStuckFallbacks}" +
+                $" (not counting {PathingSmokeChecks.ForcedStuckFallbacks} forced by the pinned-enemy checks)" +
+                (stuck.Count > 0 ? $"; by enemy, forced included: {string.Join(", ", stuck)}" : ""));
             Log($"done: {failures} failed checks, {errors} errors/exceptions logged");
             Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
         }

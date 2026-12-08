@@ -50,6 +50,11 @@ namespace Game.Enemies
         private int summonedCount;
         private bool warnedNoRanged;
 
+        /// <summary>The melee minion it summons (the smoke test spawns it on its own too).</summary>
+        public GameObject MinionPrefab => minionPrefab;
+        /// <summary>The ranged minion it summons every other time (can be empty).</summary>
+        public GameObject RangedMinionPrefab => rangedMinionPrefab;
+
         public int AliveMinions
         {
             get

@@ -64,6 +64,9 @@ namespace Game.Bosses
 
         protected override bool WantsToAttack(float distance) => true;
 
+        /// <summary>Bosses keep the A* path (EnemyPathfinder), not the room's flow field.</summary>
+        protected override bool UsesFlowField => false;
+
         protected override Vector2 ChaseVelocity() =>
             DistanceToTarget > keepDistance ? ChaseDirection * MoveSpeed : Vector2.zero;
 

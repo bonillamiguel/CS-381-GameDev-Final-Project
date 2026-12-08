@@ -41,14 +41,43 @@ blocked.
 sweep, Adam's charge) need a clear line from the attack's centre to the player (`LineOfSight`); explosions
 (`ExploderEnemy`) still go through walls on purpose.
 
-**Going around walls**: while chasing, every enemy (and the bosses) walks along `EnemyBase.ChaseDirection`. Every
-`Path Refresh Interval` (0.3 s) it checks whether a circle its size can slide straight to the player
-(`EnemyPathfinder.PathClear`, a CircleCast against walls). If a wall, obstacle or closed door is in the way, it finds a
-path around it with A* on a half-tile grid of its room (`EnemyPathfinder.FindPath`; the grid is cached per room and
-enemy size for 1.5 s, so ASSIST's walls are picked up) and follows the waypoints. If there's no way through (the player
-is outside the room, or the gap is narrower than the enemy) it walks straight at the player as before. Ranged enemies
-and summoners use it to get back in range or in sight; their strafing and backing off are unchanged. Turn it off per
-prefab with **Avoid Walls**.
+**Pathing: flow field (#129)**: while chasing, enemies walk along `EnemyBase.ChaseDirection`, which asks the scene's
+`EnemyNavigator`:
+
+- **Walkable grid per room**, built from the room's wall tilemap the first time the player enters it
+  (`RoomFlowField`). A node is a free square of `Clearance Tiles` x `Clearance Tiles` (2 = the room validator's 2x2
+  footprint), so enemies only route through gaps the player fits through.
+- **Flow field toward the player's tile**, only for the active room (the last `RoomEntered`), recomputed every
+  `Refresh Interval` (0.2 s) when the player changed tile: Dijkstra, 8 directions, diagonals only when both straight
+  neighbours are free (no corner cutting). Each enemy walks to the neighbouring node with the lowest distance.
+- **Line of sight**: with a clear `Linecast` to the player (plus two lines along the edges of its body, `Body Width
+  Line Of Sight`) the enemy walks straight at the player instead.
+- **Separation**: enemies whose bodies are closer than `Separation Gap` push apart a little (`Separation Strength`
+  x move speed), so groups don't stack or plug a doorway.
+- **Stuck fallback**: an enemy walking toward the player that moves less than `Stuck Distance` in `Stuck Time` (1 s) is
+  nudged sideways (toward the side without a wall) for `Nudge Time`, then follows the field again (resampled at once).
+  Every fallback is counted (`EnemyNavigator.StuckFallbacks`); the smoke test prints the total at the end.
+- **Behaviours**: rushers still only lunge with line of sight; ranged enemies keep their preferred distance and strafe
+  when they can see you, and follow the field when they can't (to get a shot); exploders, summoners, minions and elites
+  use the same field. **Bosses are unchanged**: they keep the A* path below (`UsesFlowField` is false), as does any
+  enemy outside the active room.
+
+Tunables: `Data/Enemies/EnemyNavigation.asset` (`EnemyNavigationData`; Tools > Playtest > Create Enemy Navigation
+Settings, also made by Build Playable Scenes, which puts an `EnemyNavigator` in each level scene). Debug: **Tools >
+Enemies > Show Flow Field (Scene view)** (Editor only) draws the active field during Play: an arrow per node toward
+where enemies walk, a circle on the player's node, small red squares where a 2x2 body can't stand. Turn on Gizmos in
+the Scene view.
+
+Smoke test (`PathingSmokeChecks`, every level): every room template (start, combat templates, fragment, boss room) is
+placed far from the floor, the player stands where most of the room is behind walls or pillars, and every enemy type
+of the level (enemy pool, the summoners' minions, the elite pool) is spawned out of sight. Each must reach the player
+(in attack range with a line of sight; summoners: in range) within about 2.5x its path length at its speed.
+
+**A\* fallback (bosses)**: every `Path Refresh Interval` (0.3 s) a boss checks whether a circle its size can slide
+straight to the player (`EnemyPathfinder.PathClear`, a CircleCast against walls). If a wall, obstacle or closed door is
+in the way, it finds a path around it with A* on a half-tile grid of its room (`EnemyPathfinder.FindPath`; the grid is
+cached per room and enemy size for 1.5 s, so ASSIST's walls are picked up) and follows the waypoints. If there's no way
+through it walks straight at the player. Turn all pathing off per prefab with **Avoid Walls**.
 
 **Colour effects are per enemy**: shield flash (`TankEnemy`), hit flash (`DamageFlash`), fuse flash and phase tints
 all set `SpriteRenderer.color` on that enemy's own renderers; nothing uses a shared material or static colour. Two

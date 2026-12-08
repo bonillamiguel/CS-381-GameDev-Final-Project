@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Game.Audio;
 using Game.Bosses;
 using Game.Combat;
 using Game.Core;
@@ -64,6 +65,8 @@ namespace Game.Tools
         private readonly HashSet<string> abilitiesSeen = new HashSet<string>();
         private DialogueData dialogueStarted, dialogueEnded;
         private readonly List<string> dialoguesSeen = new List<string>();
+        private readonly HashSet<AudioClip> clipsPlayed = new HashSet<AudioClip>();
+        private AudioManager audioManager;
         /// <summary>Story dialogue (opening, hub lines, boss intros) is clicked through so the run never waits on it.</summary>
         private bool autoAdvanceDialogue = true;
         private MetaSmokeFlow meta;
@@ -235,6 +238,7 @@ namespace Game.Tools
                 yield break;
             }
             PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            StartAudioChecks(tag, generator);
             if (level == 1)
             {
                 meta?.CheckPermanentUpgradeApplied();
@@ -385,7 +389,56 @@ namespace Game.Tools
                 yield return null;
                 Check(!vitalsRunning, $"{tag} vitals timer stopped when ASSIST died");
             }
+            yield return null;
+            CheckAudioPlayed(tag, level);
             done(true);
+        }
+
+        /// <summary>#24: the level's AudioManager plays from the SoundBank, with the floor's music at its own volume.</summary>
+        private void StartAudioChecks(string tag, FloorGenerator generator)
+        {
+            clipsPlayed.Clear();
+            audioManager = FindAnyObjectByType<AudioManager>();
+            SoundBank bank = audioManager != null ? audioManager.Bank : null;
+            Check(bank != null && bank.shoot.HasClips && bank.enemyHit.HasClips && bank.enemyDeath.HasClips && bank.uiClick.HasClips,
+                $"{tag} AudioManager plays from the Kenney SoundBank ({(bank != null ? bank.name : "no bank")})");
+            if (audioManager == null)
+                return;
+            audioManager.Played += clip => clipsPlayed.Add(clip);
+            AudioClip floorMusic = generator.Floor != null ? generator.Floor.Music : null;
+            Check(audioManager.MusicPlaying && (floorMusic == null || audioManager.CurrentMusic == floorMusic),
+                $"{tag} music playing: {(audioManager.CurrentMusic != null ? audioManager.CurrentMusic.name : "none")} " +
+                $"at volume {audioManager.CurrentMusicVolume:0.00}{(floorMusic == null ? " (generated loop: the floor has none)" : "")}");
+            if (generator.Floor != null && generator.Floor.LevelNumber <= 2)
+                Check(floorMusic != null, $"{tag} the floor has its own music track");
+            var clicks = audioManager.GetComponent<UiClickSounds>();
+            if (clicks != null)
+                clicks.Rescan();
+            Check(clicks != null && clicks.HookedCount > 0, $"{tag} UI buttons click ({(clicks != null ? clicks.HookedCount : 0)} buttons)");
+        }
+
+        private void CheckAudioPlayed(string tag, int level)
+        {
+            SoundBank bank = audioManager != null ? audioManager.Bank : null;
+            if (bank == null)
+                return;
+            void Played(SoundBank.Sound sound, string what)
+            {
+                bool any = false;
+                foreach (AudioClip clip in sound.clips)
+                    any |= clip != null && clipsPlayed.Contains(clip);
+                Check(any, $"{tag} the {what} sound played (Kenney clip)");
+            }
+            Played(bank.shoot, "shoot");
+            Played(bank.enemyHit, "enemy hit");
+            Played(bank.enemyDeath, "enemy death");
+            Played(bank.roomCleared, "room cleared");
+            Played(bank.upgradePicked, "upgrade picked");
+            Played(bank.bossDefeated, "boss defeated");
+            Played(bank.dialogueOpened, "dialogue opened");
+            if (level == 1)
+                Played(bank.fragmentCollected, "fragment collected");
+            Log($"{tag} audio: {clipsPlayed.Count} different clips played");
         }
 
         private const float PressureSeconds = 8f;

@@ -176,6 +176,8 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **UI, upgrade menus, tutorial, story, art and audio:** Santiago
 - **Bundled Java runtime:** Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
 - **Sprites:** 1-Bit Pack by Kenney (kenney.nl, CC0)
+- **Sound effects:** Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
+- **Music:** Cybershaman by Ruskerdax, Whispers in the Fog by Ruhinre (OpenGameArt, CC0)
 - **Thanks for playing:** Unprompted
 
 ---

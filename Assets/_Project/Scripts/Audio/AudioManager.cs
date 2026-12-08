@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Game.Core;
 using UnityEngine;
@@ -7,30 +8,25 @@ namespace Game.Audio
     /// <summary>
     /// The one place sounds are played. Listens to GameEvents only:
     ///   PlayerAttacked (shoot / swing), PlayerDashed, PlayerDamaged, PlayerDied, EnemyDamaged, EnemyKilled,
-    ///   UpgradePicked, BossDefeated, FloorStarted (switches to the floor's music if it has one).
-    /// Every slot is a serialized AudioClip. Empty slots get a generated placeholder (SynthClips), so real
-    /// sounds can be swapped in by dragging a clip onto the slot, with no code changes. See docs/audio.md.
+    ///   BossDefeated, UpgradePicked, FragmentCollected, RoomCleared, DialogueStarted, and FloorStarted (switches to the
+    ///   floor's music if it has one). UiClickSounds on the same object calls PlayUiClick for button presses.
+    /// The clips and their volumes are data: the SoundBank asset (Kenney CC0 packs). A sound with no clips gets a
+    /// generated placeholder (SynthClips). See docs/audio.md.
     /// </summary>
     public class AudioManager : MonoBehaviour
     {
-        [Header("Sound effects (empty = generated placeholder)")]
-        [SerializeField] private AudioClip shoot;
-        [SerializeField] private AudioClip swing;
-        [SerializeField] private AudioClip dash;
-        [SerializeField] private AudioClip playerHurt;
-        [SerializeField] private AudioClip playerDeath;
-        [SerializeField] private AudioClip enemyHit;
-        [SerializeField] private AudioClip enemyDeath;
-        [SerializeField] private AudioClip upgradePicked;
-        [SerializeField] private AudioClip bossDefeated;
+        [Tooltip("Which clips to play and how loud. Empty = every sound is a generated placeholder.")]
+        [SerializeField] private SoundBank bank;
 
         [Header("Music (empty = generated loop; FloorData.Music overrides it)")]
         [SerializeField] private AudioClip music;
         [SerializeField] private bool playMusicOnStart = true;
 
         [Header("Mix")]
-        [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.8f;
         [SerializeField, Range(0f, 1f)] private float musicVolume = 0.3f;
+        [Tooltip("Music volume while the death screen is up, as a fraction of the normal volume.")]
+        [SerializeField, Range(0f, 1f)] private float musicOnDeath = 0.35f;
         [Tooltip("Random pitch +/- this much, so repeated sounds don't feel robotic.")]
         [SerializeField, Range(0f, 0.5f)] private float pitchVariation = 0.08f;
         [Tooltip("The same clip won't start again sooner than this (seconds), e.g. many enemies hit at once.")]
@@ -41,23 +37,39 @@ namespace Game.Audio
         private AudioSource musicSource;
         private readonly List<AudioSource> sfxSources = new List<AudioSource>();
         private readonly Dictionary<AudioClip, float> lastPlayed = new Dictionary<AudioClip, float>();
+        private readonly Dictionary<SoundBank.Sound, AudioClip> placeholders = new Dictionary<SoundBank.Sound, AudioClip>();
         private int nextVoice;
+        private float musicTrackVolume = 1f;
+        private bool dimmed;
+
+        /// <summary>The bank this manager plays from (null = placeholders only).</summary>
+        public SoundBank Bank => bank;
+        /// <summary>The clip the last Play call started (for the smoke test).</summary>
+        public AudioClip LastPlayed { get; private set; }
+        public AudioClip CurrentMusic => musicSource != null ? musicSource.clip : null;
+        public float CurrentMusicVolume => musicSource != null ? musicSource.volume : 0f;
+        public bool MusicPlaying => musicSource != null && musicSource.isPlaying;
+        /// <summary>Raised with each clip that starts playing (the smoke test listens).</summary>
+        public event System.Action<AudioClip> Played;
 
         private void Awake()
         {
+            if (bank == null)
+                bank = ScriptableObject.CreateInstance<SoundBank>(); // all placeholders
             if (generatePlaceholders)
             {
-                shoot = shoot != null ? shoot : SynthClips.Shoot();
-                swing = swing != null ? swing : SynthClips.Swing();
-                dash = dash != null ? dash : SynthClips.Dash();
-                playerHurt = playerHurt != null ? playerHurt : SynthClips.PlayerHurt();
-                playerDeath = playerDeath != null ? playerDeath : SynthClips.PlayerDeath();
-                enemyHit = enemyHit != null ? enemyHit : SynthClips.EnemyHit();
-                enemyDeath = enemyDeath != null ? enemyDeath : SynthClips.EnemyDeath();
-                upgradePicked = upgradePicked != null ? upgradePicked : SynthClips.Upgrade();
-                bossDefeated = bossDefeated != null ? bossDefeated : SynthClips.BossDefeated();
+                placeholders[bank.shoot] = SynthClips.Shoot();
+                placeholders[bank.swing] = SynthClips.Swing();
+                placeholders[bank.dash] = SynthClips.Dash();
+                placeholders[bank.playerHurt] = SynthClips.PlayerHurt();
+                placeholders[bank.playerDeath] = SynthClips.PlayerDeath();
+                placeholders[bank.enemyHit] = SynthClips.EnemyHit();
+                placeholders[bank.enemyDeath] = SynthClips.EnemyDeath();
+                placeholders[bank.upgradePicked] = SynthClips.Upgrade();
+                placeholders[bank.bossDefeated] = SynthClips.BossDefeated();
                 music = music != null ? music : SynthClips.MusicLoop();
             }
+            PreloadBank(); // Kenney clips load on first use otherwise, which can make the first shot late
 
             musicSource = gameObject.AddComponent<AudioSource>();
             musicSource.loop = true;
@@ -71,9 +83,14 @@ namespace Game.Audio
             }
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
-            if (playMusicOnStart)
+            if (!playMusicOnStart)
+                yield break;
+            // The floor's own music arrives with FloorStarted (FloorGenerator.Start); wait a frame so the default
+            // loop doesn't start first and get cut.
+            yield return null;
+            if (!musicSource.isPlaying)
                 PlayMusic(music);
         }
 
@@ -86,7 +103,10 @@ namespace Game.Audio
             GameEvents.EnemyDamaged += HandleEnemyDamaged;
             GameEvents.EnemyKilled += HandleEnemyKilled;
             GameEvents.UpgradePicked += HandleUpgradePicked;
+            GameEvents.FragmentCollected += HandleFragmentCollected;
+            GameEvents.RoomCleared += HandleRoomCleared;
             GameEvents.BossDefeated += HandleBossDefeated;
+            GameEvents.DialogueStarted += HandleDialogueStarted;
             GameEvents.FloorStarted += HandleFloorStarted;
         }
 
@@ -99,23 +119,33 @@ namespace Game.Audio
             GameEvents.EnemyDamaged -= HandleEnemyDamaged;
             GameEvents.EnemyKilled -= HandleEnemyKilled;
             GameEvents.UpgradePicked -= HandleUpgradePicked;
+            GameEvents.FragmentCollected -= HandleFragmentCollected;
+            GameEvents.RoomCleared -= HandleRoomCleared;
             GameEvents.BossDefeated -= HandleBossDefeated;
+            GameEvents.DialogueStarted -= HandleDialogueStarted;
             GameEvents.FloorStarted -= HandleFloorStarted;
         }
 
         private void HandleAttacked(WeaponData weapon) =>
-            Play(weapon != null && weapon.Kind == WeaponKind.Melee ? swing : shoot);
-        private void HandleDashed(Vector2 direction) => Play(dash);
-        private void HandlePlayerDamaged(DamageInfo info, float current, float max) => Play(playerHurt);
-        private void HandleEnemyDamaged(GameObject enemy, DamageInfo info) => Play(enemyHit);
-        private void HandleEnemyKilled(GameObject enemy, EnemyData data) => Play(enemyDeath);
-        private void HandleUpgradePicked(UpgradeData upgrade) => Play(upgradePicked, 0f);
-        private void HandleBossDefeated(GameObject boss) => Play(bossDefeated, 0f);
+            Play(weapon != null && weapon.Kind == WeaponKind.Melee ? bank.swing : bank.shoot);
+        private void HandleDashed(Vector2 direction) => Play(bank.dash);
+        private void HandlePlayerDamaged(DamageInfo info, float current, float max) => Play(bank.playerHurt);
+        private void HandleEnemyDamaged(GameObject enemy, DamageInfo info) => Play(bank.enemyHit);
+        private void HandleEnemyKilled(GameObject enemy, EnemyData data) => Play(bank.enemyDeath);
+        private void HandleUpgradePicked(UpgradeData upgrade) => Play(bank.upgradePicked, 0f);
+        private void HandleFragmentCollected(UpgradeData upgrade) => Play(bank.fragmentCollected, 0f);
+        private void HandleRoomCleared(GameObject room) => Play(bank.roomCleared, 0.5f);
+        private void HandleBossDefeated(GameObject boss) => Play(bank.bossDefeated, 0f);
+        private void HandleDialogueStarted(DialogueData dialogue) => Play(bank.dialogueOpened, 0f);
+
+        /// <summary>A UI button was pressed (UiClickSounds).</summary>
+        public void PlayUiClick() => Play(bank.uiClick, 0.5f);
 
         private void HandlePlayerDied()
         {
-            Play(playerDeath, 0f);
-            musicSource.volume = musicVolume * 0.35f;
+            Play(bank.playerDeath, 0f);
+            dimmed = true;
+            ApplyMusicVolume();
         }
 
         private void HandleFloorStarted(FloorData floor)
@@ -131,12 +161,26 @@ namespace Game.Audio
             if (clip == null || (musicSource.clip == clip && musicSource.isPlaying))
                 return;
             musicSource.clip = clip;
-            musicSource.volume = musicVolume;
+            musicTrackVolume = bank.MusicVolumeOf(clip);
+            dimmed = false;
+            ApplyMusicVolume();
             musicSource.Play();
         }
 
-        /// <summary>Plays a one-shot on the next free voice, with a little pitch variation.</summary>
-        public void Play(AudioClip clip, float pitchVariationScale = 1f)
+        private void ApplyMusicVolume() =>
+            musicSource.volume = Mathf.Clamp01(musicVolume * musicTrackVolume * (dimmed ? musicOnDeath : 1f));
+
+        /// <summary>Plays one of the sound's clips (or its placeholder) on the next voice, with a little pitch variation.</summary>
+        public void Play(SoundBank.Sound sound, float pitchVariationScale = 1f)
+        {
+            if (sound == null)
+                return;
+            AudioClip clip = sound.HasClips ? sound.Pick() : placeholders.TryGetValue(sound, out AudioClip p) ? p : null;
+            Play(clip, sound.volume, pitchVariationScale);
+        }
+
+        /// <summary>Plays a one-shot on the next voice, with a little pitch variation.</summary>
+        public void Play(AudioClip clip, float volume = 1f, float pitchVariationScale = 1f)
         {
             if (clip == null || sfxSources.Count == 0)
                 return;
@@ -144,12 +188,31 @@ namespace Game.Audio
             if (lastPlayed.TryGetValue(clip, out float last) && now - last < sameClipCooldown)
                 return;
             lastPlayed[clip] = now;
+            LastPlayed = clip;
+            Played?.Invoke(clip);
 
             AudioSource source = sfxSources[nextVoice];
             nextVoice = (nextVoice + 1) % sfxSources.Count;
             float variation = pitchVariation * pitchVariationScale;
             source.pitch = 1f + Random.Range(-variation, variation);
-            source.PlayOneShot(clip, sfxVolume);
+            source.PlayOneShot(clip, sfxVolume * volume);
+        }
+
+        private void PreloadBank()
+        {
+            foreach (SoundBank.Sound sound in new[]
+                     {
+                         bank.shoot, bank.swing, bank.dash, bank.playerHurt, bank.playerDeath, bank.enemyHit,
+                         bank.enemyDeath, bank.bossDefeated, bank.upgradePicked, bank.fragmentCollected,
+                         bank.roomCleared, bank.uiClick, bank.dialogueOpened,
+                     })
+            {
+                if (sound == null || !sound.HasClips)
+                    continue;
+                foreach (AudioClip clip in sound.clips)
+                    if (clip != null && clip.loadState == AudioDataLoadState.Unloaded)
+                        clip.LoadAudioData();
+            }
         }
     }
 }

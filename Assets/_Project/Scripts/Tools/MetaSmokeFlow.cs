@@ -529,7 +529,8 @@ namespace Game.Tools
             check(phases.Contains(EndingSequence.Phase.WalkOut) && dialogues.Contains("ending-line"), "he walks out and says his line");
             check(card.Contains("Daniel Cho") && card.Contains("Former Employee 4471"), $"final card: '{card.Replace("\n", " / ")}'");
             check(credits.Contains("Miguel") && credits.Contains("Qizhang") && credits.Contains("Harrison") && credits.Contains("Santiago") &&
-                  credits.Contains("Eclipse Temurin"), "credits: team names and roles, Eclipse Temurin");
+                  credits.Contains("Eclipse Temurin") && credits.Contains("1-Bit Pack") && credits.Contains("Sci-Fi Sounds") && credits.Contains("Ruskerdax") &&
+                  credits.Contains("Ruhinre"), "credits: team names and roles, Eclipse Temurin, sprites, sound effects and music");
             yield return WaitScene(TitleScene);
             check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
         }

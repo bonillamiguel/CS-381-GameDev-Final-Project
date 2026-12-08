@@ -98,7 +98,7 @@ namespace Game.Tools.EditorTools
             archive.gameObject.SetActive(false);
             card.gameObject.SetActive(false);
 
-            EditorSceneManager.SaveScene(scene, OpeningScenePath);
+            BuildChurnGuard.SaveSceneIfChanged(scene, OpeningScenePath);
         }
 
         // ---------- Hub ----------
@@ -167,7 +167,7 @@ namespace Game.Tools.EditorTools
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
                 ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
 
-            EditorSceneManager.SaveScene(scene, HubScenePath);
+            BuildChurnGuard.SaveSceneIfChanged(scene, HubScenePath);
         }
 
         private static UpgradeShopScreen BuildShop(UiTheme theme, ProgressionData progression, DialogueRunner runner)
@@ -315,7 +315,7 @@ namespace Game.Tools.EditorTools
             card.gameObject.SetActive(false);
             creditsRoot.gameObject.SetActive(false);
 
-            EditorSceneManager.SaveScene(scene, EndingScenePath);
+            BuildChurnGuard.SaveSceneIfChanged(scene, EndingScenePath);
         }
 
         // ---------- Helpers ----------

@@ -82,8 +82,18 @@ namespace Game.Tools.EditorTools
             "every builder-made asset (weapons, enemies and variants, enemy mixes, enemy navigation, bosses, vitals timer, upgrades, floors, rooms, tiles, " +
             "player prefab, Debugger bullet colour, art library)";
 
-        /// <summary>Builds all assets and scenes. Also used by the command-line build.</summary>
+        /// <summary>
+        /// Builds all assets and scenes. Also used by the command-line build. Scenes that come out the same as before
+        /// keep their files, and Assets/Settings is restored afterwards (BuildChurnGuard), so an unchanged project
+        /// leaves git status clean.
+        /// </summary>
         public static void BuildAll()
+        {
+            using (BuildChurnGuard.ProtectSettings("Build Playable Scenes"))
+                BuildAllUnguarded();
+        }
+
+        private static void BuildAllUnguarded()
         {
             PlaceholderSprites.GenerateAll();
             ArtLibraryBuilder.Build(); // Kenney 1-Bit Pack import settings + Data/Art/ArtLibrary (docs/art.md)
@@ -169,7 +179,7 @@ namespace Game.Tools.EditorTools
             LeetGrindSceneSetup.AddCatalog(); // coding problems (the smoke test's Java checks run on this screen)
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
-            EditorSceneManager.SaveScene(scene, TitleScenePath);
+            BuildChurnGuard.SaveSceneIfChanged(scene, TitleScenePath);
         }
 
         // ---------- Level scenes ----------
@@ -258,7 +268,7 @@ namespace Game.Tools.EditorTools
                 ("bossIntro", StoryImporter.Get(level.Number == 1 ? "boss-adam" : level.Number == 2 ? "boss-godrick" : "boss-assist")));
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
-            EditorSceneManager.SaveScene(scene, ScenePath(level));
+            BuildChurnGuard.SaveSceneIfChanged(scene, ScenePath(level));
         }
 
         private static void BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
@@ -325,12 +335,6 @@ namespace Game.Tools.EditorTools
 
         // ---------- Build settings ----------
 
-        public static void SetBuildScenes(params string[] paths)
-        {
-            var scenes = new List<EditorBuildSettingsScene>();
-            foreach (string path in paths)
-                scenes.Add(new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
+        public static void SetBuildScenes(params string[] paths) => BuildChurnGuard.SetBuildScenesIfChanged(paths);
     }
 }

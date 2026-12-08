@@ -71,13 +71,6 @@ namespace Game.UI
                 SceneFlow.Load(restartScene);
         }
 
-        /// <summary>Replaces the win title and subtitle (e.g. the playtest's thanks card after Level 1).</summary>
-        public void OverrideWinText(string title, string subtitle)
-        {
-            winTitle = title ?? winTitle;
-            winSubtitle = subtitle ?? "";
-        }
-
         public bool IsShown => root != null && root.activeSelf;
         public string ShownTitle => titleText != null ? titleText.text : "";
         public string ShownStats => statsText != null ? statsText.text : "";

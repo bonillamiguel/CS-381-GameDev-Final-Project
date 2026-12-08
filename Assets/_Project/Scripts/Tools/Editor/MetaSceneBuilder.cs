@@ -7,7 +7,6 @@ using Game.LeetGrind.EditorTools;
 using Game.Meta;
 using Game.Meta.EditorTools;
 using Game.Dungeon.EditorTools;
-using Game.Playtest.EditorTools;
 using Game.Story;
 using Game.Story.EditorTools;
 using Game.UI;
@@ -99,13 +98,6 @@ namespace Game.Tools.EditorTools
             archive.gameObject.SetActive(false);
             card.gameObject.SetActive(false);
 
-            // PLAYTEST ONLY: skip button (top-right, over the dialogue box, under the Java editor).
-            Canvas skipCanvas = UiFactory.Canvas("PlaytestSkip", JavaEditorUiBuilder.SortingOrder + 5, theme); // over the editor
-            Button skip = UiFactory.Button(skipCanvas.transform, "SkipButton", "> skip_opening();  // playtest", new Vector2(0.5f, 1f),
-                new Vector2(-170f, -52f), new Vector2(460f, 56f), theme, theme.smallSize + 2);
-            skip.GetComponentInChildren<Text>().color = theme.function;
-            PlaytestModeBuilder.AddToOpening(opening, skip);
-
             EditorSceneManager.SaveScene(scene, OpeningScenePath);
         }
 
@@ -174,8 +166,6 @@ namespace Game.Tools.EditorTools
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
                 ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
-
-            PlaytestModeBuilder.AddToHub(director); // PLAYTEST ONLY: Level 1 only at the desk
 
             EditorSceneManager.SaveScene(scene, HubScenePath);
         }

@@ -189,7 +189,7 @@ namespace Game.Story
             card.SetActive(false);
         }
 
-        /// <summary>Skips straight to the Hub (playtest skip prompt, debug).</summary>
+        /// <summary>Skips straight to the Hub from the Editor debug menu.</summary>
         public void Skip()
         {
             if (Finished)

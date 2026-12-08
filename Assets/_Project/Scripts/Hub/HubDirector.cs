@@ -29,7 +29,7 @@ namespace Game.Hub
         [SerializeField] private Button levelSelectBack;
         [SerializeField] private Text levelSelectNote;
         [SerializeField] private string levelSelectNoteFormat = "// starting later: +{0} free upgrade picks per level skipped";
-        [Tooltip("Label of a level that can't be started here: {0} = level number, {1} = the reason (e.g. full game only).")]
+        [Tooltip("Label of a level that can't be started here: {0} = level number, {1} = the reason.")]
         [SerializeField] private string lockedLevelFormat = "<color=#6E6E6E>> level_{0}();  // {1}</color>";
 
         private int levelCap = int.MaxValue;
@@ -79,7 +79,7 @@ namespace Game.Hub
 
         /// <summary>
         /// Levels above maxLevel show in the level select as locked (with the note) and can't be started, whatever the save
-        /// has unlocked. Used by the playtest (Level 1 only).
+        /// has unlocked.
         /// </summary>
         public void LockLevelsAbove(int maxLevel, string note)
         {
@@ -135,7 +135,7 @@ namespace Game.Hub
                     continue;
                 int level = i + 1;
                 bool locked = IsLevelLocked(level);
-                // Capped (playtest): every level shows, the ones above the cap locked. Otherwise only unlocked levels show.
+                // With a cap, show every level and mark locked levels. Otherwise show only unlocked levels.
                 b.gameObject.SetActive(capped || level <= UnlockedLevels);
                 b.interactable = !locked;
                 Text label = b.GetComponentInChildren<Text>();

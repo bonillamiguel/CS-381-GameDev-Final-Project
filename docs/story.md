@@ -180,15 +180,6 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 
 ---
 
-## Playtest only (remove after the Dec 1 playtest)
-
-### `playtest-thanks`
-The card after the Level 1 boss in a playtest run (title, then subtitle), with the run's stats. Then back to the Hub.
-- Level 1 complete. Thanks for playtesting!
-- // Your feedback form is on the table. ASSIST has not read it. Yet. *(draft, for Harrison to review)*
-
----
-
 ## UI text
 
 Not story, but player-facing text kept in data the same way.

@@ -57,9 +57,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    ones set by the builder (camera → player, upgrade screen → upgrade manager, generator/spawner → floor data).
 
 4. **`Scenes/Opening.unity`** (night at the desk, the Java editor, the branch lines) and **`Scenes/Hub.unity`** (his
-   apartment: desk, terminal shop), built by `MetaSceneBuilder`. Every level scene also gets a `CreditsAwarder`, the
-   RunManager's `Progression` asset and (playtest only) a `PlaytestMode`. Lines come from `docs/story.md`
-   (imported first). See `docs/meta.md`.
+   apartment: desk, terminal shop), built by `MetaSceneBuilder`. Every level scene also gets a `CreditsAwarder` and
+   the RunManager's `Progression` asset. Lines come from `docs/story.md` (imported first). See `docs/meta.md`.
 
 5. **Build settings** (File > Build Profiles): `Title` (0) → `Opening` (1) → `Hub` (2) → `Ending` (3) →
    `Level1_Cyberjunk` (4) → `Level2_EldenNecklace` (5) → `Level3_Core` (6).
@@ -75,7 +74,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
 - Only Level 1's RunManager has `Start New Run` ticked. Restart on the death screen loads Level 1 (a fresh run) from
   any level.
 - Playing `Level2_EldenNecklace` or `Level3_Core` directly in the Editor works too: it starts with no upgrades.
-- Set `End Run After Level` on a RunManager (e.g. 1) to win after that level's boss, like the first playtest.
+- Set `End Run After Level` on a RunManager (e.g. 1) to win after that level's boss.
 
 ## Building the game
 
@@ -90,7 +89,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   ```
 
 - **Unlock every level for testing**: start a build with `-unlockAll` (e.g. `Builds\Windows\Unprompted.exe -unlockAll`).
-  The desk then offers Levels 1-3 (and ignores the playtest Level 1 cap) without beating any boss; picking Level 2 or 3
+  The desk then offers Levels 1-3 (ignoring any configured level cap) without beating any boss; picking Level 2 or 3
   gives the usual free picks for the skipped levels. Only honoured in a player build started with the flag (never in the
   Editor), and the save is not changed (`Scripts/Meta/LaunchFlags.cs`).
 - **Smoke test** of a build (no window; first the meta flow: title, new game with its confirm, all four opening
@@ -103,8 +102,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   Builds\Windows\Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log
   ```
 
-  At the end it starts `playtest()` and checks it ends after the Level 1 boss with the thanks card and never touches
-  the real save. Its saves go to a `smoketest` subfolder, never your own.
+  It also checks the ending and level select. Smoke test saves go to a `smoketest` subfolder.
   Look for `[Smoke] PASS` / `FAIL` lines in `smoke.log`. Without `-smoketest` the game plays normally.
   To look at the screens it opens, run it with a window and a screenshot folder instead:
   `Builds\Windows\Unprompted.exe -smoketest -smokeshots C:\Temp\shots -logFile smoke.log`.

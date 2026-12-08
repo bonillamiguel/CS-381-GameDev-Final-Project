@@ -12,7 +12,6 @@ using Game.LeetGrind.EditorTools;
 using Game.Story.EditorTools;
 using Game.Meta;
 using Game.Meta.EditorTools;
-using Game.Playtest.EditorTools;
 using Game.Player;
 using Game.Player.EditorTools;
 using Game.Upgrades;
@@ -24,7 +23,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace Game.Tools.EditorTools
 {
@@ -95,7 +93,6 @@ namespace Game.Tools.EditorTools
             ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
             StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play)
             MetaAssetBuilder.Build();
-            PlaytestModeBuilder.Config();
 
             var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath, MetaSceneBuilder.EndingScenePath };
             EditorAssetUtil.EnsureFolder(ScenesFolder);
@@ -168,8 +165,7 @@ namespace Game.Tools.EditorTools
 
             UiFactory.EventSystem();
             new GameObject("AudioManager").AddComponent<AudioManager>(); // title music
-            PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), MetaAssetBuilder.Load(), StoryImporter.Get("controls"), out Button playtest);
-            PlaytestModeBuilder.AddToTitle(playtest); // PLAYTEST ONLY
+            PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), MetaAssetBuilder.Load(), StoryImporter.Get("controls"));
             LeetGrindSceneSetup.AddCatalog(); // coding problems (the smoke test's Java checks run on this screen)
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
@@ -237,10 +233,9 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(credits, ("progression", MetaAssetBuilder.Load()));
 
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
-            RunEndScreen endScreen = BuildLevelUi(UiFactory.Theme(), upgradeManager);
+            BuildLevelUi(UiFactory.Theme(), upgradeManager);
             PlaytestUiBuilder.BuildMinimap(UiFactory.Theme(), generator); // #43
             PlaytestUiBuilder.BuildFragmentScreen(UiFactory.Theme(), upgradeManager); // #40
-            PlaytestModeBuilder.AddToLevel(run, endScreen); // PLAYTEST ONLY
             if (level.Number == 1)
                 PlaytestUiBuilder.BuildTutorial(UiFactory.Theme(), StoryImporter.Get("tutorial-prompts")); // first room of the first run
             // The Java editor (F8 in the Editor opens it with Three Sum).
@@ -262,7 +257,7 @@ namespace Game.Tools.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath(level));
         }
 
-        private static RunEndScreen BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
+        private static void BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)
         {
             UiFactory.EventSystem();
             PlaytestUiBuilder.BuildHud(theme);
@@ -277,7 +272,6 @@ namespace Game.Tools.EditorTools
                 System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.HubScenePath));
             // After ASSIST, continue() plays the ending (#49).
             EditorAssetUtil.Set(endScreen, ("endingScene", System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.EndingScenePath)));
-            return endScreen;
         }
 
         private static Camera CreateCamera(Transform target, Color background)

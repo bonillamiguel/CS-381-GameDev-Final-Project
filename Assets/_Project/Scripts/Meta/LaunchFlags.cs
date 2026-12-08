@@ -6,7 +6,7 @@ namespace Game.Meta
     /// <summary>
     /// Command-line flags for testing a Windows build. Only honoured in a player build that was started with the flag
     /// (never in the Editor, never saved).
-    ///   -unlockAll   the desk offers every level (and ignores the playtest's Level 1 cap), so Levels 2 and 3 can be
+    ///   -unlockAll   the desk offers every level (ignoring any configured level cap), so Levels 2 and 3 can be
     ///                played without beating the bosses first. The save's unlocked levels don't change.
     /// </summary>
     public static class LaunchFlags

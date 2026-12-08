@@ -9,7 +9,6 @@ using Game.Enemies;
 using Game.Hub;
 using Game.LeetGrind;
 using Game.Meta;
-using Game.Playtest;
 using Game.Story;
 using Game.UI;
 using UnityEngine;
@@ -20,8 +19,7 @@ namespace Game.Tools
     /// <summary>
     /// The smoke test's meta flow (used by PlaytestSmokeTest): title -> new game (confirm wipes the save) -> every
     /// Opening branch -> Hub -> a run that dies (credits kept) -> back to the Hub -> buy a permanent upgrade -> the
-    /// full run is started from the desk (PlaytestSmokeTest plays it) -> Title -> playtest(): own save, ends after the
-    /// Level 1 boss with the thanks card, back to the Hub, the real save untouched.
+    /// full run is started from the desk (PlaytestSmokeTest plays it), followed by the ending and level select.
     /// All saves live in the "smoketest" folder (SaveSystem, -smoketest).
     /// </summary>
     public class MetaSmokeFlow
@@ -418,7 +416,7 @@ namespace Game.Tools
 
         /// <summary>
         /// Only with -smoketest -unlockAll (instead of the full smoke test): on a fresh save, the desk offers all three
-        /// levels, even under the playtest's Level 1 cap, without changing the save; starting Level 3 works.
+        /// levels without changing the save; starting Level 3 works even when a level cap is configured.
         /// </summary>
         public IEnumerator UnlockAll()
         {
@@ -434,8 +432,8 @@ namespace Game.Tools
                 $"-unlockAll: the desk offers all 3 levels ({hub.PlayableLevelChoices} playable)");
             yield return Screenshot("unlockall_level_select");
             hub.CloseLevelSelect();
-            hub.LockLevelsAbove(1, "playtest");
-            check(!hub.IsLevelLocked(2) && !hub.IsLevelLocked(3), "-unlockAll: the playtest's Level 1 cap is ignored");
+            hub.LockLevelsAbove(1, "test level cap");
+            check(!hub.IsLevelLocked(2) && !hub.IsLevelLocked(3), "-unlockAll: a configured level cap is ignored");
             check(SaveSystem.Data.highestUnlockedLevel == 1, "-unlockAll: the save's unlocked levels are unchanged");
             hub.StartRun(3, fromLevelSelect: true);
             yield return WaitScene("Level3_Core");
@@ -545,73 +543,6 @@ namespace Game.Tools
             float baseHp = holder != null ? holder.Stats.GetBase(StatType.MaxHealth) : 0f;
             float maxHp = holder != null ? holder.Stats.Get(StatType.MaxHealth) : 0f;
             check(holder != null && maxHp >= baseHp + 10f - 0.01f, $"permanent +10 max HP applied in the run ({baseHp} -> {maxHp})");
-        }
-
-        // ---------- Playtest ----------
-
-        /// <summary>Title -> playtest(): own save (wiped), skip the opening, Level 1 boss -> thanks card -> Hub; real save untouched.</summary>
-        public IEnumerator Playtest(Func<IEnumerator> clearOneRoom, Func<IEnumerator> killLevelBoss)
-        {
-            string realPath = SaveSystem.PathOf(SaveSystem.MainSlot);
-            byte[] realBefore = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;
-            // Leftovers in the playtest slot must be wiped when playtest() is chosen.
-            SaveSystem.UseSlot("playtest");
-            SaveSystem.Data.credits = 555;
-            SaveSystem.Save();
-
-            SceneFlow.Load(TitleScene);
-            yield return WaitScene(TitleScene);
-            PlaytestMode mode = null;
-            foreach (PlaytestMode m in UnityEngine.Object.FindObjectsByType<PlaytestMode>())
-                mode = m;
-            check(mode != null, "title: playtest() is there");
-            if (mode == null)
-                yield break;
-            mode.StartPlaytest();
-            check(SaveSystem.Slot == "playtest" && SaveSystem.Data.credits == 0, "playtest() uses its own save, wiped");
-            yield return WaitScene(OpeningScene);
-            PlaytestMode skip = null;
-            foreach (PlaytestMode m in UnityEngine.Object.FindObjectsByType<PlaytestMode>())
-                skip = m;
-            check(skip != null && skip.Active && skip.SkipVisible, "opening shows the skip prompt in playtest mode");
-            yield return new WaitForSecondsRealtime(1f);
-            yield return Screenshot("opening_playtest_skip");
-            yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<JavaEditorScreen>()?.IsOpen == true, 10f);
-            skip?.SkipOpening();
-            yield return WaitScene(HubScene);
-
-            Hub.UseDesk();
-            yield return WaitScene("Level1_Cyberjunk");
-            yield return new WaitForSecondsRealtime(1.5f);
-            yield return clearOneRoom();
-            yield return killLevelBoss();
-            var end = UnityEngine.Object.FindAnyObjectByType<RunEndScreen>();
-            yield return WaitFor(() => end != null && end.IsShown, 10f);
-            check(end != null && end.IsShown && RunStats.Current.Result == RunResult.Won && ActiveScene == "Level1_Cyberjunk",
-                "playtest run ends after the Level 1 boss");
-            check(end != null && end.ShownTitle.Contains("Thanks for playtesting") && end.ShownStats.Contains("time"),
-                $"thanks card with the run's stats ('{end?.ShownTitle}')");
-            yield return Screenshot("playtest_thanks");
-            end?.Restart();
-            yield return WaitScene(HubScene);
-
-            // Playtest stays Level 1 only: later levels show as locked and don't start.
-            yield return WaitFor(() => !GamePause.IsPaused, 5f);
-            HubDirector hub = Hub;
-            hub.UseDesk();
-            check(hub.LevelSelectOpen && hub.LevelChoices == 3 && hub.PlayableLevelChoices == 1 &&
-                  hub.LevelLabel(2).Contains("full game only") && hub.LevelLabel(3).Contains("full game only"),
-                $"playtest level select: only Level 1 playable ({hub.PlayableLevelChoices}/{hub.LevelChoices}), the rest '// full game only'");
-            yield return Screenshot("playtest_level_select");
-            hub.StartRun(2, fromLevelSelect: true);
-            hub.StartRun(3, fromLevelSelect: true);
-            yield return null;
-            yield return null;
-            check(ActiveScene == HubScene && hub != null && hub.LevelSelectOpen, "playtest: level_2() and level_3() don't start");
-            hub.CloseLevelSelect();
-            byte[] realAfter = File.Exists(realPath) ? File.ReadAllBytes(realPath) : null;
-            check(realBefore != null && realAfter != null && Convert.ToBase64String(realBefore) == Convert.ToBase64String(realAfter),
-                "playtest never touched the real save");
         }
     }
 }

@@ -154,6 +154,9 @@ Default curve (`EnemyMixBuilder`, **Tools > Playtest > Create Enemy Mixes (Level
 | 2 Elden Necklace | rusher, ranged (3), up to 2 tanks (2) | 1 summoner (1.5) and up to 2 exploders (2) from room 2 | rooms have 2-3 waves; HP ×1 (variants already ~1.3×) |
 | 3 Core | everything: rusher, ranged (3), up to 2 tanks (2), up to 2 summoners (1.5), up to 3 exploders (2.5) | — | +1 enemy per wave; HP ×1 (variants already ~1.6×) |
 
+The Dec 8 review (smoke-test numbers per level, and why only the Level 2 and 3 bosses' Attack Cooldown changed) is in
+[`docs/difficulty.md`](difficulty.md).
+
 Without a mix (or with the spawner's Enemy Pool Override, for test scenes) every pool enemy is equally likely, as
 before. The smoke test checks each level's mix: it's set, its enemies are in the pool, room 1 only gets room-1 enemies,
 later rooms get all of them, and Max Per Wave holds.

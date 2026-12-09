@@ -44,7 +44,14 @@ namespace Game.LeetGrind.EditorTools
             RectTransform tab = UiFactory.Rect(tabBar, "Tab", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f),
                 Vector2.zero, new Vector2(320f, 0f));
             UiFactory.Image(tab, theme.background);
-            UiFactory.Label(tab, "Label", $"<color={UiTheme.Hex(theme.stringColor)}>J</color>  Solution.java   ×", theme.smallSize,
+            // The language picker, beside the file tab: language = "java"; (click to switch, Java <-> Python).
+            Button language = UiFactory.Button(tabBar, "LanguageButton", "language = \"java\";", new Vector2(0f, 0.5f), Vector2.zero,
+                new Vector2(320f, TabHeight - 10f), theme, theme.smallSize, TextAnchor.MiddleCenter);
+            var languageRect = (RectTransform)language.transform;
+            languageRect.pivot = new Vector2(0f, 0.5f);
+            languageRect.anchoredPosition = new Vector2(336f, 0f);
+            language.GetComponentInChildren<Text>().color = theme.stringColor;
+            Text tabLabel = UiFactory.Label(tab, "Label", $"<color={UiTheme.Hex(theme.stringColor)}>J</color>  Solution.java   ×", theme.smallSize,
                 theme.text, TextAnchor.MiddleLeft, inset: 16f);
             UiFactory.Label(tabBar, "Hint", "// Tab indents   Esc exits   the game is paused", theme.smallSize, theme.comment,
                 TextAnchor.MiddleRight, inset: 20f);
@@ -105,6 +112,8 @@ namespace Game.LeetGrind.EditorTools
                 ("submitButton", submit),
                 ("resetButton", reset),
                 ("closeButton", exit),
+                ("languageButton", language),
+                ("tabLabel", tabLabel),
                 ("theme", theme),
                 ("fontShader", AssetDatabase.LoadAssetAtPath<Shader>(FontShaderPath)),
                 ("debugProblem", debugProblem));

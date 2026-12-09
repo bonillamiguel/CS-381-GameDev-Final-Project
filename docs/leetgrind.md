@@ -236,3 +236,52 @@ separate Python implementations, and every Java reference solution passes them.
   the harnesses compare as above; and each reference solution passes every test while each starter fails
 - in the Hub, before the menu checks: the workstation lists the six in order (paused); Two Sum submitted with its
   reference pays 15 credits, is marked solved and is in the save file; solving it again pays nothing; closing resumes
+
+## Python (stretch #8)
+
+The editor's tab bar has a **language button**, `language = "java";`. Clicking it switches the code box between the
+languages the problem has starter code for (`CodingProblem.Supports`): Java and Python, for every problem including
+the Opening's Three Sum. The file tab follows (`Solution.java` / `solution.py`). Each language keeps its own draft for
+the run (`RunStats` key `<id>` for Java, `<id>:python` for Python), `reset();` restores that language's starter code,
+and the last language picked is saved (`SaveData.codeLanguage`) and used the next time the editor opens.
+
+**Runner** (`PythonRunner`, settings `PythonRunnerSettings` on the editor: timeout 5 s, `-I -B -X utf8`, output cap,
+path `python/python.exe`): writes `main.py` (the harness's driver) and `solution.py` (the player's code) to a new
+folder under `temporaryCachePath/PythonRunner`, runs `python main.py` on a worker thread, and on timeout or cancel
+kills the whole process tree. The process handling (`ToolProcess`: start hidden, capped stdout/stderr, deadline,
+`taskkill /T /F`, folder deletion with retries) is shared with `JavaRunner`, and C++ (stretch #11) uses it too.
+
+**Driver** (`PythonDriver`, one `IPythonHarness.BuildPython` per harness):
+- `from typing import *` is in scope, as on LeetCode, so `List[int]` and `Optional[ListNode]` work.
+- It compiles `solution.py` itself. A syntax error, an error in the file's top-level code, or a missing
+  `class Solution` method prints `line N: ...` (or `test harness: <signature hint>`) and `error: compilation failed`
+  on stderr. The judge shows that as a **Compile Error** on the player's own line.
+- Per test, it captures what the code prints, catches anything it raises (reported as `IndexError: ... (line 4)`,
+  with the line in `solution.py`), and prints the same marked lines as the Java `Main`. `CodeJudge` grades both
+  languages with the same code and the same `Matches`.
+- Answers are formatted like Java's: `None` is `null`, `True`/`False` are `true`/`false`, and lists, tuples and sets
+  print as `[a,b]`. Reverse Linked List defines `ListNode(val=0, next=None)` in the player's scope.
+- The recursion limit is 20000, so recursive solutions on the 5000-node list work.
+
+**Data**: each `Source/<id>.json` has a `"python": { "starter": [...], "reference": [...] }` block, imported into
+`Python Starter Code` and `Python Reference Solution` (Three Sum's too, because those fields were empty).
+
+**Without Python** (`StreamingAssets/python` missing): Run and Submit show `Couldn't Run` with "Python not found",
+like a missing JDK. Setup: README step 5 (the Windows embeddable package, 64-bit, from python.org). Its
+`LICENSE.txt` ships in the build with it, and the credits roll names CPython.
+
+**Smoke test**:
+- `PythonSmokeChecks`, on the title screen:
+  - Python and its `LICENSE.txt` are found
+  - hello world prints
+  - an endless loop times out at 5 s, its process is gone, and the game kept rendering frames
+  - a missing Python gives a clear error, and the temp folders are cleaned up
+  - through the judge on Two Sum: a syntax error is reported on line 3, a missing method shows the signature, and
+    an exception is reported on line 4 with what the code printed
+- `LeetGrindSmokeChecks.Catalog`: every problem has Python starter and reference code, every Python reference passes
+  every test, and every Python starter fails.
+- In the Hub, the second Two Sum solve switches to Python with the language button:
+  - the starter code and the `solution.py` tab are shown
+  - the reference passes
+  - the choice is saved
+  - reopening comes back in Python with its draft, and switching to Java brings back the Java draft

@@ -113,5 +113,26 @@
       "    }",
       "}"
     ]
+  },
+  "python": {
+    "starter": [
+      "# Definition for singly-linked list (already defined for you, don't copy it in):",
+      "# class ListNode:",
+      "#     def __init__(self, val=0, next=None):",
+      "#         self.val = val",
+      "#         self.next = next",
+      "class Solution:",
+      "    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:",
+      "        # Return the head of the reversed list.",
+      "        return head"
+    ],
+    "reference": [
+      "class Solution:",
+      "    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:",
+      "        prev = None",
+      "        while head:",
+      "            head.next, prev, head = prev, head, head.next",
+      "        return prev"
+    ]
   }
 }

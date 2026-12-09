@@ -79,9 +79,15 @@ installed. Code runs in a separate process, never freezes the game, and is stopp
 
 **Without it** (for example if that folder was removed, or an antivirus blocks `java.exe`), the editor still opens,
 but **Run** and **Submit** show that the code couldn't run. The story treats it as "the old compiler's broken again"
-and carries on, so the game is fully playable without Java. Java is only used in the Opening.
+and carries on, so the game is fully playable without Java. Code runs in the Opening and at the Hub's LeetGrind
+workstation (optional problems for credits).
 
 When building from the project, the JDK must be downloaded first: see [step 4 of Setup](#4-download-the-bundled-java-runtime).
+
+**Python.** The code editor's `language = "java";` button switches to **Python** (and back). Python code runs with
+the bundled **CPython** (Windows embeddable package) in `Unprompted_Data/StreamingAssets/python`, under the same
+rules: a separate process, a time limit, and the whole process tree is stopped when it runs out. Without it, Python
+code shows that it couldn't run, like Java. The editor remembers the last language you picked. Setup: [step 5](#5-download-the-bundled-python).
 
 ### Demo / grading shortcut: `-unlockAll`
 
@@ -172,9 +178,32 @@ If you opened Unity before copying the JDK, Unity may have deleted `Assets/Strea
 git restore Assets/StreamingAssets.meta
 ```
 
+### 5. Download the bundled Python
+
+Python code runs with the **Windows embeddable package** of CPython under `Assets/StreamingAssets/python/`. Like the
+JDK it's ignored by Git, so **each person downloads it**:
+
+1. Go to [python.org/downloads/windows](https://www.python.org/downloads/windows/). Under the latest **Python 3**
+   release, download **Windows embeddable package (64-bit)**. It's a `.zip` named like `python-3.x.y-embed-amd64.zip`.
+   Don't download the installer, and don't download the 32-bit or ARM64 package.
+2. Create the folder `Assets/StreamingAssets/python/` and unzip the **contents** of the zip into it, so that
+   `python.exe`, `python3xx.zip`, `python3xx._pth` and `LICENSE.txt` are directly inside `python/`.
+   - Keep `LICENSE.txt`: it's Python's license and **must ship with the game** (the smoke test checks it's there).
+   - Don't edit `python3xx._pth`, and don't install pip or any packages. The game only needs the standard library.
+3. Check that it worked. From the repo folder in PowerShell:
+
+   ```powershell
+   Test-Path Assets\StreamingAssets\python\python.exe   # should print True
+   Test-Path Assets\StreamingAssets\python\LICENSE.txt  # should print True
+   .\Assets\StreamingAssets\python\python.exe --version  # Python 3.x.y
+   ```
+
+Never commit anything from this folder. If `git status` shows `Assets/StreamingAssets.meta` as deleted, run
+`git restore Assets/StreamingAssets.meta` (see step 4).
+
 ## Building
 
-With the project open (and the JDK from step 4 in place), use **Tools → Playtest → Build Windows**. It rebuilds the
+With the project open (and the JDK and Python from steps 4 and 5 in place), use **Tools → Playtest → Build Windows**. It rebuilds the
 scenes from their builders and writes `Builds/Windows/Unprompted.exe` (`Builds/` is ignored by Git). A build doesn't
 leave changes in Git unless something really changed: see
 [`docs/playtest-scene.md`](docs/playtest-scene.md#before-you-commit-after-a-rebuild).
@@ -225,7 +254,8 @@ Everything below ships in the game build. Add a row for every asset the game use
 
 | Asset | Author | License | Used for |
 | ----- | ------ | ------- | -------- |
-| [Eclipse Temurin 21](https://adoptium.net/temurin/) (JDK) | Eclipse Adoptium | GPLv2 with Classpath Exception | Running Java in the Opening (bundled, unmodified; its license files are in `jdk/legal`) |
+| [Eclipse Temurin 21](https://adoptium.net/temurin/) (JDK) | Eclipse Adoptium | GPLv2 with Classpath Exception | Running Java in the Opening and the Hub (bundled, unmodified; its license files are in `jdk/legal`) |
+| [CPython 3](https://www.python.org/) (Windows embeddable package) | Python Software Foundation | PSF License Agreement (Python's `LICENSE.txt`, which also lists the licenses of its bundled parts) | Running Python in the code editor (bundled, unmodified; the license is `python/LICENSE.txt`) |
 | [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) 1.2 | Kenney | CC0 | All world sprites ([`docs/art.md`](docs/art.md)) |
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | CC0 | Sound effects ([`docs/audio.md`](docs/audio.md)) |
 | [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 (credit requested, not required; he's in the credits roll) | Level 1 music |

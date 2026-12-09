@@ -121,5 +121,23 @@
       "    }",
       "}"
     ]
+  },
+  "python": {
+    "starter": [
+      "class Solution:",
+      "    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+      "        # Return the two positions whose numbers add up to target.",
+      "        return []"
+    ],
+    "reference": [
+      "class Solution:",
+      "    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+      "        seen = {}",
+      "        for i, x in enumerate(nums):",
+      "            if target - x in seen:",
+      "                return [seen[target - x], i]",
+      "            seen[x] = i",
+      "        return []"
+    ]
   }
 }

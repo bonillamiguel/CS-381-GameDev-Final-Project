@@ -17,20 +17,34 @@ namespace Game.LeetGrind
     /// it in front of the player's code; JavaRunner runs it (timeout = the settings' timeout, for the whole run). The
     /// answers are compared in C# (expected answers never reach the Java program). Hidden tests only report passed or
     /// failed. Compile errors and exceptions get line numbers in the player's code.
+    ///
+    /// Python (JudgeAsync with CodeLanguage.Python): the harness's IPythonHarness writes main.py, which loads the
+    /// player's solution.py and prints the same marked lines; PythonRunner runs it under the same timeout and kill rules.
     /// </summary>
     public class CodeJudge
     {
         private readonly JavaRunner runner;
+        private readonly PythonRunner pythonRunner;
 
-        public CodeJudge(JavaRunnerSettings settings = null) => runner = new JavaRunner(settings);
+        public CodeJudge(JavaRunnerSettings settings = null, PythonRunnerSettings python = null)
+        {
+            runner = new JavaRunner(settings);
+            pythonRunner = new PythonRunner(python);
+        }
 
         public JavaRunner Runner => runner;
+        public PythonRunner PythonRunner => pythonRunner;
 
-        /// <summary>Call on the main thread (reads the problem asset); the work and grading run on worker threads.</summary>
+        /// <summary>Judges Java code. Call on the main thread (reads the problem asset); the work runs on worker threads.</summary>
         public Task<JudgeResult> JudgeAsync(CodingProblem problem, string playerCode, bool includeHidden,
+                                            CancellationToken cancel = default) =>
+            JudgeAsync(problem, CodeLanguage.Java, playerCode, includeHidden, cancel);
+
+        /// <summary>Judges code in the given language. Call on the main thread; the work and grading run on worker threads.</summary>
+        public Task<JudgeResult> JudgeAsync(CodingProblem problem, CodeLanguage language, string playerCode, bool includeHidden,
                                             CancellationToken cancel = default)
         {
-            var result = new JudgeResult { IncludedHidden = includeHidden };
+            var result = new JudgeResult { IncludedHidden = includeHidden, Language = language };
             if (problem == null)
                 return Fail(result, "No problem to judge.");
             IProblemHarness harness = ProblemHarnesses.For(problem.Harness);
@@ -61,10 +75,20 @@ namespace Game.LeetGrind
             foreach (ProblemTest t in tests)
                 inputs.Add(t.input);
             string marker = "@@JUDGE" + Guid.NewGuid().ToString("N").Substring(0, 12);
-            JavaProgram program = JavaProgram.Assemble(playerCode, harness.BuildMain(inputs, marker));
 
+            if (language == CodeLanguage.Python)
+            {
+                if (!(harness is IPythonHarness python))
+                    return Fail(result, $"'{problem.Title}' can't be solved in Python yet.");
+                string driver = python.BuildPython(inputs, marker);
+                return pythonRunner.RunAsync(driver, playerCode ?? "", null, cancel).ContinueWith(
+                    run => Grade(result, run.Result, SameLines.Instance, harness, null, tests, hidden, marker),
+                    CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            }
+
+            JavaProgram program = JavaProgram.Assemble(playerCode, harness.BuildMain(inputs, marker));
             return runner.RunAsync(program.Source, null, cancel).ContinueWith(
-                run => Grade(result, run.Result, program, harness, tests, hidden, marker),
+                run => Grade(result, run.Result, program, harness, harness.SignatureHint, tests, hidden, marker),
                 CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }
 
@@ -75,8 +99,9 @@ namespace Game.LeetGrind
             return Task.FromResult(result);
         }
 
-        private static JudgeResult Grade(JudgeResult result, JavaRunResult run, JavaProgram program, IProblemHarness harness,
-                                         List<ProblemTest> tests, List<bool> hidden, string marker)
+        /// <summary>'signatureHint' is added under a compile error in the harness's code (null: the program prints its own).</summary>
+        private static JudgeResult Grade(JudgeResult result, JavaRunResult run, IPlayerLines program, IProblemHarness harness,
+                                         string signatureHint, List<ProblemTest> tests, List<bool> hidden, string marker)
         {
             result.Run = run;
             result.ElapsedSeconds = run.ElapsedSeconds;
@@ -89,7 +114,7 @@ namespace Game.LeetGrind
             if (!run.Compiled)
             {
                 result.Verdict = JudgeVerdict.CompileError;
-                result.CompileErrors = CompileErrors(program.MapLines(run.Stderr), harness);
+                result.CompileErrors = CompileErrors(program.MapLines(run.Stderr), signatureHint);
                 result.Message = "Compile error.";
                 return result;
             }
@@ -203,7 +228,7 @@ namespace Game.LeetGrind
         }
 
         /// <summary>"java.lang.ArithmeticException: / by zero @57" -> "java.lang.ArithmeticException: / by zero (line 4)".</summary>
-        private static string ExceptionText(string body, JavaProgram program)
+        private static string ExceptionText(string body, IPlayerLines program)
         {
             int at = body.LastIndexOf(" @", StringComparison.Ordinal);
             string message = JudgeProtocol.Unescape(at >= 0 ? body.Substring(0, at) : body);
@@ -223,7 +248,7 @@ namespace Game.LeetGrind
         }
 
         /// <summary>Drops the launcher's closing line; adds the signature hint when the error is in the harness's code.</summary>
-        private static string CompileErrors(string mapped, IProblemHarness harness)
+        private static string CompileErrors(string mapped, string signatureHint)
         {
             var sb = new StringBuilder();
             bool harnessError = false;
@@ -235,8 +260,8 @@ namespace Game.LeetGrind
                     harnessError = true;
                 sb.Append(raw).Append('\n');
             }
-            if (harnessError)
-                sb.Append(harness.SignatureHint).Append('\n');
+            if (harnessError && !string.IsNullOrEmpty(signatureHint))
+                sb.Append(signatureHint).Append('\n');
             return sb.ToString().TrimEnd();
         }
     }

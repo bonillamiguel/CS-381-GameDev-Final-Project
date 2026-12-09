@@ -15,7 +15,7 @@ namespace Game.LeetGrind
     ///   then              class Main (the harness)
     ///   then              the player's code, line for line (player line n = Main.java line n + offset)
     /// </summary>
-    public class JavaProgram
+    public class JavaProgram : IPlayerLines
     {
         private static readonly Regex ImportLine = new Regex(@"^\s*import\s+(static\s+)?[\w.]+(\.\*)?\s*;\s*$");
         private static readonly Regex PackageLine = new Regex(@"^\s*package\s+[\w.]+\s*;\s*$");

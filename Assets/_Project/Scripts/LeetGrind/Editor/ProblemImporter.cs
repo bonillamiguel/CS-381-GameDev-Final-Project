@@ -39,6 +39,7 @@ namespace Game.LeetGrind.EditorTools
             public ProblemTest[] examples;
             public ProblemTest[] hidden;
             public LanguageSource java;
+            public LanguageSource python;
         }
 #pragma warning restore CS0649
 
@@ -119,6 +120,8 @@ namespace Game.LeetGrind.EditorTools
             SetString(so, "description", Lines(source.description), fillOnly);
             SetString(so, "starterCode", Lines(source.java?.starter), fillOnly);
             SetString(so, "referenceSolution", Lines(source.java?.reference), fillOnly);
+            SetString(so, "pythonStarterCode", Lines(source.python?.starter), fillOnly);
+            SetString(so, "pythonReferenceSolution", Lines(source.python?.reference), fillOnly);
             SetInt(so, "harness", (int)harness, fillOnly);
             SetInt(so, "creditsReward", source.creditsReward, fillOnly);
             SetInt(so, "terminalOrder", source.terminalOrder, fillOnly);

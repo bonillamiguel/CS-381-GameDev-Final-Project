@@ -49,6 +49,12 @@ namespace Game.LeetGrind
         [Tooltip("Never shown (only passed / failed). Submit uses the examples and these.")]
         [SerializeField] private List<ProblemTest> hiddenTests = new List<ProblemTest>();
 
+        [Header("Python")]
+        [Tooltip("What the editor starts with in Python. Must define class Solution with the method the harness calls.")]
+        [SerializeField, TextArea(6, 20)] private string pythonStarterCode;
+        [Tooltip("A correct Python solution, never shown. The smoke test checks that it passes every test.")]
+        [SerializeField, TextArea(6, 30)] private string pythonReferenceSolution;
+
         [Header("LeetGrind terminal (Hub)")]
         [Tooltip("Credits the first time this problem is solved at the Hub terminal (0 = none, e.g. the opening's problem).")]
         [SerializeField, Min(0)] private int creditsReward;
@@ -67,6 +73,20 @@ namespace Game.LeetGrind
         public IReadOnlyList<ProblemTest> ExampleTests => exampleTests;
         public IReadOnlyList<ProblemTest> HiddenTests => hiddenTests;
         public string ReferenceSolution => referenceSolution;
+        public string PythonStarterCode => pythonStarterCode;
+        public string PythonReferenceSolution => pythonReferenceSolution;
+
+        /// <summary>The starter code in a language ("" if the problem has none for it).</summary>
+        public string StarterCodeFor(CodeLanguage language) =>
+            (language == CodeLanguage.Python ? pythonStarterCode : starterCode) ?? "";
+
+        /// <summary>The reference solution in a language ("" if none).</summary>
+        public string ReferenceSolutionFor(CodeLanguage language) =>
+            (language == CodeLanguage.Python ? pythonReferenceSolution : referenceSolution) ?? "";
+
+        /// <summary>True if the problem can be solved in this language (it has starter code for it).</summary>
+        public bool Supports(CodeLanguage language) => !string.IsNullOrEmpty(StarterCodeFor(language));
+
         public int CreditsReward => creditsReward;
         public int TerminalOrder => terminalOrder;
     }

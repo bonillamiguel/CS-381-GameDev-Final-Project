@@ -6,8 +6,18 @@ namespace Game.LeetGrind
     /// Valid Parentheses: class Solution { public boolean isValid(String s) }.
     /// Input: the brackets as they are, e.g. ()[]{} (only the characters ()[]{}). Expected "true" or "false".
     /// </summary>
-    public class ValidParenthesesHarness : IProblemHarness
+    public class ValidParenthesesHarness : IProblemHarness, IPythonHarness
     {
+        public string PythonSignatureHint => "Your code needs: class Solution: def isValid(self, s: str) -> bool: ...";
+
+        public string BuildPython(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<string>();
+            foreach (string input in inputs)
+                tests.Add("(" + PythonDriver.Quote(input) + ",)");
+            return PythonDriver.Build(marker, tests, "isValid", PythonSignatureHint, "fmt(S().isValid(*args))");
+        }
+
         public string SignatureHint => "Your code needs: class Solution { public boolean isValid(String s) { ... } }";
 
         public bool TryCheckTest(ProblemTest test, out string problem)

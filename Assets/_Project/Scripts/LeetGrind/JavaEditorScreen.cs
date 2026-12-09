@@ -27,6 +27,10 @@ namespace Game.LeetGrind
     ///
     /// For the code that opens it (terminals, #46): Open(problem), then listen to Submitted (every Submit result) and
     /// Closed (problem, solved). Editor only: F8 opens it with Debug Problem (Three Sum).
+    ///
+    /// Languages (stretch #8): the tab bar's language = "java"; button switches between the languages the problem has
+    /// starter code for (Java, Python). Each language keeps its own draft; the last one picked is remembered in the save
+    /// (SaveData.codeLanguage) and used the next time the editor opens.
     /// </summary>
     public class JavaEditorScreen : MonoBehaviour
     {
@@ -43,6 +47,10 @@ namespace Game.LeetGrind
         [SerializeField] private Button submitButton;
         [SerializeField] private Button resetButton;
         [SerializeField] private Button closeButton;
+        [Tooltip("Switches the language (Java, Python). Its label shows the current one.")]
+        [SerializeField] private Button languageButton;
+        [Tooltip("The file tab's label (shows the language's file name).")]
+        [SerializeField] private Text tabLabel;
         [SerializeField] private UiTheme theme;
         [Tooltip("TMP's mobile SDF shader, for the runtime monospace font (also keeps it in the build).")]
         [SerializeField] private Shader fontShader;
@@ -50,10 +58,17 @@ namespace Game.LeetGrind
         [Header("Java")]
         [SerializeField] private JavaRunnerSettings java = new JavaRunnerSettings();
 
+        [Header("Python")]
+        [SerializeField] private PythonRunnerSettings python = new PythonRunnerSettings();
+
         [Header("Text")]
         [SerializeField] private string runningText = "Running...";
         [SerializeField] private string readyText = "// run() tries the examples, submit() runs every test";
         [SerializeField] private string emptyOutputText = "// output appears here";
+        [Tooltip("The language button's label; {0} = java / python.")]
+        [SerializeField] private string languageFormat = "language = \"{0}\";";
+        [Tooltip("The file tab's label; {0} = icon colour, {1} = icon letters, {2} = file name.")]
+        [SerializeField] private string tabFormat = "<color={0}>{1}</color>  {2}   Ã—";
         [Tooltip("Characters of an answer shown in the output before it's cut.")]
         [SerializeField, Min(20)] private int maxAnswerChars = 300;
 
@@ -69,8 +84,14 @@ namespace Game.LeetGrind
         private Coroutine waiting;
         private int shownLineCount = -1;
         private bool solved;
+        private CodeLanguage language = CodeLanguage.Java;
 
         public bool IsOpen => open;
+        /// <summary>The language the code box holds and Run / Submit use.</summary>
+        public CodeLanguage Language => language;
+        public string LanguageLabel => languageButton != null && languageButton.GetComponentInChildren<Text>() != null
+            ? languageButton.GetComponentInChildren<Text>().text : "";
+        public string TabText => tabLabel != null ? tabLabel.text : "";
         public bool IsRunning => running;
         public CodingProblem Problem => problem;
         public CodeInputField CodeInput => codeInput;
@@ -99,6 +120,7 @@ namespace Game.LeetGrind
             if (submitButton != null) submitButton.onClick.AddListener(() => Submit());
             if (resetButton != null) resetButton.onClick.AddListener(ResetCode);
             if (closeButton != null) closeButton.onClick.AddListener(Close);
+            if (languageButton != null) languageButton.onClick.AddListener(() => NextLanguage());
             if (root != null)
                 root.SetActive(false);
         }
@@ -117,7 +139,7 @@ namespace Game.LeetGrind
             if (open || newProblem == null || root == null)
                 return false;
             if (judge == null)
-                judge = new CodeJudge(java);
+                judge = new CodeJudge(java, python);
             ApplyFont();
 
             problem = newProblem;
@@ -131,7 +153,10 @@ namespace Game.LeetGrind
                 titleText.text = problem.Title;
             if (descriptionText != null)
                 descriptionText.text = problem.Description;
-            Code = RunStats.Current.CodeDraft(SaveKey(problem)) ?? problem.StarterCode;
+            CodeLanguages.TryParse(SaveSystem.Data.codeLanguage, out CodeLanguage preferred);
+            language = problem.Supports(preferred) ? preferred : CodeLanguage.Java;
+            ShowLanguage();
+            Code = RunStats.Current.CodeDraft(SaveKey(problem, language)) ?? problem.StarterCodeFor(language);
             SetOutput(emptyOutputText);
             SetStatus(readyText);
             SetButtons(true);
@@ -147,7 +172,7 @@ namespace Game.LeetGrind
             if (waiting != null)
                 StopCoroutine(waiting); // a stale result must never show up in a later session
             waiting = null;
-            RunStats.Current.SetCodeDraft(SaveKey(problem), Code);
+            RunStats.Current.SetCodeDraft(SaveKey(problem, language), Code);
             open = false;
             running = false;
             if (EventSystem.current != null)
@@ -171,7 +196,53 @@ namespace Game.LeetGrind
         public void ResetCode()
         {
             if (open && !running && problem != null)
-                Code = problem.StarterCode;
+                Code = problem.StarterCodeFor(language);
+        }
+
+        /// <summary>
+        /// Switches the code box to another language: keeps this language's draft, shows the other's draft (or its starter
+        /// code) and remembers the choice in the save. False if closed, running, or the problem has no code for it.
+        /// </summary>
+        public bool SetLanguage(CodeLanguage next)
+        {
+            if (!open || running || problem == null || !problem.Supports(next))
+                return false;
+            if (next == language)
+                return true;
+            RunStats.Current.SetCodeDraft(SaveKey(problem, language), Code);
+            language = next;
+            ShowLanguage();
+            Code = RunStats.Current.CodeDraft(SaveKey(problem, language)) ?? problem.StarterCodeFor(language);
+            SetOutput(emptyOutputText);
+            SetStatus(readyText);
+            SaveSystem.Data.codeLanguage = CodeLanguages.Id(language);
+            SaveSystem.Save();
+            return true;
+        }
+
+        /// <summary>The language button: the next language the problem supports.</summary>
+        public bool NextLanguage()
+        {
+            CodeLanguage next = language;
+            for (int i = 0; i < CodeLanguages.All.Count; i++)
+            {
+                next = CodeLanguages.Next(next);
+                if (problem != null && problem.Supports(next))
+                    return SetLanguage(next);
+            }
+            return false;
+        }
+
+        private void ShowLanguage()
+        {
+            Text label = languageButton != null ? languageButton.GetComponentInChildren<Text>() : null;
+            if (label != null)
+                label.text = string.Format(languageFormat, CodeLanguages.Id(language));
+            if (languageButton != null)
+                languageButton.interactable = !running && SupportedCount() > 1;
+            if (tabLabel != null && theme != null)
+                tabLabel.text = string.Format(tabFormat, UiTheme.Hex(theme.stringColor), CodeLanguages.Icon(language),
+                    CodeLanguages.FileName(language));
         }
 
         private bool StartJudge(bool includeHidden)
@@ -183,7 +254,7 @@ namespace Game.LeetGrind
             SetStatus(runningText);
             SetOutput($"<color={UiTheme.Hex(theme.dimText)}>// {(includeHidden ? "submit(): every test" : "run(): the example tests")}...</color>");
             cancel = new CancellationTokenSource();
-            waiting = StartCoroutine(Wait(judge.JudgeAsync(problem, Code, includeHidden, cancel.Token), includeHidden));
+            waiting = StartCoroutine(Wait(judge.JudgeAsync(problem, language, Code, includeHidden, cancel.Token), includeHidden));
             return true;
         }
 
@@ -340,6 +411,17 @@ namespace Game.LeetGrind
             foreach (Button b in new[] { runButton, submitButton, resetButton })
                 if (b != null)
                     b.interactable = on;
+            if (languageButton != null)
+                languageButton.interactable = on && SupportedCount() > 1;
+        }
+
+        private int SupportedCount()
+        {
+            int n = 0;
+            foreach (CodeLanguage l in CodeLanguages.All)
+                if (problem != null && problem.Supports(l))
+                    n++;
+            return n;
         }
 
         private void Focus()
@@ -371,6 +453,11 @@ namespace Game.LeetGrind
             return n;
         }
 
-        private static string SaveKey(CodingProblem p) => p != null ? (string.IsNullOrEmpty(p.Id) ? p.name : p.Id) : "";
+        /// <summary>The draft key: the problem id for Java (as before), "id:python" for Python.</summary>
+        private static string SaveKey(CodingProblem p, CodeLanguage l)
+        {
+            string id = p != null ? (string.IsNullOrEmpty(p.Id) ? p.name : p.Id) : "";
+            return l == CodeLanguage.Java ? id : id + ":" + CodeLanguages.Id(l);
+        }
     }
 }

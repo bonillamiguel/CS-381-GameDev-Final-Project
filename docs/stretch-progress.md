@@ -14,9 +14,9 @@ Update this file and commit it with every item.
 | 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | #146 | done |
 | 5 | Themed enemies per area | `stretch-5-themed-enemies` | #147 | done |
 | 6 | Bestiary (archive.index) | `stretch-6-bestiary` | #148 | done |
-| 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | (see branch) | done |
-| 8 | Python | `stretch-8-python` | | next |
-| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | | |
+| 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | #149 | done |
+| 8 | Python | `stretch-8-python` | (see branch) | done |
+| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | | next |
 | 10 | Controller support | `stretch-10-controller` | | |
 | 11 | C++ | `stretch-11-cpp` | | |
 

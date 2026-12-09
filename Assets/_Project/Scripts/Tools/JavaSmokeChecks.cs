@@ -137,7 +137,7 @@ namespace Game.Tools
             done(task.Result);
         }
 
-        private static bool IsRunning(int pid)
+        public static bool IsRunning(int pid)
         {
             if (pid <= 0)
                 return false;

@@ -5,6 +5,7 @@ using Game.Combat;
 using Game.Core;
 using Game.Dungeon;
 using Game.Enemies;
+using Game.Meta;
 using UnityEngine;
 
 namespace Game.Tools
@@ -88,7 +89,7 @@ namespace Game.Tools
             Vector3 home = player.transform.position;
             Room homeRoom = navigator.ActiveRoom;
             int stuckBefore = EnemyNavigator.StuckFallbacks, forcedBefore = ForcedStuckFallbacks;
-            float oldScale = Time.timeScale;
+
             if (body != null)
                 body.constraints = RigidbodyConstraints2D.FreezeAll; // enemies can't shove the player around
             Time.timeScale = TimeScale;
@@ -101,7 +102,9 @@ namespace Game.Tools
                 yield return TestRoom(tag, prefab, at, regular, elites, player, navigator, trials);
             }
 
-            Time.timeScale = oldScale;
+            // Not the scale it started at: a hit-stop (an earlier check hitting an enemy) may have been slowing time then,
+            // and it has ended since. Put back the game's own speed.
+            Time.timeScale = GamePause.IsPaused ? 0f : GamePause.NormalTimeScale;
             if (body != null)
                 body.constraints = constraints;
             Place(player, home);

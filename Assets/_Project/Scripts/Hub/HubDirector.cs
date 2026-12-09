@@ -21,6 +21,8 @@ namespace Game.Hub
         [SerializeField] private HubInteractable desk;
         [SerializeField] private HubInteractable terminal;
         [SerializeField] private UpgradeShopScreen shop;
+        [Tooltip("What the desk opens: start_run() and Employee 4472's notes. Without it the desk starts a run directly.")]
+        [SerializeField] private DeskMenu deskMenu;
 
         [Header("Level select (#42)")]
         [Tooltip("Shown at the desk once a boss has been beaten: one button per level, the later ones only when unlocked.")]
@@ -47,6 +49,7 @@ namespace Game.Hub
         public UpgradeShopScreen Shop => shop;
         public HubInteractable Desk => desk;
         public HubInteractable Terminal => terminal;
+        public DeskMenu DeskMenu => deskMenu;
 
         private void Awake()
         {
@@ -137,6 +140,7 @@ namespace Game.Hub
             GameEvents.CreditsChanged += HandleCredits;
             if (desk != null) desk.Used += HandleUsed;
             if (terminal != null) terminal.Used += HandleUsed;
+            if (deskMenu != null) deskMenu.StartRunChosen += UseDesk;
         }
 
         private void OnDisable()
@@ -144,6 +148,7 @@ namespace Game.Hub
             GameEvents.CreditsChanged -= HandleCredits;
             if (desk != null) desk.Used -= HandleUsed;
             if (terminal != null) terminal.Used -= HandleUsed;
+            if (deskMenu != null) deskMenu.StartRunChosen -= UseDesk;
         }
 
         private void Start()
@@ -201,13 +206,15 @@ namespace Game.Hub
         {
             if (GamePause.IsPaused)
                 return;
-            if (used == desk)
+            if (used == desk && deskMenu != null)
+                deskMenu.Open();
+            else if (used == desk)
                 UseDesk();
             else if (used == terminal && shop != null)
                 shop.Open();
         }
 
-        /// <summary>The desk: a run at Level 1, or the level select once a boss has been beaten.</summary>
+        /// <summary>start_run() at the desk: a run at Level 1, or the level select once a boss has been beaten.</summary>
         public void UseDesk()
         {
             if (UnlockedLevels > 1 && levelSelect != null)

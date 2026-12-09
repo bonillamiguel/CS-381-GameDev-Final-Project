@@ -24,6 +24,8 @@ namespace Game.Story
         [Tooltip("Where the start room's message lies (local to the room's centre).")]
         [SerializeField] private Vector2 startRoomSpot = new Vector2(3.5f, 2.5f);
         [SerializeField] private string promptText = "[E] read the message";
+        [Tooltip("Keeps a message this far from any other readable (e.g. Employee 4472's note).")]
+        [SerializeField, Min(0f)] private float spacing = 2f;
 
         private readonly List<Readable> placed = new List<Readable>();
 
@@ -96,7 +98,7 @@ namespace Game.Story
                 if (room == null || room.Type != RoomType.Combat || room.EnemySpawnPoints.Count == 0)
                     continue;
                 Transform point = room.EnemySpawnPoints[Random.Range(0, room.EnemySpawnPoints.Count)];
-                if (point != null)
+                if (point != null && !Readable.AnyWithin(room.transform, point.position, spacing))
                     others.Add((room, point.position));
             }
             Shuffle(others);

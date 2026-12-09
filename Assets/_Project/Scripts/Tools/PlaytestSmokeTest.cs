@@ -206,6 +206,7 @@ namespace Game.Tools
                 if (!ok)
                     break;
                 yield return new WaitForSecondsRealtime(1.5f);
+                yield return new StorySmokeChecks(Check, Log).ReadNote($"L{level}-2", FindAnyObjectByType<FloorGenerator>());
                 yield return floors.SecondFloor($"L{level}-2", FindAnyObjectByType<FloorGenerator>(), MovePlayerInto, result => ok = result);
                 if (!ok)
                     break;
@@ -281,6 +282,7 @@ namespace Game.Tools
             var story = new StorySmokeChecks(Check, Log);
             story.AreaStory(tag, generator.Floor);
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
+            yield return story.ReadNote(tag, generator);
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);
@@ -411,6 +413,7 @@ namespace Game.Tools
             if (audioManager != null)
                 audioManager.Played += clip => clipsPlayed.Add(clip);
             floors.BossFloor(tag, generator);
+            yield return new StorySmokeChecks(Check, Log).ReadNote($"{tag}-3", generator);
             if (generator.BossRoom == null)
             {
                 done(false);

@@ -34,6 +34,25 @@ namespace Game.Meta
         /// <summary>ASSIST has commented on the first permanent upgrade ever bought.</summary>
         public bool firstPurchaseSeen;
 
+        /// <summary>Employee 4472's notes found so far (0-based: level by level, floor by floor). Reread at the Hub desk.</summary>
+        public List<int> notesFound = new List<int>();
+
+        public bool HasNote(int index) => notesFound != null && notesFound.Contains(index);
+
+        /// <summary>Remembers a note. True if it's new.</summary>
+        public bool AddNote(int index)
+        {
+            if (notesFound == null)
+                notesFound = new List<int>();
+            if (notesFound.Contains(index))
+                return false;
+            notesFound.Add(index);
+            notesFound.Sort();
+            return true;
+        }
+
+        public int NotesFoundCount => notesFound != null ? notesFound.Count : 0;
+
         public int LevelOf(string upgradeId)
         {
             foreach (UpgradeLevel u in upgradeLevels)

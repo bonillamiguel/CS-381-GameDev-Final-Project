@@ -77,6 +77,10 @@ Cells are `column, row` of `monochrome-transparent_packed.png`, counted from 0 a
 | `door.icon.combat` | Door icon, combat room behind: crossed swords (off-white: orange is only for enemy shots) | 30, 11 | 0.92, 0.9, 0.85 |
 | `door.icon.fragment` | Door icon, fragment room behind: gem | 32, 10 | 1, 0.9, 0.45 |
 | `door.icon.boss` | Door icon, boss room behind: skull | 34, 12 | 0.85, 0.4, 1 |
+| `door.icon.exit` | Door icon, exit room behind: stairs | 2, 6 | mint |
+| `floor.exit` / `floor.exit.glow` | The exit to the next floor (exit rooms): stairs, with a glow | 2, 6 | mint |
+| `story.message` / `story.message.glow` | A message an old player left on the ground (Elden Necklace): scroll | 33, 15 | 1, 0.68, 0.3 |
+| `story.note` / `story.note.glow` | One of Employee 4472's notes: folded receipt | 34, 15 | 0.75, 0.95, 1 |
 | `elite.marker` | Gold ring around elites | 39, 13 | 1, 0.82, 0.2 |
 | `fx.blast` | Explosion and boss impact flash (colour comes from the attack) | 27, 12 | white |
 

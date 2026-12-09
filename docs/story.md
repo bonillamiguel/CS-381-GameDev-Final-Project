@@ -305,6 +305,27 @@ More elites.
 
 ---
 
+## Employee 4472's notes
+
+Someone dove into the archive before him: Employee 4472, two desks down, who found a debug port and was later
+"reassigned". One note per floor (`NoteSpawner`: level by level, floor by floor, so note 1 is Level 1 floor 1 and note 9
+is the antechamber before ASSIST), lying in a random combat room (on a boss floor, in the antechamber) and read with E.
+Read notes are saved and can be reread at the Hub desk (`desk.open();` > `notes_4472/`). Finding all nine adds
+`ending-4472` to the ending. Speaker = what the desk shows above the note.
+
+### `notes-4472`
+- **EMPLOYEE 4472 // note 1 of 9:** If you're reading this, you got in too. Hi. I'm 4472, two desks down. I found the archive through a debug port ASSIST forgot to close. Don't tell it. It probably knows. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 2 of 9:** Did you notice the hero has a voice in his head telling him how to live? I laughed at that the first night. The second night I turned my implant down to forty percent. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 3 of 9:** Everything in here was made by somebody who stayed late because they wanted to, not because a metric told them to. Remember that feeling? Me neither. I'm trying to. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 4 of 9:** The messages on the ground are real. Real people wrote them for strangers. I left one too. It says "keep going". Not very original. Then again, nothing is, as you'll find out. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 5 of 9:** ASSIST asked why my archive access metric is above zero. I said I was optimizing. It said that is not my task. It has never been that polite to me before. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 6 of 9:** HR moved my desk closer to the server room. "Proximity to resources." If the notes stop, it isn't because I got bored. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 7 of 9:** I made it to the Core. It's mostly water: words floating around with the names scrubbed off. I found a sentence from my old blog in here. I wrote it when I was nineteen. *(draft, for Harrison to review)*
+- **EMPLOYEE 4472 // note 8 of 9:** It's all here. Every game, every message on the ground, my blog. It didn't archive them, it learned from them. I'm telling everyone at standup tomorrow. *(draft, for Harrison to review)*
+- **HR // automated notice (note 9 of 9):** Employee 4472 has been reassigned to a role better suited to their strengths. No further action is required. Thank you for your understanding. *(draft, for Harrison to review)*
+
+---
+
 ## Ending (scene `Ending`, #49)
 
 After ASSIST is defeated (and the victory screen).
@@ -318,6 +339,11 @@ Pop up one after another until they fill the screen (no speaker: these are syste
 ### `ending-line`
 He walks out under a skyline of data centers.
 - **4471:** They could imagine anything. How did we end up here?
+
+### `ending-4472`
+Only if the save has found all of Employee 4472's notes: he says this right after `ending-line`.
+- **4471:** Two desks down from mine there's a chair nobody is allowed to sit in. *(draft, for Harrison to review)*
+- **4471:** I read every one of your notes, 4472. Wherever they reassigned you, I'm coming to find you. *(draft, for Harrison to review)*
 
 ### `ending-card`
 The final card, one line at a time.

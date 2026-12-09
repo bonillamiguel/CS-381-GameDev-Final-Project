@@ -270,6 +270,12 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(story, ("runner", runner));
             // Things to read with E (the prompt, then the dialogue box).
             ReadableBuilder.BuildReader(UiFactory.Theme(), runner);
+            // Employee 4472's notes: one per floor, in a random room (docs/story.md, `notes-4472`).
+            var notes = new GameObject("NoteSpawner").AddComponent<Game.Story.NoteSpawner>();
+            EditorAssetUtil.Set(notes,
+                ("generator", generator),
+                ("prefab", ReadableBuilder.BuildNote()),
+                ("notes", StoryImporter.Get("notes-4472")));
             if (level.Number == 2)
             {
                 // Elden Necklace: messages old players left each other on the ground (docs/story.md, `elden-messages`).

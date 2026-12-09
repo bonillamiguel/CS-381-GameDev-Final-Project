@@ -144,6 +144,43 @@ namespace Game.Tools
                 $"{tag} stepping off the message hides the prompt and gives E back to the flask");
         }
 
+        /// <summary>Every floor: Employee 4472's note for it lies in a combat room (boss floor: the antechamber); reading it saves it.</summary>
+        public IEnumerator ReadNote(string tag, FloorGenerator generator)
+        {
+            var spawner = UnityEngine.Object.FindAnyObjectByType<NoteSpawner>();
+            FloorData floor = generator != null ? generator.Floor : null;
+            check(spawner != null && floor != null, $"{tag} the level has Employee 4472's notes");
+            if (spawner == null || floor == null)
+                yield break;
+            int expected = (floor.LevelNumber - 1) * 3 + floor.FloorNumber - 1;
+            Readable note = spawner.Placed;
+            Room room = note != null ? note.GetComponentInParent<Room>() : null;
+            bool whereItShould = room != null && (floor.IsBossFloor ? room == generator.StartRoom : room.Type == RoomType.Combat);
+            bool apart = note != null && room != null;
+            if (apart)
+                foreach (Readable other in room.GetComponentsInChildren<Readable>())
+                    apart &= other == note || Vector2.Distance(other.transform.position, note.transform.position) >= 2f;
+            check(note != null && spawner.PlacedIndex == expected && whereItShould && apart,
+                $"{tag} note {expected + 1} of {spawner.Notes?.Lines.Count} lies in {room?.name} ({(floor.IsBossFloor ? "the antechamber" : "a combat room")}, apart from the messages)");
+            var reader = UnityEngine.Object.FindAnyObjectByType<ReadableReader>();
+            var runner = UnityEngine.Object.FindAnyObjectByType<DialogueRunner>();
+            if (note == null || reader == null || runner == null)
+                yield break;
+
+            yield return MetaSmokeFlow.WaitFor(() => !runner.IsPlaying && !GamePause.IsPaused, 10f);
+            bool opened = reader.TryRead(note); // the E path itself is checked on a message in Level 2
+            check(opened && runner.IsPlaying && runner.LineIndex == expected && runner.ShownSpeaker.Length > 0,
+                $"{tag} reading note {expected + 1} shows it ('{note.Text}')");
+            float end = Time.realtimeSinceStartup + 5f;
+            while (runner.IsPlaying && Time.realtimeSinceStartup < end)
+            {
+                runner.Advance();
+                yield return new WaitForSecondsRealtime(0.1f);
+            }
+            check(!runner.IsPlaying && SaveSystem.Data.HasNote(expected),
+                $"{tag} note {expected + 1} saved for the desk ({SaveSystem.Data.NotesFoundCount} found)");
+        }
+
         private static string Join(DialogueData data)
         {
             var parts = new List<string>();

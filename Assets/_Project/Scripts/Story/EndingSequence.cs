@@ -27,6 +27,9 @@ namespace Game.Story
         [SerializeField] private DialogueData line;
         [SerializeField] private DialogueData card;
         [SerializeField] private DialogueData credits;
+        [Tooltip("Employee 4472's notes: when the save has found every one, he says All Notes Line after his line.")]
+        [SerializeField] private DialogueData notes;
+        [SerializeField] private DialogueData allNotesLine;
 
         [Header("Notifications")]
         [Tooltip("A hidden notification panel (with a Text child) that gets copied for each notification.")]
@@ -60,6 +63,8 @@ namespace Game.Story
         public int NotificationsShown { get; private set; }
         public string CardText => (cardName != null ? cardName.text : "") + "\n" + (cardTitle != null ? cardTitle.text : "");
         public string CreditsText => creditsText != null ? creditsText.text : "";
+        /// <summary>Every one of Employee 4472's notes is found, so his extra line plays.</summary>
+        public bool AllNotesFound => notes != null && notes.Lines.Count > 0 && SaveSystem.Data.NotesFoundCount >= notes.Lines.Count;
         /// <summary>Smoke test: plays everything this many times faster.</summary>
         public float Speed { get; set; } = 1f;
 
@@ -135,6 +140,10 @@ namespace Game.Story
                 {
                     said = true;
                     runner.Play(line);
+                    while (runner.IsPlaying)
+                        yield return null;
+                    if (AllNotesFound && allNotesLine != null)
+                        runner.Play(allNotesLine);
                 }
                 while (runner != null && runner.IsPlaying)
                     yield return null; // he stops while he talks

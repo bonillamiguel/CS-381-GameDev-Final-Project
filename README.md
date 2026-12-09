@@ -23,8 +23,8 @@ To make your own build from the project, see [Building](#building).
 2. **Opening.** It's late, and he's grinding a coding problem (Three Sum) in a Java editor. Write a solution and press
    **Submit**, or press `Esc` to give up: the story goes on either way, and reacts to how it went. Then ASSIST
    arrives.
-3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run, or at the **terminal** to
-   spend credits on permanent upgrades.
+3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run (or reread Employee 4472's
+   notes you've found), or at the **terminal** to spend credits on permanent upgrades.
 4. **A run.** Each level is three floors: two floors of rooms joined by doors, each ending in an exit (the stairs) to
    the next floor, then a short boss floor. The icon over a door shows what's behind it (a fight, an imagination
    fragment, the exit, or the boss). Doors lock until every wave in the room is dead.

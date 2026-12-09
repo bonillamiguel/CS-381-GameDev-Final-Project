@@ -61,7 +61,8 @@ a test's expected answer shows up). Each test is an **input** and an **expected*
 format; **name** is an optional label.
 
 Build Playable Scenes adds a `LeetGrind` object with a `ProblemCatalog` to every scene, listing every problem in
-`Data/LeetGrind` (`catalog.Find("three-sum")`). It never creates or changes problem assets: they're written by hand.
+`Data/LeetGrind` (`catalog.Find("three-sum")`). Three Sum is written by hand in the Inspector; the Hub terminal's
+other problems come from JSON (see "Problem data in JSON" below).
 
 `Data/LeetGrind/Problem_ThreeSum.asset`: 3 examples, 11 hidden tests (four zeros, duplicates, all positive / negative,
 big values, 300 random numbers with 1101 triplets, 500 zeros). The expected answers were computed independently and
@@ -169,3 +170,69 @@ references TMP's mobile SDF shader (`Font Shader`) so it's in the build.
 - Submit with the reference solution passes 14/14
 - Submit with the starter code fails, without showing hidden inputs
 - it closes and the game resumes
+
+## The Hub's LeetGrind terminal (stretch #7)
+
+A workstation in the Hub's bottom-left corner (`LeetGrindStation`, prompt `[E] leetgrind.open();`) opens
+`leetgrind://problems`: every problem in the Hub's `ProblemCatalog`, sorted by **Terminal Order**. Each row shows
+`// solved` or the reward (`// +15 credits`), and the bottom shows `// N of 6 solved` and a status line. Picking a row
+opens the code editor on that problem (the list hides; Esc in the editor goes back to it). Closing the editor after a
+passing Submit is a **solve**:
+
+- the **first** solve of a problem pays its **Credits Reward** (`SaveSystem.AddCredits`, so the HUD updates) and saves
+  its id in `SaveData.solvedProblems`
+- later solves pay nothing (`// accepted again: ... (already paid)`)
+
+Solving Three Sum in the opening doesn't count; only the terminal records solves. Esc or `< close` closes the list.
+`LeetGrindTerminalScreen.RecordSolve(problem)` does the paying and saving.
+
+| Order | Problem | Harness | Reward | Tests (examples + hidden) |
+| --- | --- | --- | --- | --- |
+| 0 | Three Sum | `ThreeSum` | 40 | 3 + 11 |
+| 1 | Two Sum | `TwoSum` | 15 | 3 + 10 |
+| 2 | Valid Parentheses | `ValidParentheses` | 20 | 3 + 10 |
+| 3 | Reverse Linked List | `ReverseLinkedList` | 20 | 3 + 7 |
+| 4 | Best Time to Buy and Sell Stock | `BestTimeToBuyAndSellStock` | 20 | 2 + 10 |
+| 5 | Climbing Stairs | `ClimbingStairs` | 15 | 2 + 7 |
+
+### Harness formats
+
+| Harness | Player writes | Test input | Expected | Compared |
+| --- | --- | --- | --- | --- |
+| `TwoSum` | `int[] twoSum(int[] nums, int target)` | `[2,7,11,15]; 9` | `[0,1]` | the two indices, either order |
+| `ValidParentheses` | `boolean isValid(String s)` | `()[]{}` (only those characters) | `true` / `false` | exactly |
+| `ReverseLinkedList` | `ListNode reverseList(ListNode head)` | `[1,2,3]` (`[]` = null) | `[3,2,1]` | in order; a cycle is wrong |
+| `BestTimeToBuyAndSellStock` | `int maxProfit(int[] prices)` | `[7,1,5,3,6,4]` | `5` | as numbers |
+| `ClimbingStairs` | `int climbStairs(int n)` | `5` | `8` | as numbers |
+
+`ReverseLinkedList` defines LeetCode's `ListNode` (`val`, `next`, three constructors) after `Main`, so the player must
+not define it again (the starter code shows it in a comment). Reading the answer back stops after 10000 nodes and
+prints `cycle`, so a list that loops back on itself fails instead of hanging. Shared parsing is in `HarnessText`.
+A new harness goes at the **end** of the `ProblemHarness` enum (assets store the number) with a case in
+`ProblemHarnesses.For`.
+
+### Problem data in JSON
+
+`Data/LeetGrind/Source/<id>.json` is the source of the terminal's problems. `ProblemImporter` (run by Build Playable
+Scenes, or **Tools > LeetGrind > Import Data/LeetGrind/Source**) writes `Data/LeetGrind/Problem_<Title>.asset` from it
+and **overwrites** it on every import, like the story importer: edit the JSON, not the asset.
+
+```json
+{
+  "id": "two-sum", "title": "Two Sum", "harness": "TwoSum", "creditsReward": 15, "terminalOrder": 1,
+  "description": ["line", "line"],
+  "examples": [{ "name": "example 1", "input": "[2,7,11,15]; 9", "expected": "[0,1]" }],
+  "hidden":   [{ "name": "negatives", "input": "[-3,4,3,90]; 0", "expected": "[0,2]" }],
+  "java": { "starter": ["line", "line"], "reference": ["line", "line"] }
+}
+```
+
+`three-sum.json` has `"fillEmptyOnly": true` and `"asset": "Problem_ThreeSum"`: it only fills the hand-written asset's
+empty fields (its reward and order), so its text and tests stay as written. The expected answers were computed by
+separate Python implementations, and every Java reference solution passes them.
+
+**Smoke test** (`LeetGrindSmokeChecks`):
+- on the title screen: the six problems are in the catalog in order, each with a reward; every test fits its harness;
+  the harnesses compare as above; and each reference solution passes every test while each starter fails
+- in the Hub, before the menu checks: the workstation lists the six in order (paused); Two Sum submitted with its
+  reference pays 15 credits, is marked solved and is in the save file; solving it again pays nothing; closing resumes

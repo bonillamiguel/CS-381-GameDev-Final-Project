@@ -512,6 +512,7 @@ namespace Game.Tools
             check(menu != null && menu.CanOpen, "Hub: Esc can open the menu");
             if (menu == null)
                 yield break;
+            yield return new LeetGrindSmokeChecks(check, log).Terminal(Hub); // stretch #7
             yield return new BestiarySmokeChecks(check, log).Hub(menu, Hub?.DeskMenu); // stretch #6
             yield return WaitFor(() => menu.CanOpen, 3f);
             check(menu.Open() && menu.IsOpen && Time.timeScale == 0f, "Hub: Esc opens the menu (paused)");

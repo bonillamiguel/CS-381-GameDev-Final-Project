@@ -35,6 +35,11 @@ namespace Game.LeetGrind
             switch (kind)
             {
                 case ProblemHarness.ThreeSum: return new ThreeSumHarness();
+                case ProblemHarness.TwoSum: return new TwoSumHarness();
+                case ProblemHarness.ValidParentheses: return new ValidParenthesesHarness();
+                case ProblemHarness.ReverseLinkedList: return new ReverseLinkedListHarness();
+                case ProblemHarness.BestTimeToBuyAndSellStock: return IntAnswerHarness.MaxProfit();
+                case ProblemHarness.ClimbingStairs: return IntAnswerHarness.ClimbStairs();
                 default: return null;
             }
         }

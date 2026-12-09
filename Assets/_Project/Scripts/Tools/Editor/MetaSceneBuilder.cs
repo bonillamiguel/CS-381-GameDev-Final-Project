@@ -132,6 +132,7 @@ namespace Game.Tools.EditorTools
             HubInteractable desk = Interactable("Desk", "hub.desk", new Vector2(-4.8f, 2.4f), 2f, "[E] desk.open();");
             Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
             HubInteractable terminal = Interactable("Terminal", "hub.terminal", new Vector2(4.8f, 2.6f), 2f, "[E] terminal.upgrades();");
+            HubInteractable leetGrind = Interactable("LeetGrindStation", "hub.monitor", new Vector2(-5.2f, -2.2f), 1.6f, "[E] leetgrind.open();");
 
             // Him.
             GameObject him = Prop("Him", "player.body", new Vector2(0f, -1.5f), 1f, SortingOrders.Player);
@@ -163,11 +164,14 @@ namespace Game.Tools.EditorTools
             PauseMenuBuilder.Build(theme, null, progression, StoryImporter.Get("controls"), inHub: true, bestiary: bestiary);
             BuildLevelSelect(theme, out GameObject levelSelect, out List<Button> levelButtons, out Button back, out Text note);
             DeskMenu deskMenu = BuildDeskMenu(theme, runner, bestiary);
+            ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
+            JavaEditorScreen editor = JavaEditorUiBuilder.Build(theme, LeetGrindSceneSetup.DebugProblem(catalog));
+            LeetGrindTerminalScreen leetGrindScreen = BuildLeetGrind(theme, catalog, editor);
 
             var director = new GameObject("HubDirector").AddComponent<HubDirector>();
             EditorAssetUtil.Set(director,
                 ("progression", progression), ("runner", runner), ("desk", desk), ("terminal", terminal), ("shop", shop),
-                ("deskMenu", deskMenu),
+                ("deskMenu", deskMenu), ("leetGrind", leetGrind), ("leetGrindScreen", leetGrindScreen),
                 ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
@@ -321,6 +325,35 @@ namespace Game.Tools.EditorTools
                 ("notesScreen", notesScreen), ("runner", runner), ("archiveButton", archive), ("bestiary", bestiary));
             root.SetActive(false);
             return menu;
+        }
+
+        /// <summary>The LeetGrind workstation (E): one row per problem, a solved count, a status line, close.</summary>
+        private static LeetGrindTerminalScreen BuildLeetGrind(UiTheme theme, ProblemCatalog catalog, JavaEditorScreen editor)
+        {
+            RectTransform window = HubWindow(theme, "LeetGrindTerminal", "leetgrind://problems", new Vector2(1200f, 820f), out GameObject root);
+            var rows = new List<Button>();
+            int count = Mathf.Max(8, catalog != null ? catalog.Problems.Count : 0);
+            for (int i = 0; i < count; i++)
+            {
+                Button b = UiFactory.Button(window, $"Problem{i + 1}", "", new Vector2(0.5f, 1f), new Vector2(0f, -120f - i * 70f),
+                    new Vector2(1000f, 62f), theme, theme.bodySize, TextAnchor.MiddleLeft);
+                b.GetComponentInChildren<Text>().color = theme.function;
+                rows.Add(b);
+            }
+            Text countText = UiFactory.Label(
+                UiFactory.Rect(window, "Count", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(100f, 130f), new Vector2(500f, 44f)),
+                "", theme.smallSize + 2, theme.comment, TextAnchor.MiddleLeft);
+            Text status = UiFactory.Label(
+                UiFactory.Rect(window, "Status", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(-200f, 44f)),
+                "", theme.smallSize + 2, theme.comment, TextAnchor.MiddleRight);
+            Button close = UiFactory.Button(window, "CloseButton", "< close  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                new Vector2(360f, 64f), theme);
+            var screen = root.transform.parent.gameObject.AddComponent<LeetGrindTerminalScreen>();
+            EditorAssetUtil.Set(screen,
+                ("root", root), ("catalog", catalog), ("editor", editor), ("rows", rows), ("countText", countText),
+                ("statusText", status), ("closeButton", close));
+            root.SetActive(false);
+            return screen;
         }
 
         /// <summary>The desk's level select (#42): one button per level, a note about free picks, back.</summary>

@@ -24,7 +24,8 @@ To make your own build from the project, see [Building](#building).
    **Submit**, or press `Esc` to give up: the story goes on either way, and reacts to how it went. Then ASSIST
    arrives.
 3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run (or reread Employee 4472's
-   notes you've found), or at the **terminal** to spend credits on permanent upgrades.
+   notes you've found), at the **terminal** to spend credits on permanent upgrades, or at the **LeetGrind
+   workstation** (bottom left) to solve coding problems for credits (each pays once, the first time it's solved).
 4. **A run.** Each level is three floors: two floors of rooms joined by doors, each ending in an exit (the stairs) to
    the next floor, then a short boss floor. The icon over a door shows what's behind it (a fight, an imagination
    fragment, the exit, or the boss). Doors lock until every wave in the room is dead.
@@ -58,7 +59,7 @@ Mouse and keyboard; **mouse recommended** (you aim with it).
 | Pick an upgrade | `1` / `2` / `3` or click; `R` rerolls |
 | Dialogue      | `Space`, `Enter` or click |
 | Java editor   | `Esc` closes it |
-| Hub           | `E` at the desk or the terminal |
+| Hub           | `E` at the desk, the terminal or the LeetGrind workstation |
 
 The same list is on the title screen and in the pause menu.
 

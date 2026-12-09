@@ -100,6 +100,7 @@ namespace Game.Tools.EditorTools
             PlaceholderArtBuilder.StyleDebuggerProjectile();
             PlayerPrefabBuilder.Build();
             StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play; the floors point at them)
+            Game.LeetGrind.EditorTools.ProblemImporter.ImportAll(); // Data/LeetGrind/Source/*.json -> the coding problems (docs/leetgrind.md)
             BuildLevelData();
             ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
             MetaAssetBuilder.Build();

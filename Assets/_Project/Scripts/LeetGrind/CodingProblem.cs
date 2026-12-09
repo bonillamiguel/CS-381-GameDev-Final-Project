@@ -8,6 +8,11 @@ namespace Game.LeetGrind
     public enum ProblemHarness
     {
         ThreeSum = 0, // Solution.threeSum(int[] nums) -> List<List<Integer>>; triplets compared ignoring order
+        TwoSum = 1, // Solution.twoSum(int[] nums, int target) -> int[2]; input "[2,7,11,15]; 9", indices in any order
+        ValidParentheses = 2, // Solution.isValid(String s) -> boolean; input the brackets as they are
+        ReverseLinkedList = 3, // Solution.reverseList(ListNode head) -> ListNode; input/expected "[1,2,3]"
+        BestTimeToBuyAndSellStock = 4, // Solution.maxProfit(int[] prices) -> int
+        ClimbingStairs = 5, // Solution.climbStairs(int n) -> int; input "5"
     }
 
     /// <summary>One test: the input and the expected answer, as text in the harness's format (see the tooltips).</summary>
@@ -16,9 +21,9 @@ namespace Game.LeetGrind
     {
         [Tooltip("Optional label, e.g. \"all zeros\". Shown for example tests.")]
         public string name;
-        [Tooltip("Three Sum: the nums array, e.g. [-1,0,1,2,-1,-4].")]
+        [Tooltip("The input in the harness's format, e.g. Three Sum [-1,0,1,2,-1,-4], Two Sum [2,7,11,15]; 9. See ProblemHarness.")]
         [TextArea(1, 6)] public string input;
-        [Tooltip("Three Sum: every triplet, e.g. [[-1,-1,2],[-1,0,1]]; [] for none. Order doesn't matter.")]
+        [Tooltip("The right answer, e.g. Three Sum [[-1,-1,2],[-1,0,1]] ([] for none; order doesn't matter), Two Sum [0,1].")]
         [TextArea(1, 6)] public string expected;
     }
 
@@ -44,6 +49,12 @@ namespace Game.LeetGrind
         [Tooltip("Never shown (only passed / failed). Submit uses the examples and these.")]
         [SerializeField] private List<ProblemTest> hiddenTests = new List<ProblemTest>();
 
+        [Header("LeetGrind terminal (Hub)")]
+        [Tooltip("Credits the first time this problem is solved at the Hub terminal (0 = none, e.g. the opening's problem).")]
+        [SerializeField, Min(0)] private int creditsReward;
+        [Tooltip("Where it sits in the terminal's list (lowest first).")]
+        [SerializeField] private int terminalOrder;
+
         [Header("Checking the data")]
         [Tooltip("A correct solution, never shown. The smoke test checks that it passes every test.")]
         [SerializeField, TextArea(6, 30)] private string referenceSolution;
@@ -56,5 +67,7 @@ namespace Game.LeetGrind
         public IReadOnlyList<ProblemTest> ExampleTests => exampleTests;
         public IReadOnlyList<ProblemTest> HiddenTests => hiddenTests;
         public string ReferenceSolution => referenceSolution;
+        public int CreditsReward => creditsReward;
+        public int TerminalOrder => terminalOrder;
     }
 }

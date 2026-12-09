@@ -1,0 +1,9 @@
+{
+  "id": "three-sum",
+  "title": "Three Sum",
+  "harness": "ThreeSum",
+  "creditsReward": 40,
+  "terminalOrder": 0,
+  "fillEmptyOnly": true,
+  "asset": "Problem_ThreeSum"
+}

@@ -96,6 +96,10 @@ namespace Game.UI
         [Header("Level")]
         [SerializeField] private Text levelText;
         [SerializeField] private string levelFormat = "level {0} // {1}";
+        /// <summary>What the level line shows (for the smoke test).</summary>
+        public string LevelShown { get; private set; } = "";
+        [Tooltip("For a floor of a level: {0} level, {1} floor number, {2} level name, {3} floor name.")]
+        [SerializeField] private string floorFormat = "level {0}-{1} // {2}: {3}";
 
         [Header("Suspicion (#36)")]
         [SerializeField] private Text suspicionText;
@@ -503,8 +507,12 @@ namespace Game.UI
 
         private void HandleFloor(FloorData floor)
         {
-            if (floor != null)
-                SetText(levelText, string.Format(levelFormat, floor.LevelNumber, floor.DisplayName));
+            if (floor == null)
+                return;
+            LevelShown = floor.FloorNumber > 0 && !string.IsNullOrEmpty(floor.FloorName)
+                ? string.Format(floorFormat, floor.LevelNumber, floor.FloorNumber, floor.DisplayName, floor.FloorName)
+                : string.Format(levelFormat, floor.LevelNumber, floor.DisplayName);
+            SetText(levelText, LevelShown);
         }
 
         private static void SetFill(RectTransform fill, float fraction)

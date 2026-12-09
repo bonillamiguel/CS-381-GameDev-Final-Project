@@ -5,7 +5,8 @@ namespace Game.Dungeon
 {
     /// <summary>
     /// Door reward icons (#43): every connected door gets a small placeholder shape just inside the room, showing what
-    /// is on the other side: combat, fragment (reward) or boss. Added once the floor is generated. Shapes and colours
+    /// is on the other side: combat, fragment (reward), boss, or the exit to the next floor. Added once the floor is
+    /// generated. Shapes and colours
     /// are serialized (placeholder art).
     /// </summary>
     public class DoorIcons : MonoBehaviour
@@ -14,9 +15,12 @@ namespace Game.Dungeon
         [SerializeField] private Sprite combatSprite;
         [SerializeField] private Sprite fragmentSprite;
         [SerializeField] private Sprite bossSprite;
+        [Tooltip("The exit room of a room floor (empty = the boss sprite).")]
+        [SerializeField] private Sprite exitSprite;
         [SerializeField] private Color combatColor = new Color(1f, 0.35f, 0.3f, 0.9f);
         [SerializeField] private Color fragmentColor = new Color(0.4f, 0.95f, 1f, 0.95f);
         [SerializeField] private Color bossColor = new Color(0.8f, 0.35f, 1f, 0.95f);
+        [SerializeField] private Color exitColor = new Color(0.45f, 1f, 0.75f, 0.95f);
         [SerializeField, Min(0.1f)] private float size = 0.7f;
         [SerializeField, Min(0.1f)] private float bossSize = 1.1f;
         [Tooltip("How far inside the room (from the door) the icon sits, in world units.")]
@@ -86,6 +90,7 @@ namespace Game.Dungeon
                 case RoomType.Combat: sprite = combatSprite; color = combatColor; return sprite != null;
                 case RoomType.Reward: sprite = fragmentSprite; color = fragmentColor; return sprite != null;
                 case RoomType.Boss: sprite = bossSprite; color = bossColor; s = bossSize; return sprite != null;
+                case RoomType.Exit: sprite = exitSprite != null ? exitSprite : bossSprite; color = exitColor; s = bossSize; return sprite != null;
                 default: sprite = null; color = Color.clear; return false;
             }
         }

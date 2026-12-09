@@ -7,9 +7,9 @@ Update this file and commit it with every item.
 
 | # | Item | Branch | PR | Status |
 | --- | --- | --- | --- | --- |
-| 0 | Ignore the Python and C++ toolchains (like the JDK) | `stretch-0-ignore-toolchains` | (this PR) | done |
-| 1 | Area structure: 3 floors per area | `stretch-1-area-floors` | | next |
-| 2 | Area storylines | `stretch-2-area-stories` | | |
+| 0 | Ignore the Python and C++ toolchains (like the JDK) | `stretch-0-ignore-toolchains` | #142 | done |
+| 1 | Area structure: 3 floors per area | `stretch-1-area-floors` | (see branch) | done |
+| 2 | Area storylines | `stretch-2-area-stories` | | next |
 | 3 | Employee 4472's notes | `stretch-3-notes-4472` | | |
 | 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | | |
 | 5 | Themed enemies per area | `stretch-5-themed-enemies` | | |

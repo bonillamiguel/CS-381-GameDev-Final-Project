@@ -6,18 +6,21 @@ using UnityEngine;
 namespace Game.Meta
 {
     /// <summary>
-    /// One per level scene. Owns the run, which spans the three level scenes:
+    /// One per level scene. Owns the run, which spans the three level scenes and their floors (each level is three floors
+    /// that share its scene: two room floors, then a boss floor):
     ///   - Awake: a new run (RunStats.StartNew) when the scene is the first level, so upgrades and stats reset.
     ///   - PlayerSpawned: clears the player's stat modifiers and re-applies this run's upgrades, gives back the
     ///     weapons carried from the last level and sets the HP carried over (all empty on a new run).
     ///   - Tracks level, time, kills, rooms cleared, damage taken, upgrades and suspicion in RunStats.Current.
     ///   - PlayerDied: controls off, then RunEnded(Died) after deathScreenDelay. The death screen offers
     ///     Restart (or set autoRestartDelay to restart by itself when there is no screen).
+    ///   - FloorExitReached (a room floor's exit): FloorCompleted, controls off, HP and weapons saved to RunStats, and
+    ///     after nextFloorDelay (and the floor's outro beat) the next floor loads: the same scene again, which builds
+    ///     RunStats.Floor.
     ///   - BossDefeated: FloorCompleted, then
-    ///       * if the floor has a Next Floor: controls off, HP and weapons saved to RunStats, and after
-    ///         nextLevelDelay the next floor's scene loads (its RunManager continues the same run);
+    ///       * if the floor has a Next Floor: as above, after nextLevelDelay, healing healBetweenLevels on the way;
     ///       * on the last floor (no Next Floor, or Level Number >= endRunAfterLevel when that is set):
-    ///         RunEnded(Won) after winDelay.
+    ///         RunEnded(Won) after winDelay (and the boss's outro beat).
     /// When the run ends the game pauses (the end screens resume it when they load a scene).
     /// </summary>
     public class RunManager : MonoBehaviour
@@ -37,6 +40,14 @@ namespace Game.Meta
         [SerializeField, Min(0f)] private float nextLevelDelay = 2.5f;
         [Tooltip("Fraction of max HP healed when moving to the next level (0 = keep HP as it was, 1 = full).")]
         [SerializeField, Range(0f, 1f)] private float healBetweenLevels = 0.35f;
+        [Tooltip("Seconds (real time) between taking a floor's exit and the next floor loading (its outro beat plays first).")]
+        [SerializeField, Min(0f)] private float nextFloorDelay = 1.2f;
+        [Tooltip("Fraction of max HP healed between the floors of one level (0 = keep HP as it was).")]
+        [SerializeField, Range(0f, 1f)] private float healBetweenFloors = 0f;
+        [Tooltip("Longest wait (real seconds) for a story beat to finish before the next floor loads anyway.")]
+        [SerializeField, Min(1f)] private float storyWaitLimit = 180f;
+        [Tooltip("A floor change waits until no story beat has played for this long (real seconds).")]
+        [SerializeField, Min(0f)] private float storyQuietTime = 0.3f;
         [Tooltip("If above 0, reload the level this many seconds after RunEnded (for scenes without end screens).")]
         [SerializeField, Min(0f)] private float autoRestartDelay = 0f;
         [Tooltip("Credits, permanent upgrades and scene names (Data/Meta/Progression).")]
@@ -45,6 +56,7 @@ namespace Game.Meta
         private FloorData currentFloor;
         private GameObject player;
         private bool ending;
+        private int dialoguesOpen; // a story beat is playing: floor changes and the win wait for it
 
         public RunStats Stats => RunStats.Current;
         public ProgressionData Progression => progression;
@@ -63,9 +75,12 @@ namespace Game.Meta
             GamePause.ResetAll();
             RunStats current = RunStats.Current;
             bool launchedHere = current.Launched && !current.Started; // the Hub desk just started this run
+            // The run moved on to a later floor of this level (the scene is shared by its floors): keep it.
+            bool nextFloorHere = current.Started && !current.Ended && current.Floor != null &&
+                                 current.Floor.SceneName == gameObject.scene.name;
             // A run the Hub just launched (at any level) is kept; otherwise Level 1 starts fresh, and a later level only
             // starts one when it's played on its own.
-            if (!launchedHere && (startNewRun || !current.Started))
+            if (!launchedHere && !nextFloorHere && (startNewRun || !current.Started))
                 RunLauncher.PrepareNewRun(progression, FloorLevelGuess()); // played without the Hub (e.g. Play in the Editor)
             RunStats.Current.Started = true;
         }
@@ -91,6 +106,10 @@ namespace Game.Meta
             GameEvents.FragmentCollected += HandleFragmentCollected;
             GameEvents.BossDefeated += HandleBossDefeated;
             GameEvents.EnemyDamaged += HandleEnemyDamaged;
+            GameEvents.FloorExitReached += HandleFloorExitReached;
+            GameEvents.DialogueStarted += HandleDialogueStarted;
+            GameEvents.DialogueEnded += HandleDialogueEnded;
+            dialoguesOpen = 0;
         }
 
         private void OnDisable()
@@ -105,7 +124,13 @@ namespace Game.Meta
             GameEvents.FragmentCollected -= HandleFragmentCollected;
             GameEvents.BossDefeated -= HandleBossDefeated;
             GameEvents.EnemyDamaged -= HandleEnemyDamaged;
+            GameEvents.FloorExitReached -= HandleFloorExitReached;
+            GameEvents.DialogueStarted -= HandleDialogueStarted;
+            GameEvents.DialogueEnded -= HandleDialogueEnded;
         }
+
+        private void HandleDialogueStarted(DialogueData _) => dialoguesOpen++;
+        private void HandleDialogueEnded(DialogueData _) => dialoguesOpen = Mathf.Max(0, dialoguesOpen - 1);
 
         private void Update()
         {
@@ -148,6 +173,7 @@ namespace Game.Meta
             currentFloor = floor;
             if (floor == null)
                 return;
+            Stats.Floor = floor;
             Stats.LevelReached = Mathf.Max(Stats.LevelReached, floor.LevelNumber);
             Stats.LevelName = floor.DisplayName;
         }
@@ -201,12 +227,26 @@ namespace Game.Meta
             StartCoroutine(EndRun(RunResult.Died, deathScreenDelay));
         }
 
+        /// <summary>A room floor's exit: on to the level's next floor (its scene again).</summary>
+        private void HandleFloorExitReached(GameObject exit)
+        {
+            if (ending || ChangingLevel || currentFloor == null || currentFloor.IsBossFloor)
+                return;
+            Stats.FloorsCleared++;
+            GameEvents.RaiseFloorCompleted(currentFloor);
+            if (currentFloor.IsLastFloor)
+                StartCoroutine(EndRun(RunResult.Won, winDelay)); // a misconfigured last floor without a boss
+            else
+                StartCoroutine(LoadNextFloor(currentFloor.NextFloor, nextFloorDelay, heal: healBetweenFloors));
+        }
+
         private void HandleBossDefeated(GameObject boss)
         {
             if (ending || ChangingLevel)
                 return;
             Stats.BossesDefeated++;
-            UnlockNextLevel(currentFloor);
+            if (currentFloor == null || currentFloor.NextIsNewLevel)
+                UnlockNextLevel(currentFloor);
             if (currentFloor != null)
                 GameEvents.RaiseFloorCompleted(currentFloor);
             if (currentFloor == null || currentFloor.IsLastFloor)
@@ -219,7 +259,8 @@ namespace Game.Meta
             if (IsLastLevel(currentFloor))
                 StartCoroutine(EndRun(RunResult.Won, winDelay));
             else
-                StartCoroutine(LoadNextLevel(currentFloor.NextFloor));
+                StartCoroutine(LoadNextFloor(currentFloor.NextFloor, nextLevelDelay,
+                    heal: currentFloor.NextIsNewLevel ? healBetweenLevels : healBetweenFloors));
         }
 
         /// <summary>Beating a level's boss once lets later runs start at the next level (level select at the desk).</summary>
@@ -243,25 +284,49 @@ namespace Game.Meta
             return endRunAfterLevel > 0 && floor.LevelNumber >= endRunAfterLevel;
         }
 
-        private IEnumerator LoadNextLevel(FloorData next)
+        /// <summary>True while a story beat (the floor's outro) is playing.</summary>
+        public bool StoryPlaying => dialoguesOpen > 0;
+
+        /// <summary>
+        /// Waits until no story beat has played for storyQuietTime, so a beat queued behind another line (StoryTriggers
+        /// starts it the frame after the first one ends) still holds the floor change.
+        /// </summary>
+        private IEnumerator WaitForStory()
+        {
+            float giveUp = Time.realtimeSinceStartup + storyWaitLimit;
+            float quietSince = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup < giveUp)
+            {
+                if (StoryPlaying)
+                    quietSince = Time.realtimeSinceStartup;
+                else if (Time.realtimeSinceStartup - quietSince >= storyQuietTime)
+                    yield break;
+                yield return null;
+            }
+        }
+
+        private IEnumerator LoadNextFloor(FloorData next, float delay, float heal)
         {
             ChangingLevel = true;
             GamePause.LockPlayerInput(this);
             Health health = player != null ? player.GetComponent<Health>() : null;
             if (health != null)
-                health.AddInvincibilityLock(); // stray bullets can't kill a player who already won the level
+                health.AddInvincibilityLock(); // stray bullets can't kill a player who already won the floor
 
-            yield return new WaitForSecondsRealtime(nextLevelDelay);
+            yield return new WaitForSecondsRealtime(delay);
+            yield return WaitForStory(); // the floor's outro beat (StoryTriggers) plays first
 
             if (health != null && !health.IsDead)
             {
                 float fraction = health.Max > 0f ? health.Current / health.Max : 1f;
-                Stats.CarriedHealthFraction = Mathf.Clamp01(fraction + healBetweenLevels);
+                Stats.CarriedHealthFraction = Mathf.Clamp01(fraction + heal);
             }
             if (player != null && player.TryGetComponent(out PlayerLoadout loadout))
                 Stats.SetWeapons(loadout.Weapons);
 
-            Debug.Log($"[RunManager] Level {currentFloor.LevelNumber} done; loading {next.DisplayName} ({next.SceneName}).", this);
+            Stats.Floor = next; // the scene below builds this floor
+            Debug.Log($"[RunManager] Level {currentFloor.LevelNumber} floor {currentFloor.FloorNumber} done; loading " +
+                      $"{next.DisplayName} floor {next.FloorNumber} ({next.SceneName}).", this);
             SceneFlow.Load(next.SceneName);
         }
 
@@ -270,6 +335,8 @@ namespace Game.Meta
             ending = true;
             Stats.Result = result;
             yield return new WaitForSecondsRealtime(delay);
+            if (result == RunResult.Won)
+                yield return WaitForStory(); // the last boss's outro beat
             GamePause.Pause(this);
             GameEvents.RaiseRunEnded(result);
 

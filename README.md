@@ -25,8 +25,9 @@ To make your own build from the project, see [Building](#building).
    arrives.
 3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run, or at the **terminal** to
    spend credits on permanent upgrades.
-4. **A run.** Each level is a set of rooms joined by doors; the icon over a door shows what's behind it (a fight, an
-   imagination fragment, or the boss). Doors lock until every wave in the room is dead.
+4. **A run.** Each level is three floors: two floors of rooms joined by doors, each ending in an exit (the stairs) to
+   the next floor, then a short boss floor. The icon over a door shows what's behind it (a fight, an imagination
+   fragment, the exit, or the boss). Doors lock until every wave in the room is dead.
    - After a fight, pick **1 of 3 upgrades** (`1` `2` `3` or click; `R` rerolls the offer while you have rerolls left). `Tab` shows your build.
    - A **fragment room** offers 1 of 2 imagination upgrades. They're strong, but each one you take raises ASSIST's
      **suspicion**: elite enemies appear, and ASSIST gets extra attacks in the final fight.

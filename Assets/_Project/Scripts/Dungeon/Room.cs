@@ -4,13 +4,14 @@ using UnityEngine;
 
 namespace Game.Dungeon
 {
-    /// <summary>Reward covers fragment, heal and shop rooms.</summary>
+    /// <summary>Reward covers fragment, heal and shop rooms. Exit ends a room floor (its FloorExit leads to the next floor).</summary>
     public enum RoomType
     {
         Start,
         Combat,
         Boss,
-        Reward
+        Reward,
+        Exit
     }
 
     /// <summary>
@@ -20,7 +21,7 @@ namespace Game.Dungeon
     /// Every time the player enters the room it raises GameEvents.RoomEntered (minimap, camera, music).
     /// The first entry into an uncleared Combat or Boss room locks every door first, so listeners
     /// already see IsLocked. GameEvents.RoomCleared for this room unlocks them for good.
-    /// Start and Reward rooms count as cleared from the beginning and never lock.
+    /// Start, Reward and Exit rooms count as cleared from the beginning and never lock.
     ///
     /// The room's centre is this object's position. See docs/rooms.md for how to build one.
     /// </summary>

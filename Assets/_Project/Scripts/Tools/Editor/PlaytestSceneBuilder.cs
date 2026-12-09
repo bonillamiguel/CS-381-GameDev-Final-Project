@@ -99,11 +99,13 @@ namespace Game.Tools.EditorTools
             ArtLibraryBuilder.Build(); // Kenney 1-Bit Pack import settings + Data/Art/ArtLibrary (docs/art.md)
             PlaceholderArtBuilder.StyleDebuggerProjectile();
             PlayerPrefabBuilder.Build();
+            StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play; the floors point at them)
             BuildLevelData();
             ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
-            StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play)
             MetaAssetBuilder.Build();
             SoundBankBuilder.Build(); // Kenney sound packs -> Data/Audio/SoundBank, Level 1-2 music (docs/audio.md)
+            // The 9 floors (3 per level): last, so they can take everything above from their level asset.
+            FloorAssetBuilder.BuildFloors();
 
             var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath, MetaSceneBuilder.EndingScenePath };
             EditorAssetUtil.EnsureFolder(ScenesFolder);
@@ -190,10 +192,11 @@ namespace Game.Tools.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // Opening a scene in Single mode unloads assets nothing references, which turns objects loaded
             // earlier into dead references (they'd be saved as None). Load them by path after NewScene.
-            var floor = AssetDatabase.LoadAssetAtPath<FloorData>(level.Path);
+            // The scene starts on the level's first floor; its later floors load the same scene (FloorGenerator).
+            var floor = AssetDatabase.LoadAssetAtPath<FloorData>(level.FirstFloor.Path);
             var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabBuilder.VariantPath);
             if (floor == null || playerPrefab == null)
-                throw new System.InvalidOperationException($"Missing {level.Path} or {PlayerPrefabBuilder.VariantPath}.");
+                throw new System.InvalidOperationException($"Missing {level.FirstFloor.Path} or {PlayerPrefabBuilder.VariantPath}.");
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.transform.position = Vector3.zero;
@@ -210,9 +213,11 @@ namespace Game.Tools.EditorTools
                 ("combatSprite", ArtApplier.SpriteOf("door.icon.combat")),
                 ("fragmentSprite", ArtApplier.SpriteOf("door.icon.fragment")),
                 ("bossSprite", ArtApplier.SpriteOf("door.icon.boss")),
+                ("exitSprite", ArtApplier.SpriteOf("door.icon.exit")),
                 ("combatColor", ArtApplier.TintOf("door.icon.combat")),
                 ("fragmentColor", ArtApplier.TintOf("door.icon.fragment")),
                 ("bossColor", ArtApplier.TintOf("door.icon.boss")),
+                ("exitColor", ArtApplier.TintOf("door.icon.exit")),
                 ("sortingOrder", SortingOrders.WorldUI));
             var debugKeys = generator.gameObject.AddComponent<FloorDebugKeys>(); // F10: jump to the boss (Editor only)
             EditorAssetUtil.Set(debugKeys, ("generator", generator));
@@ -260,13 +265,9 @@ namespace Game.Tools.EditorTools
             // Suspicion tiers (#36): ASSIST's warning lines.
             var suspicionTracker = new GameObject("SuspicionTracker").AddComponent<SuspicionTracker>();
             EditorAssetUtil.Set(suspicionTracker, ("data", MetaAssetBuilder.Suspicion()), ("runner", runner));
-            // ASSIST's lines at key moments (#48): the level intro and the boss intro (docs/story.md).
+            // Story beats (#48): each floor's intro, boss intro and outro come from the floor itself (FloorData, docs/story.md).
             var story = new GameObject("StoryTriggers").AddComponent<Game.Story.StoryTriggers>();
-            EditorAssetUtil.Set(story,
-                ("runner", runner),
-                ("levelIntro", level.Number == 2 ? StoryImporter.Get("level-2-intro") :
-                               level.Number == 3 ? StoryImporter.Get("level-3-intro") : null),
-                ("bossIntro", StoryImporter.Get(level.Number == 1 ? "boss-adam" : level.Number == 2 ? "boss-godrick" : "boss-assist")));
+            EditorAssetUtil.Set(story, ("runner", runner));
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             BuildChurnGuard.SaveSceneIfChanged(scene, ScenePath(level));

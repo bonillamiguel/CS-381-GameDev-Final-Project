@@ -412,6 +412,8 @@ namespace Game.Art.EditorTools
             }
             if (root.TryGetComponent(out Room room) && room.Type == RoomType.Reward)
                 changed |= FragmentInRoom(root);
+            if (room != null && room.Type == RoomType.Exit)
+                changed |= ExitInRoom(root);
             // A tilemap saves a copy of each tile's sprite and colour. Loading the prefab refreshes them in memory, so a
             // changed tile asset can't be detected here, but the file keeps the old copies until the room is saved again.
             // Saving an unchanged room writes the same file, so rooms are always saved.
@@ -447,6 +449,15 @@ namespace Game.Art.EditorTools
             changed |= Paint(sprite, "fragment");
             changed |= Glow(sprite, "fragment.glow", bob: true);
             return changed;
+        }
+
+        /// <summary>The way down in the middle of a room floor's exit room (RoomPrefabBuilder.AddFloorExit): stairs, glowing.</summary>
+        private static bool ExitInRoom(GameObject root)
+        {
+            Transform exit = root.transform.Find("Exit");
+            if (exit == null || !exit.TryGetComponent(out SpriteRenderer sprite))
+                return false;
+            return Paint(sprite, "floor.exit") | Glow(sprite, "floor.exit.glow", bob: false);
         }
 
         // ---------- Helpers ----------

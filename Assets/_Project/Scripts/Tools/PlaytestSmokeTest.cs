@@ -70,6 +70,7 @@ namespace Game.Tools
         /// <summary>Story dialogue (opening, hub lines, boss intros) is clicked through so the run never waits on it.</summary>
         private bool autoAdvanceDialogue = true;
         private MetaSmokeFlow meta;
+        private FloorSmokeChecks floors;
         private ProblemSnapshot problemSnapshot;
 
         /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
@@ -186,19 +187,35 @@ namespace Game.Tools
             if (hub != null)
                 hub.UseDesk();
 
+            floors = new FloorSmokeChecks(Check, Log, dialoguesSeen);
             for (int level = 1; level <= LevelCount; level++)
             {
-                // Wait for this level's floor (the previous level's boss loads it).
-                float deadline = Time.realtimeSinceStartup + 15f;
-                while ((startedFloor == null || startedFloor.LevelNumber != level) && Time.realtimeSinceStartup < deadline)
-                    yield return null;
-                Check(startedFloor != null && startedFloor.LevelNumber == level, $"level {level} started");
-                if (startedFloor == null || startedFloor.LevelNumber != level)
+                // Each level is three floors: two room floors (left through their exit), then the boss floor.
+                // Floor 1: wait for it (the previous level's boss loads it), then the full set of checks, ending at the exit.
+                bool ok = false;
+                yield return WaitForFloor(level, 1, result => ok = result);
+                if (!ok)
                     break;
                 yield return new WaitForSecondsRealtime(1.5f);
-
-                bool ok = false;
                 yield return PlayLevel(level, result => ok = result);
+                if (!ok)
+                    break;
+
+                // Floor 2: the run carries on in the same scene, the room count carries on from floor 1.
+                yield return WaitForFloor(level, 2, result => ok = result);
+                if (!ok)
+                    break;
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return floors.SecondFloor($"L{level}-2", FindAnyObjectByType<FloorGenerator>(), MovePlayerInto, result => ok = result);
+                if (!ok)
+                    break;
+
+                // Floor 3: the antechamber, then the boss.
+                yield return WaitForFloor(level, 3, result => ok = result);
+                if (!ok)
+                    break;
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return PlayBossFloor(level, result => ok = result);
                 if (!ok)
                     break;
             }
@@ -215,6 +232,10 @@ namespace Game.Tools
             Check(RunStats.Current.DamageDealt > 0f && winStats.Contains("damage_dealt") && winStats.Contains("credits_earned") &&
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
+            Check(RunStats.Current.FloorsCleared == LevelCount * 2,
+                $"{LevelCount * 2} room floors left through their exit ({RunStats.Current.FloorsCleared})");
+            yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
+            Check(dialoguesSeen.Contains("floor-3-3-outro"), "the beat after ASSIST plays before the victory screen");
             CheckProblemAfterRun();
             yield return CheckDraftsClearOnNewGame();
 
@@ -226,11 +247,23 @@ namespace Game.Tools
             Finish();
         }
 
+        /// <summary>Waits for the given floor of the given level to start (the previous floor's exit or boss loads it).</summary>
+        private IEnumerator WaitForFloor(int level, int floorNumber, System.Action<bool> done)
+        {
+            float deadline = Time.realtimeSinceStartup + 30f; // the outro beat plays first
+            while ((startedFloor == null || startedFloor.LevelNumber != level || startedFloor.FloorNumber != floorNumber) &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            bool ok = startedFloor != null && startedFloor.LevelNumber == level && startedFloor.FloorNumber == floorNumber;
+            Check(ok, $"level {level} floor {floorNumber} started ({startedFloor?.DisplayName} {startedFloor?.FloorNumber} {startedFloor?.FloorName})");
+            done(ok);
+        }
+
         private IEnumerator PlayLevel(int level, System.Action<bool> done)
         {
             string tag = $"L{level}";
             var generator = FindAnyObjectByType<FloorGenerator>();
-            Check(generator != null && generator.Rooms.Count >= 6, $"{tag} floor generated ({generator?.Rooms.Count} rooms)");
+            Check(generator != null && generator.Rooms.Count >= 4, $"{tag} floor generated ({generator?.Rooms.Count} rooms)");
             Check(PlayerLocator.Player != null, $"{tag} player spawned");
             if (generator == null || generator.Rooms.Count < 2 || PlayerLocator.Player == null)
             {
@@ -244,6 +277,7 @@ namespace Game.Tools
                 meta?.CheckPermanentUpgradeApplied();
                 meta?.CheckNoTutorial();
             }
+            floors.FirstFloor(tag, generator);
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);
@@ -351,6 +385,35 @@ namespace Game.Tools
                     Check(abilitiesSeen.Contains(id), $"{tag} HUD got cooldown updates for '{id}'");
             }
 
+            // Floor 1 ends at its exit: the next floor of this level loads.
+            bool exited = false;
+            yield return floors.TakeExit(tag, generator, MovePlayerInto, result => exited = result);
+            done(exited);
+        }
+
+        /// <summary>The level's boss floor: the antechamber, then the boss (phase 2, then dead), then its outro beat.</summary>
+        private IEnumerator PlayBossFloor(int level, System.Action<bool> done)
+        {
+            string tag = $"L{level}";
+            var generator = FindAnyObjectByType<FloorGenerator>();
+            if (generator == null || PlayerLocator.Player == null)
+            {
+                Check(false, $"{tag} boss floor generated with a player");
+                done(false);
+                yield break;
+            }
+            PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            // The scene reloaded for this floor: listen to its AudioManager too (what floor 1 played still counts).
+            audioManager = FindAnyObjectByType<AudioManager>();
+            if (audioManager != null)
+                audioManager.Played += clip => clipsPlayed.Add(clip);
+            floors.BossFloor(tag, generator);
+            if (generator.BossRoom == null)
+            {
+                done(false);
+                yield break;
+            }
+
             // Boss.
             MovePlayerInto(generator.BossRoom);
             yield return new WaitForSecondsRealtime(4f);
@@ -395,6 +458,12 @@ namespace Game.Tools
             }
             yield return null;
             CheckAudioPlayed(tag, level);
+            string outro = $"floor-{level}-3-outro";
+            if (level < LevelCount)
+            {
+                yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(outro), 8f);
+                Check(dialoguesSeen.Contains(outro), $"{tag} the beat after the boss (`{outro}`) plays before the next level");
+            }
             done(true);
         }
 
@@ -938,8 +1007,9 @@ namespace Game.Tools
         {
             var minimap = FindAnyObjectByType<MinimapView>();
             var icons = FindAnyObjectByType<DoorIcons>();
-            Check(icons != null && icons.IconCount >= generator.Rooms.Count - 1 && icons.CountOf(RoomType.Boss) == 1 &&
-                  icons.CountOf(RoomType.Combat) > 0, $"{tag} door icons show the room type behind each door ({icons?.IconCount} icons)");
+            RoomType end = generator.LastRoom != null ? generator.LastRoom.Type : RoomType.Boss; // exit room on a room floor
+            Check(icons != null && icons.IconCount >= generator.Rooms.Count - 1 && icons.CountOf(end) == 1 &&
+                  icons.CountOf(RoomType.Combat) > 0, $"{tag} door icons show the room type behind each door ({icons?.IconCount} icons, one {end})");
             if (before)
             {
                 Check(minimap != null && minimap.CellCount == generator.AllRooms.Count && minimap.ShownCount >= 2 &&

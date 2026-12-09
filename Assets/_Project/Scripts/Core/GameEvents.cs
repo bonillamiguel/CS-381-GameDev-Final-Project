@@ -73,7 +73,8 @@ namespace Game.Core
         public static event Action<GameObject> RoomEntered;               // room root
         public static event Action<GameObject> RoomCleared;               // room root
         public static event Action<FloorData> FloorStarted;
-        public static event Action<FloorData> FloorCompleted;             // the level's boss is dead
+        public static event Action<FloorData> FloorCompleted;             // the floor is done: its boss is dead, or its exit was taken
+        public static event Action<GameObject> FloorExitReached;          // the player stepped on a room floor's exit (the exit object)
         public static event Action<GameObject> BossDefeated;              // boss object (about to be destroyed)
         public static event Action<GameObject, System.Collections.Generic.IReadOnlyList<UpgradeData>> BossCopiedUpgrades; // boss, the player's upgrades it copied (ASSIST phase 2)
         public static event Action<float, float, bool> VitalsTimerChanged; // seconds left, total seconds, running (false = stopped: hide it)
@@ -110,6 +111,7 @@ namespace Game.Core
         public static void RaiseRoomCleared(GameObject room) => RoomCleared?.Invoke(room);
         public static void RaiseFloorStarted(FloorData floor) => FloorStarted?.Invoke(floor);
         public static void RaiseFloorCompleted(FloorData floor) => FloorCompleted?.Invoke(floor);
+        public static void RaiseFloorExitReached(GameObject exit) => FloorExitReached?.Invoke(exit);
         public static void RaiseBossDefeated(GameObject boss) => BossDefeated?.Invoke(boss);
         public static void RaiseVitalsTimerChanged(float secondsLeft, float totalSeconds, bool running) => VitalsTimerChanged?.Invoke(secondsLeft, totalSeconds, running);
         public static void RaiseVitalsExpired() => VitalsExpired?.Invoke();
@@ -145,6 +147,7 @@ namespace Game.Core
             RoomCleared = null;
             FloorStarted = null;
             FloorCompleted = null;
+            FloorExitReached = null;
             BossDefeated = null;
             BossCopiedUpgrades = null;
             VitalsTimerChanged = null;

@@ -7,7 +7,11 @@ namespace Game.Dungeon
 {
     /// <summary>
     /// Builds one floor from a FloorData when the scene starts: the start room, then
-    /// FloorData.MinRooms..MaxRooms combat rooms in a random order, then the boss room, as a chain on a grid.
+    /// FloorData.MinRooms..MaxRooms combat rooms in a random order, then the floor's end room (the exit room on a room
+    /// floor, the boss room on a boss floor), as a chain on a grid.
+    /// The floors of one level share its scene: the Floor field is the level's first floor, and when the run is already
+    /// on a later floor of this scene (RunStats.Current.Floor, set by the RunManager before it loads the scene) that
+    /// floor is built instead.
     /// Each room is joined to the next through matching doors (an East door to the next room's West door,
     /// and so on), linked with Door.Connect. Every door left without a neighbour is sealed into wall.
     /// Rooms don't touch: walking into a connected doorway moves the player to the other door's EntryPoint
@@ -44,7 +48,12 @@ namespace Game.Dungeon
         /// <summary>The room's cell on the floor grid (start room = 0,0).</summary>
         public Vector2Int CellOf(Room room) => room != null && cells.TryGetValue(room, out Vector2Int c) ? c : Vector2Int.zero;
         public Room StartRoom => rooms.Count > 0 ? rooms[0] : null;
-        public Room BossRoom => rooms.Count > 1 ? rooms[rooms.Count - 1] : null;
+        /// <summary>The room the main path ends in: the boss room or the exit room.</summary>
+        public Room LastRoom => rooms.Count > 1 ? rooms[rooms.Count - 1] : null;
+        /// <summary>The boss room, or null on a room floor (it ends in an exit room).</summary>
+        public Room BossRoom => LastRoom != null && LastRoom.Type == RoomType.Boss ? LastRoom : null;
+        /// <summary>The exit room, or null on a boss floor.</summary>
+        public Room ExitRoom => LastRoom != null && LastRoom.Type == RoomType.Exit ? LastRoom : null;
         /// <summary>The seed the last floor was built with (log it to reproduce a layout).</summary>
         public int UsedSeed { get; private set; }
 
@@ -59,6 +68,9 @@ namespace Game.Dungeon
 
         private void Awake()
         {
+            FloorData current = Game.Meta.RunStats.Current.Floor;
+            if (current != null && current != floor && current.SceneName == gameObject.scene.name)
+                floor = current; // a later floor of this level (the scene is shared by the level's floors)
             if (generateOnAwake)
                 Generate();
         }
@@ -89,9 +101,10 @@ namespace Game.Dungeon
             allRooms.Clear();
             cells.Clear();
 
-            if (floor == null || floor.StartRoom == null || floor.RoomTemplates.Count == 0)
+            if (floor == null || floor.StartRoom == null || floor.EndRoom == null || (floor.RoomTemplates.Count == 0 && floor.MaxRooms > 0))
             {
-                Debug.LogError("[FloorGenerator] Needs a FloorData with a Start Room and at least one Room Template.", this);
+                Debug.LogError("[FloorGenerator] Needs a FloorData with a Start Room, a Boss or Exit Room, and Room Templates " +
+                               "when it has combat rooms.", this);
                 return;
             }
 
@@ -134,7 +147,8 @@ namespace Game.Dungeon
                     if (door != null && !door.IsConnected)
                         door.Seal();
 
-            Debug.Log($"[FloorGenerator] {floor.DisplayName}: start + {combatCount} combat + boss (seed {UsedSeed}).", this);
+            Debug.Log($"[FloorGenerator] {floor.DisplayName} floor {floor.FloorNumber} ({floor.FloorName}): start + {combatCount} combat + " +
+                      $"{(floor.IsBossFloor ? "boss" : "exit")} (seed {UsedSeed}).", this);
             PlacePlayerInStartRoom();
             Generated?.Invoke(this);
         }
@@ -185,7 +199,7 @@ namespace Game.Dungeon
 
         private List<Step> Plan(System.Random rng, int combatCount)
         {
-            int total = combatCount + 2; // start + combat + boss
+            int total = combatCount + 2; // start + combat + boss or exit
             var path = new List<Step> { new Step { Cell = Vector2Int.zero, Template = floor.StartRoom } };
             var used = new HashSet<Vector2Int> { Vector2Int.zero };
             var uses = new Dictionary<GameObject, int>();
@@ -236,9 +250,9 @@ namespace Game.Dungeon
             DoorDirection need = Door.Opposite(travel);
             if (boss)
             {
-                GameObject bossRoom = floor.BossRoom;
-                if (bossRoom != null && HasDoor(bossRoom, need))
-                    list.Add(bossRoom);
+                GameObject endRoom = floor.EndRoom; // the boss room, or the exit room on a room floor
+                if (endRoom != null && HasDoor(endRoom, need))
+                    list.Add(endRoom);
                 return list;
             }
 
@@ -278,7 +292,7 @@ namespace Game.Dungeon
                     max = Vector2.Max(max, r.Size);
             }
             Consider(floor.StartRoom);
-            Consider(floor.BossRoom);
+            Consider(floor.EndRoom);
             Consider(floor.FragmentRoom);
             foreach (GameObject t in floor.RoomTemplates)
                 Consider(t);

@@ -97,11 +97,41 @@ defaults. Tiles are flat-colour placeholders (`PlaceholderTiles`); swap the tile
 - Unconnected doors are **sealed** with `door.Seal()`: blocker on for good, the `Sealed` visual shows
   (falls back to `Locked`), and Lock/Unlock no longer change them.
 
+## Floors: three per level
+
+Each level is three floors, each its own `FloorData` in `Data/Floors/` (made by `FloorAssetBuilder.BuildFloors`, from
+the `Floors` list of each level), chained through **Next Floor** across the whole game:
+
+| Level | Floor 1 (room floor) | Floor 2 (room floor) | Floor 3 (boss floor) | Combat rooms, total |
+| --- | --- | --- | --- | --- |
+| 1 Cyberjunk 2177 | the streets, 2-3 rooms | the corpo plaza, 2-3 | Adam Smashed | 4-6 (as before) |
+| 2 Elden Necklace | the field, 2-3 | Stormfail Castle, 3 | Godrick | 5-6 (as before) |
+| 3 the Core | Data Lake, 2-3 | the Training Set, 3-4 | ASSIST | 5-7 (as before) |
+
+- **Room floors**: the level's start room (floor 2: `Room_Lx_Landing`), the combat rooms, then `Room_Lx_Exit` (type
+  `Exit`): a small room with the way down (`FloorExit`, stairs) in the middle. Fragment side rooms as before (1, plus one
+  more at 35%, per room floor).
+- **Boss floors**: `Room_Lx_Antechamber` (a hall with four pillars, type Start), then the boss room. No combat rooms
+  (`MinRooms` 0), no side rooms.
+- **One scene per level.** A level's floors share its scene (same `Scene Name`). The scene's `FloorGenerator` points at
+  floor 1; taking an exit sets `RunStats.Floor` to the next floor and loads the scene again, and the generator builds
+  that floor instead. The level select still picks a level (it starts on floor 1).
+- **Between floors**: the floor's outro beat plays (`FloorData` â†’ Story; docs/story.md), then the next floor loads with
+  the run as it was (upgrades, weapons, suspicion, and HP without a heal: `Heal Between Floors`, 0). The 35% heal
+  (`Heal Between Levels`) only comes after a boss.
+- **Combat Room Offset**: floor 2 counts its combat rooms after floor 1's (offset = floor 1's minimum), so the enemy mix's
+  **From Combat Room**, the extra enemies per rooms cleared and the elites' first room keep each level's curve.
+- Each floor's level-wide values (enemy pool, elites, upgrades, music, fragment room, room templates) come from the
+  level's own asset (`Floor_L1_Cyberjunk`, `Floor_L2_EldenNecklace`, `Floor_L3_Core`) while they're empty on the floor;
+  tune a floor on its own asset. The level assets aren't played; the builders keep filling them in.
+- Door icons and the minimap show the exit room in mint (`door.icon.exit`, stairs).
+
 ## Floor generator (#16)
 
 `FloorGenerator` (one per level scene) builds the floor from a `FloorData` in `Awake`:
 
-1. The start room at grid cell (0,0), then `MinRooms..MaxRooms` combat rooms, then the boss room, as one chain.
+1. The start room at grid cell (0,0), then `MinRooms..MaxRooms` combat rooms, then the end room (the boss room, or the
+   exit room on a room floor), as one chain.
    Each next room goes in a free neighbouring grid cell, through a door the previous room has, and must
    have the matching opposite door (East -> West, ...). A depth-first search in random order backtracks
    when it gets stuck. Combat rooms need at least 2 doors. Least-used templates are tried first, so rooms vary.

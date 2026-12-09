@@ -131,14 +131,22 @@ The policy lives in `EditorAssetUtil` (`Set` and `SavePrefab` do nothing on an a
 
 ## Before you commit after a rebuild
 
-- **Build Playable Scenes rewrites the scenes with new internal object IDs every time, even when nothing changed.**
-  Git shows thousands of changed lines in `Title.unity` and the `Level*.unity` scenes. Only commit them when the
-  scene builder or the UI builder actually changed; otherwise discard them: `git checkout -- Assets/_Project/Scenes`.
-  (Existing prefabs and data assets are no longer rewritten; after **Reset Assets to Defaults** they are, with the
-  same ID churn, so commit only the ones whose values really changed.)
-- **A player build rewrites the URP settings** (shader-filtering flags in `Assets/Settings/UniversalRP.asset` and
-  `UniversalRenderPipelineGlobalSettings.asset`). Always discard that after a build:
-  `git checkout -- Assets/Settings`.
+A rebuild or a build of an unchanged project leaves `git status` clean (`BuildChurnGuard`):
+
+- **Scenes are only saved when they really changed.** The builders make every scene from scratch, so Unity gives
+  every object new internal IDs. After saving, the builder compares the new file with the old one, ignoring those IDs
+  (`UnityYamlEquivalence`). If only the IDs differ, the old file is put back and the log says
+  `[BuildChurnGuard] <scene>: unchanged`. A scene that really changed is saved (`: changed, saved.`); its diff still
+  renumbers every ID, so review it through the builder change that caused it.
+- **Settings are restored after a build.** A player build rewrites `Assets/Settings/UniversalRP.asset` (URP's
+  shader-prefiltering flags) and `UniversalRenderPipelineGlobalSettings.asset` (its runtime settings list), and the
+  Input System can leave its asset in Player Settings > Preloaded Assets. URP recomputes that data and the Input System
+  re-adds its asset at the start of every build, so the build and Build Playable Scenes snapshot `Assets/Settings/*.asset`
+  and the preloaded assets first and put them back afterwards (logged as `restored ...`). If anything else in
+  `ProjectSettings/ProjectSettings.asset` changes, a warning says to check `git diff`.
+- The build scene list is only written when it differs.
+- Existing prefabs and data assets are not rewritten either. After **Reset Assets to Defaults** they are (with new
+  IDs), so commit only the ones whose values really changed.
 
 ## Debug keys (Editor only)
 

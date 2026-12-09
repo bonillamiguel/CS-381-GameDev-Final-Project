@@ -61,7 +61,10 @@ namespace Game.Tools.EditorTools
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.None,
             };
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildReport report;
+            // The build rewrites URP's settings assets (and may leave the Input System in Preloaded Assets): put them back.
+            using (BuildChurnGuard.ProtectSettings("Windows build"))
+                report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
             string message = $"[PlaytestBuild] {summary.result}: {Path.GetFullPath(exePath)} " +
                              $"({summary.totalSize / (1024 * 1024)} MB, {summary.totalErrors} errors, {summary.totalTime:mm\\:ss}). " +

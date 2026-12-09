@@ -397,11 +397,15 @@ namespace Game.UI.EditorTools
                     new Vector2(0f, 30f), new Vector2(1600f, 40f)),
                 "// mouse recommended    // menus: mouse or arrows + enter", theme.smallSize, theme.dimText, TextAnchor.MiddleCenter);
 
+            // Windows over the menu are fully opaque: through theme.background (97%) the menu's text showed behind theirs.
+            Color opaqueWindow = theme.background;
+            opaqueWindow.a = 1f;
+
             // New game confirm.
             RectTransform confirm = UiFactory.Fill(canvas.transform, "ConfirmPanel");
             UiFactory.Image(confirm, theme.overlay, raycast: true);
             RectTransform confirmWindow = UiFactory.Rect(confirm, "Window", center, center, center, Vector2.zero, new Vector2(1000f, 360f));
-            UiFactory.Image(confirmWindow, theme.background, raycast: true);
+            UiFactory.Image(confirmWindow, opaqueWindow, raycast: true);
             UiFactory.Label(
                 UiFactory.Rect(confirmWindow, "Question", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -40f),
                     new Vector2(-80f, 150f)),
@@ -419,7 +423,7 @@ namespace Game.UI.EditorTools
             RectTransform panel = UiFactory.Fill(canvas.transform, "ControlsPanel");
             UiFactory.Image(panel, theme.overlay, raycast: true);
             RectTransform window = UiFactory.Rect(panel, "Window", center, center, center, Vector2.zero, new Vector2(1240f, 860f));
-            UiFactory.Image(window, theme.background, raycast: true);
+            UiFactory.Image(window, opaqueWindow, raycast: true);
             RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
                 Vector2.zero, new Vector2(0f, TabHeight));
             UiFactory.Image(tabBar, theme.panel);
@@ -492,7 +496,7 @@ namespace Game.UI.EditorTools
             var center = new Vector2(0.5f, 0.5f);
             RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1300f, 720f));
             UiFactory.Image(window, theme.background, raycast: true);
-            UiFactory.Label(
+            Text heading = UiFactory.Label(
                 UiFactory.Rect(window, "Heading", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(-80f, 70f)),
                 "<color=#6A9955>// a fragment of something someone imagined. take one?</color>", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
             var buttons = new List<Button>();
@@ -514,7 +518,7 @@ namespace Game.UI.EditorTools
             leave.GetComponentInChildren<Text>().color = theme.function;
             var component = canvas.gameObject.AddComponent<FragmentScreen>();
             EditorAssetUtil.Set(component, ("root", screen.gameObject), ("upgrades", upgrades), ("choiceButtons", buttons),
-                ("choiceTexts", texts), ("leaveButton", leave), ("emptyText", empty));
+                ("choiceTexts", texts), ("leaveButton", leave), ("emptyText", empty), ("heading", heading.gameObject));
             empty.gameObject.SetActive(false);
             screen.gameObject.SetActive(false);
             return component;

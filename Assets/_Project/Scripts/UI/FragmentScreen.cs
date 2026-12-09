@@ -23,6 +23,8 @@ namespace Game.UI
         [SerializeField] private List<Text> choiceTexts = new List<Text>();
         [SerializeField] private Button leaveButton;
         [SerializeField] private Text emptyText;
+        [Tooltip("The \"take one?\" heading: hidden when nothing is offered (emptyText shows instead).")]
+        [SerializeField] private GameObject heading;
         [SerializeField, Min(1)] private int choices = 2;
         [SerializeField] private string choiceFormat = "<size=36>\"{0}\"</size>\n<color=#6A9955>// {1}: {2}</color>";
 
@@ -32,6 +34,8 @@ namespace Game.UI
         private bool open;
 
         public bool IsOpen => open;
+        /// <summary>The "take one?" heading is showing (smoke test: hidden when nothing is offered).</summary>
+        public bool HeadingShown => heading != null && heading.activeSelf;
         public IReadOnlyList<UpgradeData> Offer => offer;
 
         private void Awake()
@@ -104,6 +108,8 @@ namespace Game.UI
             }
             if (emptyText != null)
                 emptyText.gameObject.SetActive(offer.Count == 0);
+            if (heading != null)
+                heading.SetActive(offer.Count > 0);
             open = true;
             GamePause.Pause(this);
             root.SetActive(true);

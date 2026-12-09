@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Game.Audio;
 using Game.Combat;
 using Game.Core;
 using Game.Dungeon;
@@ -80,6 +81,11 @@ namespace Game.Tools
             title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             check(title != null && title.ContinueAvailable, "title: continue() shows when a save exists");
             yield return Screenshot("title");
+            title.ShowSettings();
+            yield return Screenshot("title_settings");
+            yield return CheckSettingsPanel(title.Settings, title.SettingsShown, "title settings()");
+            title.HideSettings();
+            check(!title.SettingsShown, "title: back closes settings()");
             title.AskNewGame();
             yield return Screenshot("title_confirm");
             check(title.ConfirmOpen && ActiveScene == TitleScene, "new_game() asks before wiping the save");
@@ -326,11 +332,7 @@ namespace Game.Tools
             menu.ShowMain();
             menu.ShowSettings();
             yield return Screenshot("pause_settings");
-            float before = AudioListener.volume;
-            menu.SetVolume(0.5f);
-            check(menu.SettingsShown && Mathf.Approximately(AudioListener.volume, 0.5f) && Mathf.Approximately(GameSettings.MasterVolume, 0.5f),
-                "settings(): master volume changes and is saved");
-            menu.SetVolume(before);
+            yield return CheckSettingsPanel(menu.Settings, menu.SettingsShown, "pause settings()");
             menu.ShowMain();
             menu.OpenBuild();
             check(!menu.IsOpen && build.IsOpen && Time.timeScale == 0f, "build() opens the build screen");
@@ -533,6 +535,38 @@ namespace Game.Tools
                   credits.Contains("Ruhinre"), "credits: team names and roles, Eclipse Temurin, sprites, sound effects and music");
             yield return WaitScene(TitleScene);
             check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
+        }
+
+        /// <summary>
+        /// settings() on the Title and in the pause menu: master, music and sound-effects volume change, are saved, and
+        /// reach the audio (the listener, and the AudioManager's music if one is playing). Puts the player's values back.
+        /// </summary>
+        private IEnumerator CheckSettingsPanel(SettingsPanel panel, bool shown, string where)
+        {
+            check(shown && panel != null && panel.HasAllControls, $"{where}: shown, with master, music and sound-effects sliders and fullscreen");
+            if (panel == null)
+                yield break;
+            float master = GameSettings.MasterVolume, music = GameSettings.MusicVolume, sfx = GameSettings.SfxVolume;
+            var audio = UnityEngine.Object.FindAnyObjectByType<AudioManager>();
+            panel.SetMusicVolume(1f);
+            float fullMusic = audio != null ? audio.CurrentMusicVolume : 0f;
+
+            panel.SetMasterVolume(0.5f);
+            panel.SetMusicVolume(0.25f);
+            panel.SetSfxVolume(0.75f);
+            yield return null;
+            check(Mathf.Approximately(AudioListener.volume, 0.5f) && Mathf.Approximately(GameSettings.MasterVolume, 0.5f) &&
+                  Mathf.Approximately(GameSettings.MusicVolume, 0.25f) && Mathf.Approximately(GameSettings.SfxVolume, 0.75f) &&
+                  panel.MasterLabel.Contains("50%") && panel.MusicLabel.Contains("25%") && panel.SfxLabel.Contains("75%"),
+                $"{where}: master, music and sound-effects volumes change and are saved ({panel.MasterLabel} {panel.MusicLabel} {panel.SfxLabel})");
+            if (audio != null && fullMusic > 0f)
+                check(Mathf.Approximately(audio.CurrentMusicVolume, fullMusic * 0.25f),
+                    $"{where}: music volume reaches the music ({fullMusic:0.000} -> {audio.CurrentMusicVolume:0.000})");
+
+            panel.SetMasterVolume(master);
+            panel.SetMusicVolume(music);
+            panel.SetSfxVolume(sfx);
+            panel.Refresh();
         }
 
         /// <summary>Called on the full run's Level 1: the bought +10 max HP is applied.</summary>

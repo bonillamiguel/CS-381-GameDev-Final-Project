@@ -62,7 +62,8 @@ The same list is on the title screen and in the pause menu.
 
 ## Settings and save
 
-- **Settings** (pause menu, `settings()`): master volume and fullscreen. They're kept per machine.
+- **Settings** (`settings()` on the title screen and in the pause menu): master, music and sound-effects volume, and
+  fullscreen. They're saved per machine (PlayerPrefs), so they're kept between launches.
 - **Save**: one slot, saved after every change (credits, permanent upgrades, unlocked levels, story progress), at
   `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Unprompted\save.json`. `new_game()` wipes it; deleting the file
   does the same.

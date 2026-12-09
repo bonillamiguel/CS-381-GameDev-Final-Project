@@ -100,7 +100,9 @@ Defaults` rewrites the bank from the builder.
 
 Mix settings on the AudioManager component: SFX volume, music volume, music on the death screen, pitch variation,
 same-clip cooldown (so 5 enemies hit at once don't play 5 hits), number of voices. Untick **Generate Placeholders** to
-make sounds with no clips silent instead. The master volume slider in Settings scales everything (`AudioListener`).
+make sounds with no clips silent instead. The player's `settings()` (Title and pause menu) scale this mix: master volume scales everything (`AudioListener`),
+music volume scales the music source (tracks, the title loop, Level 3's hum) and sound-effects volume scales every
+one-shot (including UI clicks and the heartbeat). They're `GameSettings`, saved in PlayerPrefs.
 
 ## Smoke test
 

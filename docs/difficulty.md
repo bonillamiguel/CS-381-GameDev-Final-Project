@@ -64,12 +64,12 @@ their fights last longer, and the curve now rises through the levels instead of 
 - Level 1: no Level 1 enemy, mix or boss value changed.
 - Regular enemies in Levels 2 and 3: the room numbers already rise, and nobody asked for more.
 
-## Open question: #128's stat changes never reached the assets
+## Decided: #128's stat changes stay out (builders match the shipped assets)
 
 After the playtest, PR #128 changed these **builder defaults**. Builders only create missing assets, so the committed
 assets kept their old values, and every build since has shipped those:
 
-| Enemy | Field | Builder default (#128) | Shipped asset |
+| Enemy | Field | #128's builder default (dropped) | Shipped asset = builder default now |
 | --- | --- | --- | --- |
 | Adam Smashed (Level 1 boss) | Max Health / Attack Cooldown | 1300 / 0.7 | **650 / 1.1** |
 | Junk Drone (Level 1 melee) | Move Speed | 4.6 | **2.2** |
@@ -80,10 +80,9 @@ assets kept their old values, and every build since has shipped those:
 The code parts of #128 did ship: the enemy mixes, the tank shield that breaks, summoners alternating minions, and
 Adam's 3-charge combo.
 
-Running **Reset Assets to Defaults** would apply the whole table at once: Level 1's boss would get twice the HP and its
-melee enemy twice the speed. This review keeps the shipped values, because Level 1 isn't to get harder for new players
-and nobody at the playtest reported difficulty problems. The team should either set those builder defaults back to the
-shipped values or apply them on purpose. Applying only the Level 2 and 3 rows would fit this review.
+**Decision (Dec 8):** keep the shipped values. Level 1 isn't to get harder for new players, and nobody at the playtest
+reported difficulty problems. The builder defaults (`BossAssetBuilder`, `EnemyAssetBuilder`, `EnemyVariantBuilder`)
+were set back to the shipped values, so **Reset Assets to Defaults** no longer changes balance.
 
 ## Re-measuring
 

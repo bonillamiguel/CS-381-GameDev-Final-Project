@@ -180,7 +180,7 @@ namespace Game.Enemies.EditorTools
                 ("displayName", "Flatbread"),
                 ("role", EnemyRole.Exploder),
                 ("maxHealth", 20f),
-                ("moveSpeed", 5.2f), // was 4.6; still slower than the player (6)
+                ("moveSpeed", 4.6f), // the shipped asset's value (#128 tried 5.2; kept at 4.6, docs/difficulty.md)
                 ("knockbackResistance", 0f),
                 ("contactDamage", 0f),
                 ("attackDamage", 25f),
@@ -213,7 +213,7 @@ namespace Game.Enemies.EditorTools
                 ("displayName", "Junk Drone"),
                 ("role", EnemyRole.Tank),
                 ("maxHealth", 45f),
-                ("moveSpeed", 4.6f), // was 2.2 (too easy to outrun); the exploder's old speed
+                ("moveSpeed", 2.2f), // the shipped asset's value (#128 tried 4.6; kept at 2.2, docs/difficulty.md)
                 ("knockbackResistance", 0.2f),
                 ("contactDamage", 8f),
                 ("attackDamage", 15f),

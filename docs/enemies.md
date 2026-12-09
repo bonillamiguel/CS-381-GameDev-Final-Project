@@ -30,8 +30,9 @@ behaviour. The shield fades toward dark red as it wears down; at 0 it flashes an
 the tank takes full damage from every side. `Shield Regen Time` (0 = never) brings it back after that many seconds;
 `Shield Health Fraction` 0 makes it unbreakable again.
 
-**Speeds** (player: 6): Junk Drone (melee) **4.6** (was 2.2); exploders Flatbread **5.2** (was 4.6), Leaky Jar **4.4**
-(was 3.8), Fork Bomb **5.6** (was 5).
+**Speeds** (player: 6): Junk Drone (melee) **2.2**; exploders Flatbread **4.6**, Leaky Jar **3.8**, Fork Bomb **5**.
+#128 tried faster values (4.6, 5.2, 4.4, 5.6) only in the builders; the game kept these, and the builders now match
+(see `docs/difficulty.md`).
 
 The tank's shield uses `Health.IncomingDamageFilter` (a hook added to the shared `Health` for #33): a script on the
 same object can change or block a hit before it lands. Hits with no direction (e.g. damage over time) are never

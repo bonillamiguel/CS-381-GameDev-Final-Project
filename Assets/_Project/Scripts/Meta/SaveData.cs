@@ -55,6 +55,22 @@ namespace Game.Meta
 
         public int NotesFoundCount => notesFound != null ? notesFound.Count : 0;
 
+        /// <summary>archive.index entries unlocked (BestiaryEntryData ids).</summary>
+        public List<string> bestiary = new List<string>();
+
+        public bool HasBestiary(string id) => bestiary != null && bestiary.Contains(id);
+
+        /// <summary>Unlocks an archive.index entry. True if it's new.</summary>
+        public bool AddBestiary(string id)
+        {
+            if (bestiary == null)
+                bestiary = new List<string>();
+            if (string.IsNullOrEmpty(id) || bestiary.Contains(id))
+                return false;
+            bestiary.Add(id);
+            return true;
+        }
+
         public int LevelOf(string upgradeId)
         {
             foreach (UpgradeLevel u in upgradeLevels)

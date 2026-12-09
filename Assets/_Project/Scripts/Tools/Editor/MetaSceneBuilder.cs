@@ -159,9 +159,10 @@ namespace Game.Tools.EditorTools
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
             UpgradeShopScreen shop = BuildShop(theme, progression, runner);
             // Esc: resume, controls, settings, quit to title (no build screen or quit to hub here).
-            PauseMenuBuilder.Build(theme, null, progression, StoryImporter.Get("controls"), inHub: true);
+            BestiaryScreen bestiary = BestiaryBuilder.BuildScreen(theme, BestiaryBuilder.Build()); // archive.index: desk and menu
+            PauseMenuBuilder.Build(theme, null, progression, StoryImporter.Get("controls"), inHub: true, bestiary: bestiary);
             BuildLevelSelect(theme, out GameObject levelSelect, out List<Button> levelButtons, out Button back, out Text note);
-            DeskMenu deskMenu = BuildDeskMenu(theme, runner);
+            DeskMenu deskMenu = BuildDeskMenu(theme, runner, bestiary);
 
             var director = new GameObject("HubDirector").AddComponent<HubDirector>();
             EditorAssetUtil.Set(director,
@@ -265,7 +266,7 @@ namespace Game.Tools.EditorTools
         }
 
         /// <summary>The desk (E): start_run(), Employee 4472's notes (a list on the left, the note on the right), close.</summary>
-        private static DeskMenu BuildDeskMenu(UiTheme theme, DialogueRunner runner)
+        private static DeskMenu BuildDeskMenu(UiTheme theme, DialogueRunner runner, BestiaryScreen bestiary)
         {
             DialogueData notes = StoryImporter.Get("notes-4472");
 
@@ -302,19 +303,22 @@ namespace Game.Tools.EditorTools
             notesRoot.SetActive(false);
 
             // The menu.
-            RectTransform window = HubWindow(theme, "DeskMenu", "desk://", new Vector2(1000f, 520f), out GameObject root);
+            RectTransform window = HubWindow(theme, "DeskMenu", "desk://", new Vector2(1000f, 620f), out GameObject root);
             Button start = UiFactory.Button(window, "StartRunButton", "> start_run();", new Vector2(0.5f, 1f), new Vector2(0f, -140f),
                 new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
             start.GetComponentInChildren<Text>().color = theme.function;
             Button notesButton = UiFactory.Button(window, "NotesButton", "> notes_4472/", new Vector2(0.5f, 1f), new Vector2(0f, -240f),
                 new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
             notesButton.GetComponentInChildren<Text>().color = theme.function;
+            Button archive = UiFactory.Button(window, "ArchiveButton", "> archive.index();", new Vector2(0.5f, 1f), new Vector2(0f, -340f),
+                new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
+            archive.GetComponentInChildren<Text>().color = theme.function;
             Button close = UiFactory.Button(window, "CloseButton", "< close  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 new Vector2(360f, 64f), theme);
             var menu = root.transform.parent.gameObject.AddComponent<DeskMenu>();
             EditorAssetUtil.Set(menu,
                 ("root", root), ("startRunButton", start), ("notesButton", notesButton), ("closeButton", close),
-                ("notesScreen", notesScreen), ("runner", runner));
+                ("notesScreen", notesScreen), ("runner", runner), ("archiveButton", archive), ("bestiary", bestiary));
             root.SetActive(false);
             return menu;
         }

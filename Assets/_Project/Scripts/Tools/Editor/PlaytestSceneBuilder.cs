@@ -307,7 +307,11 @@ namespace Game.Tools.EditorTools
             var freePicks = new GameObject("FreePicksGranter").AddComponent<FreePicksGranter>();
             EditorAssetUtil.Set(freePicks, ("screen", upgradeScreen));
             BuildScreen build = PlaytestUiBuilder.BuildBuildScreen(theme);
-            PauseMenuBuilder.Build(theme, build, MetaAssetBuilder.Load(), StoryImporter.Get("controls")); // Esc (#51)
+            // archive.index (the bestiary): unlocks as the run meets things, readable from the pause menu.
+            Game.Meta.BestiaryData bestiary = Game.Meta.EditorTools.BestiaryBuilder.Build();
+            EditorAssetUtil.Set(new GameObject("BestiaryTracker").AddComponent<Game.Meta.BestiaryTracker>(), ("bestiary", bestiary));
+            PauseMenuBuilder.Build(theme, build, MetaAssetBuilder.Load(), StoryImporter.Get("controls"),
+                bestiary: Game.Meta.EditorTools.BestiaryBuilder.BuildScreen(theme, bestiary)); // Esc (#51)
             // Death and win both go back to the Hub (credits are already saved).
             RunEndScreen endScreen = PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
                 System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.HubScenePath));

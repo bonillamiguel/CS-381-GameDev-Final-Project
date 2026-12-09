@@ -8,7 +8,7 @@ namespace Game.UI.EditorTools
 {
     /// <summary>
     /// Builds the pause menu (#51) into a level scene for Build Playable Scenes: a window with resume / build / controls /
-    /// settings / quit_to_hub / quit_to_title, a controls panel (every key) and the settings panel (SettingsPanelBuilder:
+    /// settings / archive.index (when a BestiaryScreen is given) / quit_to_hub / quit_to_title, a controls panel (every key) and the settings panel (SettingsPanelBuilder:
     /// master, music and sound-effects volume, fullscreen; the same as the Title's). Layout in 1920x1080 reference pixels;
     /// colours from the UiTheme.
     /// </summary>
@@ -21,7 +21,7 @@ namespace Game.UI.EditorTools
 
         /// <param name="inHub">The Hub's menu: no build() and no quit_to_hub().</param>
         public static PauseMenu Build(UiTheme theme, BuildScreen buildScreen, ProgressionData progression, DialogueData controls,
-                                      bool inHub = false)
+                                      bool inHub = false, BestiaryScreen bestiary = null)
         {
             Canvas canvas = UiFactory.Canvas("PauseMenu", SortingOrder, theme);
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
@@ -29,9 +29,10 @@ namespace Game.UI.EditorTools
             var center = new Vector2(0.5f, 0.5f);
 
             // Main panel.
-            // Slots: resume, build, controls, settings, quit_to_hub, quit_to_title (the Hub skips build and quit_to_hub).
-            string[] labels = { "> resume();  [Esc]", "> build();  [Tab]", "> controls();", "> settings();", "> quit_to_hub();", "> quit_to_title();" };
-            bool[] used = { true, !inHub, true, true, !inHub, true };
+            // Slots: resume, build, controls, settings, archive, quit_to_hub, quit_to_title (the Hub skips build and quit_to_hub).
+            string[] labels = { "> resume();  [Esc]", "> build();  [Tab]", "> controls();", "> settings();", "> archive.index();",
+                                "> quit_to_hub();", "> quit_to_title();" };
+            bool[] used = { true, !inHub, true, true, bestiary != null, !inHub, true };
             int shown = 0;
             foreach (bool u in used)
                 if (u)
@@ -45,7 +46,7 @@ namespace Game.UI.EditorTools
                     continue;
                 buttons[i] = UiFactory.Button(main, labels[i].Split('(')[0].Substring(2) + "Button", labels[i], new Vector2(0.5f, 1f),
                     new Vector2(0f, -110f - row * (ButtonSize.y + 22f)), ButtonSize, theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
-                buttons[i].GetComponentInChildren<Text>().color = i >= 4 ? theme.stringColor : theme.function;
+                buttons[i].GetComponentInChildren<Text>().color = i >= 5 ? theme.stringColor : theme.function;
                 row++;
             }
 
@@ -77,8 +78,10 @@ namespace Game.UI.EditorTools
                 ("buildButton", buttons[1]),
                 ("controlsButton", buttons[2]),
                 ("settingsButton", buttons[3]),
-                ("quitToHubButton", buttons[4]),
-                ("quitToTitleButton", buttons[5]),
+                ("archiveButton", buttons[4]),
+                ("bestiary", bestiary),
+                ("quitToHubButton", buttons[5]),
+                ("quitToTitleButton", buttons[6]),
                 ("controlsBackButton", controlsBack),
                 ("settingsBackButton", settingsBack),
                 ("settings", settings));

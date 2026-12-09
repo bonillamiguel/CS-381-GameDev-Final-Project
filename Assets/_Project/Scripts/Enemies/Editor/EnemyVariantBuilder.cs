@@ -98,7 +98,7 @@ namespace Game.Enemies.EditorTools
                     new[] { F("displayName", "Spirit Mailer Snail"), F("maxHealth", 50f), F("moveSpeed", 1.2f), F("attackCooldown", 3.2f) },
                     F("minionPrefab", letter), F("rangedMinionPrefab", postcard), F("maxMinions", 5)),
                 Variant("Enemy_Flatbread", Level2Prefabs, Level2Data, "Enemy_L2_LeakyJar", JarColor, 1f,
-                    new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 4.4f), F("attackDamage", 30f) }, // speed was 3.8
+                    new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 3.8f), F("attackDamage", 30f) }, // speed: the shipped value (#128 tried 4.4)
                     // Leaky: it goes off when broken too, at half strength.
                     F("blastRadius", 2.8f), F("explodeWhenKilled", true), F("killedBlastMultiplier", 0.5f)),
             };
@@ -146,7 +146,7 @@ namespace Game.Enemies.EditorTools
                     new[] { F("displayName", "Content Farm"), F("maxHealth", 60f), F("attackCooldown", 3f) },
                     F("minionPrefab", listicle), F("rangedMinionPrefab", clickbait), F("minionsPerSummon", 3), F("maxMinions", 6)),
                 Variant("Enemy_Flatbread", Level3Prefabs, Level3Data, "Enemy_L3_ForkBomb", ForkBombColor, 0.95f,
-                    new[] { F("displayName", "Fork Bomb"), F("maxHealth", 30f), F("moveSpeed", 5.6f), /* was 5 */ F("attackDamage", 34f),
+                    new[] { F("displayName", "Fork Bomb"), F("maxHealth", 30f), F("moveSpeed", 5f), /* the shipped value (#128 tried 5.6) */ F("attackDamage", 34f),
                             F("telegraphTime", 0.7f) },
                     F("blastRadius", 2.6f)),
             };

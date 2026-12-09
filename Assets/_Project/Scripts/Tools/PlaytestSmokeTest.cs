@@ -278,6 +278,9 @@ namespace Game.Tools
                 meta?.CheckNoTutorial();
             }
             floors.FirstFloor(tag, generator);
+            var story = new StorySmokeChecks(Check, Log);
+            story.AreaStory(tag, generator.Floor);
+            yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);

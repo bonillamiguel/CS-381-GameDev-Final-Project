@@ -15,6 +15,7 @@ namespace Game.Story
     /// DialogueEnded when it closes, with the DialogueData.
     ///
     ///   runner.Play(dialogue);   // false if a conversation is already playing
+    ///   runner.PlayRange(dialogue, 3, 1);   // only line 3 (e.g. one message out of a list of them)
     ///
     /// Editor only: F7 plays Debug Dialogue (placeholder lines).
     /// </summary>
@@ -45,6 +46,7 @@ namespace Game.Story
 
         private DialogueData dialogue;
         private int lineIndex;
+        private int endLine; // one past the last line to show
         private float typedChars;
         private string fullText = "";
         private float openedAt;
@@ -72,15 +74,22 @@ namespace Game.Story
         }
 
         /// <summary>Starts a conversation (pauses the game). False if one is playing or it has no lines.</summary>
-        public bool Play(DialogueData data)
+        public bool Play(DialogueData data) => data != null && PlayRange(data, 0, data.Lines.Count);
+
+        /// <summary>
+        /// Plays count lines of a conversation from line first (DialogueStarted / Ended still carry the whole asset).
+        /// False if one is playing, or the range has no lines.
+        /// </summary>
+        public bool PlayRange(DialogueData data, int first, int count)
         {
-            if (IsPlaying || data == null || data.Lines.Count == 0 || root == null)
+            if (IsPlaying || data == null || root == null || first < 0 || count <= 0 || first >= data.Lines.Count)
                 return false;
             dialogue = data;
+            endLine = Mathf.Min(data.Lines.Count, first + count);
             openedAt = Time.unscaledTime;
             GamePause.Pause(this);
             root.SetActive(true);
-            ShowLine(0);
+            ShowLine(first);
             GameEvents.RaiseDialogueStarted(data);
             return true;
         }
@@ -95,7 +104,7 @@ namespace Game.Story
                 typedChars = fullText.Length;
                 Refresh();
             }
-            else if (lineIndex + 1 < dialogue.Lines.Count)
+            else if (lineIndex + 1 < endLine)
             {
                 ShowLine(lineIndex + 1);
             }

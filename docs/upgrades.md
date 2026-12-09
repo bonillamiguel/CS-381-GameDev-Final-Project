@@ -154,7 +154,7 @@ up (e.g. two Mono-Wi-Fi = 4 chain targets); Sandwichvistan uses the strongest si
 | --- | --- | --- |
 | `ChainHit`, `BuildBleed`, `HealOnCrit` | `PlayerUpgradeEffects` (on the player) | **on-hit**: listens to `GameEvents.EnemyDamaged` for hits whose Source is the player, so it works with every weapon and special. Chain hits and bleed ticks use another Source, so they never set off more effects. Bleed is a `BleedStatus` added to the enemy. |
 | `DashSlowTime`, `DashHidden` | `PlayerUpgradeEffects` | on `PlayerDash.Dashed`. Slow motion goes through `GamePause.SetNormalTimeScale` (hit-stop and pausing return to it); player scripts and the player's bullets run on `PlayerClock` (1 / time scale faster), so only the world slows down. Hiding goes through `PlayerLocator.HideFor` (enemies only target the player when `PlayerTargetable`). |
-| `HealCharges` stat | `PlayerFlask` (on the player) | Interact (E) drinks a charge. |
+| `HealCharges` stat | `PlayerFlask` (on the player) | Interact (E) drinks a charge, unless the player stands on something to read (`InteractFocus.Taken`, claimed by a `Readable`). |
 | `ProjectileHoming` stat | `PlayerWeapon` → `Projectile.SetHoming` | the bullet turns toward the nearest enemy within 7 units (360°/s × strength). |
 
 Settings that aren't per-upgrade (chain range and damage fraction, bleed damage per stack, how faded a hidden player

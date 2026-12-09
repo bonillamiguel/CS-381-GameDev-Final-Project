@@ -225,7 +225,8 @@ Everything below ships in the game build. Add a row for every asset the game use
 | [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 | Level 1 music |
 | [Whispers in the Fog](https://opengameart.org/content/whispers-in-the-fog) | Ruhinre | CC0 | Level 2 music |
 
-Made by us: the remaining sounds and the title / Level 3 music loop are generated in code (`SynthClips`). The UI font
+Made by us: the remaining sounds and the title music loop are generated in code (`SynthClips`). Level 3 has no music
+on purpose: a server hum and, in the final fight, a heartbeat, both from the Kenney packs above. The UI font
 is the system's monospace font (Consolas, or Cascadia Mono / Courier New), not bundled.
 
 Other packs are in the repository for later art work but **aren't used by the game**; they're listed with their

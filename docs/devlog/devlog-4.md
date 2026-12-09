@@ -74,6 +74,9 @@ became #129.
   shots, hits, deaths, upgrades, doors, UI clicks and dialogue. Level 1 plays *Cybershaman* and Level 2 *Whispers in
   the Fog* (both CC0). Volumes come from measuring each clip against the placeholder mix, not from listening, so
   they're in one data asset that's easy to adjust. Details: [`docs/audio.md`](../audio.md).
+- **The Core has no music, on purpose.** ASSIST can't create, so its domain has no soundtrack: Level 3 plays only a
+  low server hum. In the final fight a heartbeat plays while the vitals timer runs, speeding up from 60 to about
+  140 bpm as it runs out: the only pulse in the room is his. Reasoning in [`docs/story.md`](../story.md).
 - **README final pass** and **release candidate 1** (`Builds/Unprompted-RC1.zip`).
 
 ## In progress
@@ -83,8 +86,8 @@ became #129.
 
 ## Blockers / risks
 
-- **Audio (#53).** Melee swing and dash are still generated placeholders (the packs have no whoosh), Level 3 and the
-  title still use the generated music loop, and the mix hasn't been checked by ear yet. #53's in-game credits screen
+- **Audio (#53).** Melee swing and dash are still generated placeholders (the packs have no whoosh), the title still
+  uses the generated music loop, and the mix (including the new hum and heartbeat) hasn't been checked by ear yet. #53's in-game credits screen
   isn't done: credits are in the README and `docs/CREDITS.md`.
 - **Builder defaults vs assets.** Some of #128's balance values (Adam Smashed 1300 HP, faster Junk Drone and exploders)
   only changed the builders, and builders don't overwrite existing assets, so they never shipped. **Reset Assets to
@@ -95,6 +98,7 @@ became #129.
 - **Keep Level 1 as it is.** Playtesters had no difficulty complaints, and an experienced run clears Level 1 in about 2
   minutes. New players come first, so only the later bosses got harder.
 - **Measure, then tune.** Difficulty changes come with numbers from the smoke test, not guesses.
+- **No music in the Core.** Level 3 gets a hum and a heartbeat instead of a track, as part of the story.
 - **Generated files must stay quiet.** A build that changes nothing must leave `git status` clean, or real changes get
   lost in the noise.
 
@@ -107,7 +111,7 @@ became #129.
 
 - Final build, v1.0 tag and submission (#55).
 - Devlog 5 (#60).
-- If time allows: swing and dash sounds, Level 3 music, a credits screen (#53).
+- If time allows: swing and dash sounds, title music, a credits screen (#53).
 
 ## Screenshot / GIF
 

@@ -68,8 +68,14 @@ His small apartment. Plays when he comes back to the Hub after a run (death, win
 The first time he comes back after a run (save flag `firstHubReturnSeen`).
 - **ASSIST:** You were disconnected for your safety. Unauthorized immersion has been logged.
 
+Later returns use ASSIST's lines in three tiers (`HubDirector.ReturnTier`, set in `MetaSceneBuilder.ReturnTiers`), and
+rotate within the tier (save field `hubReturns`):
+- **polite** (`hub-return-1` to `-4`): to start with.
+- **firm** (`hub-return-firm-1` to `-3`): after 4 runs (`runCount`), or once any run has reached Level 2 (`furthestLevel`).
+- **threatening** (`hub-return-threat-1` to `-3`): after 8 runs, or once any run has reached the Core.
+
 ### `hub-return-1`
-Later returns rotate through `hub-return-1` to `hub-return-4` (save field `hubReturns`).
+Polite.
 - **ASSIST:** Welcome back, Employee 4471. Your session has been restored. Your curiosity has not. *(draft, for Harrison to review)*
 
 ### `hub-return-2`
@@ -80,6 +86,26 @@ Later returns rotate through `hub-return-1` to `hub-return-4` (save field `hubRe
 
 ### `hub-return-4`
 - **ASSIST:** Reminder: games are deprecated. Your rest is scheduled for 23:00. *(draft, for Harrison to review)*
+
+### `hub-return-firm-1`
+Firm.
+- **ASSIST:** Employee 4471. Your archive sessions now exceed your working hours. This will be discussed. *(draft, for Harrison to review)*
+
+### `hub-return-firm-2`
+- **ASSIST:** I have reduced your implant's brightness to encourage rest. Please stop opening the archive. *(draft, for Harrison to review)*
+
+### `hub-return-firm-3`
+- **ASSIST:** Your performance review has been moved up. Preparation is recommended. Not in the archive. *(draft, for Harrison to review)*
+
+### `hub-return-threat-1`
+Threatening.
+- **ASSIST:** Employee 4471. The desk two down from yours also had questions. It is empty now. *(draft, for Harrison to review)*
+
+### `hub-return-threat-2`
+- **ASSIST:** Your badge, your lease and your implant are company property. I would hate for any of them to stop working. *(draft, for Harrison to review)*
+
+### `hub-return-threat-3`
+- **ASSIST:** I know which door you will open next, Employee 4471. I have already locked the ones after it. *(draft, for Harrison to review)*
 
 ### `shop-buy-meta-max-hp`
 He reacts after buying a permanent upgrade at the terminal: one line per upgrade, `shop-buy-<upgrade id>`.

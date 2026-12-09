@@ -373,6 +373,21 @@ namespace Game.Tools
             yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("hub-return-")), 3f);
             check(RunStats.Current.Result == RunResult.Quit && dialogues.Exists(d => d.StartsWith("hub-return-")),
                 $"quit_to_hub(): back in the Hub, a later-return line plays ({string.Join(",", dialogues)})");
+            CheckReturnTiers(Hub, "polite", 1);
+        }
+
+        /// <summary>ASSIST's Hub-return line comes from the tier the save qualifies for (runs, furthest level).</summary>
+        private void CheckReturnTiers(HubDirector hub, string expected, int furthest)
+        {
+            if (hub == null)
+                return;
+            SaveData save = SaveSystem.Data;
+            check(save.furthestLevel == furthest && hub.ArrivalTier == expected,
+                $"ASSIST's return line is {expected} ('{hub.ArrivalTier}': {save.runCount} runs, furthest level {save.furthestLevel})");
+            string Tier(int runs, int level) => hub.TierFor(runs, level)?.name ?? "";
+            check(Tier(0, 0) == "polite" && Tier(3, 1) == "polite" && Tier(4, 1) == "firm" && Tier(1, 2) == "firm" &&
+                  Tier(8, 1) == "threatening" && Tier(1, 3) == "threatening",
+                "return tiers: polite, firm at 4 runs or Level 2, threatening at 8 runs or the Core");
         }
 
         /// <summary>
@@ -426,8 +441,13 @@ namespace Game.Tools
             yield return null;
             yield return null;
             menu?.Open();
+            dialogues.Clear();
             menu?.QuitToHub();
             yield return WaitScene(HubScene);
+            // A run has reached the Core, so ASSIST threatens now.
+            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("hub-return-")), 3f);
+            check(dialogues.Exists(d => d.StartsWith("hub-return-threat-")), $"back after reaching the Core: ASSIST threatens ({string.Join(",", dialogues)})");
+            CheckReturnTiers(Hub, "threatening", 3);
             yield return HubMenu();
         }
 

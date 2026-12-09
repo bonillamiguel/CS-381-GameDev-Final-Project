@@ -40,12 +40,43 @@ namespace Game.Hub
 
         [Header("Lines (docs/story.md)")]
         [SerializeField] private DialogueData firstReturn;
+        [Tooltip("Used only when Return Tiers is empty: later returns rotate through these.")]
         [SerializeField] private List<DialogueData> returnLines = new List<DialogueData>();
+        [Tooltip("ASSIST's later-return lines, politest first. The last tier the save qualifies for is used; its lines rotate.")]
+        [SerializeField] private List<ReturnTier> returnTiers = new List<ReturnTier>();
+
+        /// <summary>
+        /// A tier of ASSIST's Hub-return lines. The save qualifies once it has Min Runs runs or a run has reached Min Level
+        /// (0 = that condition is off; both 0 = always).
+        /// </summary>
+        [System.Serializable]
+        public class ReturnTier
+        {
+            public string name = "polite";
+            [Min(0)] public int minRuns;
+            [Min(0)] public int minLevel;
+            public List<DialogueData> lines = new List<DialogueData>();
+
+            public bool Qualifies(int runs, int furthestLevel) =>
+                (minRuns == 0 && minLevel == 0) || (minRuns > 0 && runs >= minRuns) || (minLevel > 0 && furthestLevel >= minLevel);
+        }
 
         private InputAction interact;
 
         /// <summary>The conversation played on arriving (null if none).</summary>
         public DialogueData ArrivalLine { get; private set; }
+        /// <summary>The tier ASSIST's return line came from ("" if none).</summary>
+        public string ArrivalTier { get; private set; } = "";
+
+        /// <summary>The tier the save qualifies for now (null if there are no tiers).</summary>
+        public ReturnTier TierFor(int runs, int furthestLevel)
+        {
+            ReturnTier chosen = null;
+            foreach (ReturnTier t in returnTiers)
+                if (t != null && t.lines.Count > 0 && t.Qualifies(runs, furthestLevel))
+                    chosen = t;
+            return chosen;
+        }
         public UpgradeShopScreen Shop => shop;
         public HubInteractable Desk => desk;
         public HubInteractable Terminal => terminal;
@@ -165,10 +196,18 @@ namespace Game.Hub
                     save.firstHubReturnSeen = true;
                     ArrivalLine = firstReturn;
                 }
-                else if (returnLines.Count > 0)
+                else
                 {
                     // hubReturns already counts the first return, so the second one gets line 1.
-                    ArrivalLine = returnLines[Mathf.Max(0, save.hubReturns - 1) % returnLines.Count];
+                    int turn = Mathf.Max(0, save.hubReturns - 1);
+                    ReturnTier tier = TierFor(save.runCount, save.furthestLevel);
+                    if (tier != null)
+                    {
+                        ArrivalTier = tier.name;
+                        ArrivalLine = tier.lines[turn % tier.lines.Count];
+                    }
+                    else if (returnLines.Count > 0)
+                        ArrivalLine = returnLines[turn % returnLines.Count];
                 }
                 save.hubReturns++;
                 SaveSystem.Save();

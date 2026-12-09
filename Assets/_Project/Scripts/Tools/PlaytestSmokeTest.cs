@@ -382,12 +382,16 @@ namespace Game.Tools
                 Check(vitalsRunning && vitalsFirst > 0f && vitalsLast < vitalsFirst,
                     $"{tag} vitals timer running and counting down ({vitalsFirst:0.0} -> {vitalsLast:0.0})");
             }
+            int beatsBefore = audioManager != null ? audioManager.HeartbeatsPlayed : 0;
             yield return new WaitForSecondsRealtime(5f); // let it use phase-2 attacks
+            if (boss is AssistBoss && audioManager != null)
+                CheckHeartbeat(tag, audioManager.HeartbeatsPlayed - beatsBefore);
             health.Kill();
             if (boss is AssistBoss)
             {
                 yield return null;
                 Check(!vitalsRunning, $"{tag} vitals timer stopped when ASSIST died");
+                Check(audioManager == null || !audioManager.HeartbeatActive, $"{tag} the heartbeat stopped when ASSIST died");
             }
             yield return null;
             CheckAudioPlayed(tag, level);
@@ -411,6 +415,9 @@ namespace Game.Tools
                 $"at volume {audioManager.CurrentMusicVolume:0.00}{(floorMusic == null ? " (generated loop: the floor has none)" : "")}");
             if (generator.Floor != null && generator.Floor.LevelNumber <= 2)
                 Check(floorMusic != null, $"{tag} the floor has its own music track");
+            if (generator.Floor != null && generator.Floor.LevelNumber == 3)
+                Check(floorMusic != null && audioManager.CurrentMusic == floorMusic,
+                    $"{tag} the Core has no music, only its server hum ({(floorMusic != null ? floorMusic.name : "none: the generated loop plays")})");
             var clicks = audioManager.GetComponent<UiClickSounds>();
             if (clicks != null)
                 clicks.Rescan();
@@ -438,7 +445,30 @@ namespace Game.Tools
             Played(bank.dialogueOpened, "dialogue opened");
             if (level == 1)
                 Played(bank.fragmentCollected, "fragment collected");
+            if (level == 3)
+                Played(bank.heartbeat, "heartbeat");
+            else
+                Check(audioManager.HeartbeatsPlayed == 0, $"{tag} no heartbeat outside the final fight ({audioManager.HeartbeatsPlayed} beats)");
             Log($"{tag} audio: {clipsPlayed.Count} different clips played");
+        }
+
+        /// <summary>
+        /// Level 3: during ASSIST's vitals timer the AudioManager beats a heartbeat, at the tempo the bank says for the
+        /// time left, and the tempo rises as the timer runs down (60 bpm full, about 140 at zero with the defaults).
+        /// </summary>
+        private void CheckHeartbeat(string tag, int beatsInFiveSeconds)
+        {
+            SoundBank.HeartbeatTiming timing = audioManager.Bank.heartbeatTiming;
+            float total = vitalsFirst > 0f ? vitalsFirst : 180f;
+            float full = timing.IntervalAt(total, total), half = timing.IntervalAt(total * 0.5f, total),
+                  tenth = timing.IntervalAt(total * 0.1f, total), zero = timing.IntervalAt(0f, total);
+            Check(audioManager.HeartbeatActive && beatsInFiveSeconds >= 3,
+                $"{tag} heartbeat beating during the vitals timer ({beatsInFiveSeconds} beats in 5 s, one every {audioManager.HeartbeatInterval:0.00} s)");
+            Check(full > half && half > tenth && tenth > zero,
+                $"{tag} heartbeat speeds up as the timer runs down ({60f / full:0} -> {60f / half:0} -> {60f / tenth:0} -> {60f / zero:0} bpm at 100/50/10/0 % left)");
+            float expected = timing.IntervalAt(vitalsLast, total);
+            Check(Mathf.Abs(audioManager.HeartbeatInterval - expected) < 0.05f,
+                $"{tag} heartbeat tempo follows the timer ({audioManager.HeartbeatInterval:0.00} s at {vitalsLast:0.0} s left, expected {expected:0.00})");
         }
 
         private const float PressureSeconds = 8f;

@@ -22,6 +22,14 @@ namespace Game.Audio
         public static AudioClip BossDefeated() => Make("sfx_boss_defeated", 1.4f, (t, d) =>
             (Square(Arp(t, 0.15f, 392f, 523f, 659f, 784f), t) * 0.5f + Triangle(196f, t) * 0.5f) * Decay(t, d, 1f) * 0.45f);
 
+        /// <summary>
+        /// One heartbeat thud (used for both the lub and the dub): a low sine falling from 70 to 42 Hz with a fast
+        /// decay, and a soft click on top so it still reads on laptop speakers that can't play the low end.
+        /// </summary>
+        public static AudioClip Heartbeat() => Make("sfx_heartbeat", 0.22f, (t, d) =>
+            (Sine(Sweep(t, d, 70f, 42f), t) * 0.85f + Sine(140f, t) * Mathf.Exp(-t * 60f) * 0.25f) *
+            Mathf.Clamp01(t / 0.006f) * Decay(t, d, 4f) * 0.7f);
+
         /// <summary>An 8-second loop (4 bars at 120 bpm, A minor): square bass + triangle arpeggio.</summary>
         public static AudioClip MusicLoop()
         {
@@ -70,6 +78,7 @@ namespace Game.Audio
             return clip;
         }
 
+        private static float Sine(float freq, float t) => Mathf.Sin(2f * Mathf.PI * freq * t);
         private static float Square(float freq, float t) => Mathf.Repeat(t * freq, 1f) < 0.5f ? 1f : -1f;
         private static float Triangle(float freq, float t) => 1f - 4f * Mathf.Abs(Mathf.Repeat(t * freq, 1f) - 0.5f);
         private static float Noise() => Random.value * 2f - 1f;

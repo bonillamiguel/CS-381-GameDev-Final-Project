@@ -20,7 +20,7 @@ revealed at the very end).
 
 ## Opening (scene `Opening`, #46)
 
-Night, at his desk (dark tint). Plays when a new game (or a playtest) starts.
+Night, at his desk (dark tint). Plays when a new game starts.
 
 ### `opening-intro`
 Plays first. When it ends, the Java editor opens with Three Sum.

@@ -416,7 +416,7 @@ namespace Game.Tools
 
         /// <summary>
         /// Only with -smoketest -unlockAll (instead of the full smoke test): on a fresh save, the desk offers all three
-        /// levels without changing the save; starting Level 3 works even when a level cap is configured.
+        /// levels without changing the save, and starting Level 3 from the desk works.
         /// </summary>
         public IEnumerator UnlockAll()
         {
@@ -432,8 +432,6 @@ namespace Game.Tools
                 $"-unlockAll: the desk offers all 3 levels ({hub.PlayableLevelChoices} playable)");
             yield return Screenshot("unlockall_level_select");
             hub.CloseLevelSelect();
-            hub.LockLevelsAbove(1, "test level cap");
-            check(!hub.IsLevelLocked(2) && !hub.IsLevelLocked(3), "-unlockAll: a configured level cap is ignored");
             check(SaveSystem.Data.highestUnlockedLevel == 1, "-unlockAll: the save's unlocked levels are unchanged");
             hub.StartRun(3, fromLevelSelect: true);
             yield return WaitScene("Level3_Core");

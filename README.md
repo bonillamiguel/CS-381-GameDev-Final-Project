@@ -24,6 +24,18 @@ You play a software engineer who dives into the archive of an AI called **ASSIST
 | Pause         | `Esc`        |
 | Use (Hub)     | `E` at the desk or the terminal |
 
+### Demo / grading shortcut: `-unlockAll`
+
+Levels 2 and 3 normally open only after you beat the previous level's boss. To try any level straight away, start the
+build with `-unlockAll`:
+
+```powershell
+.\Unprompted.exe -unlockAll
+```
+
+The desk in the Hub then offers all three levels. Your save isn't changed (start without the flag and the levels you
+haven't unlocked are locked again), and the flag does nothing in the Unity Editor.
+
 ## Setup
 
 You only do this once per machine.

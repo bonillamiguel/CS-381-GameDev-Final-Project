@@ -14,7 +14,8 @@ namespace Game.UI
     ///   resume()       closes it (Esc too);
     ///   build()        closes it and opens the build screen (the same BuildScreen panel as Tab);
     ///   controls()     every key (the `controls` DialogueData, docs/story.md);
-    ///   settings()     master volume, fullscreen (GameSettings, saved per machine);
+    ///   settings()     master, music and sound-effects volume, fullscreen (SettingsPanel, the same as the Title's;
+    ///                  GameSettings, saved per machine);
     ///   quit_to_hub()  ends the run (Quit) and loads the Hub (credits are already saved);
     ///   quit_to_title() the same, to the Title.
     /// </summary>
@@ -40,10 +41,7 @@ namespace Game.UI
         [SerializeField] private Button settingsBackButton;
 
         [Header("Settings")]
-        [SerializeField] private Slider volumeSlider;
-        [SerializeField] private Toggle fullscreenToggle;
-        [SerializeField] private Text volumeText;
-        [SerializeField] private string volumeFormat = "master_volume = {0:0}%;";
+        [SerializeField] private SettingsPanel settings;
 
         private bool open;
         private bool pausedLastFrame;
@@ -53,6 +51,8 @@ namespace Game.UI
         public bool ControlsShown => controlsPanel != null && controlsPanel.activeSelf;
         public bool SettingsShown => settingsPanel != null && settingsPanel.activeSelf;
         public string ControlsText => controlsText != null ? controlsText.text : "";
+        /// <summary>The settings() panel (volumes, fullscreen).</summary>
+        public SettingsPanel Settings => settings;
         /// <summary>build() is on this menu (not in the Hub).</summary>
         public bool HasBuild => buildButton != null && buildButton.gameObject.activeInHierarchy;
         /// <summary>quit_to_hub() is on this menu (not in the Hub).</summary>
@@ -71,14 +71,6 @@ namespace Game.UI
             quitToTitleButton.onClick.AddListener(QuitToTitle);
             controlsBackButton.onClick.AddListener(ShowMain);
             settingsBackButton.onClick.AddListener(ShowMain);
-            if (volumeSlider != null)
-            {
-                volumeSlider.minValue = 0f;
-                volumeSlider.maxValue = 1f;
-                volumeSlider.onValueChanged.AddListener(SetVolume);
-            }
-            if (fullscreenToggle != null)
-                fullscreenToggle.onValueChanged.AddListener(GameSettings.SetFullscreen);
             if (controlsText != null)
                 controlsText.text = ControlsFormatter.Format(controls);
             if (root != null)
@@ -171,14 +163,8 @@ namespace Game.UI
             mainPanel.SetActive(false);
             controlsPanel.SetActive(panel == controlsPanel);
             settingsPanel.SetActive(panel == settingsPanel);
-            if (panel == settingsPanel)
-            {
-                if (volumeSlider != null)
-                    volumeSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
-                if (fullscreenToggle != null)
-                    fullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
-                ShowVolume(GameSettings.MasterVolume);
-            }
+            if (panel == settingsPanel && settings != null)
+                settings.Refresh();
             Select(back);
         }
 
@@ -188,18 +174,6 @@ namespace Game.UI
             controlsPanel.SetActive(false);
             settingsPanel.SetActive(false);
             Select(resumeButton);
-        }
-
-        public void SetVolume(float volume)
-        {
-            GameSettings.SetMasterVolume(volume);
-            ShowVolume(volume);
-        }
-
-        private void ShowVolume(float volume)
-        {
-            if (volumeText != null)
-                volumeText.text = string.Format(volumeFormat, volume * 100f);
         }
 
         public void QuitToHub() => Leave(progression != null ? progression.HubScene : "Hub");

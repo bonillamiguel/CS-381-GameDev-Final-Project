@@ -366,7 +366,8 @@ namespace Game.UI.EditorTools
         private static readonly Vector2 MenuButtonSize = new Vector2(520f, 72f);
 
         /// <summary>
-        /// The title menu: continue / new_game / controls / quit, a "wipe the save?" confirm panel and the controls panel.
+        /// The title menu: continue / new_game / controls / settings / quit, a "wipe the save?" confirm panel, the controls
+        /// panel and the settings panel (SettingsPanelBuilder, the same window as the pause menu's).
         /// </summary>
         public static TitleScreen BuildTitle(UiTheme theme, Game.Meta.ProgressionData progression, Game.Core.DialogueData controlsData)
         {
@@ -390,7 +391,8 @@ namespace Game.UI.EditorTools
             Button cont = MenuButton(screen, "ContinueButton", "> continue();", new Vector2(0f, 70f), theme);
             Button newGame = MenuButton(screen, "NewGameButton", "> new_game();", new Vector2(0f, -20f), theme);
             Button controls = MenuButton(screen, "ControlsButton", "> controls();", new Vector2(0f, -110f), theme);
-            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -200f), theme);
+            Button settingsButton = MenuButton(screen, "SettingsButton", "> settings();", new Vector2(0f, -200f), theme);
+            Button quit = MenuButton(screen, "QuitButton", "> quit();", new Vector2(0f, -290f), theme);
 
             UiFactory.Label(
                 UiFactory.Rect(screen, "Footer", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
@@ -436,12 +438,18 @@ namespace Game.UI.EditorTools
             Button back = UiFactory.Button(window, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 new Vector2(360f, 64f), theme);
 
+            // Settings panel on top of the menu.
+            RectTransform settingsOverlay = UiFactory.Fill(canvas.transform, "SettingsOverlay");
+            UiFactory.Image(settingsOverlay, theme.overlay, raycast: true);
+            SettingsPanel settings = SettingsPanelBuilder.Build(settingsOverlay, theme, opaqueWindow, out Button settingsBack);
+
             var title = canvas.gameObject.AddComponent<TitleScreen>();
             EditorAssetUtil.Set(title,
                 ("progression", progression),
                 ("continueButton", cont),
                 ("newGameButton", newGame),
                 ("controlsButton", controls),
+                ("settingsButton", settingsButton),
                 ("quitButton", quit),
                 ("confirmPanel", confirm.gameObject),
                 ("confirmYesButton", yes),
@@ -449,8 +457,12 @@ namespace Game.UI.EditorTools
                 ("controlsPanel", panel.gameObject),
                 ("controlsText", controlsText),
                 ("controlsBackButton", back),
-                ("controls", controlsData));
+                ("controls", controlsData),
+                ("settingsPanel", settingsOverlay.gameObject),
+                ("settings", settings),
+                ("settingsBackButton", settingsBack));
             panel.gameObject.SetActive(false);
+            settingsOverlay.gameObject.SetActive(false);
             confirm.gameObject.SetActive(false);
             return title;
         }

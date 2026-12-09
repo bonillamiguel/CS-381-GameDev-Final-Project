@@ -12,8 +12,9 @@ namespace Game.UI
     ///   continue()  only when the real save exists: loads the Hub (or the Opening if it was never finished);
     ///   new_game()  asks first, then wipes the real save and plays the Opening;
     ///   controls()  shows the controls panel (text from the `controls` DialogueData, docs/story.md);
+    ///   settings()  master, music and sound-effects volume, fullscreen (SettingsPanel, the same as the pause menu's);
     ///   quit().
-    /// Esc closes the controls or the confirm panel.
+    /// Esc closes the controls, settings or confirm panel.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
@@ -21,6 +22,7 @@ namespace Game.UI
         [SerializeField] private Button continueButton;
         [SerializeField] private Button newGameButton;
         [SerializeField] private Button controlsButton;
+        [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
 
         [Header("New game confirm")]
@@ -34,14 +36,25 @@ namespace Game.UI
         [SerializeField] private Button controlsBackButton;
         [SerializeField] private DialogueData controls;
 
+        [Header("Settings panel")]
+        [Tooltip("The overlay that holds the settings window (shown and hidden as a whole).")]
+        [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private SettingsPanel settings;
+        [SerializeField] private Button settingsBackButton;
+
         public bool ConfirmOpen => confirmPanel != null && confirmPanel.activeSelf;
         public bool ContinueAvailable => continueButton != null && continueButton.gameObject.activeSelf;
+        public bool SettingsShown => settingsPanel != null && settingsPanel.activeSelf;
+        /// <summary>The settings() panel (volumes, fullscreen).</summary>
+        public SettingsPanel Settings => settings;
 
         private void Awake()
         {
             continueButton.onClick.AddListener(Continue);
             newGameButton.onClick.AddListener(AskNewGame);
             controlsButton.onClick.AddListener(ShowControls);
+            settingsButton.onClick.AddListener(ShowSettings);
+            settingsBackButton.onClick.AddListener(HideSettings);
             quitButton.onClick.AddListener(SceneFlow.Quit);
             controlsBackButton.onClick.AddListener(HideControls);
             confirmYesButton.onClick.AddListener(NewGame);
@@ -56,6 +69,7 @@ namespace Game.UI
             SaveSystem.UseSlot(SaveSystem.MainSlot);
             continueButton.gameObject.SetActive(SaveSystem.Exists(SaveSystem.MainSlot));
             controlsPanel.SetActive(false);
+            settingsPanel.SetActive(false);
             confirmPanel.SetActive(false);
             Select(ContinueAvailable ? continueButton : newGameButton);
         }
@@ -67,6 +81,8 @@ namespace Game.UI
                 return;
             if (controlsPanel.activeSelf)
                 HideControls();
+            else if (settingsPanel.activeSelf)
+                HideSettings();
             else if (confirmPanel.activeSelf)
                 HideConfirm();
         }
@@ -116,6 +132,19 @@ namespace Game.UI
         {
             controlsPanel.SetActive(false);
             Select(ContinueAvailable ? continueButton : newGameButton);
+        }
+
+        public void ShowSettings()
+        {
+            settings.Refresh();
+            settingsPanel.SetActive(true);
+            Select(settingsBackButton);
+        }
+
+        public void HideSettings()
+        {
+            settingsPanel.SetActive(false);
+            Select(settingsButton);
         }
 
         private static void Select(Button button)

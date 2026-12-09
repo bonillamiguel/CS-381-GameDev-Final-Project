@@ -62,7 +62,8 @@ The same list is on the title screen and in the pause menu.
 
 ## Settings and save
 
-- **Settings** (pause menu, `settings()`): master volume and fullscreen. They're kept per machine.
+- **Settings** (`settings()` on the title screen and in the pause menu): master, music and sound-effects volume, and
+  fullscreen. They're saved per machine (PlayerPrefs), so they're kept between launches.
 - **Save**: one slot, saved after every change (credits, permanent upgrades, unlocked levels, story progress), at
   `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Unprompted\save.json`. `new_game()` wipes it; deleting the file
   does the same.
@@ -204,14 +205,16 @@ Other conventions:
 
 ### Team
 
-| Name     | Main areas | Secondary |
-| -------- | ---------- | --------- |
-| Miguel   | Player controller, combat, dash, weapons | Boss fights |
-| Qizhang  | Enemy types and AI | Balancing / difficulty curve |
-| Harrison | Rooms, floors, progression, repo setup, Java coding opening (LeetGrind) | Save data / meta-progression |
-| Santiago | UI, upgrade menus, tutorial, story, art and audio | Play-test notes and feedback log |
+The same credits as the in-game roll (`credits` in [`docs/story.md`](docs/story.md)): what each of us has in the game.
 
-Parts of the code and documentation were written with AI coding assistants; the PRs and devlogs say where.
+| Name     | In the game |
+| -------- | ----------- |
+| Harrison | Built the game with Claude Code: code, story, temporary art and audio setup |
+| Miguel   | Core contracts (PR #1), player movement (#71), dash (#72), the first weapon system (#74) |
+| Qizhang  | Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo (#128) |
+| Santiago | Level 1 and 2 music picks (#75), playtest mode removal (#130) |
+
+The devlogs ([`docs/devlog`](docs/devlog)) say who did what, PR by PR.
 
 ### Third-party assets and licenses
 
@@ -222,7 +225,7 @@ Everything below ships in the game build. Add a row for every asset the game use
 | [Eclipse Temurin 21](https://adoptium.net/temurin/) (JDK) | Eclipse Adoptium | GPLv2 with Classpath Exception | Running Java in the Opening (bundled, unmodified; its license files are in `jdk/legal`) |
 | [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) 1.2 | Kenney | CC0 | All world sprites ([`docs/art.md`](docs/art.md)) |
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | CC0 | Sound effects ([`docs/audio.md`](docs/audio.md)) |
-| [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 | Level 1 music |
+| [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 (credit requested, not required; he's in the credits roll) | Level 1 music |
 | [Whispers in the Fog](https://opengameart.org/content/whispers-in-the-fog) | Ruhinre | CC0 | Level 2 music |
 
 Made by us: the remaining sounds and the title music loop are generated in code (`SynthClips`). Level 3 has no music

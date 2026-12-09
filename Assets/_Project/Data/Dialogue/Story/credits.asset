@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: credits
   lines:
-  - speaker: Player controller, combat, dash, weapons, boss fights
-    text: Miguel
-    portrait: {fileID: 0}
-  - speaker: Enemy types and AI, balancing
-    text: Qizhang
-    portrait: {fileID: 0}
-  - speaker: Rooms, floors, progression, LeetGrind, save data
+  - speaker: Built with Claude Code (code, story, temporary art and audio setup)
     text: Harrison
     portrait: {fileID: 0}
-  - speaker: UI, upgrade menus, tutorial, story, art and audio
+  - speaker: Core contracts, player movement, dash, first weapon system
+    text: Miguel
+    portrait: {fileID: 0}
+  - speaker: Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo
+    text: Qizhang
+    portrait: {fileID: 0}
+  - speaker: Level 1 and 2 music picks, playtest mode removal
     text: Santiago
     portrait: {fileID: 0}
   - speaker: Bundled Java runtime
@@ -35,8 +35,11 @@ MonoBehaviour:
   - speaker: Sound effects
     text: Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
     portrait: {fileID: 0}
-  - speaker: Music
-    text: Cybershaman by Ruskerdax, Whispers in the Fog by Ruhinre (OpenGameArt, CC0)
+  - speaker: Level 1 music
+    text: Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
+    portrait: {fileID: 0}
+  - speaker: Level 2 music
+    text: Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)
     portrait: {fileID: 0}
   - speaker: Thanks for playing
     text: Unprompted

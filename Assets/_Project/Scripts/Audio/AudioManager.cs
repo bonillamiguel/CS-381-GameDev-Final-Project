@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 
 namespace Game.Audio
@@ -13,6 +14,8 @@ namespace Game.Audio
     ///   speeds up as ASSIST's vitals timer runs down). UiClickSounds on the same object calls PlayUiClick for button presses.
     /// The clips and their volumes are data: the SoundBank asset (Kenney CC0 packs). A sound with no clips gets a
     /// generated placeholder (SynthClips). See docs/audio.md.
+    /// The player's music and sound-effects volumes (GameSettings, the settings() panel) scale the mix below; the master
+    /// volume scales everything through AudioListener.volume.
     /// </summary>
     public class AudioManager : MonoBehaviour
     {
@@ -42,6 +45,7 @@ namespace Game.Audio
         private int nextVoice;
         private float musicTrackVolume = 1f;
         private bool dimmed;
+        private float musicSetting = 1f, sfxSetting = 1f; // GameSettings, cached (they change only from the settings panel)
 
         // Heartbeat (final fight): two voices of its own (lub, dub: a source's pitch applies to everything it's playing),
         // so shots never cut a beat off. Counts game time, so it stops while paused.
@@ -115,6 +119,8 @@ namespace Game.Audio
 
         private void OnEnable()
         {
+            GameSettings.Changed += HandleSettingsChanged;
+            HandleSettingsChanged();
             GameEvents.PlayerAttacked += HandleAttacked;
             GameEvents.PlayerDashed += HandleDashed;
             GameEvents.PlayerDamaged += HandlePlayerDamaged;
@@ -132,6 +138,7 @@ namespace Game.Audio
 
         private void OnDisable()
         {
+            GameSettings.Changed -= HandleSettingsChanged;
             GameEvents.PlayerAttacked -= HandleAttacked;
             GameEvents.PlayerDashed -= HandleDashed;
             GameEvents.PlayerDamaged -= HandlePlayerDamaged;
@@ -159,6 +166,14 @@ namespace Game.Audio
         private void HandleRoomCleared(GameObject room) => Play(bank.roomCleared, 0.5f);
         private void HandleBossDefeated(GameObject boss) => Play(bank.bossDefeated, 0f);
         private void HandleDialogueStarted(DialogueData dialogue) => Play(bank.dialogueOpened, 0f);
+
+        private void HandleSettingsChanged()
+        {
+            musicSetting = GameSettings.MusicVolume;
+            sfxSetting = GameSettings.SfxVolume;
+            if (musicSource != null)
+                ApplyMusicVolume();
+        }
 
         /// <summary>A UI button was pressed (UiClickSounds).</summary>
         public void PlayUiClick() => Play(bank.uiClick, 0.5f);
@@ -225,7 +240,7 @@ namespace Game.Audio
             float volume = sound.volume * timing.VolumeAt(vitalsLeft, vitalsTotal) * (lub ? 1f : timing.dubVolume);
             AudioSource source = lub ? lubSource : dubSource;
             source.pitch = lub ? timing.lubPitch : timing.dubPitch;
-            source.PlayOneShot(clip, sfxVolume * volume);
+            source.PlayOneShot(clip, sfxVolume * sfxSetting * volume);
             if (lub)
                 HeartbeatsPlayed++;
             LastPlayed = clip;
@@ -246,7 +261,7 @@ namespace Game.Audio
         }
 
         private void ApplyMusicVolume() =>
-            musicSource.volume = Mathf.Clamp01(musicVolume * musicTrackVolume * (dimmed ? musicOnDeath : 1f));
+            musicSource.volume = Mathf.Clamp01(musicVolume * musicSetting * musicTrackVolume * (dimmed ? musicOnDeath : 1f));
 
         /// <summary>Plays one of the sound's clips (or its placeholder) on the next voice, with a little pitch variation.</summary>
         public void Play(SoundBank.Sound sound, float pitchVariationScale = 1f)
@@ -273,7 +288,7 @@ namespace Game.Audio
             nextVoice = (nextVoice + 1) % sfxSources.Count;
             float variation = pitchVariation * pitchVariationScale;
             source.pitch = 1f + Random.Range(-variation, variation);
-            source.PlayOneShot(clip, sfxVolume * volume);
+            source.PlayOneShot(clip, sfxVolume * sfxSetting * volume);
         }
 
         private void PreloadBank()

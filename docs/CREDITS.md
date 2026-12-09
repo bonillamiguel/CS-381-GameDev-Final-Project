@@ -82,18 +82,21 @@ Sounds with no clip (melee swing, dash) and the Title music loop are generated i
 
 ## Music
 
+Both licenses were checked on the OpenGameArt pages on 2026-12-08. Both are in the in-game credits roll.
+
 ### Cybershaman
 
 - Artist: Ruskerdax
-- License: CC0
-- Use: Cyberjunk 2177 background music (Level 1)
+- License: CC0 (the page's License(s) field)
+- Attribution: not required; the author requests credit when the track is used, so he's credited in the roll
+- Use: Cyberjunk 2177 background music (Level 1), `Assets/ThirdParty/Cyberjunk/Music/ruskerdax_-_cybershaman.flac`
 - Source: https://opengameart.org/content/cybershaman
 
 ### Whispers in the Fog
 
 - Artist: Ruhinre
-- License: CC0
-- Use: Elden Necklace background music (Level 2)
+- License: CC0 (the page's License(s) field)
+- Use: Elden Necklace background music (Level 2), `Assets/ThirdParty/EldenNecklace/Music/whispers_in_the_fog.ogg`
 - Source: https://opengameart.org/content/whispers-in-the-fog
 
 ## Custom Artwork

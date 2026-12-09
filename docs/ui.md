@@ -15,7 +15,7 @@ in `Level1_Cyberjunk` or `Title` are lost. Restyle through the theme or the buil
 | HUD | Level1_Cyberjunk | `HudController` | 0 |
 | UpgradeScreen | Level1_Cyberjunk | `UpgradeScreen`, `UpgradeChoiceView` x3 | 10 |
 | RunEndScreen | Level1_Cyberjunk | `RunEndScreen` (death + win) | 15 |
-| TitleMenu | Title | `TitleScreen` (menu + controls panel) | 10 |
+| TitleMenu | Title | `TitleScreen` (menu + controls and settings panels) | 10 |
 
 The level scene also has an `EventSystem` with the Input System UI module (the project uses the new Input
 System only; the old `StandaloneInputModule` would throw errors).
@@ -146,8 +146,8 @@ Note for #51: when the build screen is open, Esc closes it, so the pause menu sh
 ## Title and controls (#22)
 
 `Title.unity` is the first scene in the build. `TitleScreen` wires **continue();** (shown when a save exists),
-**new_game();** (starts the Opening, with confirmation when replacing a save), **controls();** and **quit();**.
-**Esc** or **< back** closes the controls panel. The controls text comes from `docs/story.md`; the scene builder imports it.
+**new_game();** (starts the Opening, with confirmation when replacing a save), **controls();**, **settings();** and
+**quit();**. **Esc** or **< back** closes the controls or settings panel. The controls text comes from `docs/story.md`; the scene builder imports it.
 Layout: `BuildTitle` in `PlaytestUiBuilder`.
 
 ## Death and win screens (#23)
@@ -166,7 +166,7 @@ dialogue (it only opens when the game wasn't paused on the previous frame either
 | `resume();` | closes it (Esc too) |
 | `build();` | opens the build screen (the same panel as Tab) |
 | `controls();` | every key, from the `controls` section of docs/story.md (shared with the Title screen) |
-| `settings();` | master volume slider, fullscreen toggle (`GameSettings`, saved in PlayerPrefs per machine) |
+| `settings();` | master, music and sound-effects volume sliders and a fullscreen toggle (`SettingsPanel`, the same window as the Title's; `GameSettings`, saved in PlayerPrefs per machine and applied on startup) |
 | `quit_to_hub();` | ends the run (`RunResult.Quit`) and loads the Hub; credits are already saved |
 | `quit_to_title();` | the same, to the Title |
 

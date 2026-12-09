@@ -33,3 +33,23 @@ Update this file and commit it with every item.
   C++ starters and references go in `"python"` / `"cpp"` blocks next to `"java"`. To check harness changes without
   Unity, build a scratch console project from the pure-C# LeetGrind files (harnesses, `JudgeProtocol`, `JavaProgram`)
   and run each reference against `Assets/StreamingAssets/jdk/bin/java.exe`.
+
+## S1 build and smoke run (Builds/Unprompted-S1)
+
+First real build of the whole stack: built, smoke test `5 failed checks, 0 errors`. Fixed on the branch each came from
+(later branches rebased on top, force-pushed):
+
+| Fail | Cause | Fixed on |
+| --- | --- | --- |
+| `notes_4472/ stays shut with no notes found` | `DeskMenu.OpenNotes()` only relied on the greyed-out button | 3 |
+| `L1-2/L2-2/L3-2 the second floor starts in the landing` | `FloorAssetBuilder` gave every room floor the start room; the `Room_L*_Landing` prefabs were never used (existing floor-2 assets are moved over on the next build) | 1 |
+| `L3 0 enemies drawn with real sprites` | the pathing check restored the time scale it found, which was a hit-stop's slow motion left by the Hallucination roster check | 5 |
+
+Unity-generated assets and `.meta` files from the build (including the `.cs.meta` of every new script, which were
+never committed) went to the earliest branch where they're valid: every script, field and asset they reference
+exists there, and story / problem assets match that branch's `docs/story.md` section or JSON. Scenes need item 10/11
+scripts, so they're on 11.
+
+Build size: the player's copy of `StreamingAssets/cpp` is trimmed after the build (`CppBuildTrimmer`,
+`CppToolchainTrim`): 727 MB -> 309 MB. Every C++ reference still passes and every starter still fails against the
+trimmed copy (checked outside Unity with PATH limited to Windows' system folders).

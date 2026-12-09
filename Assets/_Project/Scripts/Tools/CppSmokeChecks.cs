@@ -38,6 +38,23 @@ namespace Game.Tools
                   File.ReadAllText(gpl).Contains("GNU GENERAL PUBLIC LICENSE") &&
                   File.Exists(Path.Combine(notices, "COPYING.RUNTIME.txt")) && File.Exists(Path.Combine(notices, "NOTICE.txt")),
                 $"c++: its license files ship with it (cpp/COPYING.MinGW-w64-runtime.txt, licenses/cpp/COPYING3.txt, COPYING.RUNTIME.txt, NOTICE.txt)");
+            // A built player ships the trimmed toolchain (CppBuildTrimmer); the Editor runs on the full kit.
+            if (!Application.isEditor)
+            {
+                string[] dropped =
+                {
+                    "bin/gdb.exe", "bin/cmake.exe", "bin/ninja.exe", "bin/vim.exe", "bin/makensis.exe", "bin/ccache.exe",
+                    "bin/busybox.exe", "bin/gcc.exe", "lib32", "share",
+                };
+                string[] stillThere = Array.FindAll(dropped, p => File.Exists(Path.Combine(cpp, p)) || Directory.Exists(Path.Combine(cpp, p)));
+                long bytes = 0;
+                foreach (string file in Directory.EnumerateFiles(cpp, "*", SearchOption.AllDirectories))
+                    bytes += new FileInfo(file).Length;
+                check(stillThere.Length == 0, $"c++: the build ships the trimmed toolchain ({bytes / (1024 * 1024)} MB" +
+                                        $"{(stillThere.Length > 0 ? "; still there: " + string.Join(", ", stillThere) : "")})");
+            }
+            else
+                log("c++: in the Editor, the full toolchain (the build's copy is trimmed)");
 
             JavaRunResult hello = null;
             yield return JavaSmokeChecks.Await(runner.RunAsync(HelloDriver, ""), r => hello = r);

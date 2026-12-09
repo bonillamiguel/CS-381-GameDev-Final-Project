@@ -66,8 +66,12 @@ namespace Game.Tools.EditorTools
             using (BuildChurnGuard.ProtectSettings("Windows build"))
                 report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
+            // totalSize is counted before post-processing (e.g. the C++ toolchain trim): the folder's size is what ships.
+            long onDisk = Directory.Exists(outputFolder)
+                ? Directory.EnumerateFiles(outputFolder, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length)
+                : 0;
             string message = $"[PlaytestBuild] {summary.result}: {Path.GetFullPath(exePath)} " +
-                             $"({summary.totalSize / (1024 * 1024)} MB, {summary.totalErrors} errors, {summary.totalTime:mm\\:ss}). " +
+                             $"({onDisk / (1024 * 1024)} MB on disk,{summary.totalErrors} errors, {summary.totalTime:mm\\:ss}). " +
                              $"Scenes: {string.Join(", ", scenes)}";
             if (summary.result == BuildResult.Succeeded)
                 Debug.Log(message);

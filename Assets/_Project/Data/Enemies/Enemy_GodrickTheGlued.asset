@@ -21,7 +21,7 @@ MonoBehaviour:
   contactDamage: 14
   attackDamage: 14
   attackRange: 30
-  attackCooldown: 1
+  attackCooldown: 0.8
   telegraphTime: 0.9
   preferredDistance: 3.5
   currencyMin: 1

@@ -53,6 +53,9 @@ namespace Game.Tools
         private int failures;
         private bool roomCleared;
         private bool upgradePicked;
+        // Difficulty stats (#35): enemies killed and their max HP since the player entered the level's combat room.
+        private int roomKills;
+        private float roomKillHp;
         private int bossCopiedCount = -1;
         private float vitalsFirst = -1f, vitalsLast = -1f;
         private bool vitalsRunning;
@@ -102,6 +105,12 @@ namespace Game.Tools
             GameEvents.RoomCleared += r => { roomCleared = true; Log($"RoomCleared {r.name}"); };
             GameEvents.UpgradePicked += u => { upgradePicked = true; Log($"UpgradePicked {u.DisplayName}"); };
             GameEvents.BossDefeated += b => Log($"BossDefeated {b.name}");
+            GameEvents.EnemyKilled += (enemy, data) =>
+            {
+                roomKills++;
+                if (enemy != null && enemy.TryGetComponent(out Health h))
+                    roomKillHp += h.Max;
+            };
             GameEvents.FloorStarted += f => { startedFloor = f; Log($"FloorStarted {f.LevelNumber} {f.DisplayName}"); };
             GameEvents.FloorCompleted += f => Log($"FloorCompleted {f.DisplayName}");
             GameEvents.RunEnded += r => { runResult = r; Log($"RunEnded {r}"); };
@@ -281,6 +290,8 @@ namespace Game.Tools
             // A combat room: go in, kill every wave.
             roomCleared = false;
             upgradePicked = false;
+            roomKills = 0;
+            roomKillHp = 0f;
             MovePlayerInto(generator.Rooms[1]);
             if (level == 1)
             {
@@ -290,6 +301,7 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
             yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
             CheckEnemyArt(tag);
+            yield return MeasurePressure($"{tag} combat room 1, first wave");
             yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
             float deadline = Time.realtimeSinceStartup + 40f;
@@ -301,6 +313,7 @@ namespace Game.Tools
                     Log($"{tag} killed {killed} enemies");
             }
             Check(roomCleared, $"{tag} combat room cleared");
+            Log($"DIFFICULTY {tag} combat room 1, all waves: {roomKills} enemies, {roomKillHp:0} HP in total");
 
             // Upgrade screen.
             yield return new WaitForSecondsRealtime(1.5f);
@@ -348,6 +361,7 @@ namespace Game.Tools
             }
             CheckEnemyArt(tag);
             yield return Screenshot($"level{level}_boss");
+            yield return MeasurePressure($"{tag} boss phase 1");
 
             var health = boss.GetComponent<Health>();
             var phased = boss as IPhasedBoss;
@@ -372,6 +386,49 @@ namespace Game.Tools
                 Check(!vitalsRunning, $"{tag} vitals timer stopped when ASSIST died");
             }
             done(true);
+        }
+
+        private const float PressureSeconds = 8f;
+        private static readonly System.Reflection.FieldInfo AfterHitIFrames =
+            typeof(Health).GetField("invincibilityAfterHit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+        /// <summary>
+        /// Difficulty stats (#35), logged, not checked: the player stands still (no shooting, no dashing) among the live
+        /// enemies for PressureSeconds of game time, and the damage they would deal is added up, with the player's own
+        /// after-hit i-frames. Meanwhile the invincibility lock is swapped for a damage filter that records each hit and
+        /// lets none through (so no hit-stop either). Puts every level's enemies on the same terms: docs/difficulty.md.
+        /// </summary>
+        private IEnumerator MeasurePressure(string what)
+        {
+            Health health = PlayerLocator.PlayerHealth;
+            if (health == null)
+                yield break;
+            List<EnemyBase> live = LiveEnemies();
+            float liveHp = 0f;
+            foreach (EnemyBase e in live)
+                if (e.TryGetComponent(out Health h))
+                    liveHp += h.Max;
+            float iFrames = AfterHitIFrames != null ? (float)AfterHitIFrames.GetValue(health) : 0f;
+            float damage = 0f, nextHit = 0f;
+            int hits = 0;
+            System.Func<DamageInfo, DamageInfo> previous = health.IncomingDamageFilter;
+            health.IncomingDamageFilter = info =>
+            {
+                if (Time.time >= nextHit)
+                {
+                    damage += info.Amount;
+                    hits++;
+                    nextHit = Time.time + iFrames;
+                }
+                info.Amount = 0f;
+                return info;
+            };
+            health.ReleaseInvincibilityLock();
+            yield return new WaitForSeconds(PressureSeconds);
+            health.AddInvincibilityLock();
+            health.IncomingDamageFilter = previous;
+            Log($"DIFFICULTY {what}: {live.Count} enemies ({liveHp:0} HP); standing still for {PressureSeconds:0} s: " +
+                $"{damage:0} damage in {hits} hits (player max HP {health.Max:0})");
         }
 
         /// <summary>

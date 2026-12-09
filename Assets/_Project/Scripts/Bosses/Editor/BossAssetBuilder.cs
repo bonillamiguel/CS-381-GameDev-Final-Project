@@ -76,7 +76,7 @@ namespace Game.Bosses.EditorTools
                 ("contactDamage", 14f),
                 ("attackDamage", 14f),
                 ("attackRange", 30f),
-                ("attackCooldown", 1.0f),
+                ("attackCooldown", 0.8f), // was 1.0: fewer attacks than Adam Smashed (docs/difficulty.md, #35)
                 ("telegraphTime", 0.9f),
                 ("preferredDistance", 3.5f));
 
@@ -114,7 +114,7 @@ namespace Game.Bosses.EditorTools
                 ("contactDamage", 12f),
                 ("attackDamage", 13f),
                 ("attackRange", 30f),
-                ("attackCooldown", 1.1f),
+                ("attackCooldown", 0.85f), // was 1.1: fewer attacks than Adam Smashed (docs/difficulty.md, #35)
                 ("telegraphTime", 0.9f),
                 ("preferredDistance", 6f));
 

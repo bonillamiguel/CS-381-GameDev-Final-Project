@@ -285,3 +285,33 @@ like a missing JDK. Setup: README step 5 (the Windows embeddable package, 64-bit
   - the reference passes
   - the choice is saved
   - reopening comes back in Python with its draft, and switching to Java brings back the Java draft
+
+## C++ (stretch #11)
+
+The language button cycles java -> python -> cpp. Every problem has C++ starter and reference code (`"cpp"` blocks in
+`Data/LeetGrind/Source/*.json`, imported into `CodingProblem.cppStarterCode` / `cppReferenceSolution`); drafts are
+saved per language (`id:cpp`).
+
+- **Runner.** `CppRunner` (`CppRunnerSettings` on the editor) writes `main.cpp` (the driver) and `solution.cpp` (the
+  player's code) to a temp folder, then runs two steps through `ToolProcess`, each under its own timeout with the
+  whole process tree killed (`taskkill /T /F`) when it runs out: `g++ [Compiler Arguments] -o prog.exe main.cpp`
+  (Compile Timeout, 30 s), then `prog.exe` (Run Timeout, 5 s). g++ is `StreamingAssets/cpp/bin/g++.exe` (w64devkit, x64;
+  README step 6), with its `bin` put first on PATH. Default arguments: `-std=c++17 -O1 -static -pipe`, no caret or
+  colour in the errors, at most 10. The folder is deleted after every run; a missing g++ is a clear error.
+- **Driver.** `ICppHarness.BuildCpp` (every harness) uses `CppDriver.Build`: the common standard headers and
+  `using namespace std;` (LeetCode-style), the problem's types (ListNode for Reverse Linked List), then
+  `#include "solution.cpp"`, then `main()` which declares each test's arguments, calls `Solution().method(...)`,
+  captures what it writes to `cout`, catches what it throws (`out_of_range: ...`, with no line: C++ exceptions don't
+  carry one), and prints the same marked lines as Java and Python. `CodeJudge` grades all three the same way.
+- **Errors.** `CppProgram` maps g++'s messages: `solution.cpp:4:12: error:` reads `line 4: error:`; anything in
+  `main.cpp`, and a link error (declared but never written), reads `test harness:` with the signature hint under it.
+  A crash stops the program: the judge names the Windows exit code (a bad pointer, a stack overflow, a division by
+  zero, an abort).
+- **Licenses.** `cpp/COPYING.MinGW-w64-runtime.txt` comes with w64devkit; `StreamingAssets/licenses/cpp/` (in Git)
+  has the GPLv3 (`COPYING3.txt`), the GCC Runtime Library Exception (`COPYING.RUNTIME.txt`) and `NOTICE.txt` (what the
+  compiler is and where its source is). All of it ships in the build's StreamingAssets.
+- **Smoke test** (`CppSmokeChecks`, on the title): g++ and every license file found; hello world; an endless loop
+  killed at the run timeout with its process gone and frames still running; a compile past a tiny timeout stopped with
+  g++ killed; a missing g++; temp folders gone; through the judge, a compile error on line 4, a missing method's
+  hint, an exception with what was printed, and a stack overflow named. `LeetGrindSmokeChecks.Catalog` also runs every
+  problem's C++ reference (all pass) and starter (fails).

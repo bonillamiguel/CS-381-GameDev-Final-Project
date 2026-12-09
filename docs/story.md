@@ -542,6 +542,7 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **Level 1 and 2 music picks, playtest mode removal:** Santiago
 - **Bundled Java runtime:** Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
 - **Bundled Python:** CPython, Windows embeddable package (Python Software Foundation, PSF License) *(draft, for Harrison to review)*
+- **Bundled C++ compiler:** w64devkit by Christopher Wellons: GCC and GNU Binutils (GNU Project, GPLv3), Mingw-w64 *(draft, for Harrison to review)*
 - **Sprites:** 1-Bit Pack by Kenney (kenney.nl, CC0)
 - **Sound effects:** Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
 - **Level 1 music:** Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)

@@ -17,8 +17,8 @@ Update this file and commit it with every item.
 | 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | #149 | done |
 | 8 | Python | `stretch-8-python` | #150 | done |
 | 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | #151 | done |
-| 10 | Controller support | `stretch-10-controller` | (see branch) | done |
-| 11 | C++ | `stretch-11-cpp` | | next |
+| 10 | Controller support | `stretch-10-controller` | #152 | done |
+| 11 | C++ | `stretch-11-cpp` | (see branch) | done |
 
 ## Notes for a resumed session
 

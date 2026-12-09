@@ -598,8 +598,8 @@ namespace Game.Tools
             check(card.Contains("Daniel Cho") && card.Contains("Former Employee 4471"), $"final card: '{card.Replace("\n", " / ")}'");
             check(credits.Contains("Miguel") && credits.Contains("Qizhang") && credits.Contains("Harrison") && credits.Contains("Santiago") &&
                   credits.Contains("Eclipse Temurin") && credits.Contains("1-Bit Pack") && credits.Contains("Sci-Fi Sounds") && credits.Contains("Ruskerdax") &&
-                  credits.Contains("Ruhinre") && credits.Contains("Python Software Foundation"),
-                "credits: team names and roles, Eclipse Temurin, CPython, sprites, sound effects and music");
+                  credits.Contains("Ruhinre") && credits.Contains("Python Software Foundation") && credits.Contains("w64devkit"),
+                "credits: team names and roles, Eclipse Temurin, CPython, w64devkit, sprites, sound effects and music");
             yield return WaitScene(TitleScene);
             check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
         }

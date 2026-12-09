@@ -12,8 +12,19 @@ namespace Game.LeetGrind
     /// Answers are compared ignoring the order of the triplets and the order inside each triplet; duplicates count
     /// (a duplicate triplet is a wrong answer).
     /// </summary>
-    public class ThreeSumHarness : IProblemHarness, IPythonHarness
+    public class ThreeSumHarness : IProblemHarness, IPythonHarness, ICppHarness
     {
+        public string CppSignatureHint =>
+            "Your code needs: class Solution { public: vector<vector<int>> threeSum(vector<int>& nums) { ... } };";
+
+        public string BuildCpp(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<(string, string)>();
+            foreach (string input in inputs)
+                tests.Add((CppDriver.IntVector("a0", HarnessText.ArrayBody(input)), "judge::fmt(Solution().threeSum(a0))"));
+            return CppDriver.Build(marker, tests);
+        }
+
         public string PythonSignatureHint =>
             "Your code needs: class Solution: def threeSum(self, nums: List[int]) -> List[List[int]]: ...";
 

@@ -179,6 +179,7 @@ namespace Game.Tools
                 problemSnapshot = ProblemSnapshot.Of(threeSum); // compared at the end: nothing may write into the asset
             yield return JavaSmokeChecks.RunThreeSum(threeSum, Check, Log);
             yield return PythonSmokeChecks.Run(catalog != null ? catalog.Find("two-sum") : null, Check, Log); // stretch #8
+            yield return CppSmokeChecks.Run(catalog != null ? catalog.Find("two-sum") : null, Check, Log); // stretch #11
             yield return new LeetGrindSmokeChecks(Check, Log).Catalog(catalog); // stretch #7/#8: every problem, every language
             gamepad = new GamepadSmokeChecks(Check, Log);
             yield return gamepad.Title(); // stretch #10: a virtual gamepad on the title screen

@@ -29,7 +29,7 @@ namespace Game.LeetGrind
     /// Closed (problem, solved). Editor only: F8 opens it with Debug Problem (Three Sum).
     ///
     /// Languages (stretch #8): the tab bar's language = "java"; button switches between the languages the problem has
-    /// starter code for (Java, Python). Each language keeps its own draft; the last one picked is remembered in the save
+    /// starter code for (Java, Python, C++ from stretch #11). Each language keeps its own draft; the last one picked is remembered in the save
     /// (SaveData.codeLanguage) and used the next time the editor opens.
     /// </summary>
     public class JavaEditorScreen : MonoBehaviour
@@ -47,7 +47,7 @@ namespace Game.LeetGrind
         [SerializeField] private Button submitButton;
         [SerializeField] private Button resetButton;
         [SerializeField] private Button closeButton;
-        [Tooltip("Switches the language (Java, Python). Its label shows the current one.")]
+        [Tooltip("Switches the language (Java, Python, C++). Its label shows the current one.")]
         [SerializeField] private Button languageButton;
         [Tooltip("The file tab's label (shows the language's file name).")]
         [SerializeField] private Text tabLabel;
@@ -61,11 +61,14 @@ namespace Game.LeetGrind
         [Header("Python")]
         [SerializeField] private PythonRunnerSettings python = new PythonRunnerSettings();
 
+        [Header("C++")]
+        [SerializeField] private CppRunnerSettings cpp = new CppRunnerSettings();
+
         [Header("Text")]
         [SerializeField] private string runningText = "Running...";
         [SerializeField] private string readyText = "// run() tries the examples, submit() runs every test";
         [SerializeField] private string emptyOutputText = "// output appears here";
-        [Tooltip("The language button's label; {0} = java / python.")]
+        [Tooltip("The language button's label; {0} = java / python / cpp.")]
         [SerializeField] private string languageFormat = "language = \"{0}\";";
         [Tooltip("The file tab's label; {0} = icon colour, {1} = icon letters, {2} = file name. Ends in a times sign, written " +
                  "as its code so the source stays ASCII (S5 playtest: a mis-encoded copy showed as two wrong characters).")]
@@ -141,7 +144,7 @@ namespace Game.LeetGrind
             if (open || newProblem == null || root == null)
                 return false;
             if (judge == null)
-                judge = new CodeJudge(java, python);
+                judge = new CodeJudge(java, python, cpp);
             ApplyFont();
 
             problem = newProblem;
@@ -453,7 +456,7 @@ namespace Game.LeetGrind
             return n;
         }
 
-        /// <summary>The draft key: the problem id for Java (as before), "id:python" for Python.</summary>
+        /// <summary>The draft key: the problem id for Java (as before), "id:python" / "id:cpp" for the others.</summary>
         private static string SaveKey(CodingProblem p, CodeLanguage l)
         {
             string id = p != null ? (string.IsNullOrEmpty(p.Id) ? p.name : p.Id) : "";

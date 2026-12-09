@@ -134,5 +134,37 @@
       "            head.next, prev, head = prev, head, head.next",
       "        return prev"
     ]
+  },
+  "cpp": {
+    "starter": [
+      "// Definition for singly-linked list (already defined for you, don't copy it in):",
+      "// struct ListNode {",
+      "//     int val;",
+      "//     ListNode* next;",
+      "//     ListNode(int x, ListNode* next) : val(x), next(next) {}",
+      "// };",
+      "class Solution {",
+      "public:",
+      "    ListNode* reverseList(ListNode* head) {",
+      "        // Return the head of the list, reversed.",
+      "        return head;",
+      "    }",
+      "};"
+    ],
+    "reference": [
+      "class Solution {",
+      "public:",
+      "    ListNode* reverseList(ListNode* head) {",
+      "        ListNode* prev = nullptr;",
+      "        while (head != nullptr) {",
+      "            ListNode* next = head->next;",
+      "            head->next = prev;",
+      "            prev = head;",
+      "            head = next;",
+      "        }",
+      "        return prev;",
+      "    }",
+      "};"
+    ]
   }
 }

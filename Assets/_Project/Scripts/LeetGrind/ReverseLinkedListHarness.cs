@@ -7,8 +7,43 @@ namespace Game.LeetGrind
     /// (val, next, three constructors) defined by the harness. Input "[1,2,3]", expected "[3,2,1]" ("[]" = empty list).
     /// A list that loops back on itself prints as "cycle" (a wrong answer, not a hang).
     /// </summary>
-    public class ReverseLinkedListHarness : IProblemHarness, IPythonHarness
+    public class ReverseLinkedListHarness : IProblemHarness, IPythonHarness, ICppHarness
     {
+        public string CppSignatureHint =>
+            "Your code needs: class Solution { public: ListNode* reverseList(ListNode* head) { ... } }; (ListNode is defined for you)";
+
+        public string BuildCpp(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<(string, string)>();
+            foreach (string input in inputs)
+                tests.Add((CppDriver.IntVector("a0", HarnessText.ArrayBody(input)), "judge::show(Solution().reverseList(judge::build(a0)))"));
+            string prelude =
+                "struct ListNode {\n" +
+                "    int val;\n" +
+                "    ListNode* next;\n" +
+                "    ListNode() : val(0), next(nullptr) {}\n" +
+                "    ListNode(int x) : val(x), next(nullptr) {}\n" +
+                "    ListNode(int x, ListNode* next) : val(x), next(next) {}\n" +
+                "};\n";
+            string helpers =
+                "static ListNode* build(const std::vector<int>& values) {\n" +
+                "    ListNode* head = nullptr;\n" +
+                "    for (size_t i = values.size(); i-- > 0;) head = new ListNode(values[i], head);\n" +
+                "    return head;\n" +
+                "}\n" +
+                "static std::string show(ListNode* node) {\n" +
+                "    std::string s = \"[\";\n" +
+                "    int n = 0;\n" +
+                "    for (; node != nullptr; node = node->next) {\n" +
+                "        if (n >= " + MaxNodes + ") return \"cycle\";\n" +
+                "        if (n++) s += ',';\n" +
+                "        s += std::to_string(node->val);\n" +
+                "    }\n" +
+                "    return s + \"]\";\n" +
+                "}\n";
+            return CppDriver.Build(marker, tests, prelude, helpers);
+        }
+
         public string PythonSignatureHint =>
             "Your code needs: class Solution: def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]: ... " +
             "(ListNode is defined for you)";

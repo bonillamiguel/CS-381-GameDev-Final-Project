@@ -55,6 +55,12 @@ namespace Game.LeetGrind
         [Tooltip("A correct Python solution, never shown. The smoke test checks that it passes every test.")]
         [SerializeField, TextArea(6, 30)] private string pythonReferenceSolution;
 
+        [Header("C++")]
+        [Tooltip("What the editor starts with in C++. Must define class Solution with the method the harness calls.")]
+        [SerializeField, TextArea(6, 20)] private string cppStarterCode;
+        [Tooltip("A correct C++ solution, never shown. The smoke test checks that it passes every test.")]
+        [SerializeField, TextArea(6, 30)] private string cppReferenceSolution;
+
         [Header("LeetGrind terminal (Hub)")]
         [Tooltip("Credits the first time this problem is solved at the Hub terminal (0 = none, e.g. the opening's problem).")]
         [SerializeField, Min(0)] private int creditsReward;
@@ -75,14 +81,17 @@ namespace Game.LeetGrind
         public string ReferenceSolution => referenceSolution;
         public string PythonStarterCode => pythonStarterCode;
         public string PythonReferenceSolution => pythonReferenceSolution;
+        public string CppStarterCode => cppStarterCode;
+        public string CppReferenceSolution => cppReferenceSolution;
 
         /// <summary>The starter code in a language ("" if the problem has none for it).</summary>
         public string StarterCodeFor(CodeLanguage language) =>
-            (language == CodeLanguage.Python ? pythonStarterCode : starterCode) ?? "";
+            (language == CodeLanguage.Python ? pythonStarterCode : language == CodeLanguage.Cpp ? cppStarterCode : starterCode) ?? "";
 
         /// <summary>The reference solution in a language ("" if none).</summary>
         public string ReferenceSolutionFor(CodeLanguage language) =>
-            (language == CodeLanguage.Python ? pythonReferenceSolution : referenceSolution) ?? "";
+            (language == CodeLanguage.Python ? pythonReferenceSolution
+                : language == CodeLanguage.Cpp ? cppReferenceSolution : referenceSolution) ?? "";
 
         /// <summary>True if the problem can be solved in this language (it has starter code for it).</summary>
         public bool Supports(CodeLanguage language) => !string.IsNullOrEmpty(StarterCodeFor(language));

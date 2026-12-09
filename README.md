@@ -107,6 +107,12 @@ the bundled **CPython** (Windows embeddable package) in `Unprompted_Data/Streami
 rules: a separate process, a time limit, and the whole process tree is stopped when it runs out. Without it, Python
 code shows that it couldn't run, like Java. The editor remembers the last language you picked. Setup: [step 5](#5-download-the-bundled-python).
 
+**C++.** The same button also switches to **C++** (`language = "cpp";`). C++ code is compiled with the bundled **g++**
+(w64devkit) in `Unprompted_Data/StreamingAssets/cpp`, then the program runs. Both steps follow the same rules: a
+separate process, a time limit for each (30 s to compile, 5 s to run), and the whole process tree is stopped when it
+runs out. Like LeetCode, the common standard headers and `using namespace std;` are already there. The first compile
+takes a second or two. Setup: [step 6](#6-download-the-bundled-c-compiler).
+
 ### Demo / grading shortcut: `-unlockAll`
 
 Levels 2 and 3 normally open only after you beat the previous level's boss. To try any level straight away, start the
@@ -219,9 +225,33 @@ JDK it's ignored by Git, so **each person downloads it**:
 Never commit anything from this folder. If `git status` shows `Assets/StreamingAssets.meta` as deleted, run
 `git restore Assets/StreamingAssets.meta` (see step 4).
 
+### 6. Download the bundled C++ compiler
+
+C++ code is compiled with **w64devkit** (GCC for Windows) under `Assets/StreamingAssets/cpp/`. Like the JDK and
+Python it's ignored by Git, so **each person downloads it**:
+
+1. Go to [github.com/skeeto/w64devkit/releases](https://github.com/skeeto/w64devkit/releases). Under the latest
+   release, download the **x64** build: the file named like `w64devkit-x64-2.x.y.7z.exe` (a self-extracting archive).
+   Don't download the x86 (32-bit) or ARM build.
+2. Run it and extract it into `Assets/StreamingAssets/`. It makes a folder named `w64devkit`. **Rename that folder to
+   `cpp`**, so that `Assets/StreamingAssets/cpp/bin/g++.exe` exists.
+   - Keep `COPYING.MinGW-w64-runtime.txt` (directly inside `cpp/`): it's the Mingw-w64 runtime's licenses and **must
+     ship with the game**. The GPL and GCC runtime-exception texts and a notice for the compiler are in
+     `Assets/StreamingAssets/licenses/cpp/`, which *is* in Git. The smoke test checks all of them are there.
+   - Don't add or remove anything inside `cpp/`.
+3. Check that it worked. From the repo folder in PowerShell:
+
+   ```powershell
+   Test-Path Assets\StreamingAssets\cpp\bin\g++.exe                    # should print True
+   Test-Path Assets\StreamingAssets\cpp\COPYING.MinGW-w64-runtime.txt  # should print True
+   .\Assets\StreamingAssets\cpp\bin\g++.exe --version                  # g++ (GCC) ...
+   ```
+
+Never commit anything from `cpp/` (it's about 750 MB). It ships with the build, which is why builds are large.
+
 ## Building
 
-With the project open (and the JDK and Python from steps 4 and 5 in place), use **Tools → Playtest → Build Windows**. It rebuilds the
+With the project open (and the JDK, Python and C++ compiler from steps 4, 5 and 6 in place), use **Tools → Playtest → Build Windows**. It rebuilds the
 scenes from their builders and writes `Builds/Windows/Unprompted.exe` (`Builds/` is ignored by Git). A build doesn't
 leave changes in Git unless something really changed: see
 [`docs/playtest-scene.md`](docs/playtest-scene.md#before-you-commit-after-a-rebuild).
@@ -274,6 +304,7 @@ Everything below ships in the game build. Add a row for every asset the game use
 | ----- | ------ | ------- | -------- |
 | [Eclipse Temurin 21](https://adoptium.net/temurin/) (JDK) | Eclipse Adoptium | GPLv2 with Classpath Exception | Running Java in the Opening and the Hub (bundled, unmodified; its license files are in `jdk/legal`) |
 | [CPython 3](https://www.python.org/) (Windows embeddable package) | Python Software Foundation | PSF License Agreement (Python's `LICENSE.txt`, which also lists the licenses of its bundled parts) | Running Python in the code editor (bundled, unmodified; the license is `python/LICENSE.txt`) |
+| [w64devkit](https://github.com/skeeto/w64devkit) (x64): GCC, GNU Binutils, GDB, GNU Make, Mingw-w64 | Christopher Wellons; the GNU Project; the Mingw-w64 project | GPLv3+ (GCC, Binutils, GDB, Make; programs it builds use the GCC Runtime Library Exception); Mingw-w64 runtime: the licenses in `COPYING.MinGW-w64-runtime.txt` | Compiling C++ in the code editor (bundled, unmodified; `cpp/COPYING.MinGW-w64-runtime.txt`, and `licenses/cpp/` with the GPL, the runtime exception and a notice saying where the source is) |
 | [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) 1.2 | Kenney | CC0 | All world sprites ([`docs/art.md`](docs/art.md)) |
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | CC0 | Sound effects ([`docs/audio.md`](docs/audio.md)) |
 | [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 (credit requested, not required; he's in the credits roll) | Level 1 music |

@@ -188,14 +188,15 @@ The final card, one line at a time.
 
 ### `credits`
 The credits roll (speaker = role, text = name). Then the Title screen.
-- **Player controller, combat, dash, weapons, boss fights:** Miguel
-- **Enemy types and AI, balancing:** Qizhang
-- **Rooms, floors, progression, LeetGrind, save data:** Harrison
-- **UI, upgrade menus, tutorial, story, art and audio:** Santiago
+- **Built with Claude Code (code, story, temporary art and audio setup):** Harrison
+- **Core contracts, player movement, dash, first weapon system:** Miguel
+- **Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo:** Qizhang
+- **Level 1 and 2 music picks, playtest mode removal:** Santiago
 - **Bundled Java runtime:** Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
 - **Sprites:** 1-Bit Pack by Kenney (kenney.nl, CC0)
 - **Sound effects:** Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
-- **Music:** Cybershaman by Ruskerdax, Whispers in the Fog by Ruhinre (OpenGameArt, CC0)
+- **Level 1 music:** Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
+- **Level 2 music:** Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)
 - **Thanks for playing:** Unprompted
 
 ---

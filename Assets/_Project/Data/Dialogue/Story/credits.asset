@@ -29,6 +29,12 @@ MonoBehaviour:
   - speaker: Bundled Java runtime
     text: Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
     portrait: {fileID: 0}
+  - speaker: Bundled Python
+    text: CPython, Windows embeddable package (Python Software Foundation, PSF License)
+    portrait: {fileID: 0}
+  - speaker: Bundled C++ compiler
+    text: 'w64devkit by Christopher Wellons: GCC and GNU Binutils (GNU Project, GPLv3), Mingw-w64'
+    portrait: {fileID: 0}
   - speaker: Sprites
     text: 1-Bit Pack by Kenney (kenney.nl, CC0)
     portrait: {fileID: 0}

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2e88a637f7aaff4fbe980643369048b, type: 3}
+  m_Name: Problem_ValidParentheses
+  m_EditorClassIdentifier: Assembly-CSharp::Game.LeetGrind.CodingProblem
+  id: valid-parentheses
+  title: Valid Parentheses
+  description: "Given a string s made only of the characters ( ) [ ] { }, return true if every bracket is closed properly:\n\n  - each opening bracket is closed by the same kind of bracket,\n  - brackets close in the right order (the last one opened is the first one closed),\n  - every closing bracket has an opening bracket before it.\n\nExample 1\n  Input:  s = \"()\"\n  Output: true\n\nExample 2\n  Input:  s = \"()[]{}\"\n  Output: true\n\nExample 3\n  Input:  s = \"(]\"\n  Output: false\n\nConstraints\n  1 <= s.length <= 10000"
+  starterCode: "import java.util.*;\n\nclass Solution {\n    public boolean isValid(String s) {\n        // Return true if every bracket is closed properly.\n        return false;\n    }\n}\n"
+  harness: 2
+  exampleTests:
+  - name: example 1
+    input: ()
+    expected: true
+  - name: example 2
+    input: ()[]{}
+    expected: true
+  - name: example 3
+    input: '(]'
+    expected: false
+  hiddenTests:
+  - name: nested
+    input: '{[()]}'
+    expected: true
+  - name: crossed
+    input: '([)]'
+    expected: false
+  - name: only opening
+    input: (((
+    expected: false
+  - name: only closing
+    input: ']'
+    expected: false
+  - name: closes too early
+    input: ())(
+    expected: false
+  - name: one left open
+    input: ({}
+    expected: false
+  - name: one left over
+    input: '[]]'
+    expected: false
+  - name: long nesting
+    input: (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    expected: true
+  - name: 400 random, valid
+    input: '{{{}}()}[]([])[]{}[({}([()]{[({[{{}}]}{{}{({[()[{}[]]{[]}{()[[]]}(())]{}()[[(){}]]((({}{})[{}{}(([{}]([])[{}]())){}[{{([[](({})[[()[]({[([[[]{{{}()}{}[]([{}](([]))[])[{}]{()}}()[{}[{[][[{}[]](([]([]{{{}}})()(()[({[[]][[{}]()]})(())][{}]()()[([])()])))[]]}({})[()[][]]]]([[]{}{}[()]])(){([(({()})()){}({{}}({[]}))()])}(())([[]()]){([{}[]]){}(){}}({({}[{[[]]({}[[[]]][])}])})]])]})]])])}}]]))})}})]}))]'
+    expected: true
+  - name: 400 random, one wrong
+    input: '{{{}}()}[]([])[]{}[({}([()]{[({[{{}}]}{{}{({[()[{}[]]{[]}{()[[]]}(())]{}()[[(){}]]((({}{})[{}{}(([{}]([])[{}]())){}[{{([[](({})[[()[]({[([[[]{{{}()}{}[]([{}](([]))[])[{}]{()}}()[{}[{[][[{}[]](([]([]{{{)}})()(()[({[[]][[{}]()]})(())][{}]()()[([])()])))[]]}({})[()[][]]]]([[]{}{}[()]])(){([(({()})()){}({{}}({[]}))()])}(())([[]()]){([{}[]]){}(){}}({({}[{[[]]({}[[[]]][])}])})]])]})]])])}}]]))})}})]}))]'
+    expected: false
+  pythonStarterCode: "class Solution:\n    def isValid(self, s: str) -> bool:\n        # Return True if every bracket is closed properly.\n        return False\n"
+  pythonReferenceSolution: "class Solution:\n    def isValid(self, s: str) -> bool:\n        pairs = {')': '(', ']': '[', '}': '{'}\n        stack = []\n        for c in s:\n            if c in pairs:\n                if not stack or stack.pop() != pairs[c]:\n                    return False\n            else:\n                stack.append(c)\n        return not stack\n"
+  cppStarterCode: "class Solution {\npublic:\n    bool isValid(string s) {\n        // Return true if every bracket is closed properly.\n        return false;\n    }\n};\n"
+  cppReferenceSolution: "class Solution {\npublic:\n    bool isValid(string s) {\n        string stack;\n        for (char c : s) {\n            if (c == '(' || c == '[' || c == '{') { stack.push_back(c); continue; }\n            if (stack.empty()) return false;\n            char open = stack.back();\n            stack.pop_back();\n            if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) return false;\n        }\n        return stack.empty();\n    }\n};\n"
+  creditsReward: 20
+  terminalOrder: 2
+  referenceSolution: "import java.util.*;\n\nclass Solution {\n    public boolean isValid(String s) {\n        Deque<Character> open = new ArrayDeque<>();\n        for (char c : s.toCharArray()) {\n            if (c == '(' || c == '[' || c == '{') { open.push(c); continue; }\n            if (open.isEmpty()) return false;\n            char o = open.pop();\n            if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{')) return false;\n        }\n        return open.isEmpty();\n    }\n}\n"

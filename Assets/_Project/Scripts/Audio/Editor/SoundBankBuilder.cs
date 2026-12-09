@@ -9,9 +9,11 @@ namespace Game.Audio.EditorTools
     /// <summary>
     /// Tools > Audio > Create Sound Bank. Creates Data/Audio/SoundBank.asset from the three Kenney CC0 sound packs in
     /// Assets/ThirdParty (Impact Sounds, Interface Sounds, Sci-Fi Sounds) and gives Levels 1 and 2 their music
-    /// (the CC0 tracks in Assets/ThirdParty/Cyberjunk and EldenNecklace; Level 3 keeps the generated loop).
+    /// (the CC0 tracks in Assets/ThirdParty/Cyberjunk and EldenNecklace). Level 3 gets no music on purpose: its
+    /// "track" is a low server hum, and ASSIST's vitals timer adds a heartbeat (docs/story.md, "Sound in the Core").
     /// Runs at the start of Build Playable Scenes. Create-only like the other builders: an existing bank is kept as
-    /// it is (tuned volumes survive), and a floor's music is only set when it's empty.
+    /// it is (tuned volumes survive), except that sounds added later (the heartbeat, the hum's volume) are filled in
+    /// while they're still empty; a floor's music is only set when it's empty.
     /// Each volume comes from measuring the clip (RMS over its loudest 100 ms) against the placeholder it replaces;
     /// the numbers are in docs/audio.md.
     /// </summary>
@@ -23,13 +25,19 @@ namespace Game.Audio.EditorTools
         private const string SciFi = "Assets/ThirdParty/kenney_sci-fi-sounds/Audio/";
         private const string Level1Music = "Assets/ThirdParty/Cyberjunk/Music/ruskerdax_-_cybershaman.flac";
         private const string Level2Music = "Assets/ThirdParty/EldenNecklace/Music/whispers_in_the_fog.ogg";
+        /// <summary>Level 3's ambient hum: a 5-second low engine loop, the closest thing in the packs to a server room.</summary>
+        private const string Level3Hum = SciFi + "spaceEngineLow_002.ogg";
+        private const string HeartbeatPrefix = Impact + "impactSoft_heavy_00"; // a soft, heavy thud, pitched down
+        // Not measured like the others (no clip analysis this time): chosen to sit low. Check by ear (docs/audio.md).
+        private const float HeartbeatVolume = 0.7f;
+        private const float HumVolume = 0.45f;
 
         [MenuItem("Tools/Audio/Create Sound Bank")]
         private static void BuildMenu()
         {
             SoundBank bank = Build();
             Selection.activeObject = bank;
-            Debug.Log($"[SoundBankBuilder] {BankPath} ready; Level 1 and 2 music set where empty.", bank);
+            Debug.Log($"[SoundBankBuilder] {BankPath} ready; Level 1-2 music and the Level 3 hum set where empty.", bank);
         }
 
         public static SoundBank Build()
@@ -37,9 +45,12 @@ namespace Game.Audio.EditorTools
             var bank = EditorAssetUtil.LoadOrCreate<SoundBank>(BankPath);
             if (EditorAssetUtil.MayWrite(bank)) // just created, or Reset Assets to Defaults
                 Fill(bank);
-            AudioClip level1 = Clip(Level1Music), level2 = Clip(Level2Music);
+            else
+                AddMissing(bank);
+            AudioClip level1 = Clip(Level1Music), level2 = Clip(Level2Music), level3 = Clip(Level3Hum);
             FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L1, "music", level1);
             FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L2, "music", level2);
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L3, "music", level3);
             AssetDatabase.SaveAssets();
             return bank;
         }
@@ -76,6 +87,7 @@ namespace Game.Audio.EditorTools
             SetSound(so, "roomCleared", 0.5f, Clip(SciFi + "doorOpen_001.ogg"), Clip(SciFi + "doorOpen_002.ogg"));
             SetSound(so, "uiClick", 0.6f, Clip(Interface + "select_001.ogg"), Clip(Interface + "select_002.ogg"));
             SetSound(so, "dialogueOpened", 0.4f, Clip(Interface + "open_001.ogg"));
+            SetSound(so, "heartbeat", HeartbeatVolume, Variants(HeartbeatPrefix, 5));
 
             // Music: all three play at about the generated loop's level (RMS 0.136 x music volume 0.3).
             SerializedProperty tracks = EditorAssetUtil.Prop(so, "musicVolumes");
@@ -83,6 +95,7 @@ namespace Game.Audio.EditorTools
             {
                 (Clip(Level1Music), 0.4f), // RMS 0.381: a loud master
                 (Clip(Level2Music), 1.6f), // RMS 0.093: a quiet ambient track
+                (Clip(Level3Hum), HumVolume), // not music: a hum under everything
             };
             tracks.arraySize = music.Count;
             for (int i = 0; i < music.Count; i++)
@@ -93,6 +106,39 @@ namespace Game.Audio.EditorTools
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(bank);
+        }
+
+        /// <summary>
+        /// For a bank made before a sound existed: fills the heartbeat and adds the hum's music volume, only while
+        /// they're empty or missing. Everything already in the bank is left as it is.
+        /// </summary>
+        private static void AddMissing(SoundBank bank)
+        {
+            var so = new SerializedObject(bank);
+            bool changed = false;
+            if (!bank.heartbeat.HasClips)
+            {
+                SetSound(so, "heartbeat", HeartbeatVolume, Variants(HeartbeatPrefix, 5));
+                changed = true;
+            }
+            AudioClip hum = Clip(Level3Hum);
+            bool listed = false;
+            foreach (SoundBank.MusicTrack track in bank.musicVolumes)
+                listed |= track != null && track.clip == hum;
+            if (!listed)
+            {
+                SerializedProperty tracks = EditorAssetUtil.Prop(so, "musicVolumes");
+                int i = tracks.arraySize++;
+                SerializedProperty track = tracks.GetArrayElementAtIndex(i);
+                track.FindPropertyRelative("clip").objectReferenceValue = hum;
+                track.FindPropertyRelative("volume").floatValue = HumVolume;
+                changed = true;
+            }
+            if (!changed)
+                return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(bank);
+            Debug.Log("[SoundBankBuilder] Added the heartbeat and the Level 3 hum to the existing SoundBank.", bank);
         }
 
         private static void SetSound(SerializedObject so, string field, float volume, params AudioClip[] clips)

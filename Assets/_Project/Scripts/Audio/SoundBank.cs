@@ -68,11 +68,55 @@ namespace Game.Audio
         public Sound fragmentCollected = new Sound();
         public Sound roomCleared = new Sound();
 
+        /// <summary>
+        /// How the heartbeat during ASSIST's vitals timer speeds up. Each beat is a "lub" and a quieter "dub" of the
+        /// heartbeat sound. Urgency goes from 0 (timer full) to 1 (timer at zero); the curve shapes it.
+        /// </summary>
+        [Serializable]
+        public class HeartbeatTiming
+        {
+            [Tooltip("Seconds between beats with the timer full (1 = 60 bpm).")]
+            [Min(0.1f)] public float slowestInterval = 1f;
+            [Tooltip("Seconds between beats with the timer at zero (0.42 = about 140 bpm).")]
+            [Min(0.1f)] public float fastestInterval = 0.42f;
+            [Tooltip("Urgency = (time used)^curve. Above 1 the speed-up is gentle at first and steep near the end.")]
+            [Range(0.25f, 4f)] public float curve = 1.6f;
+            [Tooltip("The dub comes this fraction of a beat after the lub.")]
+            [Range(0.05f, 0.6f)] public float dubDelay = 0.3f;
+            [Tooltip("The dub's volume as a fraction of the lub's.")]
+            [Range(0f, 1f)] public float dubVolume = 0.6f;
+            [Tooltip("Pitch of the lub and the dub: below 1 makes the thud deeper.")]
+            [Range(0.3f, 2f)] public float lubPitch = 0.7f;
+            [Range(0.3f, 2f)] public float dubPitch = 0.8f;
+            [Tooltip("Volume (times the sound's own volume) with the timer full, and at zero.")]
+            [Range(0f, 1f)] public float volumeAtStart = 0.55f;
+            [Range(0f, 1f)] public float volumeAtEnd = 1f;
+
+            /// <summary>0 with the timer full, 1 at zero, shaped by the curve.</summary>
+            public float Urgency(float secondsLeft, float totalSeconds)
+            {
+                if (totalSeconds <= 0f)
+                    return 1f;
+                float used = Mathf.Clamp01(1f - secondsLeft / totalSeconds);
+                return Mathf.Pow(used, curve);
+            }
+
+            public float IntervalAt(float secondsLeft, float totalSeconds) =>
+                Mathf.Lerp(slowestInterval, fastestInterval, Urgency(secondsLeft, totalSeconds));
+
+            public float VolumeAt(float secondsLeft, float totalSeconds) =>
+                Mathf.Lerp(volumeAtStart, volumeAtEnd, Urgency(secondsLeft, totalSeconds));
+        }
+
         [Header("Interface")]
         public Sound uiClick = new Sound();
         public Sound dialogueOpened = new Sound();
 
-        [Header("Music (the clips themselves are on each FloorData)")]
+        [Header("Final fight: heartbeat while ASSIST's vitals timer runs")]
+        public Sound heartbeat = new Sound();
+        public HeartbeatTiming heartbeatTiming = new HeartbeatTiming();
+
+        [Header("Music (the clips themselves are on each FloorData; Level 3's is the server hum, not music)")]
         public MusicTrack[] musicVolumes = new MusicTrack[0];
 
         /// <summary>The volume multiplier for a music clip (1 if it isn't listed).</summary>

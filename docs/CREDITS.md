@@ -78,7 +78,7 @@ Used in the game (see [audio.md](audio.md) for which clip plays when).
   https://kenney.nl/assets/sci-fi-sounds
 - Use: Shots, hits, deaths, upgrades, doors, UI clicks and dialogue (`Assets/ThirdParty/kenney_*-sounds`)
 
-Sounds with no clip (melee swing, dash) and the Title / Level 3 music loop are generated in code (`SynthClips`).
+Sounds with no clip (melee swing, dash) and the Title music loop are generated in code (`SynthClips`). Level 3 has no music: its hum is `spaceEngineLow_002` (Sci-Fi Sounds) and the final fight's heartbeat is `impactSoft_heavy` (Impact Sounds).
 
 ## Music
 

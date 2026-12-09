@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18876dc9172164b71a18b0d041943770, type: 3}
+  m_Name: Floor_L1_3_AdamSmashed
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.FloorData
+  displayName: Cyberjunk 2177
+  levelNumber: 1
+  floorNumber: 3
+  floorName: Adam Smashed
+  sceneName: Level1_Cyberjunk
+  levelCardText: Welcome to Night-ish City
+  currencyName: Teddies
+  currencySprite: {fileID: 0}
+  startRoom: {fileID: 7733561747558403017, guid: ad3b042845dc90349b02877f9403e37f, type: 3}
+  roomTemplates:
+  - {fileID: 9198216143382443066, guid: b7d0fdbd1bcd6434ea7a0fcb449dc821, type: 3}
+  - {fileID: 5796408623816158727, guid: 07497a4f3b524e247a7f4c87dc5c9217, type: 3}
+  - {fileID: 4046413767895848528, guid: 31e5c180ce2167c41991d2820dac5017, type: 3}
+  - {fileID: 3627105769302426507, guid: e8a5e0659f4e2b043bf9b394c5f5479b, type: 3}
+  - {fileID: 1796540213202448212, guid: c95565a5999e80b41b2625a56ff08de7, type: 3}
+  - {fileID: 4348502871914640652, guid: a5589116cc7a32b488cf399b964027b3, type: 3}
+  fragmentRoom: {fileID: 8888302110639939476, guid: b5033f218a29bc748a4222dfc2b6493f, type: 3}
+  bossRoom: {fileID: 4741188597531045978, guid: 609e69e30deeaa149b05a089b94a498c, type: 3}
+  exitRoom: {fileID: 0}
+  minRooms: 0
+  maxRooms: 0
+  combatRoomOffset: 4
+  enemyPool:
+  - {fileID: 8604373163628577589, guid: c917b0b59057d4c44ab9d10761b851fa, type: 3}
+  - {fileID: 6623107409394404886, guid: 3dd7bdfe7df0cd74a9e4d99e35d55e71, type: 3}
+  - {fileID: 2287740962965787334, guid: 4d9abb0e6ab122e40b01acf71a01b9e7, type: 3}
+  - {fileID: 1418964318442790025, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
+  - {fileID: 4718945748706404105, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
+  eliteEnemyPool:
+  - {fileID: 8731020672628578646, guid: 95f0a6957b45ce94e961daa22ce042d2, type: 3}
+  - {fileID: 5110178676732974582, guid: c81c9e08f7e2201408d4e67e965c3d66, type: 3}
+  - {fileID: 5006163902994991807, guid: 99647986222c47448b5860ea0fda1f58, type: 3}
+  - {fileID: 1130901727670127359, guid: 0199c75d7c7b21742a107d54715cfea8, type: 3}
+  - {fileID: 1071498078051964268, guid: 7169d08e55a4b994d9d79ded7a33961f, type: 3}
+  bossPrefab: {fileID: 1868950507345837370, guid: 161c5618d9af6564b852df5b30905324, type: 3}
+  techUpgrades:
+  - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}
+  - {fileID: 11400000, guid: 3f84ec284a71752409a75ccbb7195b39, type: 2}
+  - {fileID: 11400000, guid: f1a01e89da99951488cc0d853d99cfbb, type: 2}
+  - {fileID: 11400000, guid: 500e5604cafa8b84cb0f1132d56e2714, type: 2}
+  - {fileID: 11400000, guid: 855802e1befe4044fb17b354eea0c91b, type: 2}
+  - {fileID: 11400000, guid: 7d8919cf1ec891a4ab0abd7f02cfb90c, type: 2}
+  - {fileID: 11400000, guid: 48a34789f1ad31446b709d5bd4be23ea, type: 2}
+  - {fileID: 11400000, guid: 211a916ba57f5684f981151ff5c028a8, type: 2}
+  - {fileID: 11400000, guid: 39f91c614a2315543b3307939dd3b217, type: 2}
+  - {fileID: 11400000, guid: ef84e8bcd0fd45a42bd50b4e465147b1, type: 2}
+  - {fileID: 11400000, guid: cd846b658f2915949ba60ecf8f648564, type: 2}
+  - {fileID: 11400000, guid: 4a09a353aaf731c48a556b8efcdafee5, type: 2}
+  - {fileID: 11400000, guid: e284d424d85c3d14eb39b02051962162, type: 2}
+  - {fileID: 11400000, guid: f25ab6c6a806ebf4bb3cddd19ea71cc0, type: 2}
+  - {fileID: 11400000, guid: e429056b379a79b438fd9ba118ee266d, type: 2}
+  - {fileID: 11400000, guid: c07626d90b56f3b459b6e201cc9734d6, type: 2}
+  - {fileID: 11400000, guid: d157e0f7051439240bb11985dc29917f, type: 2}
+  - {fileID: 11400000, guid: dcc2871a28f2ba646b108baab34c4032, type: 2}
+  - {fileID: 11400000, guid: c0a7e62b2f674fa4da5fff178cff2629, type: 2}
+  fragmentUpgrades:
+  - {fileID: 11400000, guid: 9ecd21b4aa7bb3f4e9987855bcf10fed, type: 2}
+  - {fileID: 11400000, guid: 37ce1cbebb3c608499bc130a86e39985, type: 2}
+  - {fileID: 11400000, guid: 1b821b072f5f6214881276d0827b7165, type: 2}
+  - {fileID: 11400000, guid: 93d0967c0294d374fb4344089727db13, type: 2}
+  - {fileID: 11400000, guid: 513085ba7b4ad3842813051a4d678a6b, type: 2}
+  music: {fileID: 8300000, guid: e34d657aab8beea428c8f8e660f021ca, type: 3}
+  bossMusic: {fileID: 0}
+  introDialogue: {fileID: 11400000, guid: c44a55e5ca9bc1c4b8024d9ab55d3ef6, type: 2}
+  outroDialogue: {fileID: 11400000, guid: 2e41400850174c041b1519a26a91365d, type: 2}
+  bossIntroDialogue: {fileID: 11400000, guid: 0288e17207d97ed49b06445521ccaab8, type: 2}
+  nextFloor: {fileID: 11400000, guid: 9407a4cb9f7fee94cad7dd17f8362c86, type: 2}

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.FloorData
   displayName: Cyberjunk 2177
   levelNumber: 1
+  floorNumber: 0
+  floorName: 
   sceneName: Level1_Cyberjunk
   levelCardText: Welcome to Night-ish City
   currencyName: Teddies
@@ -28,22 +30,22 @@ MonoBehaviour:
   - {fileID: 4348502871914640652, guid: a5589116cc7a32b488cf399b964027b3, type: 3}
   fragmentRoom: {fileID: 8888302110639939476, guid: b5033f218a29bc748a4222dfc2b6493f, type: 3}
   bossRoom: {fileID: 4741188597531045978, guid: 609e69e30deeaa149b05a089b94a498c, type: 3}
+  exitRoom: {fileID: 0}
   minRooms: 4
   maxRooms: 6
+  combatRoomOffset: 0
   enemyPool:
   - {fileID: 8604373163628577589, guid: c917b0b59057d4c44ab9d10761b851fa, type: 3}
-  - {fileID: 2681790768294548733, guid: 598aa75c53fa8784589eaf813906a4ce, type: 3}
-  - {fileID: 6845779024723497549, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
+  - {fileID: 6623107409394404886, guid: 3dd7bdfe7df0cd74a9e4d99e35d55e71, type: 3}
+  - {fileID: 2287740962965787334, guid: 4d9abb0e6ab122e40b01acf71a01b9e7, type: 3}
   - {fileID: 1418964318442790025, guid: b8aa4160e25695141b66283d1c4f5f6e, type: 3}
-  - {fileID: 3911666279961812892, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
-  - {fileID: 930365534313097386, guid: 30db05fd3dd904142b319354589a7cc2, type: 3}
+  - {fileID: 4718945748706404105, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
   eliteEnemyPool:
   - {fileID: 8731020672628578646, guid: 95f0a6957b45ce94e961daa22ce042d2, type: 3}
-  - {fileID: 942074319618985770, guid: d232ebbb552164647987edc2aad5d1b3, type: 3}
-  - {fileID: 4205384230797924356, guid: c015c8a80a483db46940bb91442486f7, type: 3}
+  - {fileID: 5110178676732974582, guid: c81c9e08f7e2201408d4e67e965c3d66, type: 3}
+  - {fileID: 5006163902994991807, guid: 99647986222c47448b5860ea0fda1f58, type: 3}
   - {fileID: 1130901727670127359, guid: 0199c75d7c7b21742a107d54715cfea8, type: 3}
-  - {fileID: 7811633200353053658, guid: 29ca3f50721f4ba43a4dc13133a1a820, type: 3}
-  - {fileID: 413521429477361748, guid: a11204e0f34ce574981c8ea6cc4ca49d, type: 3}
+  - {fileID: 1071498078051964268, guid: 7169d08e55a4b994d9d79ded7a33961f, type: 3}
   bossPrefab: {fileID: 1868950507345837370, guid: 161c5618d9af6564b852df5b30905324, type: 3}
   techUpgrades:
   - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}
@@ -73,4 +75,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 513085ba7b4ad3842813051a4d678a6b, type: 2}
   music: {fileID: 8300000, guid: e34d657aab8beea428c8f8e660f021ca, type: 3}
   bossMusic: {fileID: 0}
+  introDialogue: {fileID: 0}
+  outroDialogue: {fileID: 0}
+  bossIntroDialogue: {fileID: 0}
   nextFloor: {fileID: 11400000, guid: ae726a6d1e15f3f49ac554116146b1b9, type: 2}

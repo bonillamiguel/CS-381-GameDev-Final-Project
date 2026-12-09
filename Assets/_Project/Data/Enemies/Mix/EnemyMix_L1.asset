@@ -17,11 +17,11 @@ MonoBehaviour:
     weight: 3
     fromCombatRoom: 1
     maxPerWave: 0
-  - enemy: {fileID: 6845779024723497549, guid: 8015a4a801c22804a9405d9be9ae6418, type: 3}
+  - enemy: {fileID: 6623107409394404886, guid: 3dd7bdfe7df0cd74a9e4d99e35d55e71, type: 3}
     weight: 3
     fromCombatRoom: 1
     maxPerWave: 0
-  - enemy: {fileID: 2681790768294548733, guid: 598aa75c53fa8784589eaf813906a4ce, type: 3}
+  - enemy: {fileID: 2287740962965787334, guid: 4d9abb0e6ab122e40b01acf71a01b9e7, type: 3}
     weight: 3
     fromCombatRoom: 1
     maxPerWave: 0
@@ -29,14 +29,10 @@ MonoBehaviour:
     weight: 1.5
     fromCombatRoom: 2
     maxPerWave: 1
-  - enemy: {fileID: 3911666279961812892, guid: 365f1e5fecb8c9544b4bfaa164ee1394, type: 3}
-    weight: 1
-    fromCombatRoom: 3
-    maxPerWave: 1
-  - enemy: {fileID: 930365534313097386, guid: 30db05fd3dd904142b319354589a7cc2, type: 3}
-    weight: 1.5
-    fromCombatRoom: 3
-    maxPerWave: 2
+  - enemy: {fileID: 4718945748706404105, guid: f9ec1daa706749c4f9a08cf8823105c5, type: 3}
+    weight: 2
+    fromCombatRoom: 2
+    maxPerWave: 3
   extraWaves: 0
   extraEnemiesPerWave: 0
   healthMultiplier: 1

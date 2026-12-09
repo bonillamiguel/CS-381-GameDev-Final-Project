@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18876dc9172164b71a18b0d041943770, type: 3}
+  m_Name: Floor_L2_3_Godrick
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.FloorData
+  displayName: Elden Necklace
+  levelNumber: 2
+  floorNumber: 3
+  floorName: Godrick
+  sceneName: Level2_EldenNecklace
+  levelCardText: Welcome to the Lands Between Meetings
+  currencyName: Runes (Expired)
+  currencySprite: {fileID: 0}
+  startRoom: {fileID: 6410699434712988808, guid: 01c83024126e7574084cb88c518f186c, type: 3}
+  roomTemplates:
+  - {fileID: 4925464623039332891, guid: 042ac873644d93d45a52bc8b945453d8, type: 3}
+  - {fileID: 3386966279339135192, guid: 9e332535a7b7ce84ca8bab087282d6fa, type: 3}
+  - {fileID: 4126507669796645263, guid: 84d26023c8e94884aa64b8ac8d3a48a0, type: 3}
+  - {fileID: 6702605233168283433, guid: d9f7291f397aa6049bb72425f497d97b, type: 3}
+  - {fileID: 698484863359835174, guid: 465dbfe4e6a69ca47a937ad72e62ff07, type: 3}
+  - {fileID: 1705647992322525231, guid: 6d327b8365b09ac4cbe3ff34c88afd8e, type: 3}
+  fragmentRoom: {fileID: 352996176329945669, guid: 37a70c5bd6e507e4d8f774db64945275, type: 3}
+  bossRoom: {fileID: 6873907322655679900, guid: 3b76be7dc8bd7744890f6f77ac67119d, type: 3}
+  exitRoom: {fileID: 0}
+  minRooms: 0
+  maxRooms: 0
+  combatRoomOffset: 5
+  enemyPool:
+  - {fileID: 4902071114740054165, guid: 08f3c881854c7d44ab524b407f42a554, type: 3}
+  - {fileID: 3336255839305944491, guid: 0c957bd67a7815744b76a8e0c3f5b559, type: 3}
+  - {fileID: 5790357814443447574, guid: 881deec1595fa7240a8681169ecfa59a, type: 3}
+  - {fileID: 5522111413221736818, guid: a324db9f40391e34c8479b4dfddfd9c9, type: 3}
+  eliteEnemyPool:
+  - {fileID: 1178291919361527613, guid: 5d34b31f582ad7d4c903468301991cbd, type: 3}
+  - {fileID: 4657141614146400364, guid: 1687e0a33a4fde24bbf30e16f5772dc8, type: 3}
+  - {fileID: 2631669141751450765, guid: 6ebc4edf8e7fcca478b4f6b3fcf6b698, type: 3}
+  - {fileID: 4509385688333672472, guid: 4b164d35a6db01a42afd330c0863712f, type: 3}
+  bossPrefab: {fileID: 4239628371766279576, guid: 435e1239374848e43854dfdbd7df7f07, type: 3}
+  techUpgrades:
+  - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}
+  - {fileID: 11400000, guid: 3f84ec284a71752409a75ccbb7195b39, type: 2}
+  - {fileID: 11400000, guid: f1a01e89da99951488cc0d853d99cfbb, type: 2}
+  - {fileID: 11400000, guid: 500e5604cafa8b84cb0f1132d56e2714, type: 2}
+  - {fileID: 11400000, guid: 855802e1befe4044fb17b354eea0c91b, type: 2}
+  - {fileID: 11400000, guid: 7d8919cf1ec891a4ab0abd7f02cfb90c, type: 2}
+  - {fileID: 11400000, guid: 48a34789f1ad31446b709d5bd4be23ea, type: 2}
+  - {fileID: 11400000, guid: 211a916ba57f5684f981151ff5c028a8, type: 2}
+  - {fileID: 11400000, guid: 39f91c614a2315543b3307939dd3b217, type: 2}
+  - {fileID: 11400000, guid: ef84e8bcd0fd45a42bd50b4e465147b1, type: 2}
+  - {fileID: 11400000, guid: cd846b658f2915949ba60ecf8f648564, type: 2}
+  - {fileID: 11400000, guid: 4a09a353aaf731c48a556b8efcdafee5, type: 2}
+  - {fileID: 11400000, guid: e284d424d85c3d14eb39b02051962162, type: 2}
+  - {fileID: 11400000, guid: f25ab6c6a806ebf4bb3cddd19ea71cc0, type: 2}
+  - {fileID: 11400000, guid: e429056b379a79b438fd9ba118ee266d, type: 2}
+  - {fileID: 11400000, guid: c07626d90b56f3b459b6e201cc9734d6, type: 2}
+  - {fileID: 11400000, guid: d157e0f7051439240bb11985dc29917f, type: 2}
+  - {fileID: 11400000, guid: dcc2871a28f2ba646b108baab34c4032, type: 2}
+  - {fileID: 11400000, guid: c0a7e62b2f674fa4da5fff178cff2629, type: 2}
+  fragmentUpgrades:
+  - {fileID: 11400000, guid: 9ecd21b4aa7bb3f4e9987855bcf10fed, type: 2}
+  - {fileID: 11400000, guid: 37ce1cbebb3c608499bc130a86e39985, type: 2}
+  - {fileID: 11400000, guid: 1b821b072f5f6214881276d0827b7165, type: 2}
+  - {fileID: 11400000, guid: 93d0967c0294d374fb4344089727db13, type: 2}
+  - {fileID: 11400000, guid: 513085ba7b4ad3842813051a4d678a6b, type: 2}
+  music: {fileID: 8300000, guid: 441c8934c0cba82469a33575d084daf9, type: 3}
+  bossMusic: {fileID: 0}
+  introDialogue: {fileID: 11400000, guid: 637cd32fd375b0a4d8119fc537a62d7b, type: 2}
+  outroDialogue: {fileID: 11400000, guid: fc8a097129b331347acb47f0d5c3813f, type: 2}
+  bossIntroDialogue: {fileID: 11400000, guid: 94c03b124fd591445a2f0da20dc2a66c, type: 2}
+  nextFloor: {fileID: 11400000, guid: a3a152344ce78294188431d5dca61005, type: 2}

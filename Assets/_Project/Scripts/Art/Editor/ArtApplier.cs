@@ -67,6 +67,16 @@ namespace Game.Art.EditorTools
             (Enemies + "/Level3/Enemy_L3_Listicle.prefab", "l3.enemy.minion"),
             (Enemies + "/Level3/Enemy_L3_Clickbait.prefab", "l3.enemy.minion.ranged"),
             (Enemies + "/Level3/Enemy_L3_ForkBomb.prefab", "l3.enemy.exploder"),
+            // The area rosters (stretch #5); Hallucination after the punk it copies.
+            (Enemies + "/Level1/Enemy_L1_BoosterGangPunk.prefab", "l1.enemy.punk"),
+            (Enemies + "/Level1/Enemy_L1_CorpoSecDrone.prefab", "l1.enemy.secdrone"),
+            (Enemies + "/Level2/Enemy_L2_SmudgedSoldier.prefab", "l2.enemy.soldier"),
+            (Enemies + "/Level2/Enemy_L2_NightShiftKnight.prefab", "l2.enemy.tank"),
+            (Enemies + "/Level2/Enemy_L2_SpiritJellyfish.prefab", "l2.enemy.jellyfish"),
+            (Enemies + "/Level3/Enemy_L3_AutocompleteShooter.prefab", "l3.enemy.autocomplete"),
+            (Enemies + "/Level3/Enemy_L3_ContentFilter.prefab", "l3.enemy.filter"),
+            (Enemies + "/Level3/Enemy_L3_Hallucination.prefab", "l3.enemy.hallucination"),
+            (Enemies + "/Level3/Enemy_L3_CaptchaTurret.prefab", "l3.enemy.captcha"),
         };
 
         private static readonly (string prefab, string key)[] ProjectilePrefabs =

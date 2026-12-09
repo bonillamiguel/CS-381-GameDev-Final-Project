@@ -292,6 +292,7 @@ namespace Game.Tools
                 yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: the empty-pool fallback
             CheckHudBacking(tag);
             CheckEnemyMix(tag);
+            yield return new EnemyRosterSmokeChecks(Check, Log).Run(tag, generator.Floor); // stretch #5: each area's own enemies
             // #129: every enemy type reaches the player from behind walls in every room template of the level.
             yield return new PathingSmokeChecks(Check, Log).Run(tag, generator.Floor);
             if (level == 1)

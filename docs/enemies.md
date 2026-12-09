@@ -30,7 +30,8 @@ behaviour. The shield fades toward dark red as it wears down; at 0 it flashes an
 the tank takes full damage from every side. `Shield Regen Time` (0 = never) brings it back after that many seconds;
 `Shield Health Fraction` 0 makes it unbreakable again.
 
-**Speeds** (player: 6): Junk Drone (melee) **2.2**; exploders Flatbread **4.6**, Leaky Jar **3.8**, Fork Bomb **5**.
+**Speeds** (player: 6): Junk Drone (melee) **2.2**; exploders Flatbread **4.6** (no longer in a pool), Leaky Jar
+**3.8**, Fork Bomb **5** (no longer in a pool).
 #128 tried faster values (4.6, 5.2, 4.4, 5.6) only in the builders; the game kept these, and the builders now match
 (see `docs/difficulty.md`).
 
@@ -85,46 +86,39 @@ all set `SpriteRenderer.color` on that enemy's own renderers; nothing uses a sha
 shields lighting up at once means both tanks were really hit (a wide swing, the Noonlight wave, or a Mono-Wi-Fi chain
 hit that reaches the second tank's front).
 
-## Level 1 (Cyberjunk 2177)
+## Each area's own enemies (stretch #5)
 
-| Enemy | Role | Shape / colour |
-| --- | --- | --- |
-| Junk Drone | melee | purple square |
-| Arasucka Security | ranged | orange triangle |
-| Mild-strom Brawler | rusher | pink diamond |
-| MinTac Officer | tank | steel-blue square with a pale shield bar |
-| Netstroller | summoner | green circle; spawns **Pop-up Ads** (small yellow squares, melee) and **Pop-up Banners** (small yellow triangles, ranged), alternating |
-| Flatbread | exploder | tan circle |
+Every area has its own roster (`EnemyVariantBuilder`, **Tools > Playtest > Create Enemy Variants (Levels 1-3)**, also
+run by Build Playable Scenes). They reuse the six behaviours above: each is the Cyberjunk base prefab of its role, or a
+**Prefab Variant** of one, with its own `EnemyData` (`Data/Enemies/Level1|Level2|Level3/`), AI numbers and Kenney
+sprite tinted for the area (`docs/art.md`). Prefabs: `Prefabs/Enemies/Level1|Level2|Level3/`.
 
-## Levels 2 and 3: Prefab Variants
-
-**Tools > Playtest > Create Enemy Variants (Levels 2-3)** (`EnemyVariantBuilder`, also run by Build Playable Scenes).
-Each Level 2/3 enemy is a **Prefab Variant** of the Cyberjunk enemy with the same role: same AI script and hierarchy;
-the variant overrides its `EnemyData` (its own asset in `Data/Enemies/Level2|Level3/`, a copy of the base enemy's data
-with the stat changes), the body colour and size, and a few AI numbers. Prefabs: `Prefabs/Enemies/Level2|Level3/`.
-
-| Role | Level 1: Cyberjunk 2177 | Level 2: Elden Necklace | Level 3: the Core |
+| Area | Enemy | Behaviour (built from) | What makes it different |
 | --- | --- | --- | --- |
-| Rusher | Mild-strom Brawler | **Rotten Stray** (brown-red; longer lunge) | **Autocomplete** (blue; short wind-up, fast lunge) |
-| Ranged | Arasucka Security | **Lord-Sworn-At Archer** (ivory; fast arrows) | **Suggestion Bot** (magenta; 3-shot bursts) |
-| Tank | MinTac Officer | **Crucible Night-Shift Knight** (bronze, gold shield) | **Firewall** (red-orange, dark red shield, 150° shield) |
-| Summoner | Netstroller → Pop-up Ad + Pop-up Banner | **Spirit Mailer Snail** (lavender, very slow, 5 minions) → Spirit Letter + Spirit Postcard (arrows) | **Content Farm** (green, 3 per summon, 6 max) → Listicle + Clickbait |
+| Cyberjunk 2177 | Junk Drone | melee (base) | kept |
+| | Booster Gang Punk | rusher (variant of Mild-strom Brawler) | new face, the Brawler's numbers |
+| | Corpo Sec Drone | ranged (variant of Arasucka Security) | keeps further back (7) |
+| | MinTac Officer | tank (base) | kept |
+| | Pop-up Ad | melee minion (base) | kept, now also spawns on its own (up to 3 a wave, from room 2) |
+| Elden Necklace | Smudged Soldier | tank (variant of MinTac) | **shield rusher**: turns fast (220°/s) and bashes 5 units at 16/s behind a 100° shield that breaks at 2x its HP |
+| | Crucible Night-Shift Knight | tank (variant of MinTac) | **delayed swing**: the red area in front fills over the telegraph, stays full for 0.55 s, then the swing lands (`TankEnemy` → Swing Instead Of Bash) |
+| | Leaky Jar | exploder (variant of Flatbread) | kept: bigger blast, also goes off when broken (half strength) |
+| | Spirit Jellyfish | summoner (variant of Netstroller) | slow drifter; Spirit Letters (melee) and Spirit Postcards (arrows), up to 5 |
+| The Core | Autocomplete | ranged (variant of Arasucka) | **aims where you're about to be** (`RangedEnemy` → Lead Fraction 1: your position plus your velocity times the bullet's travel time, at most 4 units), 2-shot bursts |
+| | Content Filter | tank (variant of MinTac) | **blocks every shot from the front** (150°, front damage x0, the shield doesn't break): get round it |
+| | Hallucination | rusher (variant of the Booster Gang Punk) | a flickering copy of the Cyberjunk punk: solid ~1.4 s, faded ~0.7 s; while faded hits do 25% (`HallucinationFlicker`) |
+| | CAPTCHA Turret | ranged (variant of Arasucka) | doesn't move (Move Speed 0, body frozen), 3-shot bursts, range 13 |
 
-Summoners alternate their minions: melee (`Minion Prefab`, small square), ranged (`Ranged Minion Prefab`, small
-triangle that keeps its distance and shoots), melee, ... counted across summons. The ranged minions are a
-`RangedEnemy` (`Enemy_PopupBanner`, 8 HP, 5 damage, range 8) and its Level 2-3 Prefab Variants. Build Playable Scenes
-creates them and fills `Ranged Minion Prefab` on summoners that don't have one yet.
-| Exploder | Flatbread | **Leaky Jar** (murky yellow-green; bigger blast, **also goes off when broken**, at half strength) | **Fork Bomb** (dark purple; fastest) |
+Level 2 enemies have about the same numbers as the roles they replace (~1.3x Level 1 HP and damage), Level 3 ~1.6x and
+~1.45x. The earlier Level 2/3 variants (Rotten Stray, Lord-Sworn-At Archer, the old Knight, Spirit Mailer Snail,
+Autocomplete the rusher, Suggestion Bot, Firewall, Content Farm, Fork Bomb) and the Cyberjunk Brawler, Arasucka,
+Netstroller and Flatbread are no longer in any pool: their prefabs stay on disk (`EnemyVariantBuilder.Retired`), and the
+bases are still the parents of the new variants. Build Playable Scenes switches a level, floor or enemy mix that still
+points at one of them to the new roster once (`FloorAssetBuilder.ReplaceRetiredRoster`, `EnemyMixBuilder`); after that,
+tuning is kept as usual. Elites (`EliteVariantBuilder`) are made for every roster enemy.
 
-Roughly: Level 2 enemies have ~1.3× the HP and ~1.25× the damage of Level 1, Level 3 ~1.6× and ~1.45×. The archer and
-Suggestion Bot shoot their own bullet variants (`Projectile_Arrow`, `Projectile_Suggestion`).
-
-The Level 1 enemy pool is the six Cyberjunk enemies (Junk Drone is the only plain melee enemy); the Level 2 and 3
-pools are their five variants.
-
-Changing a variant: edit its line in `EnemyVariantBuilder` (stat changes go in the `new[] { F(...) }` data list,
-AI numbers after it) and run the menu item again. A change to the base prefab (e.g. a new component) reaches every
-variant automatically.
+Changing an enemy: edit its line in `EnemyVariantBuilder` (stat changes go in the `new[] { F(...) }` data list, AI
+numbers after it) and run the menu item again on a fresh asset, or tune the asset in the Inspector.
 
 ## Tuning
 
@@ -151,9 +145,9 @@ Default curve (`EnemyMixBuilder`, **Tools > Playtest > Create Enemy Mixes (Level
 
 | Level | Room 1 | Later | Waves / stats |
 | --- | --- | --- | --- |
-| 1 Cyberjunk | melee, rusher, ranged (weight 3 each) | 1 tank from room 2 (1.5); 1 summoner (1) and up to 2 exploders (1.5) from room 3 | room numbers; HP ×1 |
-| 2 Elden Necklace | rusher, ranged (3), up to 2 tanks (2) | 1 summoner (1.5) and up to 2 exploders (2) from room 2 | rooms have 2-3 waves; HP ×1 (variants already ~1.3×) |
-| 3 Core | everything: rusher, ranged (3), up to 2 tanks (2), up to 2 summoners (1.5), up to 3 exploders (2.5) | — | +1 enemy per wave; HP ×1 (variants already ~1.6×) |
+| 1 Cyberjunk | Junk Drone, Booster Gang Punk, Corpo Sec Drone (weight 3 each) | 1 MinTac Officer from room 2 (1.5); up to 3 Pop-up Ads from room 2 (2) | room numbers; HP ×1 |
+| 2 Elden Necklace | Smudged Soldier (3.5), up to 2 Night-Shift Knights (2), up to 2 Leaky Jars (2) | 1 Spirit Jellyfish from room 2 (1.5) | rooms have 2-3 waves; HP ×1 (enemies already ~1.3×) |
+| 3 Core | everything: Hallucination, Autocomplete (3), up to 2 Content Filters (2), up to 2 CAPTCHA Turrets (1.5) | — | +1 enemy per wave; HP ×1 (enemies already ~1.6×) |
 
 The Dec 8 review (smoke-test numbers per level, and why only the Level 2 and 3 bosses' Attack Cooldown changed) is in
 [`docs/difficulty.md`](difficulty.md).

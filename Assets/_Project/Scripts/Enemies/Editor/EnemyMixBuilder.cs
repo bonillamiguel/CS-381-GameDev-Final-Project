@@ -9,11 +9,14 @@ namespace Game.Enemies.EditorTools
     /// Data/Enemies/Mix/. Build Playable Scenes also runs it and gives each level's WaveSpawner its mix.
     /// Create-only like every builder: tune the assets in the Inspector; Reset Assets to Defaults puts these values back.
     ///
-    /// Default curve (dev plan: "Level 1 uses rushers, ranged and tanks, with exploders late. Level 2 adds summoners
-    /// and exploders. The Core mixes everything"):
-    ///   Level 1: melee, rusher and ranged from the first room; one tank from room 2; summoner and exploders from room 3.
-    ///   Level 2: rusher, ranged and up to 2 tanks from the first room; summoner and exploders from room 2.
-    ///   Level 3: everything from the first room, more exploders, up to 2 summoners; one extra enemy per wave.
+    /// Default curve, per area roster (stretch #5, EnemyVariantBuilder):
+    ///   Level 1: Junk Drone, Booster Gang Punk, Corpo Sec Drone from the first room; one MinTac Officer from room 2;
+    ///            Pop-up Ads (up to 3) from room 2.
+    ///   Level 2: Smudged Soldiers, up to 2 Night-Shift Knights and 2 Leaky Jars from the first room; one Spirit
+    ///            Jellyfish from room 2.
+    ///   Level 3: Hallucinations, Autocompletes, up to 2 Content Filters and 2 CAPTCHA Turrets from the first room;
+    ///            one extra enemy per wave.
+    /// A mix that still points at an enemy of the earlier rosters (EnemyVariantBuilder.Retired) is rewritten once.
     /// Per-enemy stats (Level 2 ~1.3x HP, Level 3 ~1.6x) stay on the EnemyData assets; Health Multiplier starts at 1.
     /// </summary>
     public static class EnemyMixBuilder
@@ -42,7 +45,7 @@ namespace Game.Enemies.EditorTools
         {
             string path = PathFor(level);
             var mix = EditorAssetUtil.LoadOrCreate<EnemyMixData>(path);
-            if (!EditorAssetUtil.MayWrite(mix))
+            if (!EditorAssetUtil.MayWrite(mix) && !HasRetired(mix))
                 return mix; // tuned values are kept
 
             switch (level)
@@ -50,30 +53,38 @@ namespace Game.Enemies.EditorTools
                 case 1:
                     Write(mix, extraWaves: 0, extraEnemies: 0, health: 1f,
                         E("Enemy_JunkDrone", 3f),
-                        E("Enemy_MildstromBrawler", 3f),
-                        E("Enemy_ArasuckaSecurity", 3f),
+                        E("Level1/Enemy_L1_BoosterGangPunk", 3f),
+                        E("Level1/Enemy_L1_CorpoSecDrone", 3f),
                         E("Enemy_MinTacOfficer", 1.5f, fromRoom: 2, max: 1),
-                        E("Enemy_Netstroller", 1f, fromRoom: 3, max: 1),
-                        E("Enemy_Flatbread", 1.5f, fromRoom: 3, max: 2));
+                        E("Enemy_PopupAd", 2f, fromRoom: 2, max: 3));
                     break;
                 case 2:
                     Write(mix, extraWaves: 0, extraEnemies: 0, health: 1f,
-                        E("Level2/Enemy_L2_RottenStray", 3f),
-                        E("Level2/Enemy_L2_LordSwornAtArcher", 3f),
-                        E("Level2/Enemy_L2_CrucibleNightShiftKnight", 2f, max: 2),
-                        E("Level2/Enemy_L2_SpiritMailerSnail", 1.5f, fromRoom: 2, max: 1),
-                        E("Level2/Enemy_L2_LeakyJar", 2f, fromRoom: 2, max: 2));
+                        E("Level2/Enemy_L2_SmudgedSoldier", 3.5f),
+                        E("Level2/Enemy_L2_NightShiftKnight", 2f, max: 2),
+                        E("Level2/Enemy_L2_LeakyJar", 2f, max: 2),
+                        E("Level2/Enemy_L2_SpiritJellyfish", 1.5f, fromRoom: 2, max: 1));
                     break;
                 default:
                     Write(mix, extraWaves: 0, extraEnemies: 1, health: 1f,
-                        E("Level3/Enemy_L3_Autocomplete", 3f),
-                        E("Level3/Enemy_L3_SuggestionBot", 3f),
-                        E("Level3/Enemy_L3_Firewall", 2f, max: 2),
-                        E("Level3/Enemy_L3_ContentFarm", 1.5f, max: 2),
-                        E("Level3/Enemy_L3_ForkBomb", 2.5f, max: 3));
+                        E("Level3/Enemy_L3_Hallucination", 3f),
+                        E("Level3/Enemy_L3_AutocompleteShooter", 3f),
+                        E("Level3/Enemy_L3_ContentFilter", 2f, max: 2),
+                        E("Level3/Enemy_L3_CaptchaTurret", 1.5f, max: 2));
                     break;
             }
             return mix;
+        }
+
+        /// <summary>The mix still points at an enemy of the earlier rosters.</summary>
+        private static bool HasRetired(EnemyMixData mix)
+        {
+            var so = new SerializedObject(mix);
+            SerializedProperty list = EditorAssetUtil.Prop(so, "entries");
+            for (int i = 0; i < list.arraySize; i++)
+                if (EnemyVariantBuilder.IsRetired(list.GetArrayElementAtIndex(i).FindPropertyRelative("enemy").objectReferenceValue))
+                    return true;
+            return false;
         }
 
         private static EnemyMixData.Entry E(string prefab, float weight, int fromRoom = 1, int max = 0)

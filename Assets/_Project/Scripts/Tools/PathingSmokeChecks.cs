@@ -75,10 +75,13 @@ namespace Game.Tools
             }
             List<GameObject> rooms = new[] { floor.StartRoom }.Concat(floor.RoomTemplates).Concat(new[] { floor.FragmentRoom })
                 .Concat(levelRooms).Where(r => r != null).Distinct().ToList();
-            List<GameObject> regular = WithMinions(floor.EnemyPool);
-            List<GameObject> elites = floor.EliteEnemyPool.Where(e => e != null).Distinct().ToList();
+            // Stationary enemies (MoveSpeed 0, e.g. the CAPTCHA Turret) never walk anywhere: nothing to path.
+            List<GameObject> stationary = WithMinions(floor.EnemyPool).Concat(floor.EliteEnemyPool).Where(Stationary).Distinct().ToList();
+            List<GameObject> regular = WithMinions(floor.EnemyPool).Where(e => !Stationary(e)).ToList();
+            List<GameObject> elites = floor.EliteEnemyPool.Where(e => e != null && !Stationary(e)).Distinct().ToList();
             log($"{tag} pathing: {rooms.Count} rooms x {regular.Count} enemy types + {elites.Count} elites: " +
-                string.Join(", ", regular.Concat(elites).Select(e => e.name)));
+                string.Join(", ", regular.Concat(elites).Select(e => e.name)) +
+                (stationary.Count > 0 ? $" (stationary, not walked: {string.Join(", ", stationary.Select(e => e.name))})" : ""));
 
             var body = player.GetComponent<Rigidbody2D>();
             RigidbodyConstraints2D constraints = body != null ? body.constraints : RigidbodyConstraints2D.None;
@@ -236,6 +239,9 @@ namespace Game.Tools
             Object.Destroy(enemy);
             yield return null;
         }
+
+        private static bool Stationary(GameObject prefab) =>
+            prefab != null && prefab.TryGetComponent(out EnemyBase ai) && ai.Data != null && ai.Data.MoveSpeed <= 0f;
 
         /// <summary>Summoners' melee and ranged minions are enemy types too.</summary>
         private static List<GameObject> WithMinions(IReadOnlyList<GameObject> pool)

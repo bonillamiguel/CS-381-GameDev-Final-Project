@@ -593,9 +593,13 @@ namespace Game.Tools
         }
 
         /// <summary>
-        /// Debugger in hand, full magazine: real time between the first shots of two bursts, normally and right
-        /// after a dash with Sandwichvistan (slow motion). They must match within 20%; the bullets must keep their
-        /// full real-time speed.
+        /// Debugger in hand, full magazine: time between the starts of consecutive bursts (the median of up to
+        /// FireRateSamples), normally and right after a dash with Sandwichvistan (slow motion). Measured on the player's
+        /// clock, which runs at real-time speed in slow motion but stops during hit-stop (a bullet hitting an enemy),
+        /// and the median ignores a single frame hitch: one real-time sample once read 0.439 s for a 0.247 s fire rate.
+        /// Checks: the clock runs at 1 / time scale in slow motion (so player-clock seconds are real seconds there),
+        /// the two medians match within FireRateTolerance (a weapon timed on game time would take twice as long in
+        /// slow motion), and the bullets keep their full real-time speed. Real-time medians are logged too.
         /// </summary>
         private IEnumerator TestSlowMotionFireRate(string tag)
         {
@@ -612,8 +616,8 @@ namespace Game.Tools
             }
 
             yield return FullMagazine(weapon);
-            float normal = -1f;
-            yield return MeasureFireInterval(weapon, v => normal = v);
+            BurstIntervals normal = null;
+            yield return MeasureBurstIntervals(weapon, false, v => normal = v);
 
             yield return FullMagazine(weapon);
             float deadline = Time.realtimeSinceStartup + 5f;
@@ -621,13 +625,19 @@ namespace Game.Tools
                 yield return null;
             dash.TryDash();
             yield return null;
-            bool slowed = GamePause.NormalTimeScale < 1f;
-            float slow = -1f;
+            float timeScale = GamePause.NormalTimeScale;
+            bool slowed = timeScale < 1f;
+            float clockRate = PlayerClock.Multiplier * timeScale; // player seconds per real second (hit-stop aside)
+            BurstIntervals slow = null;
             float bulletSpeed = -1f;
-            yield return MeasureFireInterval(weapon, v => slow = v, speed => bulletSpeed = speed);
-            Check(slowed, $"{tag} Sandwichvistan slow motion on for the fire-rate test (time scale {GamePause.NormalTimeScale:0.00})");
-            Check(normal > 0f && slow > 0f && Mathf.Abs(slow - normal) <= normal * 0.2f,
-                $"{tag} fire rate during Sandwichvistan matches normal ({normal:0.000}s vs {slow:0.000}s between bursts, real time)");
+            yield return MeasureBurstIntervals(weapon, true, v => slow = v, speed => bulletSpeed = speed);
+            Check(slowed, $"{tag} Sandwichvistan slow motion on for the fire-rate test (time scale {timeScale:0.00})");
+            Check(slowed && Mathf.Abs(clockRate - 1f) <= 0.01f,
+                $"{tag} player clock runs at real-time speed in slow motion (x{PlayerClock.Multiplier:0.00} at time scale {timeScale:0.00})");
+            float normalMedian = normal.PlayerMedian, slowMedian = slow.PlayerMedian;
+            Check(normal.Count >= 2 && slow.Count >= 2 && Mathf.Abs(slowMedian - normalMedian) <= normalMedian * FireRateTolerance,
+                $"{tag} fire rate during Sandwichvistan matches normal (median {normalMedian:0.000}s vs {slowMedian:0.000}s between " +
+                $"bursts on the player clock, {normal.Count} vs {slow.Count} samples; real time {normal.RealMedian:0.000}s vs {slow.RealMedian:0.000}s)");
             float wanted = weapon.Weapon.ProjectileSpeed;
             Check(bulletSpeed > 0f && Mathf.Abs(bulletSpeed - wanted) <= wanted * 0.1f,
                 $"{tag} player bullets keep full speed in slow motion ({bulletSpeed:0.0} of {wanted:0.0} units/s real time)");
@@ -648,26 +658,64 @@ namespace Game.Tools
             }
         }
 
-        /// <summary>Holds the trigger (TryFire every frame) for two bursts; reports the real seconds between them.</summary>
-        private static IEnumerator MeasureFireInterval(PlayerWeapon weapon, System.Action<float> result,
-                                                       System.Action<float> bulletRealSpeed = null)
+        /// <summary>Seconds between the starts of consecutive bursts, on the player clock and in real time.</summary>
+        private sealed class BurstIntervals
         {
-            int burst = Mathf.Max(1, weapon.Weapon.BurstCount);
-            var times = new List<float>();
+            public readonly List<float> Player = new List<float>();
+            public readonly List<float> Real = new List<float>();
+            public int Count => Player.Count;
+            public float PlayerMedian => Median(Player);
+            public float RealMedian => Median(Real);
+
+            private static float Median(List<float> values)
+            {
+                if (values.Count == 0)
+                    return -1f;
+                var sorted = new List<float>(values);
+                sorted.Sort();
+                int mid = sorted.Count / 2;
+                return sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5f;
+            }
+        }
+
+        private const int FireRateSamples = 3;          // a 12-round magazine of 3-round bursts gives 3 intervals
+        private const float FireRateTolerance = 0.15f;  // frame steps are ~7% of a 0.25 s interval at 60 fps
+
+        /// <summary>
+        /// Holds the trigger (TryFire every frame) until FireRateSamples burst-to-burst intervals are measured, the
+        /// time runs out or (slowMotionOnly) slow motion ends. An interval across a reload isn't counted.
+        /// </summary>
+        private static IEnumerator MeasureBurstIntervals(PlayerWeapon weapon, bool slowMotionOnly, System.Action<BurstIntervals> result,
+                                                         System.Action<float> bulletRealSpeed = null)
+        {
+            var intervals = new BurstIntervals();
+            float lastPlayer = -1f, lastReal = -1f;
+            bool fired = false;
             // Bullets already flying (from before slow motion) only get their new speed at their next physics step;
             // sample only bullets fired during this measurement.
             var older = new HashSet<Projectile>();
             foreach (Projectile p in FindObjectsByType<Projectile>())
                 if (p.isActiveAndEnabled)
                     older.Add(p);
-            void OnFired(Vector2 _) => times.Add(Time.realtimeSinceStartup);
-            weapon.Fired += OnFired;
             float speed = -1f;
-            float deadline = Time.realtimeSinceStartup + 3f;
-            while (times.Count < burst + 1 && Time.realtimeSinceStartup < deadline)
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (intervals.Count < FireRateSamples && Time.realtimeSinceStartup < deadline &&
+                   (!slowMotionOnly || GamePause.NormalTimeScale < 1f))
             {
-                weapon.TryFire();
-                if (speed < 0f && times.Count > 0)
+                if (weapon.TryFire())
+                {
+                    if (lastPlayer >= 0f)
+                    {
+                        intervals.Player.Add(PlayerClock.Time - lastPlayer);
+                        intervals.Real.Add(Time.realtimeSinceStartup - lastReal);
+                    }
+                    lastPlayer = PlayerClock.Time;
+                    lastReal = Time.realtimeSinceStartup;
+                    fired = true;
+                }
+                else if (weapon.IsReloading)
+                    lastPlayer = -1f;
+                if (speed < 0f && fired)
                     foreach (Projectile p in FindObjectsByType<Projectile>())
                         if (p.isActiveAndEnabled && !older.Contains(p) && p.Team == Team.Player && p.TryGetComponent(out Rigidbody2D rb) &&
                             rb.linearVelocity.sqrMagnitude > 0.01f)
@@ -677,8 +725,7 @@ namespace Game.Tools
                         }
                 yield return null;
             }
-            weapon.Fired -= OnFired;
-            result(times.Count > burst ? times[burst] - times[0] : -1f);
+            result(intervals);
             bulletRealSpeed?.Invoke(speed);
         }
 

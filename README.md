@@ -24,7 +24,7 @@ To make your own build from the project, see [Building](#building).
    **Submit**, or press `Esc` to give up: the story goes on either way, and reacts to how it went. Then ASSIST
    arrives.
 3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run (or reread Employee 4472's
-   notes you've found), at the **terminal** to spend credits on permanent upgrades, or at the **LeetGrind
+   notes you've found, or switch on **Heat** modifiers: harder runs for more credits), at the **terminal** to spend credits on permanent upgrades, or at the **LeetGrind
    workstation** (bottom left) to solve coding problems for credits (each pays once, the first time it's solved).
 4. **A run.** Each level is three floors: two floors of rooms joined by doors, each ending in an exit (the stairs) to
    the next floor, then a short boss floor. The icon over a door shows what's behind it (a fight, an imagination
@@ -32,6 +32,8 @@ To make your own build from the project, see [Building](#building).
    - After a fight, pick **1 of 3 upgrades** (`1` `2` `3` or click; `R` rerolls the offer while you have rerolls left). `Tab` shows your build.
    - A **fragment room** offers 1 of 2 imagination upgrades. They're strong, but each one you take raises ASSIST's
      **suspicion**: elite enemies appear, and ASSIST gets extra attacks in the final fight.
+   - A **shop room** (the `$` door) sells two upgrades and a heal for credits. A gold **crown** door is an **elite
+     room**: more enemies and waves, more credits, and an extra upgrade pick.
    - Beat the level's **boss** to move on to the next level. Your upgrades, HP and weapons carry over.
 5. **Death** sends you back to the Hub. You keep the **credits** you earned (per room cleared and per boss), and each
    boss you beat unlocks its next level at the desk. A run that starts at a later level gets free upgrade picks.

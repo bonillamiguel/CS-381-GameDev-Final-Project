@@ -166,3 +166,30 @@ any of them, the room offers fallback cards instead of opening empty (S6): rest 
 or payday (`Fallback Credits`, 40); taking one spends the room like a fragment, with no suspicion. Imagination upgrades
 only come from here (the UpgradeManager's `Include Imagination` is off). Picking one raises
 `GameEvents.FragmentCollected`, and the RunManager adds the upgrade's suspicion cost.
+
+## Shop rooms (stretch #9)
+
+Every room floor (not boss floors) gets `Shop Rooms` (1) shop rooms, placed like fragment rooms (a free door of a
+main-path combat room, an empty grid cell). There's no shop prefab: the generator copies the level's fragment room,
+sets its type to `RoomType.Shop` (`Room.SetSideRoomType`), removes the fragment and adds a `ShopKiosk` sprite
+(`Shop Sprite`, `Shop Tint`, `Shop Sprite Scale`). `FloorGenerator.ShopRooms` lists them; they're in `AllRooms`, not in
+`Rooms` or `SideRooms`. Door icon `door.icon.shop`, minimap colour `Shop Color`.
+
+Walking in opens the `ShopScreen` (paused): `Upgrade Choices` (2) upgrades the run can still take, at `Upgrade Price`
+(35) credits each, and a patch that heals `Heal Fraction` (40%) of max HP at `Heal Price` (20). Paid with the save's
+credits (the same ones the Hub terminal takes). Each item sells once; the stock is rolled the first time the room is
+entered and kept if you come back. The patch is refused at full HP. `leave()` or Esc closes it.
+
+## Elite rooms (stretch #9)
+
+`Elite Rooms` (1) combat rooms per room floor get an `EliteRoom` component: never the first combat room, never the
+exit. Their door icons are gold crowns (`door.icon.elite`, `DoorIcons.Elite Color`) and their minimap cell is gold
+until visited. The generator copies its `Elite ...` settings into the component:
+
+| Setting | Default | Effect |
+|---|---|---|
+| Extra Waves | 1 | added to the room's waves |
+| Enemy Multiplier | 1.5 | enemies per wave, rounded up |
+| Elite Chance | 0.4 | each enemy is swapped for its elite version (if the level has one) |
+| Bonus Credits | 30 | paid on top of the usual room credits (`CreditsAwarder`) |
+| Bonus Picks | 1 | extra upgrade picks after clearing it (one screen after another) |

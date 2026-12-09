@@ -71,6 +71,8 @@ namespace Game.Tools
         private bool autoAdvanceDialogue = true;
         private MetaSmokeFlow meta;
         private FloorSmokeChecks floors;
+        private HeatSmokeChecks heatChecks;
+        private RoomVarietySmokeChecks roomChecks;
         private ProblemSnapshot problemSnapshot;
 
         /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
@@ -174,12 +176,16 @@ namespace Game.Tools
             yield return PythonSmokeChecks.Run(catalog != null ? catalog.Find("two-sum") : null, Check, Log); // stretch #8
             yield return new LeetGrindSmokeChecks(Check, Log).Catalog(catalog); // stretch #7/#8: every problem, every language
 
+            heatChecks = new HeatSmokeChecks(Check, Log);
+            roomChecks = new RoomVarietySmokeChecks(Check, Log);
+
             // Meta flow: new game -> every opening branch -> Hub -> a run that dies -> Hub (credits kept) -> shop.
             meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);
             yield return meta.NewGameAndOpening();
             yield return meta.DeathRun(ClearOneRoom);
             yield return meta.BuyUpgrade();
             yield return meta.QuitToHubRun();
+            yield return heatChecks.Hub(meta.Hub); // stretch #9: two Heat modifiers on for Level 1's first floor
 
             // The full run, from the desk.
             startedFloor = null;
@@ -282,6 +288,8 @@ namespace Game.Tools
                 meta?.CheckNoTutorial();
             }
             floors.FirstFloor(tag, generator);
+            if (level == 1)
+                heatChecks.PlayerFilter(tag);
             var story = new StorySmokeChecks(Check, Log);
             story.AreaStory(tag, generator.Floor);
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
@@ -335,6 +343,9 @@ namespace Game.Tools
                 yield return TestTankShields(tag, generator.Rooms[0]);
             }
 
+            if (level == 1)
+                yield return roomChecks.Shop(tag, generator, MovePlayerInto); // stretch #9, before the upgrades run out
+
             // A combat room: go in, kill every wave.
             roomCleared = false;
             upgradePicked = false;
@@ -349,6 +360,8 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
             yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
             CheckEnemyArt(tag);
+            if (level == 1)
+                heatChecks.EnemyHealth(tag);
             yield return MeasurePressure($"{tag} combat room 1, first wave");
             yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
@@ -361,6 +374,8 @@ namespace Game.Tools
                     Log($"{tag} killed {killed} enemies");
             }
             Check(roomCleared, $"{tag} combat room cleared");
+            if (level == 1)
+                heatChecks.Paid(tag);
             Log($"DIFFICULTY {tag} combat room 1, all waves: {roomKills} enemies, {roomKillHp:0} HP in total");
 
             // Upgrade screen.
@@ -393,6 +408,12 @@ namespace Game.Tools
                 foreach (string id in new[] { PlayerAbilityStatus.SpecialId, PlayerAbilityStatus.ReloadId, "flask",
                                               "sandwichvistan", "bloodhoundsShuffle" })
                     Check(abilitiesSeen.Contains(id), $"{tag} HUD got cooldown updates for '{id}'");
+            }
+
+            if (level == 1)
+            {
+                yield return roomChecks.Elite(tag, generator, MovePlayerInto, () => KillAll<EnemyBase>()); // stretch #9
+                heatChecks.AllOff(tag);
             }
 
             // Floor 1 ends at its exit: the next floor of this level loads.

@@ -317,14 +317,47 @@ namespace Game.Tools.EditorTools
             Button archive = UiFactory.Button(window, "ArchiveButton", "> archive.index();", new Vector2(0.5f, 1f), new Vector2(0f, -340f),
                 new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
             archive.GetComponentInChildren<Text>().color = theme.function;
+            Button heatButton = UiFactory.Button(window, "HeatButton", "> heat.config();", new Vector2(0.5f, 1f), new Vector2(0f, -440f),
+                new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
+            heatButton.GetComponentInChildren<Text>().color = theme.function;
             Button close = UiFactory.Button(window, "CloseButton", "< close  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 new Vector2(360f, 64f), theme);
             var menu = root.transform.parent.gameObject.AddComponent<DeskMenu>();
             EditorAssetUtil.Set(menu,
                 ("root", root), ("startRunButton", start), ("notesButton", notesButton), ("closeButton", close),
-                ("notesScreen", notesScreen), ("runner", runner), ("archiveButton", archive), ("bestiary", bestiary));
+                ("notesScreen", notesScreen), ("runner", runner), ("archiveButton", archive), ("bestiary", bestiary),
+                ("heatButton", heatButton), ("heatScreen", BuildHeatScreen(theme)));
             root.SetActive(false);
             return menu;
+        }
+
+        /// <summary>heat.config() (stretch #9): one toggle row per Heat modifier, the total bonus, back.</summary>
+        private static HeatScreen BuildHeatScreen(UiTheme theme)
+        {
+            HeatData heat = Game.Meta.EditorTools.HeatBuilder.Build();
+            RectTransform window = HubWindow(theme, "DeskHeat", "desk://heat.config", new Vector2(1600f, 820f), out GameObject root);
+            UiFactory.Label(
+                UiFactory.Rect(window, "Intro", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(-100f, 50f)),
+                "<color=#6A9955>// harder runs, more credits. click a line to switch it. saved for every run until you switch it off.</color>",
+                theme.smallSize + 2, theme.text, TextAnchor.MiddleLeft);
+            var rows = new List<Button>();
+            int count = Mathf.Max(6, heat != null ? heat.Modifiers.Count : 0);
+            for (int i = 0; i < count; i++)
+            {
+                Button b = UiFactory.Button(window, $"Heat{i + 1}", "", new Vector2(0.5f, 1f), new Vector2(0f, -170f - i * 84f),
+                    new Vector2(1480f, 74f), theme, theme.smallSize + 2, TextAnchor.MiddleLeft);
+                b.GetComponentInChildren<Text>().color = theme.function;
+                rows.Add(b);
+            }
+            Text total = UiFactory.Label(
+                UiFactory.Rect(window, "Total", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(-100f, 44f)),
+                "", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
+            Button back = UiFactory.Button(window, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                new Vector2(360f, 64f), theme);
+            var screen = root.transform.parent.gameObject.AddComponent<HeatScreen>();
+            EditorAssetUtil.Set(screen, ("root", root), ("heat", heat), ("rows", rows), ("totalText", total), ("backButton", back));
+            root.SetActive(false);
+            return screen;
         }
 
         /// <summary>The LeetGrind workstation (E): one row per problem, a solved count, a status line, close.</summary>

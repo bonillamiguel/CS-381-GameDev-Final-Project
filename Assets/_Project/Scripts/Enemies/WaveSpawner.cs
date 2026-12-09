@@ -62,6 +62,10 @@ namespace Game.Enemies
         private int combatRoomsCleared;
         private int combatRoomsEntered;
 
+        [Header("Heat (stretch #9)")]
+        [Tooltip("The Heat modifiers chosen at the Hub desk: enemy HP and extra waves (Data/Meta/Heat).")]
+        [SerializeField] private Game.Meta.HeatData heat;
+
         [Header("Elites (#36)")]
         [Tooltip("Tiers and elite chances. Elites come from the floor's Elite Enemy Pool (same order as the Enemy Pool).")]
         [SerializeField] private Game.Meta.SuspicionData suspicion;
@@ -69,6 +73,15 @@ namespace Game.Enemies
         private readonly List<Telegraph> warnings = new List<Telegraph>();
 
         public bool InEncounter => activeRoom != null;
+        public Game.Meta.HeatData Heat => heat;
+        /// <summary>The last combat encounter started: its waves, and whether it was an elite room (smoke test).</summary>
+        public int LastWaves { get; private set; }
+        public bool LastWasElite { get; private set; }
+        /// <summary>Enemies the last combat encounter spawned so far, and how many of them were elite versions.</summary>
+        public int LastSpawned { get; private set; }
+        public int LastElitesSpawned { get; private set; }
+        /// <summary>The HP multiplier of the last combat room's enemies (enemy mix times Heat), for the smoke test.</summary>
+        public float LastHealthMultiplier { get; private set; } = 1f;
         public int AliveCount => alive.Count;
         public EnemyMixData Mix => mix;
         /// <summary>The mix is used unless a test scene overrides the pool.</summary>
@@ -165,7 +178,15 @@ namespace Game.Enemies
             int highEnemies = config != null ? config.MaxEnemiesPerWave : Mathf.Max(minEnemiesPerWave, maxEnemiesPerWave);
             int perLaterWave = config != null ? config.ExtraEnemiesPerLaterWave : extraEnemiesPerLaterWave;
 
-            int waves = Random.Range(lowWaves, highWaves + 1) + (UsesMix ? mix.ExtraWaves : 0);
+            room.TryGetComponent(out EliteRoom elite);
+            int waves = Random.Range(lowWaves, highWaves + 1) + (UsesMix ? mix.ExtraWaves : 0) +
+                        (elite != null ? elite.ExtraWaves : 0) + (heat != null ? heat.ExtraWaves : 0);
+            float healthMultiplier = (UsesMix ? mix.HealthMultiplier : 1f) * (heat != null ? heat.EnemyHealthMultiplier : 1f);
+            LastWaves = waves;
+            LastHealthMultiplier = healthMultiplier;
+            LastWasElite = elite != null;
+            LastSpawned = 0;
+            LastElitesSpawned = 0;
             int bonus = (roomsPerExtraEnemy > 0 ? combatRoomsCleared / roomsPerExtraEnemy : 0) +
                         (UsesMix ? mix.ExtraEnemiesPerWave : 0);
             yield return new WaitForSeconds(firstWaveDelay);
@@ -177,6 +198,8 @@ namespace Game.Enemies
                     yield return new WaitForSeconds(timeBetweenWaves);
 
                 int count = Random.Range(lowEnemies, highEnemies + 1) + wave * perLaterWave + bonus;
+                if (elite != null)
+                    count = Mathf.CeilToInt(count * elite.EnemyMultiplier);
                 List<Vector2> positions = PickPositions(room, count);
                 ShowWarnings(positions);
                 yield return new WaitForSeconds(spawnWarningTime);
@@ -185,9 +208,17 @@ namespace Game.Enemies
                 countsThisWave.Clear();
                 foreach (Vector2 position in positions)
                 {
-                    GameObject enemy = Spawn(ChooseEnemy(pool, combatRoomsEntered, countsThisWave), position, room);
-                    if (UsesMix)
-                        ScaleHealth(enemy, mix.HealthMultiplier);
+                    GameObject prefab = ChooseEnemy(pool, combatRoomsEntered, countsThisWave);
+                    if (elite != null && Random.value < elite.EliteChance)
+                    {
+                        GameObject eliteVersion = EliteVersion(prefab);
+                        if (eliteVersion != prefab)
+                            LastElitesSpawned++;
+                        prefab = eliteVersion;
+                    }
+                    GameObject enemy = Spawn(prefab, position, room);
+                    LastSpawned++;
+                    ScaleHealth(enemy, healthMultiplier);
                 }
 
                 // Wait for the wave to die. Destroyed enemies that never raised EnemyKilled are dropped too.
@@ -211,7 +242,8 @@ namespace Game.Enemies
             ShowWarnings(new List<Vector2> { center }, 2.5f);
             yield return new WaitForSeconds(bossWarningTime);
             HideWarnings();
-            Spawn(floor.BossPrefab, center, room);
+            GameObject boss = Spawn(floor.BossPrefab, center, room);
+            ScaleHealth(boss, heat != null ? heat.EnemyHealthMultiplier : 1f);
             encounter = null;
             // The boss raises RoomCleared when it dies (see HandleRoomCleared).
         }
@@ -249,6 +281,14 @@ namespace Game.Enemies
                 return chosen;
             int tier = suspicion.TierOf(Game.Meta.RunStats.Current.Suspicion);
             if (Random.value >= suspicion.EliteChance(tier))
+                return chosen;
+            return EliteVersion(chosen);
+        }
+
+        /// <summary>The floor's elite version of a pool enemy (same index in the Elite Enemy Pool), or the enemy itself.</summary>
+        public GameObject EliteVersion(GameObject chosen)
+        {
+            if (floor == null || chosen == null)
                 return chosen;
             int index = -1;
             for (int i = 0; i < floor.EnemyPool.Count; i++)

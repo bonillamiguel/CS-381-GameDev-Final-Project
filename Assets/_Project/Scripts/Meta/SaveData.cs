@@ -73,6 +73,23 @@ namespace Game.Meta
             return true;
         }
 
+        /// <summary>Heat modifiers switched on at the Hub desk (HeatModifierData ids).</summary>
+        public List<string> heat = new List<string>();
+
+        public bool HasHeat(string id) => heat != null && heat.Contains(id);
+
+        public void SetHeat(string id, bool on)
+        {
+            if (heat == null)
+                heat = new List<string>();
+            if (string.IsNullOrEmpty(id))
+                return;
+            if (on && !heat.Contains(id))
+                heat.Add(id);
+            else if (!on)
+                heat.Remove(id);
+        }
+
         /// <summary>LeetGrind problems solved at the Hub terminal (CodingProblem ids). Each paid its reward once.</summary>
         public List<string> solvedProblems = new List<string>();
 

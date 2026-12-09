@@ -12,7 +12,8 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// Pick-1-of-3 upgrade screen, styled like a code editor. Opens on GameEvents.RoomCleared for Combat
+    /// Pick-1-of-3 upgrade screen, styled like a code editor. Opens on GameEvents.RoomCleared for Combat (twice in a
+    /// row after an elite room: EliteRoom.BonusPicks)
     /// rooms (not the boss room, not after the run ended), pauses the game (GamePause) while open, and uses
     /// the UpgradeManager API: CreateOffer, Reroll, Pick. Choose with the mouse, the 1/2/3 keys, or
     /// arrows + Enter; R or the reroll button rerolls.
@@ -44,6 +45,7 @@ namespace Game.UI
 
         private bool open;
         private bool fallback;
+        private int picksLeft; // stretch #9: an elite room gives more than one pick in a row
         private float openedAt;
         private bool runOver;
 
@@ -107,6 +109,7 @@ namespace Game.UI
             Room room = roomObject != null ? roomObject.GetComponent<Room>() : null;
             if (room == null || room.Type != RoomType.Combat || runOver || upgrades == null)
                 return;
+            picksLeft = 1 + (room.TryGetComponent(out EliteRoom elite) ? elite.BonusPicks : 0);
             StartCoroutine(OpenAfterDelay());
         }
 
@@ -143,7 +146,13 @@ namespace Game.UI
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
             GamePause.Resume(this);
+            // An elite room's bonus pick: the next offer opens after the usual delay.
+            if (--picksLeft > 0 && !runOver)
+                StartCoroutine(OpenAfterDelay());
         }
+
+        /// <summary>Picks still to come from the last cleared room, the one showing included (smoke test).</summary>
+        public int PicksLeft => Mathf.Max(0, picksLeft);
 
         private void Refresh()
         {

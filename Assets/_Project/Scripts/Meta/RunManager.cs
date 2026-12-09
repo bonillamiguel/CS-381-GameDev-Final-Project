@@ -52,6 +52,8 @@ namespace Game.Meta
         [SerializeField, Min(0f)] private float autoRestartDelay = 0f;
         [Tooltip("Credits, permanent upgrades and scene names (Data/Meta/Progression).")]
         [SerializeField] private ProgressionData progression;
+        [Tooltip("The Heat modifiers chosen at the Hub desk (Data/Meta/Heat): damage taken and player stats.")]
+        [SerializeField] private HeatData heat;
 
         private FloorData currentFloor;
         private GameObject player;
@@ -156,6 +158,11 @@ namespace Game.Meta
                 return;
             holder.Stats.ClearModifiers();
             PermanentUpgrades.ApplyTo(holder.Stats, progression);
+            if (heat != null)
+            {
+                heat.ApplyTo(holder.Stats);
+                InstallDamageTaken(player);
+            }
             foreach (UpgradeData upgrade in Stats.Upgrades)
                 holder.Stats.ApplyUpgrade(upgrade);
 
@@ -166,6 +173,27 @@ namespace Game.Meta
             // After the upgrades, so max HP already includes them.
             if (Stats.CarriedHealthFraction.HasValue && player.TryGetComponent(out Health health))
                 health.Revive(Stats.CarriedHealthFraction.Value);
+        }
+
+        private Health heatHealth;
+
+        /// <summary>Heat's damage-taken multiplier, chained onto the player's damage filter once per player.</summary>
+        private void InstallDamageTaken(GameObject target)
+        {
+            if (!target.TryGetComponent(out Health health) || health == heatHealth)
+                return;
+            float multiplier = heat.DamageTakenMultiplier;
+            if (Mathf.Approximately(multiplier, 1f))
+                return;
+            heatHealth = health;
+            System.Func<DamageInfo, DamageInfo> previous = health.IncomingDamageFilter;
+            health.IncomingDamageFilter = info =>
+            {
+                if (previous != null)
+                    info = previous(info);
+                info.Amount *= multiplier;
+                return info;
+            };
         }
 
         private void HandleFloorStarted(FloorData floor)

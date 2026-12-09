@@ -164,7 +164,10 @@ namespace Game.Dungeon.EditorTools
                 ("maxRooms", def.MaxRooms),
                 ("combatRoomOffset", def.CombatRoomOffset));
 
-            SetIfEmpty(floor, "startRoom", def.Boss ? AntechamberOf(level) : StartRoomOf(level));
+            SetIfEmpty(floor, "startRoom", FirstRoomOf(level, def));
+            // Floors made before the landing was wired in start a later room floor in the level's start room: move them.
+            if (!def.Boss && def.Number > 1 && floor.StartRoom != null && floor.StartRoom == StartRoomOf(level) && LandingOf(level) != null)
+                EditorAssetUtil.Set(floor, ("startRoom", LandingOf(level)));
             SetIfEmpty(floor, def.Boss ? "bossRoom" : "exitRoom", def.Boss ? shared.BossRoom : ExitRoomOf(level));
             if (def.Boss)
                 SetIfEmpty(floor, "bossPrefab", shared.BossPrefab);
@@ -180,7 +183,13 @@ namespace Game.Dungeon.EditorTools
             return floor;
         }
 
+        /// <summary>Where a floor begins: the start room on a level's first floor, the landing on its later room floors
+        /// (you arrive down the previous floor's exit), the antechamber on the boss floor.</summary>
+        private static GameObject FirstRoomOf(Level level, Floor def) =>
+            def.Boss ? AntechamberOf(level) : def.Number == 1 ? StartRoomOf(level) : LandingOf(level) != null ? LandingOf(level) : StartRoomOf(level);
+
         private static GameObject StartRoomOf(Level level) => RoomOf(level, "Start");
+        private static GameObject LandingOf(Level level) => RoomOf(level, "Landing");
         private static GameObject AntechamberOf(Level level) => RoomOf(level, "Antechamber");
         private static GameObject ExitRoomOf(Level level) => RoomOf(level, "Exit");
 

@@ -8,8 +8,9 @@ namespace Game.Audio
     /// <summary>
     /// The one place sounds are played. Listens to GameEvents only:
     ///   PlayerAttacked (shoot / swing), PlayerDashed, PlayerDamaged, PlayerDied, EnemyDamaged, EnemyKilled,
-    ///   BossDefeated, UpgradePicked, FragmentCollected, RoomCleared, DialogueStarted, and FloorStarted (switches to the
-    ///   floor's music if it has one). UiClickSounds on the same object calls PlayUiClick for button presses.
+    ///   BossDefeated, UpgradePicked, FragmentCollected, RoomCleared, DialogueStarted, FloorStarted (switches to the
+    ///   floor's music if it has one; Level 3's "music" is a server hum) and VitalsTimerChanged (a heartbeat that
+    ///   speeds up as ASSIST's vitals timer runs down). UiClickSounds on the same object calls PlayUiClick for button presses.
     /// The clips and their volumes are data: the SoundBank asset (Kenney CC0 packs). A sound with no clips gets a
     /// generated placeholder (SynthClips). See docs/audio.md.
     /// </summary>
@@ -42,6 +43,13 @@ namespace Game.Audio
         private float musicTrackVolume = 1f;
         private bool dimmed;
 
+        // Heartbeat (final fight): two voices of its own (lub, dub: a source's pitch applies to everything it's playing),
+        // so shots never cut a beat off. Counts game time, so it stops while paused.
+        private AudioSource lubSource, dubSource;
+        private bool heartbeatOn;
+        private float vitalsLeft, vitalsTotal;
+        private float untilLub, untilDub = -1f;
+
         /// <summary>The bank this manager plays from (null = placeholders only).</summary>
         public SoundBank Bank => bank;
         /// <summary>The clip the last Play call started (for the smoke test).</summary>
@@ -51,6 +59,12 @@ namespace Game.Audio
         public bool MusicPlaying => musicSource != null && musicSource.isPlaying;
         /// <summary>Raised with each clip that starts playing (the smoke test listens).</summary>
         public event System.Action<AudioClip> Played;
+        /// <summary>True while ASSIST's vitals timer runs (the heartbeat is beating).</summary>
+        public bool HeartbeatActive => heartbeatOn;
+        /// <summary>Seconds between beats right now (from the last VitalsTimerChanged).</summary>
+        public float HeartbeatInterval => bank.heartbeatTiming.IntervalAt(vitalsLeft, vitalsTotal);
+        /// <summary>Beats (lubs) played since this manager started, for the smoke test.</summary>
+        public int HeartbeatsPlayed { get; private set; }
 
         private void Awake()
         {
@@ -67,6 +81,7 @@ namespace Game.Audio
                 placeholders[bank.enemyDeath] = SynthClips.EnemyDeath();
                 placeholders[bank.upgradePicked] = SynthClips.Upgrade();
                 placeholders[bank.bossDefeated] = SynthClips.BossDefeated();
+                placeholders[bank.heartbeat] = SynthClips.Heartbeat();
                 music = music != null ? music : SynthClips.MusicLoop();
             }
             PreloadBank(); // Kenney clips load on first use otherwise, which can make the first shot late
@@ -81,6 +96,10 @@ namespace Game.Audio
                 source.playOnAwake = false;
                 sfxSources.Add(source);
             }
+            lubSource = gameObject.AddComponent<AudioSource>();
+            lubSource.playOnAwake = false;
+            dubSource = gameObject.AddComponent<AudioSource>();
+            dubSource.playOnAwake = false;
         }
 
         private IEnumerator Start()
@@ -108,6 +127,7 @@ namespace Game.Audio
             GameEvents.BossDefeated += HandleBossDefeated;
             GameEvents.DialogueStarted += HandleDialogueStarted;
             GameEvents.FloorStarted += HandleFloorStarted;
+            GameEvents.VitalsTimerChanged += HandleVitalsTimerChanged;
         }
 
         private void OnDisable()
@@ -124,6 +144,8 @@ namespace Game.Audio
             GameEvents.BossDefeated -= HandleBossDefeated;
             GameEvents.DialogueStarted -= HandleDialogueStarted;
             GameEvents.FloorStarted -= HandleFloorStarted;
+            GameEvents.VitalsTimerChanged -= HandleVitalsTimerChanged;
+            heartbeatOn = false;
         }
 
         private void HandleAttacked(WeaponData weapon) =>
@@ -152,6 +174,62 @@ namespace Game.Audio
         {
             if (floor != null && floor.Music != null)
                 PlayMusic(floor.Music);
+        }
+
+        // ---------- Heartbeat (ASSIST's vitals timer) ----------
+
+        private void HandleVitalsTimerChanged(float secondsLeft, float totalSeconds, bool running)
+        {
+            vitalsLeft = secondsLeft;
+            vitalsTotal = totalSeconds;
+            if (running && !heartbeatOn)
+            {
+                untilLub = 0f; // first beat right away
+                untilDub = -1f;
+            }
+            heartbeatOn = running;
+        }
+
+        private void Update()
+        {
+            if (!heartbeatOn && untilDub < 0f)
+                return;
+            float dt = Time.deltaTime; // game time: no beats while paused
+            if (untilDub >= 0f)
+            {
+                untilDub -= dt;
+                if (untilDub < 0f)
+                    Beat(false);
+            }
+            if (!heartbeatOn)
+                return;
+            untilLub -= dt;
+            if (untilLub > 0f)
+                return;
+            float interval = HeartbeatInterval;
+            untilLub += interval;
+            if (untilLub < 0f)
+                untilLub = interval; // a long frame: don't play a burst of catch-up beats
+            Beat(true);
+            untilDub = interval * bank.heartbeatTiming.dubDelay;
+        }
+
+        /// <summary>One half of a beat: the "lub" (louder, deeper) or the "dub".</summary>
+        private void Beat(bool lub)
+        {
+            SoundBank.Sound sound = bank.heartbeat;
+            AudioClip clip = sound.HasClips ? sound.Pick() : placeholders.TryGetValue(sound, out AudioClip p) ? p : null;
+            if (clip == null)
+                return;
+            SoundBank.HeartbeatTiming timing = bank.heartbeatTiming;
+            float volume = sound.volume * timing.VolumeAt(vitalsLeft, vitalsTotal) * (lub ? 1f : timing.dubVolume);
+            AudioSource source = lub ? lubSource : dubSource;
+            source.pitch = lub ? timing.lubPitch : timing.dubPitch;
+            source.PlayOneShot(clip, sfxVolume * volume);
+            if (lub)
+                HeartbeatsPlayed++;
+            LastPlayed = clip;
+            Played?.Invoke(clip);
         }
 
         // ---------- Playback ----------

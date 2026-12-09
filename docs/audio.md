@@ -1,7 +1,8 @@
 # Audio
 
-Sound effects come from three Kenney CC0 packs, and Levels 1 and 2 have their own CC0 music tracks (#24). The
-remaining sounds are generated placeholders. Credits: [CREDITS.md](CREDITS.md) and the README.
+Sound effects come from three Kenney CC0 packs, and Levels 1 and 2 have their own CC0 music tracks (#24). Level 3
+has no music on purpose: a server hum, and a heartbeat during ASSIST's vitals timer (why: `docs/story.md`, "Sound in
+the Core"). The remaining sounds are generated placeholders. Credits: [CREDITS.md](CREDITS.md) and the README.
 
 ## How it works
 
@@ -23,21 +24,39 @@ what the **SoundBank** asset (`Data/Audio/SoundBank.asset`) says:
 | `RoomCleared` | Room Cleared (doors open) | `doorOpen_001`, `002` (Sci-Fi) | 0.5 |
 | `DialogueStarted` | Dialogue Opened | `open_001` (Interface) | 0.4 |
 | any UI button pressed | UI Click (`UiClickSounds`) | `select_001`, `002` (Interface) | 0.6 |
+| `VitalsTimerChanged` (running) | Heartbeat: a lub and a quieter dub, faster as the timer runs down | `impactSoft_heavy_000`–`004` (Impact), pitched 0.7 / 0.8 | 0.7 |
 | `FloorStarted` | the floor's `FloorData.Music` | see below | |
 
 A sound with several clips picks one at random (never the same twice in a row), with ±8% pitch, so repeats don't
 sound robotic. A sound with **no clips** gets a generated placeholder from `SynthClips`.
 
-Every scene has an AudioManager: Title and the three levels play music; Opening, Hub and Ending are quiet (no music),
-but their buttons click and their dialogue blips.
+Every scene has an AudioManager: Title and Levels 1–2 play music, Level 3 plays its hum; Opening, Hub and Ending are
+quiet (no music), but their buttons click and their dialogue blips.
 
 ### Music
 
 | Level | Track | Volume |
 | --- | --- | --- |
-| Title, Level 3 | generated 8-second chiptune loop (`SynthClips.MusicLoop`) | 1.0 |
+| Title | generated 8-second chiptune loop (`SynthClips.MusicLoop`) | 1.0 |
 | Level 1 Cyberjunk 2177 | *Cybershaman* by Ruskerdax (CC0), `Assets/ThirdParty/Cyberjunk/Music` | 0.4 |
 | Level 2 Elden Necklace | *Whispers in the Fog* by Ruhinre (CC0), `Assets/ThirdParty/EldenNecklace/Music` | 1.6 |
+| Level 3 the Core | **no music**: a low server hum, `spaceEngineLow_002` (Kenney Sci-Fi, a 5-second loop) | 0.45 |
+
+### The heartbeat (final fight)
+
+While ASSIST's vitals timer runs (`GameEvents.VitalsTimerChanged`), the AudioManager plays a heartbeat on two voices
+of its own, so shots never cut it off. It counts game time, so it stops while the game is paused, and it stops when
+the timer stops (ASSIST or the player dies). The SoundBank's **Heartbeat Timing** holds every number:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Slowest / Fastest Interval | 1.0 s / 0.42 s | seconds between beats with the timer full / at zero (60 → about 140 bpm) |
+| Curve | 1.6 | urgency = (fraction of the timer used)^curve: gentle at first, steep near the end |
+| Dub Delay / Dub Volume | 0.3 / 0.6 | the dub comes 0.3 of a beat after the lub, at 60% of its volume |
+| Lub / Dub Pitch | 0.7 / 0.8 | below 1 makes the thud deeper |
+| Volume At Start / End | 0.55 / 1.0 | gets louder as the timer runs down |
+
+With no clips in the Heartbeat sound, a generated thud plays (`SynthClips.Heartbeat`).
 
 The track is set on each `FloorData` (**Music**); its volume is in the SoundBank's **Music Volumes** list, since one
 track is mastered loud and the other quiet.
@@ -63,6 +82,9 @@ Volume = target ÷ (clip loudness × 0.8). Music: the generated loop has RMS 0.1
 the Fog 0.093, so the multipliers 0.4 and 1.6 bring both close to the loop. **This was balanced by measurement, not by
 ear: listen through once and adjust the SoundBank volumes if anything stands out.**
 
+The Level 3 hum (0.45) and the heartbeat (0.7) were **not** measured: they were set to sit low, under the combat
+sounds. Check them by ear first.
+
 ## Changing a sound
 
 1. Import the file (`.wav`/`.ogg` go through Git LFS, see the README). Third-party packs go in `Assets/ThirdParty/`.
@@ -72,7 +94,8 @@ ear: listen through once and adjust the SoundBank volumes if anything stands out
    **Music Volumes** if it needs its own level.
 
 `Tools > Audio > Create Sound Bank` (also run by Build Playable Scenes) only creates the bank when it's missing, and
-only sets a floor's music when it's empty: tuned values are never overwritten. `Tools > Playtest > Reset Assets to
+only sets a floor's music when it's empty: tuned values are never overwritten. Sounds added after the bank was made
+(the heartbeat, the Level 3 hum's volume) are filled in while they're still empty. `Tools > Playtest > Reset Assets to
 Defaults` rewrites the bank from the builder.
 
 Mix settings on the AudioManager component: SFX volume, music volume, music on the death screen, pitch variation,
@@ -82,6 +105,7 @@ make sounds with no clips silent instead. The master volume slider in Settings s
 ## Smoke test
 
 Each level checks that the AudioManager plays from the bank, that the right music is playing (the floor's track in
-Levels 1–2, the loop in Level 3), that UI buttons have the click, and that the shoot, enemy hit, enemy death, room
-cleared, upgrade, boss defeated and dialogue sounds actually played a Kenney clip (plus fragment collected in
-Level 1).
+Levels 1–2, the hum in Level 3, never the generated loop), that UI buttons have the click, and that the shoot, enemy
+hit, enemy death, room cleared, upgrade, boss defeated and dialogue sounds actually played a Kenney clip (plus
+fragment collected in Level 1). In the ASSIST fight it checks that the heartbeat beats with a Kenney clip, follows the
+timer and speeds up as it runs down, and stops when ASSIST dies; Levels 1–2 must play no heartbeat.

@@ -17,6 +17,12 @@ namespace Game.Enemies
     /// raises GameEvents.EnemyDamaged; dying raises GameEvents.EnemyKilled and destroys the object.
     /// Touching the player deals EnemyData.ContactDamage.
     ///
+    /// Pathing (ChaseDirection): enemies follow the active room's flow field (EnemyNavigator, tuned in
+    /// EnemyNavigationData): straight at the player with a clear line of sight, else toward the neighbouring node
+    /// closest to the player, with a light push away from other enemies. An enemy that walks toward the player but
+    /// makes no progress for StuckTime seconds is nudged sideways for NudgeTime, then follows the field again.
+    /// Bosses (UsesFlowField = false) keep the A* path of EnemyPathfinder, as does any enemy outside the active room.
+    ///
     /// Subclasses (RangedEnemy, RusherEnemy, the bosses) override the virtual hooks below.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
@@ -52,9 +58,10 @@ namespace Game.Enemies
         [SerializeField, Min(0f)] private float contactKnockback = 4f;
 
         [Header("Pathfinding")]
-        [Tooltip("When a wall is between the enemy and the player, walk around it (EnemyPathfinder) instead of into it.")]
+        [Tooltip("When a wall is between the enemy and the player, walk around it (the room's flow field, EnemyNavigator; " +
+                 "bosses: EnemyPathfinder) instead of into it.")]
         [SerializeField] private bool avoidWalls = true;
-        [Tooltip("Seconds between checks for a wall in the way / new paths (the player keeps moving).")]
+        [Tooltip("A* fallback (bosses, enemies outside the active room): seconds between checks for a wall in the way / new paths.")]
         [SerializeField, Min(0.05f)] private float pathRefreshInterval = 0.3f;
         [Tooltip("How close to a waypoint counts as reaching it.")]
         [SerializeField, Min(0.05f)] private float waypointReachedDistance = 0.35f;
@@ -89,6 +96,14 @@ namespace Game.Enemies
         private float nextPathCheck;
         private float bodyRadius = -1f; // measured on the first path check (colliders are placed by then)
 
+        // Flow field steering (EnemyNavigator)
+        private bool navigatedThisStep;   // ChaseDirection was asked this physics step
+        private bool trackingProgress;
+        private float progressSince;
+        private Vector2 progressFrom;
+        private float nudgeLeft;
+        private Vector2 nudgeDirection;
+
         // ---------- Hooks for subclasses ----------
 
         /// <summary>True when the enemy wants to start an attack now (only asked in Chase, off cooldown).</summary>
@@ -113,6 +128,12 @@ namespace Game.Enemies
         protected virtual float RecoverDuration => recoverTime;
         protected virtual float CooldownDuration => data.AttackCooldown;
         protected virtual float MoveSpeed => data != null ? data.MoveSpeed : 0f;
+
+        /// <summary>
+        /// Chase with the room's flow field, separation and the stuck nudge (EnemyNavigator). Bosses turn it off and
+        /// keep the EnemyPathfinder A* path.
+        /// </summary>
+        protected virtual bool UsesFlowField => true;
 
         /// <summary>Called once when the enemy dies, before EnemyKilled is raised.</summary>
         protected virtual void OnDeath(DamageInfo killingBlow) { }
@@ -153,12 +174,15 @@ namespace Game.Enemies
         {
             Health.Damaged += HandleDamaged;
             Health.Died += HandleDied;
+            if (UsesFlowField)
+                EnemyNavigator.Register(this);
         }
 
         protected virtual void OnDisable()
         {
             Health.Damaged -= HandleDamaged;
             Health.Died -= HandleDied;
+            EnemyNavigator.Unregister(this);
         }
 
         protected virtual void Start()
@@ -232,15 +256,80 @@ namespace Game.Enemies
             {
                 knockbackTimer -= Time.fixedDeltaTime;
                 Body.linearVelocity = knockbackVelocity * Mathf.Clamp01(knockbackTimer / knockbackTime);
+                trackingProgress = false; // being knocked about isn't being stuck
                 return;
             }
 
             switch (CurrentState)
             {
-                case State.Chase: Body.linearVelocity = HasTarget ? ChaseVelocity() : Vector2.zero; break;
-                case State.Attack: Body.linearVelocity = AttackVelocity(); break;
-                default: Body.linearVelocity = Vector2.zero; break;
+                case State.Chase:
+                    navigatedThisStep = false;
+                    Vector2 velocity = HasTarget ? ChaseVelocity() : Vector2.zero;
+                    Body.linearVelocity = UsesFlowField && HasTarget ? Steer(velocity) : velocity;
+                    break;
+                case State.Attack: Body.linearVelocity = AttackVelocity(); trackingProgress = false; break;
+                default: Body.linearVelocity = Vector2.zero; trackingProgress = false; break;
             }
+        }
+
+        /// <summary>
+        /// Flow-field extras on top of ChaseVelocity: the stuck nudge, a light push away from other enemies, and the
+        /// progress check that starts a nudge (only while walking toward the player along ChaseDirection).
+        /// </summary>
+        private Vector2 Steer(Vector2 velocity)
+        {
+            EnemyNavigator nav = EnemyNavigator.Instance;
+            if (nav == null || MoveSpeed <= 0f)
+                return velocity;
+            EnemyNavigationData s = nav.Settings;
+            if (nudgeLeft > 0f)
+            {
+                nudgeLeft -= Time.fixedDeltaTime;
+                trackingProgress = false;
+                return nudgeDirection * MoveSpeed * s.NudgeSpeedFraction;
+            }
+            if (velocity.sqrMagnitude > 0.0001f)
+                velocity = Vector2.ClampMagnitude(velocity + nav.Separation(this, Position, BodyRadius) * MoveSpeed, MoveSpeed);
+
+            bool walkingIn = navigatedThisStep && velocity.sqrMagnitude > MoveSpeed * MoveSpeed * 0.04f &&
+                             DistanceToTarget > BodyRadius + s.StuckIgnoreNearPlayer + 0.5f;
+            if (!walkingIn)
+            {
+                trackingProgress = false;
+                return velocity;
+            }
+            if (!trackingProgress)
+            {
+                trackingProgress = true;
+                progressSince = Time.time;
+                progressFrom = Position;
+            }
+            else if (Time.time - progressSince >= s.StuckTime)
+            {
+                if (Vector2.Distance(Position, progressFrom) < s.StuckDistance)
+                {
+                    StartNudge(velocity, nav);
+                    return nudgeDirection * MoveSpeed * s.NudgeSpeedFraction;
+                }
+                progressSince = Time.time;
+                progressFrom = Position;
+            }
+            return velocity;
+        }
+
+        /// <summary>Stuck: walk sideways (toward the side without a wall, if one side has one) for a moment.</summary>
+        private void StartNudge(Vector2 velocity, EnemyNavigator nav)
+        {
+            Vector2 forward = velocity.normalized;
+            Vector2 left = new Vector2(-forward.y, forward.x);
+            float probe = BodyRadius + 1f;
+            bool leftFree = LineOfSight.Clear(Position, Position + left * probe, transform, Target);
+            bool rightFree = LineOfSight.Clear(Position, Position - left * probe, transform, Target);
+            float sign = leftFree == rightFree ? (Random.value < 0.5f ? 1f : -1f) : (leftFree ? 1f : -1f);
+            nudgeDirection = left * sign;
+            nudgeLeft = nav.Settings.NudgeTime;
+            trackingProgress = false;
+            nav.ReportStuck(data != null ? data.name : name);
         }
 
         private void OnCollisionStay2D(Collision2D collision)
@@ -338,9 +427,11 @@ namespace Game.Enemies
         }
 
         /// <summary>
-        /// Which way to walk to reach the target: straight at it when nothing is in the way, otherwise along a path around
-        /// the walls of the enemy's room (EnemyPathfinder), refreshed every pathRefreshInterval as the player moves.
-        /// Falls back to straight at the target if there's no way through (e.g. the player is outside the room).
+        /// Which way to walk to reach the target. Flow-field enemies (UsesFlowField): straight at it with a clear line of
+        /// sight, else along the active room's flow field (EnemyNavigator). Bosses, and enemies outside the active room:
+        /// straight at it when nothing is in the way, otherwise along an A* path around the walls of the enemy's room
+        /// (EnemyPathfinder), refreshed every pathRefreshInterval as the player moves. Falls back to straight at the
+        /// target if there's no way through (e.g. the player is outside the room).
         /// </summary>
         protected Vector2 ChaseDirection
         {
@@ -348,6 +439,13 @@ namespace Game.Enemies
             {
                 if (!avoidWalls || !HasTarget)
                     return DirectionToTarget;
+                if (UsesFlowField)
+                {
+                    navigatedThisStep = true;
+                    EnemyNavigator nav = EnemyNavigator.Instance;
+                    if (nav != null && nav.TryChaseDirection(Position, TargetPosition, BodyRadius, transform, Target, out Vector2 dir))
+                        return dir;
+                }
                 if (Time.time >= nextPathCheck)
                     RefreshPath();
                 if (path.Count == 0)
@@ -364,10 +462,8 @@ namespace Game.Enemies
             nextPathCheck = Time.time + pathRefreshInterval;
             path.Clear();
             pathIndex = 0;
-            if (bodyRadius < 0f)
-                bodyRadius = MeasureBodyRadius();
             // A little wider than the body, so the enemy doesn't scrape along a wall it could just touch.
-            float radius = bodyRadius * 1.05f;
+            float radius = BodyRadius * 1.05f;
             if (EnemyPathfinder.PathClear(Position, TargetPosition, radius, transform, Target))
                 return;
 
@@ -387,6 +483,22 @@ namespace Game.Enemies
             }
             EnemyPathfinder.FindPath(Position, TargetPosition, bodyRadius, area, key, path, transform, Target);
         }
+
+        /// <summary>Half the narrower side of the solid colliders (measured the first time it is needed).</summary>
+        private float BodyRadius
+        {
+            get
+            {
+                if (bodyRadius < 0f)
+                    bodyRadius = MeasureBodyRadius();
+                return bodyRadius;
+            }
+        }
+
+        // For EnemyNavigator (separation) and the smoke test.
+        internal Vector2 NavigationPosition => Position;
+        internal float NavigationRadius => BodyRadius;
+        internal bool IsDeadForNavigation => Health == null || Health.IsDead;
 
         /// <summary>True if no wall (solid collider that can't be damaged) is between this enemy and the target.</summary>
         protected bool HasLineOfSight()

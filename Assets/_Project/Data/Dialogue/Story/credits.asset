@@ -32,6 +32,12 @@ MonoBehaviour:
   - speaker: Sprites
     text: 1-Bit Pack by Kenney (kenney.nl, CC0)
     portrait: {fileID: 0}
+  - speaker: Sound effects
+    text: Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
+    portrait: {fileID: 0}
+  - speaker: Music
+    text: Cybershaman by Ruskerdax, Whispers in the Fog by Ruhinre (OpenGameArt, CC0)
+    portrait: {fileID: 0}
   - speaker: Thanks for playing
     text: Unprompted
     portrait: {fileID: 0}

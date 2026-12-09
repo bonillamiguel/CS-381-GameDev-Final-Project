@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30a8ddcdaa58b23458183e93a731611c, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Audio.SoundBank
+  shoot:
+    clips:
+    - {fileID: 8300000, guid: 6a823dc9bc0f84246a1a195cfce4b0cd, type: 3}
+    - {fileID: 8300000, guid: 2f2d78cfe822a364087dfb48e66985f4, type: 3}
+    - {fileID: 8300000, guid: c72bb410c7f7bd9468b09db5d3b26cd8, type: 3}
+    - {fileID: 8300000, guid: 42d0aae39efef0e4088c0f1a4e9a5895, type: 3}
+    volume: 1
+  swing:
+    clips: []
+    volume: 0.7
+  dash:
+    clips: []
+    volume: 0.7
+  playerHurt:
+    clips:
+    - {fileID: 8300000, guid: a9f6008095b334d4187e56ce5fa2500a, type: 3}
+    - {fileID: 8300000, guid: 9a86abe367453a94182549c37dfd5252, type: 3}
+    - {fileID: 8300000, guid: c100275b198bd0f4193eae2bdb469fc1, type: 3}
+    - {fileID: 8300000, guid: 1980d7d3d84242343af72d98b735af3f, type: 3}
+    - {fileID: 8300000, guid: 74632e76d6326e5458a125ae8c3baf35, type: 3}
+    volume: 0.8
+  playerDeath:
+    clips:
+    - {fileID: 8300000, guid: fa22a86146c335749a85cce784617198, type: 3}
+    volume: 0.8
+  enemyHit:
+    clips:
+    - {fileID: 8300000, guid: aecdf6a1ce4e70a408c2fd315a437a76, type: 3}
+    - {fileID: 8300000, guid: eab9cd59c346aa543a3d6fa496010320, type: 3}
+    - {fileID: 8300000, guid: 2e367010e9c216148b01efa8db94241e, type: 3}
+    - {fileID: 8300000, guid: 2fa857a283a79944fbb1c79144e9eb5c, type: 3}
+    - {fileID: 8300000, guid: 278d2e8f86c6b0a4b907a62f657aefd9, type: 3}
+    volume: 0.6
+  enemyDeath:
+    clips:
+    - {fileID: 8300000, guid: 38c7b85d11cc509409f445ed7582bcf6, type: 3}
+    volume: 0.35
+  bossDefeated:
+    clips:
+    - {fileID: 8300000, guid: 0784fd202dde3664d8564407a64e544f, type: 3}
+    volume: 0.7
+  upgradePicked:
+    clips:
+    - {fileID: 8300000, guid: fe03477b901ed06469863fc14609b9eb, type: 3}
+    volume: 0.5
+  fragmentCollected:
+    clips:
+    - {fileID: 8300000, guid: 5cc77d70972d26b4fb13ad79900acc7b, type: 3}
+    volume: 0.55
+  roomCleared:
+    clips:
+    - {fileID: 8300000, guid: d318f19a47f75f6409901c8a7dc42ba1, type: 3}
+    - {fileID: 8300000, guid: f1212e85bb55cc5489c3f58012e07e95, type: 3}
+    volume: 0.5
+  uiClick:
+    clips:
+    - {fileID: 8300000, guid: 83786c17b89bf334e9831d6ca1ab9bf7, type: 3}
+    - {fileID: 8300000, guid: 100b49d9b76eb264ea6f38bb1ced9c8e, type: 3}
+    volume: 0.6
+  dialogueOpened:
+    clips:
+    - {fileID: 8300000, guid: 6c527ff5c4ad87d41873a084290e3b1a, type: 3}
+    volume: 0.4
+  heartbeat:
+    clips:
+    - {fileID: 8300000, guid: 45ce952953baa9345baf2fdca814d164, type: 3}
+    - {fileID: 8300000, guid: 4103c7ba15799a247b0a803a469cf80d, type: 3}
+    - {fileID: 8300000, guid: 7d8672671dc7f4748b7f6dfdf334bb8a, type: 3}
+    - {fileID: 8300000, guid: 5ae834277e88adf4e8c1e673df3d72bb, type: 3}
+    - {fileID: 8300000, guid: ca3cfa15b5618d84a80c1caa2e764a3d, type: 3}
+    volume: 0.7
+  heartbeatTiming:
+    slowestInterval: 1
+    fastestInterval: 0.42
+    curve: 1.6
+    dubDelay: 0.3
+    dubVolume: 0.6
+    lubPitch: 0.7
+    dubPitch: 0.8
+    volumeAtStart: 0.55
+    volumeAtEnd: 1
+  musicVolumes:
+  - clip: {fileID: 8300000, guid: e34d657aab8beea428c8f8e660f021ca, type: 3}
+    volume: 0.4
+  - clip: {fileID: 8300000, guid: 441c8934c0cba82469a33575d084daf9, type: 3}
+    volume: 1.6
+  - clip: {fileID: 8300000, guid: c76900b3266d8274f9421e2f2c7b8f28, type: 3}
+    volume: 0.45

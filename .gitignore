@@ -152,3 +152,7 @@ crashlytics-build.properties
 # Bundled Java runtime: each person downloads it separately (see README.md)
 /Assets/StreamingAssets/jdk/
 /Assets/StreamingAssets/jdk.meta
+
+# Windows folder settings (one came with a Kenney pack)
+desktop.ini
+desktop.ini.meta

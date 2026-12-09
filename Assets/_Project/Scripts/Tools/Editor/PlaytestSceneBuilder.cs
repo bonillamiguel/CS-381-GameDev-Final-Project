@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Game.Art.EditorTools;
-using Game.Audio;
+using Game.Audio.EditorTools;
 using Game.Bosses.EditorTools;
 using Game.Combat;
 using Game.Core;
@@ -103,6 +103,7 @@ namespace Game.Tools.EditorTools
             ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
             StoryImporter.ImportAll(); // docs/story.md -> Data/Dialogue/Story (every line the scenes play)
             MetaAssetBuilder.Build();
+            SoundBankBuilder.Build(); // Kenney sound packs -> Data/Audio/SoundBank, Level 1-2 music (docs/audio.md)
 
             var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath, MetaSceneBuilder.EndingScenePath };
             EditorAssetUtil.EnsureFolder(ScenesFolder);
@@ -174,7 +175,7 @@ namespace Game.Tools.EditorTools
             cameraGo.AddComponent<AudioListener>();
 
             UiFactory.EventSystem();
-            new GameObject("AudioManager").AddComponent<AudioManager>(); // title music
+            SoundBankBuilder.AddToScene(playMusic: true); // title music (the generated loop), button clicks
             PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), MetaAssetBuilder.Load(), StoryImporter.Get("controls"));
             LeetGrindSceneSetup.AddCatalog(); // coding problems (the smoke test's Java checks run on this screen)
 
@@ -229,7 +230,7 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(navigator, ("settings", EnemyNavigationBuilder.Build()));
 
             new GameObject("HitStop").AddComponent<HitStop>();
-            new GameObject("AudioManager").AddComponent<AudioManager>();
+            SoundBankBuilder.AddToScene(playMusic: true); // the floor's music (FloorData.Music), SFX (#24)
 
             var upgradeManager = new GameObject("UpgradeManager").AddComponent<UpgradeManager>();
             // Imagination upgrades only come from fragment rooms (#40), never after combat rooms.

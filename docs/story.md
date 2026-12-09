@@ -132,6 +132,24 @@ On entering the Level 3 boss room (ASSIST itself).
 
 ---
 
+## Sound in the Core (#24, #53)
+
+Not dialogue: the importer skips this section. It records a decision about Level 3's sound.
+
+The Core has **no music, on purpose**. Levels 1 and 2 are games people made, so they have soundtracks; the Core is
+ASSIST's own domain, and ASSIST can't create anything. It only copies, sorts and summarises. A place it built has
+nothing to listen to: just a low, cold server hum (`spaceEngineLow_002` from Kenney's Sci-Fi Sounds, set as the
+Level 3 floor's music in place of the generated chiptune loop that played there before).
+
+In the final fight, the only rhythm in the room is **his**. While ASSIST's vitals timer runs, a heartbeat plays
+(`impactSoft_heavy` from Kenney's Impact Sounds, pitched down into a "lub-dub"), at 60 bpm with the timer full and
+speeding up to about 140 bpm as it runs out. The Core's only sound with a pulse is the human in it. The timing is in
+the SoundBank (**Heartbeat Timing**); see `docs/audio.md`.
+
+If anyone wants Level 3 music later, this is the reason there isn't any: keep the Core without a melody.
+
+---
+
 ## Suspicion (#36)
 
 Played once per run when suspicion first reaches each tier (thresholds in `Data/Meta/Suspicion.asset`).
@@ -176,6 +194,8 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **UI, upgrade menus, tutorial, story, art and audio:** Santiago
 - **Bundled Java runtime:** Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
 - **Sprites:** 1-Bit Pack by Kenney (kenney.nl, CC0)
+- **Sound effects:** Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
+- **Music:** Cybershaman by Ruskerdax, Whispers in the Fog by Ruhinre (OpenGameArt, CC0)
 - **Thanks for playing:** Unprompted
 
 ---

@@ -66,20 +66,34 @@ This document records third-party and custom assets selected for the project.
 
 Original font license files must be retained.
 
+## Sound Effects
+
+Used in the game (see [audio.md](audio.md) for which clip plays when).
+
+### Impact Sounds, Interface Sounds and Sci-Fi Sounds
+
+- Author: Kenney
+- License: CC0
+- Source: https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/interface-sounds,
+  https://kenney.nl/assets/sci-fi-sounds
+- Use: Shots, hits, deaths, upgrades, doors, UI clicks and dialogue (`Assets/ThirdParty/kenney_*-sounds`)
+
+Sounds with no clip (melee swing, dash) and the Title music loop are generated in code (`SynthClips`). Level 3 has no music: its hum is `spaceEngineLow_002` (Sci-Fi Sounds) and the final fight's heartbeat is `impactSoft_heavy` (Impact Sounds).
+
 ## Music
 
 ### Cybershaman
 
 - Artist: Ruskerdax
 - License: CC0
-- Use: Cyberjunk 2177 background music
+- Use: Cyberjunk 2177 background music (Level 1)
 - Source: https://opengameart.org/content/cybershaman
 
 ### Whispers in the Fog
 
 - Artist: Ruhinre
 - License: CC0
-- Use: Elden Necklace background music
+- Use: Elden Necklace background music (Level 2)
 - Source: https://opengameart.org/content/whispers-in-the-fog
 
 ## Custom Artwork

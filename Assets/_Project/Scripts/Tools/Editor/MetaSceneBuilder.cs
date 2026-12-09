@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Art.EditorTools;
+using Game.Audio.EditorTools;
 using Game.Core;
 using Game.Hub;
 using Game.LeetGrind;
@@ -60,6 +61,7 @@ namespace Game.Tools.EditorTools
             Prop("Him", "player.body", new Vector2(0f, -3.1f), 1f, 3);
 
             UiFactory.EventSystem();
+            SoundBankBuilder.AddToScene(playMusic: false); // button clicks, dialogue blip (quiet story scenes: no music)
             Canvas canvas = UiFactory.Canvas("OpeningUi", 5, theme);
             RectTransform tintRect = UiFactory.Fill(canvas.transform, "Tint");
             Image tint = UiFactory.Image(tintRect, new Color(0.02f, 0.03f, 0.12f, 0.6f));
@@ -143,6 +145,7 @@ namespace Game.Tools.EditorTools
 
             // UI.
             UiFactory.EventSystem();
+            SoundBankBuilder.AddToScene(playMusic: false); // button clicks, dialogue blip (quiet story scenes: no music)
             Canvas canvas = UiFactory.Canvas("HubUi", PlaytestUiBuilder.HudOrder, theme);
             RectTransform creditsPanel = UiFactory.Panel(canvas.transform, "CreditsPanel", new Vector2(0f, 1f), new Vector2(20f, -20f),
                 vertical: true, TextAnchor.UpperLeft, theme);
@@ -272,6 +275,7 @@ namespace Game.Tools.EditorTools
             GameObject him = Prop("Him", "player.body", new Vector2(-6f, -2.5f), 1f, 3);
 
             UiFactory.EventSystem();
+            SoundBankBuilder.AddToScene(playMusic: false); // button clicks, dialogue blip (quiet story scenes: no music)
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
 
             Canvas canvas = UiFactory.Canvas("EndingUi", 20, theme);

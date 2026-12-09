@@ -42,7 +42,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | RoomDebug | `RoomDebugClear` | F9 clears the current room (Editor only) |
    | RunManager | `RunManager` | run start (Level 1 only), stats, death, next level after a boss, win after the Level 3 boss |
    | HitStop | `HitStop` | short freeze on hits |
-   | AudioManager | `AudioManager` | placeholder SFX + music |
+   | AudioManager | `AudioManager`, `UiClickSounds` | Kenney SFX from `Data/Audio/SoundBank`, the floor's music (docs/audio.md) |
    | UpgradeManager | `UpgradeManager` | upgrade offers (#19 API) |
    | EventSystem | Input System UI module | menu input |
    | HUD | `HudController` | HP, dash, ammo, weapon (and the weapons carried), level |

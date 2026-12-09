@@ -77,7 +77,8 @@ namespace Game.Hub
 
         public void OpenNotes()
         {
-            if (notesScreen == null || !IsOpen)
+            // Nothing found yet: notes_4472/ stays shut (its button is greyed out too).
+            if (notesScreen == null || !IsOpen || SaveSystem.Data.NotesFoundCount == 0)
                 return;
             root.SetActive(false);
             notesScreen.Open();

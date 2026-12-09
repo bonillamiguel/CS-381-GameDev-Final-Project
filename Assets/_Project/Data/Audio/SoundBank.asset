@@ -75,8 +75,28 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 6c527ff5c4ad87d41873a084290e3b1a, type: 3}
     volume: 0.4
+  heartbeat:
+    clips:
+    - {fileID: 8300000, guid: 45ce952953baa9345baf2fdca814d164, type: 3}
+    - {fileID: 8300000, guid: 4103c7ba15799a247b0a803a469cf80d, type: 3}
+    - {fileID: 8300000, guid: 7d8672671dc7f4748b7f6dfdf334bb8a, type: 3}
+    - {fileID: 8300000, guid: 5ae834277e88adf4e8c1e673df3d72bb, type: 3}
+    - {fileID: 8300000, guid: ca3cfa15b5618d84a80c1caa2e764a3d, type: 3}
+    volume: 0.7
+  heartbeatTiming:
+    slowestInterval: 1
+    fastestInterval: 0.42
+    curve: 1.6
+    dubDelay: 0.3
+    dubVolume: 0.6
+    lubPitch: 0.7
+    dubPitch: 0.8
+    volumeAtStart: 0.55
+    volumeAtEnd: 1
   musicVolumes:
   - clip: {fileID: 8300000, guid: e34d657aab8beea428c8f8e660f021ca, type: 3}
     volume: 0.4
   - clip: {fileID: 8300000, guid: 441c8934c0cba82469a33575d084daf9, type: 3}
     volume: 1.6
+  - clip: {fileID: 8300000, guid: c76900b3266d8274f9421e2f2c7b8f28, type: 3}
+    volume: 0.45

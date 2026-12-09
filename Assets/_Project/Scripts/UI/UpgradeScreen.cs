@@ -210,13 +210,12 @@ namespace Game.UI
         {
             if (!open)
                 return;
+            // A gamepad picks the selected card with A (the EventSystem's submit).
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
-                return;
-            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) Pick(0);
-            else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) Pick(1);
-            else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) Pick(2);
-            else if (keyboard.rKey.wasPressedThisFrame) Reroll();
+            if (keyboard != null && (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame)) Pick(0);
+            else if (keyboard != null && (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame)) Pick(1);
+            else if (keyboard != null && (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame)) Pick(2);
+            else if (Game.Controls.MenuInput.RerollPressed) Reroll();
         }
     }
 }

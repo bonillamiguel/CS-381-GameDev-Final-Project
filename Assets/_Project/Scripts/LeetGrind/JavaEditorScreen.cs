@@ -283,17 +283,15 @@ namespace Game.LeetGrind
 
         private void Update()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
-                return;
             if (open)
             {
-                if (keyboard.escapeKey.wasPressedThisFrame)
+                if (Game.Controls.MenuInput.BackPressed)
                     Close();
                 return;
             }
 #if UNITY_EDITOR
-            if (debugProblem != null && keyboard[debugOpenKey].wasPressedThisFrame && !GamePause.IsPaused)
+            Keyboard keyboard = Keyboard.current;
+            if (debugProblem != null && keyboard != null && keyboard[debugOpenKey].wasPressedThisFrame && !GamePause.IsPaused)
                 Open(debugProblem);
 #endif
         }

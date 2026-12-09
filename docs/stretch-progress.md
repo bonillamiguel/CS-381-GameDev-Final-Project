@@ -16,12 +16,13 @@ Update this file and commit it with every item.
 | 6 | Bestiary (archive.index) | `stretch-6-bestiary` | #148 | done |
 | 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | #149 | done |
 | 8 | Python | `stretch-8-python` | #150 | done |
-| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | (see branch) | done |
-| 10 | Controller support | `stretch-10-controller` | | next |
-| 11 | C++ | `stretch-11-cpp` | | |
+| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | #151 | done |
+| 10 | Controller support | `stretch-10-controller` | (see branch) | done |
+| 11 | C++ | `stretch-11-cpp` | | next |
 
 ## Notes for a resumed session
 
+- Never run `python -` with a heredoc in this shell: it opens the interactive REPL and hangs. Write a script file.
 - Never launch Unity. Compile check: regenerate csprojs with globbed sources from the Unity ones (see the
   `unity-build-loop` memory) and `dotnet build Assembly-CSharp-Editor.csproj`.
 - Never commit `Assets/StreamingAssets/{jdk,python,cpp}` or `Assets/Settings` build churn.

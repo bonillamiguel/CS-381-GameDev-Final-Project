@@ -234,7 +234,7 @@ namespace Game.Hub
 
         private void Update()
         {
-            if (LevelSelectOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (LevelSelectOpen && Game.Controls.MenuInput.BackPressed)
                 CloseLevelSelect();
             HubInteractable near = Nearby();
             bool show = near != null && !GamePause.IsPaused;

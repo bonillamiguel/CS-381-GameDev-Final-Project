@@ -28,6 +28,8 @@ namespace Game.UI
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private Text controlsText;
         [SerializeField] private DialogueData controls;
+        [Tooltip("The controls for a gamepad (`controls-gamepad`), shown while one is in use.")]
+        [SerializeField] private DialogueData gamepadControls;
         [SerializeField] private ProgressionData progression;
         [SerializeField] private BuildScreen buildScreen;
 
@@ -85,8 +87,7 @@ namespace Game.UI
                 archiveButton.onClick.AddListener(ShowArchive);
             if (bestiary != null && bestiary.BackButton != null)
                 bestiary.BackButton.onClick.AddListener(() => { if (archiveOpen) ShowMain(); });
-            if (controlsText != null)
-                controlsText.text = ControlsFormatter.Format(controls);
+            RefreshControls();
             if (root != null)
                 root.SetActive(false);
         }
@@ -95,12 +96,22 @@ namespace Game.UI
         {
             GameEvents.PlayerDied += HandleRunOver;
             GameEvents.RunEnded += HandleRunEnded;
+            Game.Controls.ControlScheme.Changed += HandleControlsChanged;
+        }
+
+        private void HandleControlsChanged(bool _) => RefreshControls();
+
+        private void RefreshControls()
+        {
+            if (controlsText != null)
+                controlsText.text = ControlsFormatter.Format(controls, gamepadControls);
         }
 
         private void OnDisable()
         {
             GameEvents.PlayerDied -= HandleRunOver;
             GameEvents.RunEnded -= HandleRunEnded;
+            Game.Controls.ControlScheme.Changed -= HandleControlsChanged;
             if (open)
                 Close();
         }
@@ -116,20 +127,16 @@ namespace Game.UI
 
         private void Update()
         {
-            Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            if (open && Game.Controls.MenuInput.BackPressed)
             {
-                if (open)
-                {
-                    if (ControlsShown || SettingsShown || ArchiveShown)
-                        ShowMain();
-                    else
-                        Close();
-                }
-                else if (CanOpen)
-                {
-                    Open();
-                }
+                if (ControlsShown || SettingsShown || ArchiveShown)
+                    ShowMain();
+                else
+                    Close();
+            }
+            else if (!open && Game.Controls.MenuInput.PausePressed && CanOpen)
+            {
+                Open();
             }
         }
 
@@ -180,6 +187,8 @@ namespace Game.UI
             settingsPanel.SetActive(panel == settingsPanel);
             if (panel == settingsPanel && settings != null)
                 settings.Refresh();
+            if (panel == controlsPanel)
+                RefreshControls();
             Select(back);
         }
 

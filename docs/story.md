@@ -584,3 +584,34 @@ shown as a comment).
 - **dialogue:** Space / Enter / click
 - **Java editor:** Esc closes it
 - **Hub:** E uses the desk or the terminal
+
+### `tutorial-prompts-gamepad`
+The tutorial prompts while a gamepad is in use (stretch #10): the same actions (speaker) as `tutorial-prompts`, with the
+gamepad's buttons.
+- **move:** // move: left stick *(draft, for Harrison to review)*
+- **shoot:** // shoot: right stick aims, RT fires (hold to keep firing) *(draft, for Harrison to review)*
+- **dash:** // dash: A. You can't be hit mid-dash. *(draft, for Harrison to review)*
+- **special:** // special: LT *(draft, for Harrison to review)*
+- **swap:** // swap weapons: RB *(draft, for Harrison to review)*
+- **flask:** // flask: Y heals you (when you're hurt) *(draft, for Harrison to review)*
+- **build:** // build screen: View shows your weapons, upgrades and stats *(draft, for Harrison to review)*
+- **pause:** // pause: Start *(draft, for Harrison to review)*
+
+### `controls-gamepad`
+The controls panel while a gamepad is in use (stretch #10; same format as `controls`).
+- // gamepad *(draft, for Harrison to review)*
+- **move:** left stick *(draft, for Harrison to review)*
+- **aim:** right stick (let go: aims where you walk) *(draft, for Harrison to review)*
+- **attack:** RT (hold to keep firing / swinging) *(draft, for Harrison to review)*
+- **special:** LT *(draft, for Harrison to review)*
+- **dash:** A (invincible while dashing) *(draft, for Harrison to review)*
+- **reload:** X *(draft, for Harrison to review)*
+- **swap weapon:** RB / LB, or d-pad left / right *(draft, for Harrison to review)*
+- **flask:** Y *(draft, for Harrison to review)*
+- **build screen:** View *(draft, for Harrison to review)*
+- **pause:** Start *(draft, for Harrison to review)*
+- **menus:** stick / d-pad to move, A to pick, B to go back *(draft, for Harrison to review)*
+- **upgrade pick:** A on a card; reroll: Y *(draft, for Harrison to review)*
+- **dialogue:** A *(draft, for Harrison to review)*
+- **Java editor:** B closes it (typing needs a keyboard) *(draft, for Harrison to review)*
+- **Hub:** Y uses the desk, the terminal or the LeetGrind station *(draft, for Harrison to review)*

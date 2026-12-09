@@ -120,7 +120,7 @@ namespace Game.Tools
         }
 
         /// <summary>The floor's shop room: layout, then buying. Call before the floor's upgrades run out.</summary>
-        public IEnumerator Shop(string tag, FloorGenerator generator, Action<Room> moveInto)
+        public IEnumerator Shop(string tag, FloorGenerator generator, Action<Room> moveInto, GamepadSmokeChecks gamepad = null)
         {
             Room shop = generator != null && generator.ShopRooms.Count > 0 ? generator.ShopRooms[0] : null;
             check(shop != null && generator.ShopRooms.Count == 1 && shop.Type == RoomType.Shop && generator.AllRooms.Contains(shop) &&
@@ -159,7 +159,22 @@ namespace Game.Tools
             UpgradeData upgrade = screen.UpgradeAt(0);
             int owned = RunStats.Current.CountOf(upgrade);
             int credits = SaveSystem.Data.credits;
-            bool bought = screen.Buy(0);
+            bool bought;
+            if (gamepad != null)
+            {
+                // Stretch #10: bought with a gamepad (the first item is selected; A submits it).
+                gamepad.Plug();
+                yield return gamepad.Submit();
+                gamepad.Unplug();
+                bought = screen.IsSold(0);
+                gamepad.UiCheck(bought, $"{tag} gamepad: A buys the selected shop item");
+                if (!bought)
+                    bought = screen.Buy(0);
+            }
+            else
+            {
+                bought = screen.Buy(0);
+            }
             check(bought && SaveSystem.Data.credits == credits - screen.PriceAt(0) && screen.PriceAt(0) == screen.UpgradePrice &&
                   RunStats.Current.CountOf(upgrade) == owned + 1 && screen.IsSold(0) && screen.Status.Contains(upgrade.DisplayName),
                 $"{tag} shop: bought {upgrade?.DisplayName} for {screen.PriceAt(0)} credits ('{screen.Status}')");

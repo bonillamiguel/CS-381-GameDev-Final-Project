@@ -73,6 +73,7 @@ namespace Game.Tools
         private FloorSmokeChecks floors;
         private HeatSmokeChecks heatChecks;
         private RoomVarietySmokeChecks roomChecks;
+        private GamepadSmokeChecks gamepad;
         private ProblemSnapshot problemSnapshot;
 
         /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
@@ -179,6 +180,8 @@ namespace Game.Tools
             yield return JavaSmokeChecks.RunThreeSum(threeSum, Check, Log);
             yield return PythonSmokeChecks.Run(catalog != null ? catalog.Find("two-sum") : null, Check, Log); // stretch #8
             yield return new LeetGrindSmokeChecks(Check, Log).Catalog(catalog); // stretch #7/#8: every problem, every language
+            gamepad = new GamepadSmokeChecks(Check, Log);
+            yield return gamepad.Title(); // stretch #10: a virtual gamepad on the title screen
 
             heatChecks = new HeatSmokeChecks(Check, Log);
             roomChecks = new RoomVarietySmokeChecks(Check, Log);
@@ -190,6 +193,7 @@ namespace Game.Tools
             yield return meta.BuyUpgrade();
             yield return meta.QuitToHubRun();
             yield return heatChecks.Hub(meta.Hub); // stretch #9: two Heat modifiers on for Level 1's first floor
+            yield return gamepad.Hub(meta.Hub); // stretch #10: the desk, archive.index and the code editor with a gamepad
 
             // The full run, from the desk.
             startedFloor = null;
@@ -315,6 +319,7 @@ namespace Game.Tools
             {
                 yield return TestJavaEditor(tag);
                 yield return TestDialogue(tag);
+                yield return gamepad.Play(tag); // stretch #10
             }
 
             if (level > 1)
@@ -348,7 +353,7 @@ namespace Game.Tools
             }
 
             if (level == 1)
-                yield return roomChecks.Shop(tag, generator, MovePlayerInto); // stretch #9, before the upgrades run out
+                yield return roomChecks.Shop(tag, generator, MovePlayerInto, gamepad); // stretch #9, before the upgrades run out
 
             // A combat room: go in, kill every wave.
             roomCleared = false;
@@ -392,6 +397,14 @@ namespace Game.Tools
                 CheckOwnedOnCards(tag);
                 var build = FindAnyObjectByType<BuildScreen>();
                 Check(build != null && !build.Open() && !build.IsOpen, $"{tag} build screen doesn't open over the upgrade screen");
+            }
+            if (level == 1 && screen != null && screen.IsOpen)
+            {
+                // Stretch #10: the card picked with a gamepad (the first card is selected; A submits it).
+                gamepad.Plug();
+                yield return gamepad.Submit();
+                gamepad.Unplug();
+                gamepad.UiCheck(upgradePicked && !screen.IsOpen, $"{tag} gamepad: A picks the selected upgrade card");
             }
             if (screen != null && screen.IsOpen)
                 screen.Pick(0);

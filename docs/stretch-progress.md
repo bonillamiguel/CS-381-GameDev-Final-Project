@@ -18,7 +18,7 @@ Update this file and commit it with every item.
 | 8 | Python | `stretch-8-python` | #150 | done |
 | 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | #151 | done |
 | 10 | Controller support | `stretch-10-controller` | #152 | done |
-| 11 | C++ | `stretch-11-cpp` | (see branch) | done |
+| 11 | C++ | `stretch-11-cpp` | #153 | done |
 
 ## Notes for a resumed session
 

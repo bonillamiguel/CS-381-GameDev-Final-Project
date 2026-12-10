@@ -582,7 +582,7 @@ shown as a comment).
 - **pause:** Esc
 - **upgrade pick:** 1 / 2 / 3 or click; reroll: R
 - **dialogue:** Space / Enter / click
-- **Java editor:** Esc closes it
+- **code editor:** Esc closes it
 - **Hub:** E uses the desk or the terminal
 
 ### `tutorial-prompts-gamepad`

@@ -165,9 +165,7 @@ namespace Game.Dungeon.EditorTools
                 ("combatRoomOffset", def.CombatRoomOffset));
 
             SetIfEmpty(floor, "startRoom", FirstRoomOf(level, def));
-            // Floors made before the landing was wired in start a later room floor in the level's start room: move them.
-            if (!def.Boss && def.Number > 1 && floor.StartRoom != null && floor.StartRoom == StartRoomOf(level) && LandingOf(level) != null)
-                EditorAssetUtil.Set(floor, ("startRoom", LandingOf(level)));
+            MoveToLanding(level, def, floor);
             SetIfEmpty(floor, def.Boss ? "bossRoom" : "exitRoom", def.Boss ? shared.BossRoom : ExitRoomOf(level));
             if (def.Boss)
                 SetIfEmpty(floor, "bossPrefab", shared.BossPrefab);
@@ -187,6 +185,23 @@ namespace Game.Dungeon.EditorTools
         /// (you arrive down the previous floor's exit), the antechamber on the boss floor.</summary>
         private static GameObject FirstRoomOf(Level level, Floor def) =>
             def.Boss ? AntechamberOf(level) : def.Number == 1 ? StartRoomOf(level) : LandingOf(level) != null ? LandingOf(level) : StartRoomOf(level);
+
+        /// <summary>
+        /// A later room floor made before the landing was wired in still starts in its level's start room. The
+        /// create-only policy keeps existing assets (EditorAssetUtil.Set does nothing on them), so this one field is
+        /// written directly, like ReplaceRetiredRoster. Runs once in effect: afterwards the floor starts in the landing.
+        /// </summary>
+        private static void MoveToLanding(Level level, Floor def, FloorData floor)
+        {
+            GameObject landing = LandingOf(level);
+            if (def.Boss || def.Number <= 1 || landing == null || floor.StartRoom == null || floor.StartRoom != StartRoomOf(level))
+                return;
+            var so = new SerializedObject(floor);
+            EditorAssetUtil.Prop(so, "startRoom").objectReferenceValue = landing;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(floor);
+            Debug.Log($"[FloorAssetBuilder] {floor.name}: starts in {landing.name} now (was the level's start room).", floor);
+        }
 
         private static GameObject StartRoomOf(Level level) => RoomOf(level, "Start");
         private static GameObject LandingOf(Level level) => RoomOf(level, "Landing");

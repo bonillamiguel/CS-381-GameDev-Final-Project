@@ -9,8 +9,7 @@ namespace Game.Meta
         /// <summary>Reloads the active scene (restart the run).</summary>
         public static void ReloadCurrent()
         {
-            GamePause.ResetAll();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            Load(SceneManager.GetActiveScene().name);
         }
 
         public static void Load(string sceneName)
@@ -18,6 +17,12 @@ namespace Game.Meta
             if (string.IsNullOrEmpty(sceneName))
             {
                 Debug.LogError("[SceneFlow] No scene name given.");
+                return;
+            }
+            // A short fade to black first (SceneFader, which unpauses right before loading), when there is one.
+            if (SceneFader.Instance != null && SceneFader.Instance.FadeOutTime > 0f)
+            {
+                SceneFader.Instance.FadeOutThenLoad(sceneName);
                 return;
             }
             GamePause.ResetAll();

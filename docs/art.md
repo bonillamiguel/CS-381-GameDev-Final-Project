@@ -87,6 +87,22 @@ gaps.
 | 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
 | 3-3 ASSIST | a few pale letters | | the white void |
 
+## Game feel (S8)
+
+| Effect | Where | Notes |
+| --- | --- | --- |
+| Hit flash | `DamageFlash` on the player, enemies and bosses | `FeelEffects` adds one at runtime to anything hit that has none |
+| Hit spark | `FeelEffects` (`Data/Art/Feel.asset`) | 3 pale chunks on every enemy hit |
+| Death burst | `FeelEffects` | chunks in the enemy's colour + a white ring; bosses 4x |
+| Muzzle flash | `FeelEffects` | a starburst at `PlayerWeapon.Muzzle` on every shot (`PlayerWeapon.Fired`) |
+| Dash trail | `FeelEffects` | green afterimages of the player's sprites while dashing |
+| Camera | `CameraFollow` | smooth follow (0.12 s), aim lead 15%, movement lead 0.12 s of velocity (max 1.2 units, eased) |
+| Screen shake | `ScreenShake` | Perlin wobble (no `UnityEngine.Random`, so gameplay randomness is untouched), squared falloff; tuned per event |
+| Scene fades | `SceneFader` (made at startup, kept across scenes) | every scene fades in from black (0.35 s); `SceneFlow.Load` fades out first (0.18 s) and unpauses right before loading |
+
+Effects use the unlit material (bright under any level light) and one pool. All tunables are on the Feel asset, the
+camera components (written by the scene builder) or `SceneFader`'s fields.
+
 ## Readability rules
 
 | Rule | How |

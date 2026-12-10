@@ -45,6 +45,8 @@ namespace Game.Player
 
         /// <summary>Raised for every projectile fired, with its direction. For muzzle flash, sound, recoil.</summary>
         public event Action<Vector2> Fired;
+        /// <summary>Where shots leave from (muzzle flash).</summary>
+        public Transform Muzzle => muzzle != null ? muzzle : transform;
         public event Action ReloadStarted;
         public event Action ReloadFinished;
 

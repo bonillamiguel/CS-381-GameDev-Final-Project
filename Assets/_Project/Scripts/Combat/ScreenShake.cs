@@ -20,10 +20,21 @@ namespace Game.Combat
         [SerializeField] private Vector2 enemyKilled = new Vector2(0.12f, 0.1f);
         [SerializeField] private Vector2 bossDefeated = new Vector2(0.7f, 0.7f);
         [SerializeField, Min(0f)] private float maxAmplitude = 0.8f;
+        [Tooltip("How fast the shake wobbles (noise, not random jumps; S8).")]
+        [SerializeField, Min(0.1f)] private float frequency = 22f;
+        [Tooltip("Falloff curve: 1 = linear, 2 = strong at first then quickly calm.")]
+        [SerializeField, Min(0.5f)] private float falloffPower = 2f;
+        [Tooltip("Shakes also tilt the view (degrees at full strength per unit of amplitude). Keep 0 with a Pixel Perfect Camera: a tilted view breaks the pixel grid.")]
+        [SerializeField, Min(0f)] private float tilt = 0f;
 
         private static event Action<float, float> Requested;
 
         private Vector3 applied;
+        private float appliedTilt;
+        private float seed;
+
+        /// <summary>The shake right now (smoke).</summary>
+        public float Strength => timeLeft > 0f && duration > 0f ? amplitude * Mathf.Pow(Mathf.Clamp01(timeLeft / duration), falloffPower) : 0f;
         private float amplitude;
         private float duration;
         private float timeLeft;
@@ -77,16 +88,25 @@ namespace Game.Combat
             if (timeLeft <= 0f)
                 return;
             timeLeft -= Time.unscaledDeltaTime;
-            float strength = amplitude * Mathf.Clamp01(timeLeft / duration);
-            Vector2 offset = UnityEngine.Random.insideUnitCircle * strength;
+            float strength = Strength;
+            // Perlin noise: a smooth wobble, and it doesn't use UnityEngine.Random (gameplay randomness stays the same).
+            seed += Time.unscaledDeltaTime * frequency;
+            Vector2 offset = new Vector2(Mathf.PerlinNoise(seed, 0.37f) * 2f - 1f, Mathf.PerlinNoise(0.71f, seed) * 2f - 1f) * strength;
             applied = new Vector3(offset.x, offset.y, 0f);
             transform.position += applied;
+            appliedTilt = (Mathf.PerlinNoise(seed * 0.5f, 5.3f) * 2f - 1f) * tilt * strength;
+            transform.rotation *= Quaternion.Euler(0f, 0f, appliedTilt);
         }
 
         private void RemoveOffset()
         {
             transform.position -= applied;
             applied = Vector3.zero;
+            if (appliedTilt != 0f)
+            {
+                transform.rotation *= Quaternion.Euler(0f, 0f, -appliedTilt);
+                appliedTilt = 0f;
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

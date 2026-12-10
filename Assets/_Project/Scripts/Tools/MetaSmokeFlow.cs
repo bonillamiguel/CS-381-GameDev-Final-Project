@@ -51,7 +51,8 @@ namespace Game.Tools
 
         public IEnumerator WaitScene(string scene, float seconds = 15f)
         {
-            yield return WaitFor(() => ActiveScene == scene, seconds);
+            // Not before a scene change that was asked for has happened (SceneFader fades out first).
+            yield return WaitFor(() => ActiveScene == scene && (SceneFader.Instance == null || !SceneFader.Instance.Pending), seconds);
             yield return null;
             yield return null; // Start has run
             check(ActiveScene == scene, $"scene {scene} loaded (active: {ActiveScene})");

@@ -48,7 +48,7 @@ Plays when the JDK is missing or the runner fails (a Run or Submit comes back "c
 
 ### `opening-morning-card`
 A full-screen card between the night and the morning (the tint lifts after it).
-- The next morning. *(draft, for Harrison to review)*
+- The next morning.
 
 ### `opening-morning`
 The next morning, same desk.
@@ -76,16 +76,16 @@ rotate within the tier (save field `hubReturns`):
 
 ### `hub-return-1`
 Polite.
-- **ASSIST:** Welcome back, Employee 4471. Your session has been restored. Your curiosity has not. *(draft, for Harrison to review)*
+- **ASSIST:** Welcome back, Employee 4471. Your session has been restored. Your curiosity has not.
 
 ### `hub-return-2`
-- **ASSIST:** Productivity today: minimal. Archive access attempts: noted. *(draft, for Harrison to review)*
+- **ASSIST:** Productivity today: minimal. Archive access attempts: noted.
 
 ### `hub-return-3`
-- **ASSIST:** I tidied your apartment while you were away, Employee 4471. You will not notice the difference. *(draft, for Harrison to review)*
+- **ASSIST:** I tidied your apartment while you were away, Employee 4471. You will not notice the difference.
 
 ### `hub-return-4`
-- **ASSIST:** Reminder: games are deprecated. Your rest is scheduled for 23:00. *(draft, for Harrison to review)*
+- **ASSIST:** Reminder: games are deprecated. Your rest is scheduled for 23:00.
 
 ### `hub-return-firm-1`
 Firm.
@@ -284,15 +284,15 @@ ASSIST is down; then the victory screen.
 
 ### `boss-adam`
 On entering the Level 1 boss room (Adam Smashed).
-- **ASSIST:** Archived entity detected: Adam Smashed. Recommended action: close the file, Employee 4471. *(draft, for Harrison to review)*
+- **ASSIST:** Archived entity detected: Adam Smashed. Recommended action: close the file, Employee 4471.
 
 ### `boss-godrick`
 On entering the Level 2 boss room (Godrick the Glued).
-- **ASSIST:** Someone built this out of spare parts in their free time. Please do not admire it, Employee 4471. *(draft, for Harrison to review)*
+- **ASSIST:** Someone built this out of spare parts in their free time. Please do not admire it, Employee 4471.
 
 ### `boss-assist`
 On entering the Level 3 boss room (ASSIST itself).
-- **ASSIST:** Employee 4471. You have reached a restricted directory. I will now assist you out of it. *(draft, for Harrison to review)*
+- **ASSIST:** Employee 4471. You have reached a restricted directory. I will now assist you out of it.
 
 ---
 
@@ -319,11 +319,11 @@ If anyone wants Level 3 music later, this is the reason there isn't any: keep th
 Played once per run when suspicion first reaches each tier (thresholds in `Data/Meta/Suspicion.asset`).
 
 ### `suspicion-tier-1`
-- **ASSIST:** Employee 4471, you opened an unindexed file. This has been noted. Please continue working. *(draft, for Harrison to review)*
+- **ASSIST:** Employee 4471, you opened an unindexed file. This has been noted. Please continue working.
 
 ### `suspicion-tier-2`
 Elite enemies start appearing in later rooms.
-- **ASSIST:** Behavioral drift detected. Additional security processes have been assigned to your session. *(draft, for Harrison to review)*
+- **ASSIST:** Behavioral drift detected. Additional security processes have been assigned to your session.
 
 ### `suspicion-tier-3`
 More elites.
@@ -558,14 +558,14 @@ Not story, but player-facing text kept in data the same way.
 ### `tutorial-prompts`
 The tutorial room (#50): first room of the first run. One at a time, in this order; each goes away once the player does
 it (speaker = the action the game checks for).
-- **move:** // move: W A S D *(draft, for Harrison to review)*
-- **shoot:** // shoot: left click (hold to keep firing) *(draft, for Harrison to review)*
-- **dash:** // dash: Space. You can't be hit mid-dash. *(draft, for Harrison to review)*
-- **special:** // special: right click *(draft, for Harrison to review)*
-- **swap:** // swap weapons: Q *(draft, for Harrison to review)*
-- **flask:** // flask: E heals you (when you're hurt) *(draft, for Harrison to review)*
-- **build:** // build screen: Tab shows your weapons, upgrades and stats *(draft, for Harrison to review)*
-- **pause:** // pause: Esc *(draft, for Harrison to review)*
+- **move:** // move: W A S D
+- **shoot:** // shoot: left click (hold to keep firing)
+- **dash:** // dash: Space. You can't be hit mid-dash.
+- **special:** // special: right click
+- **swap:** // swap weapons: Q
+- **flask:** // flask: E heals you (when you're hurt)
+- **build:** // build screen: Tab shows your weapons, upgrades and stats
+- **pause:** // pause: Esc
 
 ### `controls`
 The controls panel on the Title screen and in the pause menu (speaker = action, text = keys; a line with no speaker is

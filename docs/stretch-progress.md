@@ -92,9 +92,10 @@ Review edits before playtesting:
 | 1 | `ending-4472`: the two reviewed lines | 3 |
 | 2 | Fragment rooms counted per level again (about 1.35 a level, as before the floors; it was about 2.7): `Fragment Rooms` (1) on the level's first room floor, `Extra Fragment Room Chance` (35%) on its last room floor, none on boss floors. Same fields and defaults. The layout retry also covers a fragment room that didn't fit. Smoke: 40-seed sweep per level (average within 0.25 of 1.35, each level 1 or 2). Suspicion tiers stay at 1 / 3 / 5. | 1, 9 |
 | 3 | "Pop-up Ad": every name the game shows already says it; ids and file names keep `popup` (no renames; saved bestiary keys) | none |
-| 4 | Gamepad controls list: "code editor" | 10 |
+| 4 | Controls lists (keyboard and gamepad): "code editor" | 10 |
 | 5 | The "inspired by" lines keep the real games' names | none |
-| 6 | Draft markers removed from every line this stack added (202). The 18 drafted lines that were on main before the stack keep theirs. | 3, 11 |
+| 6 | Draft markers removed from every line: the 202 this stack added and the 18 drafted before it (reviewed before the Dec 1 playtest). The convention note at the top of `docs/story.md` stays for future drafts. | 3, 11 |
 
-Expected after the S5 build: `ending-4472.asset` (commit on 3) and `controls-gamepad.asset` (commit on 10) change.
+Expected after the S5 build: `ending-4472.asset` (commit on 3), `controls.asset` and `controls-gamepad.asset` (commit on
+10) change.
 No scene changes (no new fields).

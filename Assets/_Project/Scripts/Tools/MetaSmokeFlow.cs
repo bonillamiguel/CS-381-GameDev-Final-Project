@@ -348,7 +348,21 @@ namespace Game.Tools
             if (hub == null)
                 yield break;
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
-            hub.UseDesk();
+            // The desk opens its menu (no notes found yet), and start_run() in it starts the run.
+            DeskMenu desk = hub.DeskMenu;
+            check(desk != null, "hub: the desk has its menu");
+            if (desk != null)
+            {
+                hub.Desk.Use();
+                check(desk.IsOpen && GamePause.IsPaused && desk.NotesLabel.Contains($"0 of {desk.Notes?.NoteCount}"),
+                    $"desk.open(): the desk menu, paused, notes '{desk.NotesLabel}'");
+                desk.OpenNotes();
+                check(!desk.NotesOpen, "notes_4472/ stays shut with no notes found");
+                yield return Screenshot("desk_menu");
+                desk.StartRun();
+            }
+            else
+                hub.UseDesk();
             yield return WaitScene("Level1_Cyberjunk");
             yield return new WaitForSecondsRealtime(1f);
             var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
@@ -376,6 +390,7 @@ namespace Game.Tools
             yield return WaitScene(HubScene);
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
             HubDirector hub = Hub;
+            yield return DeskNotes(hub);
             hub.UseDesk();
             check(hub.LevelSelectOpen && hub.LevelChoices == 3, $"the desk opens the level select with 3 levels ({hub.LevelChoices})");
             yield return Screenshot("level_select");
@@ -414,6 +429,32 @@ namespace Game.Tools
             menu?.QuitToHub();
             yield return WaitScene(HubScene);
             yield return HubMenu();
+        }
+
+        /// <summary>After the full run (every floor's note read): the desk's notes_4472/ lists all of them and rereads one.</summary>
+        private IEnumerator DeskNotes(HubDirector hub)
+        {
+            DeskMenu desk = hub != null ? hub.DeskMenu : null;
+            if (desk == null || !desk.Open())
+            {
+                check(false, "the desk menu opens after the run");
+                yield break;
+            }
+            int total = desk.Notes.NoteCount;
+            check(total == 9 && desk.NotesLabel.Contains($"{total} of {total}"), $"desk: every note found ('{desk.NotesLabel}')");
+            desk.OpenNotes();
+            NotesScreen notes = desk.Notes;
+            check(desk.NotesOpen && notes.Readable == total && notes.CountShown.Contains($"{total} of {total}"),
+                $"notes_4472/: {notes.Readable} notes to reread ({notes.CountShown})");
+            check(notes.Show(0) && notes.ShownText.Contains("debug port") && notes.Show(total - 1) && notes.ShownText.Contains("reassigned"),
+                $"rereading notes 1 and {total}: '{notes.ShownText}'");
+            yield return Screenshot("desk_notes");
+            desk.CloseNotes();
+            check(desk.IsOpen && !desk.NotesOpen, "back from the notes returns to the desk menu");
+            desk.Close();
+            check(!desk.IsOpen && !GamePause.IsPaused, "close() closes the desk menu");
+            yield return null;
+            yield return null;
         }
 
         /// <summary>
@@ -529,6 +570,8 @@ namespace Game.Tools
             }
             check(notifications >= 3, $"notifications fill the screen ({notifications})");
             check(phases.Contains(EndingSequence.Phase.WalkOut) && dialogues.Contains("ending-line"), "he walks out and says his line");
+            check(SaveSystem.Data.NotesFoundCount == 9 && dialogues.Contains("ending-4472"),
+                $"every one of 4472's notes found ({SaveSystem.Data.NotesFoundCount}): his extra line `ending-4472` plays");
             check(card.Contains("Daniel Cho") && card.Contains("Former Employee 4471"), $"final card: '{card.Replace("\n", " / ")}'");
             check(credits.Contains("Miguel") && credits.Contains("Qizhang") && credits.Contains("Harrison") && credits.Contains("Santiago") &&
                   credits.Contains("Eclipse Temurin") && credits.Contains("1-Bit Pack") && credits.Contains("Sci-Fi Sounds") && credits.Contains("Ruskerdax") &&

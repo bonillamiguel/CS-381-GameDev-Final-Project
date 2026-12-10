@@ -17,7 +17,8 @@ Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
 - JSON at `Application.persistentDataPath/save.json` (Windows: `%USERPROFILE%\AppData\LocalLow\<company>\<product>\`).
   With `-smoketest`, saves live in a `smoketest` subfolder.
 - Fields: `credits`, `upgradeLevels` (permanent upgrade id -> level), `highestUnlockedLevel`, `runCount`,
-  `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`, `firstPurchaseSeen`.
+  `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`, `firstPurchaseSeen`,
+  `notesFound` (Employee 4472's notes read so far, 0-based: level by level, floor by floor).
 - Every change is written straight away (`SaveSystem.Save()`), so quitting never loses credits.
 
 ## Credits
@@ -43,7 +44,12 @@ entry per level. The RunManager applies the owned levels as stat modifiers every
 ## Hub (`Scenes/Hub.unity`)
 
 His apartment, placeholder shapes: hazy brown-gray room, orange glow from the data centers through the window.
-Walk with WASD (`HubWalker`); stand at the **desk** (starts a run) or the **terminal** (upgrade shop) and press **E**.
+Walk with WASD (`HubWalker`); stand at the **desk** or the **terminal** (upgrade shop) and press **E**.
+The desk opens its menu (`DeskMenu`, paused): `start_run();` (Level 1, or the level select below) and `notes_4472/`
+(`NotesScreen`: the notes of Employee 4472 found so far, picked from a list and shown on the right; shut until one is
+found). Esc goes back from the notes, then closes the menu. Each floor of a run has one of 4472's notes in a random
+combat room (`NoteSpawner`; on a boss floor, in the antechamber), read with E; finding all nine adds `ending-4472` to
+the ending (docs/story.md).
 **Esc** opens the Hub's menu (`PauseMenu` without `build()` and `quit_to_hub()`): `resume()`, `controls()`,
 `settings()`, `quit_to_title()`.
 Coming back from a run, ASSIST says `hub-first-return` once per save, then rotates `hub-return-1..4`.

@@ -16,6 +16,7 @@ namespace Game.Story.EditorTools
     {
         public const string Folder = "Assets/_Project/Prefabs/Story";
         public const string GroundMessagePath = Folder + "/GroundMessage.prefab";
+        public const string NotePath = Folder + "/Note4472.prefab";
         private const int PropOrder = 5; // over the floor and the telegraphs, under enemies and the player
         private const float TriggerRadius = 1f;
 
@@ -39,6 +40,10 @@ namespace Game.Story.EditorTools
         /// <summary>Elden Necklace's message on the ground (a scroll, glowing faint orange).</summary>
         public static Readable BuildGroundMessage() =>
             BuildProp(GroundMessagePath, "story.message", "story.message.glow", "[E] read the message");
+
+        /// <summary>One of Employee 4472's notes (a folded receipt, glowing pale cyan).</summary>
+        public static Readable BuildNote() =>
+            BuildProp(NotePath, "story.note", "story.note.glow", "[E] read the note");
 
         /// <summary>The ReadableReader and its prompt (bottom centre, over the HUD) in the open scene.</summary>
         public static ReadableReader BuildReader(UiTheme theme, DialogueRunner runner)

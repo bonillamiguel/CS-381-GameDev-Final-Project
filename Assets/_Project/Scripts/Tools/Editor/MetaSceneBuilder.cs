@@ -129,7 +129,7 @@ namespace Game.Tools.EditorTools
             Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, ArtApplier.TintOf("hub.haze"), 30); // orange haze over everything
             Prop("Bed", "hub.bed", new Vector2(5.2f, -2.4f), 2f, -5);
 
-            HubInteractable desk = Interactable("Desk", "hub.desk", new Vector2(-4.8f, 2.4f), 2f, "[E] desk.start_run();");
+            HubInteractable desk = Interactable("Desk", "hub.desk", new Vector2(-4.8f, 2.4f), 2f, "[E] desk.open();");
             Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
             HubInteractable terminal = Interactable("Terminal", "hub.terminal", new Vector2(4.8f, 2.6f), 2f, "[E] terminal.upgrades();");
 
@@ -161,10 +161,12 @@ namespace Game.Tools.EditorTools
             // Esc: resume, controls, settings, quit to title (no build screen or quit to hub here).
             PauseMenuBuilder.Build(theme, null, progression, StoryImporter.Get("controls"), inHub: true);
             BuildLevelSelect(theme, out GameObject levelSelect, out List<Button> levelButtons, out Button back, out Text note);
+            DeskMenu deskMenu = BuildDeskMenu(theme, runner);
 
             var director = new GameObject("HubDirector").AddComponent<HubDirector>();
             EditorAssetUtil.Set(director,
                 ("progression", progression), ("runner", runner), ("desk", desk), ("terminal", terminal), ("shop", shop),
+                ("deskMenu", deskMenu),
                 ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
@@ -219,6 +221,78 @@ namespace Game.Tools.EditorTools
                 ("firstPurchase", StoryImporter.Get("shop-first-purchase")));
             screen.gameObject.SetActive(false);
             return shop;
+        }
+
+        /// <summary>A Hub window: dark overlay, a centred window of the given size with a tab bar. Returns the window.</summary>
+        private static RectTransform HubWindow(UiTheme theme, string canvasName, string tab, Vector2 size, out GameObject root)
+        {
+            Canvas canvas = UiFactory.Canvas(canvasName, PlaytestUiBuilder.MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, theme.overlay, raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, size);
+            UiFactory.Image(window, theme.background, raycast: true);
+            RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero,
+                new Vector2(0f, 52f));
+            UiFactory.Image(tabBar, theme.panel);
+            UiFactory.Label(tabBar, "Tab", "  " + tab, theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
+            root = screen.gameObject;
+            return window;
+        }
+
+        /// <summary>The desk (E): start_run(), Employee 4472's notes (a list on the left, the note on the right), close.</summary>
+        private static DeskMenu BuildDeskMenu(UiTheme theme, DialogueRunner runner)
+        {
+            DialogueData notes = StoryImporter.Get("notes-4472");
+
+            // The notes.
+            RectTransform notesWindow = HubWindow(theme, "DeskNotes", "desk://notes_4472/", new Vector2(1500f, 860f), out GameObject notesRoot);
+            var entries = new List<Button>();
+            int count = Mathf.Max(9, notes != null ? notes.Lines.Count : 9);
+            for (int i = 0; i < count; i++)
+            {
+                Button b = UiFactory.Button(notesWindow, $"Note{i + 1}", $"note_{i + 1}.txt", new Vector2(0f, 1f),
+                    new Vector2(250f, -120f - i * 66f), new Vector2(420f, 58f), theme, theme.smallSize + 2, TextAnchor.MiddleLeft);
+                b.GetComponentInChildren<Text>().color = theme.function;
+                entries.Add(b);
+            }
+            Text countText = UiFactory.Label(
+                UiFactory.Rect(notesWindow, "Count", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 40f), new Vector2(420f, 50f)),
+                "", theme.smallSize + 2, theme.comment, TextAnchor.MiddleLeft);
+            RectTransform page = UiFactory.Rect(notesWindow, "Page", new Vector2(0f, 0f), Vector2.one, new Vector2(1f, 0.5f),
+                new Vector2(-40f, 10f), new Vector2(-540f, -200f));
+            UiFactory.Image(page, theme.panel);
+            Text speaker = UiFactory.Label(
+                UiFactory.Rect(page, "Speaker", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(-60f, 50f)),
+                "", theme.bodySize, theme.keyword, TextAnchor.UpperLeft, FontStyle.Bold);
+            Text body = UiFactory.Label(
+                UiFactory.Rect(page, "Body", Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(-60f, -120f)),
+                "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
+            body.lineSpacing = 1.15f;
+            Button notesBack = UiFactory.Button(notesWindow, "BackButton", "< back  [Esc]", new Vector2(0.5f, 0f), new Vector2(200f, 60f),
+                new Vector2(360f, 64f), theme);
+            var notesScreen = notesRoot.transform.parent.gameObject.AddComponent<NotesScreen>();
+            EditorAssetUtil.Set(notesScreen,
+                ("root", notesRoot), ("notes", notes), ("entryButtons", entries), ("countText", countText),
+                ("speakerText", speaker), ("bodyText", body), ("backButton", notesBack));
+            notesRoot.SetActive(false);
+
+            // The menu.
+            RectTransform window = HubWindow(theme, "DeskMenu", "desk://", new Vector2(1000f, 520f), out GameObject root);
+            Button start = UiFactory.Button(window, "StartRunButton", "> start_run();", new Vector2(0.5f, 1f), new Vector2(0f, -140f),
+                new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
+            start.GetComponentInChildren<Text>().color = theme.function;
+            Button notesButton = UiFactory.Button(window, "NotesButton", "> notes_4472/", new Vector2(0.5f, 1f), new Vector2(0f, -240f),
+                new Vector2(800f, 80f), theme, theme.headingSize - 8, TextAnchor.MiddleLeft);
+            notesButton.GetComponentInChildren<Text>().color = theme.function;
+            Button close = UiFactory.Button(window, "CloseButton", "< close  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                new Vector2(360f, 64f), theme);
+            var menu = root.transform.parent.gameObject.AddComponent<DeskMenu>();
+            EditorAssetUtil.Set(menu,
+                ("root", root), ("startRunButton", start), ("notesButton", notesButton), ("closeButton", close),
+                ("notesScreen", notesScreen), ("runner", runner));
+            root.SetActive(false);
+            return menu;
         }
 
         /// <summary>The desk's level select (#42): one button per level, a note about free picks, back.</summary>
@@ -311,6 +385,8 @@ namespace Game.Tools.EditorTools
                 ("line", StoryImporter.Get("ending-line")),
                 ("card", StoryImporter.Get("ending-card")),
                 ("credits", StoryImporter.Get("credits")),
+                ("notes", StoryImporter.Get("notes-4472")),
+                ("allNotesLine", StoryImporter.Get("ending-4472")),
                 ("notificationTemplate", template), ("notificationArea", area),
                 ("him", him.transform), ("walkFrom", new Vector2(-6f, -2.5f)), ("walkTo", new Vector2(7f, -2.5f)),
                 ("cardRoot", card.gameObject), ("cardName", cardName), ("cardTitle", cardTitle),

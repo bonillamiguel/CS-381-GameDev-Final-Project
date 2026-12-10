@@ -77,6 +77,17 @@ namespace Game.Story
                 prompt = promptText;
         }
 
+        /// <summary>Is there a readable under parent within radius of at? (Spawners keep them apart.)</summary>
+        public static bool AnyWithin(Transform parent, Vector2 at, float radius)
+        {
+            if (parent == null)
+                return false;
+            foreach (Readable r in parent.GetComponentsInChildren<Readable>())
+                if (Vector2.Distance(r.transform.position, at) < radius)
+                    return true;
+            return false;
+        }
+
         /// <summary>Called by the ReadableReader when it opens this one.</summary>
         public void MarkRead()
         {

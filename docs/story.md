@@ -430,7 +430,7 @@ thing, in words), `ASSIST` (its note) and `4471` (his note). Elites show their b
 
 ### `bestiary-captcha-turret`
 - **archived from:** nowhere: this one is native to the Core *(draft, for Harrison to review)*
-- **inspired by:** the "select every square with a traffic light" tests *(draft, for Harrison to review)*
+- **inspired by:** the 'select every square with a traffic light' tests *(draft, for Harrison to review)*
 - **ASSIST:** Please prove you are human. You have three attempts. *(draft, for Harrison to review)*
 - **4471:** Click the boxes with bullets in them. All of them. *(draft, for Harrison to review)*
 

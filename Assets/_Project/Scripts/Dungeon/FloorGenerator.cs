@@ -41,8 +41,8 @@ namespace Game.Dungeon
         [SerializeField] private Sprite shopSprite;
         [SerializeField] private Color shopTint = new Color(1f, 0.85f, 0.3f, 1f);
         [SerializeField, Min(0.1f)] private float shopSpriteScale = 1.6f;
-        [Tooltip("A room floor always gets its shop rooms: if a seed's layout leaves no free door for one, the next seed is " +
-                 "tried, up to this many layouts.")]
+        [Tooltip("A room floor always gets its shop rooms and its fragment rooms: if a seed's layout leaves no free door for " +
+                 "one, the next seed is tried, up to this many layouts.")]
         [SerializeField, Min(1)] private int layoutAttempts = 25;
 
         [Header("Elite rooms (stretch #9)")]
@@ -150,14 +150,16 @@ namespace Game.Dungeon
                 if (!BuildLayout(out rng, out combatCount))
                     return;
                 bool shopsShort = !floor.IsBossFloor && shops.Count < shopRooms;
-                if (!shopsShort)
+                bool fragmentsShort = sideRooms.Count < FragmentRoomsWanted; // a level's only guaranteed one is on floor 1
+                if (!shopsShort && !fragmentsShort)
                     break;
                 if (attempt >= layoutAttempts)
                 {
-                    Debug.LogWarning($"[FloorGenerator] Only room for {shops.Count} of {shopRooms} shop rooms after {attempt} layouts.", this);
+                    Debug.LogWarning($"[FloorGenerator] Only room for {shops.Count} of {shopRooms} shop rooms and {sideRooms.Count} of " +
+                                     $"{FragmentRoomsWanted} fragment rooms after {attempt} layouts.", this);
                     break;
                 }
-                Debug.Log($"[FloorGenerator] Seed {UsedSeed} left no free door for a shop room; trying seed {UsedSeed + 1}.", this);
+                Debug.Log($"[FloorGenerator] Seed {UsedSeed} left no free door for a shop or fragment room; trying seed {UsedSeed + 1}.", this);
                 DiscardLayout();
                 UsedSeed++;
             }

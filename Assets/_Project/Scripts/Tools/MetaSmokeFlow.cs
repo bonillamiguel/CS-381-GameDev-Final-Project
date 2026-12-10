@@ -724,6 +724,7 @@ namespace Game.Tools
                 yield break;
             ending.Speed = 6f; // smoke only
             int notifications = 0;
+            bool denied = false, chair = false;
             string card = "", credits = "";
             var phases = new HashSet<EndingSequence.Phase>();
             var shots = new HashSet<string>();
@@ -732,14 +733,21 @@ namespace Game.Tools
             {
                 phases.Add(ending.Current);
                 notifications = Mathf.Max(notifications, ending.NotificationsShown);
+                denied |= ending.AccessDeniedShown;
+                chair |= ending.EmptyChairShown;
                 if (ending.CardText.Trim().Length > card.Trim().Length)
                     card = ending.CardText;
                 if (ending.CreditsText.Length > credits.Length)
                     credits = ending.CreditsText;
-                if (ending.Current == EndingSequence.Phase.Notifications && notifications == 25 && !shots.Contains("n"))
+                if (ending.Current == EndingSequence.Phase.Notifications && notifications == 4 && !shots.Contains("n"))
                 {
                     shots.Add("n");
                     yield return Screenshot("ending_notifications");
+                }
+                if (ending.Current == EndingSequence.Phase.Lobby && ending.AccessDeniedShown && !shots.Contains("l"))
+                {
+                    shots.Add("l");
+                    yield return Screenshot("ending_lobby");
                 }
                 if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))
                 {
@@ -759,18 +767,61 @@ namespace Game.Tools
                 }
                 yield return null;
             }
-            check(notifications >= 3, $"notifications fill the screen ({notifications})");
-            check(phases.Contains(EndingSequence.Phase.WalkOut) && dialogues.Contains("ending-line"), "he walks out and says his line");
-            check(SaveSystem.Data.NotesFoundCount == 9 && dialogues.Contains("ending-4472"),
-                $"every one of 4472's notes found ({SaveSystem.Data.NotesFoundCount}): his extra line `ending-4472` plays");
+            check(dialogues.Contains("ending-dawn") && phases.Contains(EndingSequence.Phase.Dawn), "the ending opens on the 6:00 AM card");
+            check(notifications == 4, $"four notifications stack up on a black screen, one at a time ({notifications})");
+            check(phases.Contains(EndingSequence.Phase.Lobby) && dialogues.Contains("ending-lobby") && denied,
+                "he goes to work anyway: the lobby card, the badge reader says ACCESS DENIED");
+            check(phases.Contains(EndingSequence.Phase.WalkOut) && dialogues.Contains("ending-line"), "he walks back out and says his lines");
+            check(SaveSystem.Data.NotesFoundCount == 9 && chair && dialogues.Contains("ending-4472"),
+                $"every one of 4472's notes found ({SaveSystem.Data.NotesFoundCount}): the empty chair shows and `ending-4472` plays");
             check(card.Contains("Daniel Cho") && card.Contains("Former Employee 4471"), $"final card: '{card.Replace("\n", " / ")}'");
             check(credits.Contains("Miguel") && credits.Contains("Qizhang") && credits.Contains("Harrison") && credits.Contains("Santiago") &&
                   credits.Contains("Eclipse Temurin") && credits.Contains("1-Bit Pack") && credits.Contains("Sci-Fi Sounds") && credits.Contains("Ruskerdax") &&
                   credits.Contains("Ruhinre") && credits.Contains("Python Software Foundation") && credits.Contains("w64devkit"),
                 "credits: team names and roles, Eclipse Temurin, CPython, w64devkit, sprites, sound effects and music");
+            yield return Epilogue();
             yield return WaitScene(TitleScene);
             check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
         }
+
+        /// <summary>After the credits: Employee 5119 at his old desk, daniel_cho/frog_game, its title screen and his note.</summary>
+        private IEnumerator Epilogue()
+        {
+            yield return WaitScene("Epilogue", 30f);
+            var epilogue = UnityEngine.Object.FindAnyObjectByType<EpilogueSequence>();
+            check(epilogue != null, "the epilogue plays after the credits");
+            if (epilogue == null)
+                yield break;
+            epilogue.Speed = 4f; // smoke only
+            var phases = new HashSet<EpilogueSequence.Phase>();
+            bool files = false;
+            string title = "", note = "";
+            float deadline = Time.realtimeSinceStartup + 40f;
+            while (ActiveScene == "Epilogue" && epilogue != null && Time.realtimeSinceStartup < deadline)
+            {
+                phases.Add(epilogue.Current);
+                files |= epilogue.FilesShown;
+                if (epilogue.FrogTitleShown)
+                    title = epilogue.FrogTitleText;
+                if (epilogue.NoteText.Length > note.Length)
+                    note = epilogue.NoteText;
+                if (epilogue.Current == EpilogueSequence.Phase.Files && !ShotTaken("f"))
+                    yield return Screenshot("epilogue_files");
+                if (epilogue.Current == EpilogueSequence.Phase.FrogGame && note.Length > 0 && !ShotTaken("g"))
+                    yield return Screenshot("epilogue_frog_game");
+                yield return null;
+            }
+            check(dialogues.Contains("epilogue-card") && dialogues.Contains("epilogue-morning"),
+                "epilogue: some years later, ASSIST's good morning to Employee 5119");
+            check(files && title.Contains("made for fun. just for fun.") && note.Contains("I'm 4471") && note.Contains("keep going."),
+                $"epilogue: the untagged daniel_cho/frog_game, its title screen ('{title.Replace("\n", " / ")}') and his note");
+            check(dialogues.Contains("epilogue-labels") && phases.Contains(EpilogueSequence.Phase.Hold),
+                "epilogue: \"Is something wrong with the labels?\", hold on the frog's title screen, then the Title");
+        }
+
+        private readonly HashSet<string> epilogueShots = new HashSet<string>();
+
+        private bool ShotTaken(string key) => !epilogueShots.Add(key);
 
         /// <summary>
         /// settings() on the Title and in the pause menu: master, music and sound-effects volume change, are saved, and

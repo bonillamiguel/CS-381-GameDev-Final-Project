@@ -113,10 +113,15 @@ on the normal upgrade screen as the level starts (`FreePicksGranter`). Level-sel
 ## Ending (#49, `Scenes/Ending.unity`, `EndingSequence`)
 
 After ASSIST dies, the victory screen's button is `continue()` (`RunStats.FinalBossDefeated`), which loads the
-Ending: HR notifications (`ending-notifications`) pop up faster and faster until they fill the screen; he walks out
-under a skyline of data centers and says `ending-line`; the final card (`ending-card`: "Daniel Cho", then "Former
-Employee 4471"); the credits roll (`credits`: team names and roles, Eclipse Temurin); then the Title. Sets
-`gameBeaten`. Esc skips to the Title.
+Ending (script v2): the 6:00 AM card (`ending-dawn`); four notifications stack up one at a time on a black screen
+(`ending-notifications`); the lobby card (`ending-lobby`), the badge reader beeps red (ACCESS DENIED) and through the
+glass someone clears his desk into a box; with all nine of 4472's notes found, the empty chair two desks down and
+`ending-4472`; he walks back out under the skyline (`ending-line`); the final card (`ending-card`); the credits
+(`credits`); then the **Epilogue** (`Scenes/Epilogue.unity`, `EpilogueSequence`): some years later Employee 5119 at his
+old desk (the dragon scratched into its corner), ASSIST's good morning, the untagged daniel_cho/frog_game, the frog
+game's title screen and his note.txt, "Is something wrong with the labels?", hold, cut to black, the Title. Sets
+`gameBeaten`. Esc skips ahead (ending â†’ epilogue â†’ Title). The lobby is built above the street in the Ending scene;
+the camera moves between them.
 
 ## Debug menu (Editor only)
 

@@ -172,6 +172,11 @@ namespace Game.Art.EditorTools
             yield return D("hub.monitor", 17, 10, Rgb(0.45f, 0.65f, 0.95f), "Monitor on the desk");
             yield return D("hub.terminal", 11, 6, Rgb(0.35f, 0.7f, 0.55f), "Terminal (permanent upgrades)");
             yield return D("hub.bed", 5, 8, Rgb(0.6f, 0.52f, 0.55f), "Bed");
+            yield return D("ending.box", 9, 6, Rgb(0.72f, 0.55f, 0.35f), "Ending: the box his desk is cleared into");
+            yield return D("ending.reader", 24, 15, Rgb(0.32f, 0.32f, 0.36f), "Ending: the lobby's badge reader");
+            yield return D("epilogue.employee", 28, 0, Rgb(0.7f, 0.8f, 0.95f), "Epilogue: Employee 5119 at his old desk");
+            yield return D("epilogue.dragon", 28, 8, Rgb(0.78f, 0.74f, 0.68f), "Epilogue: the tiny six-legged dragon scratched into the desk");
+            yield return D("frog.frog", 29, 7, Rgb(0.45f, 0.85f, 0.35f), "His old frog game: the frog on its title screen");
             yield return D("hub.fridge", 12, 7, Rgb(0.8f, 0.82f, 0.84f), "Fridge (its door used to have stuff on it)");
             yield return D("hub.drawing", 32, 15, Rgb(1f, 0.84f, 0.5f), "The six-legged dragon drawing taped to the fridge");
             yield return D("hub.dice", 47, 15, Rgb(0.96f, 0.95f, 0.88f), "Grandpa's lucky dice on the desk (a six)");

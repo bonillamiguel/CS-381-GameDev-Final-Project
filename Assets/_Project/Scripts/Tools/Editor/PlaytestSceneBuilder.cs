@@ -111,13 +111,14 @@ namespace Game.Tools.EditorTools
             var paths = new List<string>
             {
                 TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.WorkplaceScenePath, MetaSceneBuilder.HubScenePath,
-                MetaSceneBuilder.EndingScenePath,
+                MetaSceneBuilder.EndingScenePath, MetaSceneBuilder.EpilogueScenePath,
             };
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             MetaSceneBuilder.BuildOpening();
             MetaSceneBuilder.BuildWorkplace();
             MetaSceneBuilder.BuildHub();
             MetaSceneBuilder.BuildEnding();
+            MetaSceneBuilder.BuildEpilogue();
             foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
             {
                 BuildLevelScene(level);

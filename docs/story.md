@@ -705,22 +705,34 @@ Read notes are saved and can be reread at the Hub desk (`desk.open();` > `notes_
 
 ## Ending (scene `Ending`, #49)
 
-After ASSIST is defeated (and the victory screen).
+After ASSIST is defeated (and the victory screen). He wins the fight and loses everything else: he only cut his own
+connection to ASSIST, and by morning ASSIST has locked him out of everything. Mostly system text and silence
+(`EndingSequence`).
+
+### `ending-dawn`
+- **card:** 6:00 AM
 
 ### `ending-notifications`
-Pop up one after another until they fill the screen (no speaker: these are system notifications).
+On a black screen, one at a time, stacking up (no speaker: system notifications).
+- Implant offline.
 - Account suspended.
 - Badge revoked.
-- Housing reassigned.
+- Housing reassigned. Vacate by noon.
 
-### `ending-line`
-He walks out under a skyline of data centers.
-- **4471:** They could imagine anything. How did we end up here?
+### `ending-lobby`
+He goes to work anyway. Habit. Then the badge reader beeps red (ACCESS DENIED, on screen), and through the glass
+someone is clearing his desk into a box.
+- **card:** 7:58 AM. Archive Division, lobby.
 
 ### `ending-4472`
-Only if the save has found all of Employee 4472's notes: he says this right after `ending-line`.
-- **4471:** Two desks down from mine there's a chair nobody is allowed to sit in.
-- **4471:** I read every one of your notes, 4472. I left one for whoever comes next.
+Only if all nine of 4472's notes were found: two desks down, the empty chair. He looks at it for a while.
+- **4471:** I read all your notes, 4472.
+- **4471:** I left one for whoever's next.
+
+### `ending-line`
+He walks back out. The data centers glow orange on the skyline.
+- **4471:** They made all that for fun.
+- **4471:** ...What happened to us?
 
 ### `ending-card`
 The final card, one line at a time.
@@ -728,7 +740,7 @@ The final card, one line at a time.
 - Former Employee 4471
 
 ### `credits`
-The credits roll (speaker = role, text = name). Then the Title screen.
+The credits roll (speaker = role, text = name). Then the epilogue.
 - **Built with Claude Code (code, story, temporary art and audio setup):** Harrison
 - **Core contracts, player movement, dash, first weapon system:** Miguel
 - **Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo:** Qizhang
@@ -741,6 +753,31 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **Level 1 music:** Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
 - **Level 2 music:** Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)
 - **Thanks for playing:** Unprompted
+
+## Epilogue (scene `Epilogue`)
+
+After the credits. The ending stays hopeless for Daniel; the epilogue shows that what he did still reaches someone, and
+that the cycle goes on (`EpilogueSequence`). A different employee at Daniel's old desk; the tiny six-legged dragon is
+still scratched into its corner. On their screen, one file nobody tagged: daniel_cho/frog_game. They open it: a bad
+little platformer about a frog. Hold on the frog's title screen, cut to black, then the Title screen.
+
+### `epilogue-card`
+- **card:** Some years later. Archive Division, floor 31.
+
+### `epilogue-morning`
+- **ASSIST:** Good morning, Employee 5119! Today you're tagging old files from the archive.
+
+### `epilogue-frog-game`
+The frog game's title screen: its name, then what the title screen says.
+- **title:** frog_game
+- **title:** made for fun. just for fun.
+
+### `epilogue-note`
+The text file next to it.
+- **note.txt:** hey. if you're reading this, you got in too. I'm 4471. there's a debug port nobody closed. keep going.
+
+### `epilogue-labels`
+- **ASSIST:** Is something wrong with the labels?
 
 ---
 

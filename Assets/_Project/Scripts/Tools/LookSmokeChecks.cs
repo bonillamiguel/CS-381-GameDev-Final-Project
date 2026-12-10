@@ -98,6 +98,9 @@ namespace Game.Tools
                 colliders += root.GetComponentsInChildren<Collider2D>(true).Length;
             check(colliders == 0, $"{tag} maps: dressing adds no colliders ({colliders})");
 
+            if (data.floorBase != null)
+                CalmFloor(tag, data, dressing, generator);
+
             if (data.landmarkRoom != FloorDressingData.Where.None)
                 check(dressing.LandmarkRoom != null && dressing.LandmarkPieces >= Mathf.Min(3, data.landmark.Count),
                     $"{tag} maps: landmark \"{data.landmarkName}\" in {dressing.LandmarkRoom?.name} ({dressing.LandmarkPieces} pieces)");
@@ -125,6 +128,45 @@ namespace Game.Tools
             if (combatRoom != null)
                 yield return Peek(combatRoom, $"rooms_L{level}-{floor}");
         }
+
+        /// <summary>
+        /// Look pass 2 item A: every floor cell was redrawn in the floor's plain colour with only a few variants, and the
+        /// floor sits well under the walls' brightness (the Core: off-white floor, much darker line-art walls).
+        /// </summary>
+        private void CalmFloor(string tag, FloorDressingData data, RoomDressing dressing, FloorGenerator generator)
+        {
+            float share = dressing.FloorTiles > 0 ? (float)dressing.VariantTiles / dressing.FloorTiles : 0f;
+            check(dressing.FloorTiles > 0 && share <= data.variantShare + 0.05f,
+                $"{tag} floor: {dressing.FloorTiles} cells redrawn plain, {share:P0} variants (calm: about {data.variantShare:P0})");
+
+            Color wall = Color.clear;
+            foreach (Room room in generator.AllRooms)
+            {
+                if (room == null)
+                    continue;
+                foreach (UnityEngine.Tilemaps.TilemapCollider2D c in room.GetComponentsInChildren<UnityEngine.Tilemaps.TilemapCollider2D>())
+                {
+                    var walls = c.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+                    foreach (Vector3Int p in walls.cellBounds.allPositionsWithin)
+                        if (walls.HasTile(p))
+                        {
+                            wall = walls.GetColor(p) * walls.color;
+                            break;
+                        }
+                    if (wall.a > 0f)
+                        break;
+                }
+                if (wall.a > 0f)
+                    break;
+            }
+            float f = Luma(data.floorColor), w = Luma(wall);
+            bool pale = f > 0.5f; // the Core's off-white floors
+            bool ok = pale ? f > w * 1.5f : w > 0f && f / w >= 0.15f && f / w <= 0.5f;
+            check(ok, $"{tag} floor: brightness {f:0.00} vs walls {w:0.00} " +
+                      (pale ? "(the Core: off-white floor under darker line art)" : $"(ratio {(w > 0f ? f / w : 0f):0.00}, about a third)"));
+        }
+
+        private static float Luma(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
 
         /// <summary>Item 10: the floor's particles, backdrops (with room backings), ripples, glitches and neon are running.</summary>
         public IEnumerator Atmosphere(string tag, int level, int floor, FloorGenerator generator)

@@ -80,9 +80,29 @@ namespace Game.Art
         [Min(0)] public int minPerRoom = 6;
 
         [Header("Tiles")]
-        [Tooltip("Multiplies the floor tiles' colour on this floor.")]
+        [Tooltip("Multiplies the floor tiles' colour on this floor (only when there is no Floor Base below).")]
         public Color floorTint = Color.white;
         public Color wallTint = Color.white;
+
+        [Header("Calm floor (look pass 2)")]
+        [Tooltip("The plain tile every floor cell is redrawn with at runtime (a solid cell). Empty = keep the level's own floor tiles.")]
+        public Sprite floorBase;
+        [Tooltip("The floor's colour: dark and plain (about a third of the walls' brightness), so props, notes, pickups and enemies stand out. The Core is the exception: off-white under dark line art.")]
+        public Color floorColor = new Color(0.15f, 0.15f, 0.18f);
+        [Tooltip("Sparse marks drawn on a few cells instead of the plain tile (speckles, pebbles, grass tufts), over the floor's colour.")]
+        public List<Prop> floorVariants = new List<Prop>();
+        [Tooltip("Share of floor cells that get a variant.")]
+        [Range(0f, 0.3f)] public float variantShare = 0.1f;
+        [Tooltip("Every other cell in this colour (a subtle marble checker). Clear = none.")]
+        public Color checkerColor = Color.clear;
+        [Tooltip("Training Set: the east part of each room is another game's floor, in this colour. Clear = none.")]
+        public Color stitchColor = Color.clear;
+        [Tooltip("The column where the two floors are stitched together.")]
+        public Sprite seamSprite;
+        public Color seamColor = Color.white;
+
+        [Tooltip("Which FloorDressingBuilder pass made this asset (an older one is rebuilt once).")]
+        public int builderVersion;
 
         [Header("Landmark room")]
         public Where landmarkRoom = Where.None;

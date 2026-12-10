@@ -59,6 +59,24 @@ namespace Game.Tools.EditorTools
         }
 
         /// <summary>
+        /// Look pass 2: an asset made by an older pass of its builder (its int versionField is below version) may be
+        /// written once more, so a redesign reaches assets the previous build already made. The builder then stores the
+        /// new version, and the asset is create-only again (Inspector tuning after that is kept).
+        /// </summary>
+        public static bool RebuildIfOlder(string path, string versionField, int version)
+        {
+            Object asset = AssetDatabase.LoadMainAssetAtPath(path);
+            if (asset == null)
+                return false;
+            SerializedProperty p = new SerializedObject(asset).FindProperty(versionField);
+            if (p == null || p.intValue >= version)
+                return false;
+            MarkCreated(path);
+            Debug.Log($"[EditorAssetUtil] {path}: made by builder pass {p.intValue}, rebuilt as pass {version}.", asset);
+            return true;
+        }
+
+        /// <summary>
         /// Runs a build that overwrites existing assets with the builders' default values (asks first in the Editor).
         /// Returns false if cancelled.
         /// </summary>

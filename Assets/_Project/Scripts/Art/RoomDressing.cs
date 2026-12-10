@@ -45,11 +45,20 @@ namespace Game.Art
         [SerializeField, Min(0.1f)] private float alarmRadius = 7f;
         [SerializeField, Min(0f)] private float alarmIntensity = 1f;
 
+        [Header("Calm floor")]
+        [Tooltip("The solid underlay under the redrawn floor tiles (under the floor tilemap, over the void backing).")]
+        [SerializeField] private int underlayOrder = -1;
+
         private readonly Dictionary<Room, int> counts = new Dictionary<Room, int>();
         private readonly List<Light2D> alarms = new List<Light2D>();
+        private readonly Dictionary<(Sprite, Color), Tile> tileCache = new Dictionary<(Sprite, Color), Tile>();
+        private readonly Dictionary<Room, GameObject> underlays = new Dictionary<Room, GameObject>();
         private Coroutine pending;
 
         public FloorDressingData Current { get; private set; }
+        /// <summary>Floor cells redrawn on this floor, and how many of them got a variant (smoke: the floor stays calm).</summary>
+        public int FloorTiles { get; private set; }
+        public int VariantTiles { get; private set; }
         public Room LandmarkRoom { get; private set; }
         public int LandmarkPieces { get; private set; }
         public bool Dressed { get; private set; }
@@ -103,6 +112,7 @@ namespace Game.Art
         {
             counts.Clear();
             alarms.Clear();
+            FloorTiles = VariantTiles = 0;
             LandmarkRoom = null;
             LandmarkPieces = 0;
             Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
@@ -154,6 +164,7 @@ namespace Game.Art
             Grid grid = GridOf(room);
             if (grid.Floor != null) grid.Floor.color = Current.floorTint;
             if (grid.Walls != null) grid.Walls.color = Current.wallTint;
+            Retile(room, grid, random);
 
             var taken = new List<Vector2>();
             var blocked = Blocked(room);
@@ -262,6 +273,89 @@ namespace Game.Art
                 lights++;
             }
             return sr;
+        }
+
+        // ---------- Calm floor (look pass 2) ----------
+
+        /// <summary>
+        /// Redraws the room's floor tilemap (never the walls: they carry the collider) with one plain tile in the floor's
+        /// colour, a few sparse variants over a solid underlay in the same colour, and optionally a subtle checker or a
+        /// stitched second floor with a glitch seam (Training Set). Same cells as before, so nothing about play changes.
+        /// </summary>
+        private void Retile(Room room, Grid grid, System.Random random)
+        {
+            FloorDressingData d = Current;
+            if (grid.Floor == null || d.floorBase == null)
+                return;
+            grid.Floor.color = Color.white;
+            // The underlay isn't under the DressingRoot: the Training Set's glitch picks dressing sprites, and a whole floor
+            // jumping sideways would be too much.
+            if (underlays.TryGetValue(room, out GameObject old) && old != null)
+                Destroy(old);
+            Transform holder = new GameObject("Calm floor").transform;
+            holder.SetParent(room.transform, false);
+            underlays[room] = holder.gameObject;
+            Sprite(holder, "Floor underlay", d.floorBase, d.floorColor, Vector2.zero, room.Size, underlayOrder - 1, false);
+
+            bool stitched = d.stitchColor.a > 0f && grid.MaxX - grid.MinX > 6;
+            int seam = stitched ? random.Next(grid.MinX + 3, grid.MaxX - 2) : int.MaxValue;
+            if (stitched)
+            {
+                // The other game's floor east of the seam: its own underlay, over the first one.
+                float west = seam + 0.5f, east = grid.MaxX + 1f;
+                Sprite(holder, "Floor underlay (stitched)", d.floorBase, d.stitchColor,
+                    new Vector2((west + east) * 0.5f, 0f), new Vector2(east - west, room.Size.y), underlayOrder, false);
+            }
+
+            var cells = new List<Vector3Int>();
+            var tiles = new List<TileBase>();
+            BoundsInt bounds = grid.Floor.cellBounds;
+            foreach (Vector3Int p in bounds.allPositionsWithin)
+            {
+                if (!grid.Floor.HasTile(p))
+                    continue;
+                bool other = p.x > seam;
+                Color plain = other ? d.stitchColor
+                    : d.checkerColor.a > 0f && ((p.x + p.y) & 1) == 1 ? d.checkerColor : d.floorColor;
+                Tile tile;
+                if (p.x == seam && d.seamSprite != null)
+                    tile = TileFor(d.seamSprite, d.seamColor);
+                else if (d.floorVariants.Count > 0 && random.NextDouble() < d.variantShare && !(other && d.checkerColor.a > 0f))
+                {
+                    FloorDressingData.Prop v = Pick(d.floorVariants, random);
+                    tile = v.sprite != null ? TileFor(v.sprite, v.tint) : TileFor(d.floorBase, plain);
+                    if (v.sprite != null)
+                        VariantTiles++;
+                }
+                else
+                    tile = TileFor(d.floorBase, plain);
+                cells.Add(p);
+                tiles.Add(tile);
+            }
+            grid.Floor.SetTiles(cells.ToArray(), tiles.ToArray());
+            FloorTiles += cells.Count;
+        }
+
+        private Tile TileFor(Sprite sprite, Color color)
+        {
+            if (tileCache.TryGetValue((sprite, color), out Tile t))
+                return t;
+            t = ScriptableObject.CreateInstance<Tile>();
+            t.name = $"Calm floor {sprite.name}";
+            t.sprite = sprite;
+            t.color = color;
+            t.flags = TileFlags.LockColor;
+            t.colliderType = Tile.ColliderType.None;
+            tileCache[(sprite, color)] = t;
+            return t;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Tile t in tileCache.Values)
+                if (t != null)
+                    Destroy(t);
+            tileCache.Clear();
         }
 
         private static bool NextToOuterWall(Grid g, Vector2Int c) =>

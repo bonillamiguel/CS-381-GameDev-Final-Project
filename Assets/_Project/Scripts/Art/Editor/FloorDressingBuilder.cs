@@ -70,18 +70,44 @@ namespace Game.Art.EditorTools
             AssistArena();
         }
 
+        /// <summary>
+        /// Look pass 2: assets made by an older pass (the S8 builds) are rebuilt once with this pass's room sets. Raise it
+        /// when a redesign has to reach assets a build already made.
+        /// </summary>
+        public const int Version = 2;
+
+        /// <summary>A floor's calm tiles: one plain colour, a few sparse marks, optionally a checker or a stitched second floor.</summary>
+        private class Calm
+        {
+            public Color color;
+            public List<Prop> variants = new List<Prop>();
+            public float share = 0.1f;
+            public Color checker = Color.clear;
+            public Color stitch = Color.clear;
+            public Sprite seam;
+            public Color seamColor = Color.white;
+        }
+
+        private static Calm Floor(Color color, float share, params Prop[] variants) =>
+            new Calm { color = color, share = share, variants = new List<Prop>(variants) };
+
         private static void Make(int level, int floor, string place, List<Prop> wall, List<Prop> open, List<Prop> decals,
-            List<Prop> cover, Where where, string landmarkName, List<Piece> landmark, Color floorTint, Color wallTint,
+            List<Prop> cover, Where where, string landmarkName, List<Piece> landmark, Calm calm, Color wallTint,
             float wallPer100 = 5f, float openPer100 = 2f, float decalsPer100 = 6f, float coverShare = 0.7f, int minPerRoom = 6,
             bool landmarkOnly = true, Color? alarm = null)
         {
-            var d = EditorAssetUtil.LoadOrCreate<FloorDressingData>(PathFor(level, floor));
+            string path = PathFor(level, floor);
+            EditorAssetUtil.RebuildIfOlder(path, "builderVersion", Version);
+            var d = EditorAssetUtil.LoadOrCreate<FloorDressingData>(path);
             EditorAssetUtil.Set(d, ("level", level), ("floor", floor), ("place", place),
                 ("wallProps", wall), ("floorProps", open), ("decals", decals), ("cover", cover),
                 ("wallPropsPer100", wallPer100), ("floorPropsPer100", openPer100), ("decalsPer100", decalsPer100),
-                ("coverShare", coverShare), ("minPerRoom", minPerRoom), ("floorTint", floorTint), ("wallTint", wallTint),
+                ("coverShare", coverShare), ("minPerRoom", minPerRoom), ("floorTint", Color.white), ("wallTint", wallTint),
                 ("landmarkRoom", where), ("landmarkName", landmarkName), ("landmark", landmark), ("landmarkOnly", landmarkOnly),
-                ("alarmColor", alarm ?? Color.clear));
+                ("alarmColor", alarm ?? Color.clear),
+                ("floorBase", KenneyPack.Cell(8, 5)), ("floorColor", calm.color), ("floorVariants", calm.variants),
+                ("variantShare", calm.share), ("checkerColor", calm.checker), ("stitchColor", calm.stitch),
+                ("seamSprite", calm.seam), ("seamColor", calm.seamColor), ("builderVersion", Version));
         }
 
         // ---------- Level 1: Cyberjunk 2177 (enemies magenta: props cyan, yellow, steel) ----------
@@ -149,7 +175,8 @@ namespace Game.Art.EditorTools
                     P("Food cart", 15, 13, C(0.75f, 0.7f, 0.35f), 1),
                 },
                 Where.StartRoom, "The neon bar where Kay and Jackie plan the job", landmark,
-                floorTint: Color.white, wallTint: Color.white, wallPer100: 6f, decalsPer100: 7f);
+                calm: Floor(C(0.11f, 0.105f, 0.15f), 0.1f, P("Grit", 5, 0, C(0.15f, 0.145f, 0.2f), 3), P("Paving joint", 13, 1, C(0.14f, 0.135f, 0.19f), 1)),
+                wallTint: Color.white, wallPer100: 6f, decalsPer100: 7f);
         }
 
         private static void KonbiniPlaza()
@@ -203,7 +230,9 @@ namespace Game.Art.EditorTools
                     P("Server cabinet", 14, 15, Steel, 1),
                 },
                 Where.EndRoom, "The penthouse suite with the chip case", landmark,
-                floorTint: C(0.95f, 0.92f, 1f), wallTint: C(0.92f, 0.95f, 1f),
+                calm: new Calm { color = C(0.17f, 0.17f, 0.21f), checker = C(0.195f, 0.195f, 0.235f), share = 0.05f,
+                    variants = new List<Prop> { P("Marble vein", 12, 12, C(0.23f, 0.23f, 0.28f)) } },
+                wallTint: C(0.92f, 0.95f, 1f),
                 alarm: C(1f, 0.3f, 0.22f));
         }
 
@@ -247,7 +276,9 @@ namespace Game.Art.EditorTools
                     P("Checkpoint gate", 13, 11, pale, 1),
                     P("Desk", 2, 8, DarkSteel, 1),
                 },
-                Where.EndRoom, "The rooftop helipad", landmark, floorTint: C(0.9f, 0.95f, 1f), wallTint: Color.white,
+                Where.EndRoom, "The rooftop helipad", landmark,
+                calm: Floor(C(0.12f, 0.13f, 0.17f), 0.08f, P("Panel seam", 13, 1, C(0.16f, 0.17f, 0.22f), 2), P("Grit", 46, 17, C(0.2f, 0.21f, 0.26f), 1)),
+                wallTint: Color.white,
                 landmarkOnly: false, wallPer100: 4f);
         }
 
@@ -303,7 +334,10 @@ namespace Game.Art.EditorTools
                     P("Bush", 18, 11, Moss, 3), P("Bush", 19, 11, Moss, 2), P("Bush", 20, 11, Moss, 2),
                     P("Boulder", 17, 12, Stone, 1),
                 },
-                Where.StartRoom, "The Site of Lace", landmark, floorTint: C(0.92f, 1f, 0.88f), wallTint: Color.white,
+                Where.StartRoom, "The Site of Lace", landmark,
+                calm: Floor(C(0.12f, 0.16f, 0.09f), 0.12f, P("Grass", 5, 0, C(0.16f, 0.21f, 0.11f), 3), P("Grass", 1, 0, C(0.15f, 0.2f, 0.11f), 2),
+                    P("Flower", 46, 17, C(0.42f, 0.36f, 0.16f), 1)),
+                wallTint: Color.white,
                 decalsPer100: 9f);
         }
 
@@ -353,7 +387,9 @@ namespace Game.Art.EditorTools
                     P("Rubble", 17, 12, Stone, 1), P("Wall chunk", 0, 3, Stone, 1),
                 },
                 Where.StartRoom, "The side path next to the sealed front gate", landmark,
-                floorTint: Color.white, wallTint: C(0.95f, 0.95f, 0.92f));
+                calm: Floor(C(0.165f, 0.16f, 0.15f), 0.1f, P("Pebble", 9, 3, C(0.21f, 0.2f, 0.19f), 2), P("Rubble", 18, 3, C(0.2f, 0.19f, 0.18f), 1),
+                    P("Grit", 5, 0, C(0.2f, 0.195f, 0.185f), 2)),
+                wallTint: C(0.95f, 0.95f, 0.92f));
         }
 
         private static void GodrickFloor()
@@ -395,7 +431,9 @@ namespace Game.Art.EditorTools
                     P("Statue base", 8, 15, Stone, 2), P("Glued arm", 41, 0, statue, 1),
                 },
                 Where.EndRoom, "The stone courtyard under the broken tower", landmark,
-                floorTint: C(1f, 0.97f, 0.9f), wallTint: C(1f, 0.97f, 0.9f), landmarkOnly: false, wallPer100: 4f);
+                calm: new Calm { color = C(0.18f, 0.16f, 0.13f), checker = C(0.165f, 0.148f, 0.12f), share = 0.06f,
+                    variants = new List<Prop> { P("Pebble", 9, 3, C(0.23f, 0.21f, 0.17f), 1), P("Grit", 5, 0, C(0.22f, 0.2f, 0.16f), 1) } },
+                wallTint: C(1f, 0.97f, 0.9f), landmarkOnly: false, wallPer100: 4f);
         }
 
         // ---------- Level 3: the Core (enemies dark violet: props pale gray, white, cold blue) ----------
@@ -433,7 +471,8 @@ namespace Game.Art.EditorTools
                     P("Pool", 8, 5, Water, 2, flip: false), P("Pool", 10, 5, Water, 1),
                 },
                 Where.NoteRoom, "Where 4472's note 7 is found", landmark,
-                floorTint: C(0.88f, 0.94f, 1f), wallTint: C(0.9f, 0.95f, 1f), wallPer100: 2.5f, decalsPer100: 12f,
+                calm: Floor(C(0.86f, 0.88f, 0.9f), 0.08f, P("Trace", 13, 1, C(0.72f, 0.75f, 0.81f), 1), P("Dot", 46, 17, C(0.6f, 0.65f, 0.74f), 1)),
+                wallTint: C(0.9f, 0.95f, 1f), wallPer100: 2.5f, decalsPer100: 12f,
                 landmarkOnly: false);
         }
 
@@ -489,7 +528,9 @@ namespace Game.Art.EditorTools
                     P("Castle wall", 10, 17, l2Wall, 1, flip: false),
                 },
                 Where.EndRoom, "A wall of every archived game's title screen, copied", landmark,
-                floorTint: Color.white, wallTint: Color.white, decalsPer100: 14f, coverShare: 1f);
+                calm: new Calm { color = C(0.11f, 0.105f, 0.15f), stitch = C(0.165f, 0.16f, 0.15f), seam = KenneyPack.Cell(12, 12),
+                    seamColor = C(0.3f, 1f, 1f), share = 0.08f, variants = new List<Prop> { P("Grit", 5, 0, C(0.15f, 0.145f, 0.2f)) } },
+                wallTint: Color.white, decalsPer100: 14f, coverShare: 1f);
         }
 
         private static void AssistArena()
@@ -502,7 +543,7 @@ namespace Game.Art.EditorTools
                     P("Circuit line", 13, 14, C(0.7f, 0.79f, 0.97f), 1, flip: false),
                 },
                 cover: new List<Prop>(), Where.None, "ASSIST's fight (the arena stays empty)", new List<Piece>(),
-                floorTint: Color.white, wallTint: Color.white, decalsPer100: 3f, minPerRoom: 4);
+                calm: Floor(C(0.92f, 0.92f, 0.93f), 0f), wallTint: Color.white, decalsPer100: 3f, minPerRoom: 4);
         }
     }
 }

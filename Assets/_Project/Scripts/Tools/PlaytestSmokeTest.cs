@@ -188,7 +188,8 @@ namespace Game.Tools
             heatChecks = new HeatSmokeChecks(Check, Log);
             roomChecks = new RoomVarietySmokeChecks(Check, Log);
 
-            // Meta flow: new game -> every opening branch -> Hub -> a run that dies -> Hub (credits kept) -> shop.
+            // Meta flow: new game -> every opening branch -> first morning at work -> first evening (Hub) -> a run that dies
+            // -> work day -> Hub (credits kept) -> shop -> a quit run -> work day (Core line) -> a skipped work day.
             meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);
             yield return meta.NewGameAndOpening();
             yield return meta.DeathRun(ClearOneRoom);

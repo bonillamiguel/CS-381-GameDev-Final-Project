@@ -630,7 +630,8 @@ namespace Game.UI.EditorTools
                 "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
             stats.lineSpacing = 1.15f;
 
-            Button restart = UiFactory.Button(window, "RestartButton", "> return_to_hub();", new Vector2(0.5f, 0f), new Vector2(-220f, 70f),
+            // After a run he sleeps; the next day is a work day, then home (script v2).
+            Button restart = UiFactory.Button(window, "RestartButton", "> sleep();", new Vector2(0.5f, 0f), new Vector2(-220f, 70f),
                 new Vector2(400f, 72f), theme, theme.headingSize - 8);
             restart.GetComponentInChildren<Text>().color = theme.function;
             Button menu = UiFactory.Button(window, "MainMenuButton", "> main_menu();", new Vector2(0.5f, 0f), new Vector2(220f, 70f),

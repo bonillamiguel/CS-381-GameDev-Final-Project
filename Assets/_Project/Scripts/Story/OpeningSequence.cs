@@ -17,10 +17,10 @@ namespace Game.Story
     }
 
     /// <summary>
-    /// The Opening scene (#46): night at his desk -> intro line -> the Java editor opens with Three Sum -> a branch
-    /// conversation depending on how it went (passed / failed / gave up / couldn't run; dialogue only) -> "the next
-    /// morning" card, the tint lifts -> ASSIST's morning line -> he finds the archive -> the Hub. Sets the save's
-    /// openingSeen flag. Every line is a DialogueData (docs/story.md).
+    /// The Opening scene (#46, script v2): night at home. The 11:48 PM card and his intro lines -> the Java editor opens
+    /// with Three Sum -> a branch conversation depending on how it went (passed / failed / gave up / couldn't run) ->
+    /// "ASSIST, mute." -> the first morning at work (the Workplace scene). Sets the save's openingSeen flag. Every line is
+    /// a DialogueData (docs/story.md).
     /// </summary>
     public class OpeningSequence : MonoBehaviour
     {
@@ -29,15 +29,9 @@ namespace Game.Story
         [SerializeField] private JavaEditorScreen editor;
         [SerializeField] private CodingProblem problem;
         [SerializeField] private ProgressionData progression;
-        [Tooltip("Full-screen overlay tinted for night / morning.")]
+        [Tooltip("Full-screen overlay tinted for the night.")]
         [SerializeField] private Image tint;
         [SerializeField] private Color nightTint = new Color(0.02f, 0.03f, 0.12f, 0.6f);
-        [SerializeField] private Color morningTint = new Color(1f, 0.75f, 0.45f, 0.08f);
-        [Tooltip("The 'next morning' card (switched on for Card Seconds).")]
-        [SerializeField] private GameObject card;
-        [SerializeField] private Text cardText;
-        [Tooltip("Shown when he finds the archive.")]
-        [SerializeField] private GameObject archiveIcon;
 
         [Header("Lines (docs/story.md)")]
         [SerializeField] private DialogueData intro;
@@ -45,16 +39,14 @@ namespace Game.Story
         [SerializeField] private DialogueData failed;
         [SerializeField] private DialogueData gaveUp;
         [SerializeField] private DialogueData couldntRun;
-        [SerializeField] private DialogueData morningCard;
-        [SerializeField] private DialogueData morning;
-        [SerializeField] private DialogueData archive;
+        [Tooltip("\"ASSIST, mute.\" and ASSIST's answer, after the branch.")]
+        [SerializeField] private DialogueData mute;
 
         [Header("Timing")]
         [Tooltip("The editor closes itself after this many failed Submits.")]
         [SerializeField, Min(1)] private int maxFailedSubmits = 3;
         [Tooltip("Real seconds the result stays on screen before the editor closes itself (accepted, or too many fails).")]
         [SerializeField, Min(0f)] private float autoCloseDelay = 2f;
-        [SerializeField, Min(0f)] private float cardSeconds = 2.5f;
         [SerializeField, Min(0f)] private float beatSeconds = 0.6f;
 
         private int submits, failedSubmits;
@@ -63,18 +55,14 @@ namespace Game.Story
         private Coroutine flow;
 
         public OpeningOutcome Outcome { get; private set; }
-        /// <summary>The flow is past the editor and the branch line (morning, archive, then the Hub).</summary>
-        public bool InMorning { get; private set; }
+        /// <summary>The flow is past the editor and the branch line ("ASSIST, mute.", then work).</summary>
+        public bool PastBranch { get; private set; }
         public bool Finished { get; private set; }
 
         private void Start()
         {
             if (tint != null)
                 tint.color = nightTint;
-            if (card != null)
-                card.SetActive(false);
-            if (archiveIcon != null)
-                archiveIcon.SetActive(false);
             flow = StartCoroutine(Flow());
         }
 
@@ -147,15 +135,9 @@ namespace Game.Story
             Debug.Log($"[Opening] outcome {Outcome} ({submits} submits, {failedSubmits} failed, runner error {runnerError}, JDK missing {jdkMissing}).", this);
             yield return Say(Branch(Outcome));
 
-            InMorning = true;
-            yield return ShowCard();
-            if (tint != null)
-                tint.color = morningTint;
-            yield return Say(morning);
-            if (archiveIcon != null)
-                archiveIcon.SetActive(true);
+            PastBranch = true;
             yield return new WaitForSecondsRealtime(beatSeconds);
-            yield return Say(archive);
+            yield return Say(mute);
             Finish();
         }
 
@@ -178,18 +160,7 @@ namespace Game.Story
                 yield return null;
         }
 
-        private IEnumerator ShowCard()
-        {
-            if (card == null || morningCard == null || morningCard.Lines.Count == 0)
-                yield break;
-            if (cardText != null)
-                cardText.text = morningCard.Lines[0].text;
-            card.SetActive(true);
-            yield return new WaitForSecondsRealtime(cardSeconds);
-            card.SetActive(false);
-        }
-
-        /// <summary>Skips straight to the Hub from the Editor debug menu.</summary>
+        /// <summary>Skips straight to work from the Editor debug menu.</summary>
         public void Skip()
         {
             if (Finished)
@@ -208,7 +179,7 @@ namespace Game.Story
             Finished = true;
             SaveSystem.Data.openingSeen = true;
             SaveSystem.Save();
-            SceneFlow.Load(progression != null ? progression.HubScene : "Hub");
+            SceneFlow.Load(progression != null ? progression.WorkplaceScene : "Workplace");
         }
     }
 }

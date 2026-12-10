@@ -35,11 +35,39 @@ namespace Game.Meta
         public bool gameBeaten;
         /// <summary>ASSIST has commented on the first permanent upgrade ever bought.</summary>
         public bool firstPurchaseSeen;
+        // Day cycle (script v2): night at home -> work -> evening at home; after every run, a short work day.
+        /// <summary>The first morning at work is done: he found the archive and copied it.</summary>
+        public bool archiveFound;
+        /// <summary>The first evening at home (the copy to the old laptop) has played.</summary>
+        public bool firstEveningSeen;
+        /// <summary>Work days played after runs (rotates ASSIST's work lines). A seen work day can be skipped.</summary>
+        public int workDays;
+        /// <summary>The last small detail a work day showed (-1 = none), so two days in a row differ.</summary>
+        public int lastWorkDetail = -1;
+        /// <summary>The last run ended with a death in the Core: the next work day plays ASSIST's special line.</summary>
+        public bool diedInCore;
+        /// <summary>The work day's "desk two down is empty" card has played (after note 9).</summary>
+        public bool emptyChairCardSeen;
+
         /// <summary>The code editor's last picked language ("java", "python"); the editor opens in it.</summary>
         public string codeLanguage = "java";
 
         /// <summary>Employee 4472's notes found so far (0-based: level by level, floor by floor). Reread at the Hub desk.</summary>
         public List<int> notesFound = new List<int>();
+
+        /// <summary>
+        /// A save from before the day cycle (script v2) that has played runs already has the archive: it doesn't replay
+        /// the first morning or the first evening.
+        /// </summary>
+        public SaveData UpgradeOlder()
+        {
+            if (runCount > 0 && !archiveFound)
+            {
+                archiveFound = true;
+                firstEveningSeen = true;
+            }
+            return this;
+        }
 
         public bool HasNote(int index) => notesFound != null && notesFound.Contains(index);
 

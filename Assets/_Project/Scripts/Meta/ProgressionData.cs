@@ -25,6 +25,8 @@ namespace Game.Meta
         [SerializeField] private string titleScene = "Title";
         [SerializeField] private string openingScene = "Opening";
         [SerializeField] private string hubScene = "Hub";
+        [Tooltip("Archive Division, floor 31: the first morning, and the work day after every run.")]
+        [SerializeField] private string workplaceScene = "Workplace";
         [SerializeField] private string endingScene = "Ending";
         [Tooltip("Level 1, 2, 3 in order.")]
         [SerializeField] private List<string> levelScenes = new List<string> { "Level1_Cyberjunk", "Level2_EldenNecklace", "Level3_Core" };
@@ -36,6 +38,7 @@ namespace Game.Meta
         public string TitleScene => titleScene;
         public string OpeningScene => openingScene;
         public string HubScene => hubScene;
+        public string WorkplaceScene => workplaceScene;
         public string EndingScene => endingScene;
         public int LevelCount => levelScenes.Count;
 

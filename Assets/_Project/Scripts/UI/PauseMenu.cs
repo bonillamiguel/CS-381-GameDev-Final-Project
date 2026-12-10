@@ -221,7 +221,8 @@ namespace Game.UI
             Select(resumeButton);
         }
 
-        public void QuitToHub() => Leave(progression != null ? progression.HubScene : "Hub");
+        /// <summary>quit_to_hub(): the run ends like any other (script v2): he sleeps, works the next day, then the Hub.</summary>
+        public void QuitToHub() => Leave(progression != null ? progression.WorkplaceScene : "Workplace");
         public void QuitToTitle() => Leave(progression != null ? progression.TitleScene : "Title");
 
         private void Leave(string scene)

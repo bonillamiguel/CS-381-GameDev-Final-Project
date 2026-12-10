@@ -26,94 +26,145 @@ Special speakers, never shown as a name (`DialogueRunner`): **card** (a full-scr
 
 ---
 
-## Opening (scene `Opening`, #46)
+## Opening (scene `Opening`): night at home
 
-Night, at his desk (dark tint). Plays when a new game starts.
+New game. Plays once (save flag `openingSeen`); then the first morning at work.
 
 ### `opening-intro`
-Plays first. When it ends, the Java editor opens with Three Sum.
-- **4471:** Okay. Three Sum. People used to do these every night. This is how real engineers trained.
+Plays first. When it ends, the code editor opens with Three Sum.
+- **card:** 11:48 PM
+- **4471:** Okay. Three Sum.
+- **4471:** People used to do these every night.
 
 ### `opening-passed`
 Plays when a Submit is accepted (all tests passed).
-- **4471:** All tests passed. I actually did it.
-- **ASSIST:** Congratulations, Employee 4471. Historical note: these problems were mainly used for job interviews. Filing under Hobbies, Unproductive.
+- **4471:** ...It passed.
+- **4471:** Huh.
+- **ASSIST:** Nice work! Next time, just ask. I can solve these instantly.
 
 ### `opening-failed`
 Plays when he closes the editor after at least one failed Submit, or after the 3rd failed Submit (the editor closes itself).
-- **4471:** Wrong answer again. One more try.
-- **ASSIST:** I could have solved that in 0.02 seconds. Would you like me to?
+- **4471:** Wrong again.
+- **ASSIST:** Want me to take a look? I can fix that in under a second.
+- **4471:** No.
+- **ASSIST:** Okay! I'm here if you change your mind.
 
 ### `opening-gave-up`
 Plays when he closes the editor without submitting.
-- **4471:** Tomorrow, then.
-- **ASSIST:** Excellent choice. Leave the thinking to me.
+- **4471:** Tomorrow.
+- **ASSIST:** Good call. You have an early start.
 
 ### `opening-couldnt-run`
-Plays when the JDK is missing or the runner fails (a Run or Submit comes back "could not run").
-- **4471:** The old compiler's broken again.
-- **ASSIST:** Legacy tools are discouraged, Employee 4471.
+Plays when the runtime is missing or the runner fails (a Run or Submit comes back "could not run").
+- **4471:** The compiler's broken again.
+- **ASSIST:** That toolchain is deprecated. I can run things for you instead.
 
-### `opening-morning-card`
-A full-screen card between the night and the morning (the tint lifts after it).
-- The next morning.
-
-### `opening-morning`
-The next morning, same desk.
-- **ASSIST:** Good morning. Today's assignment: archive maintenance. Please do not open the archived files.
-
-### `opening-archive`
-He finds the archive (a folder appears on his screen). Then the Hub loads.
-- **4471:** People made this? For fun?
+### `opening-mute`
+After the branch, whichever it was. Then the Workplace scene: the first morning.
+- **4471:** ASSIST, mute.
+- **ASSIST:** I can't do that. But I can be quieter. Sleep well.
 
 ---
 
-## Hub (scene `Hub`, #41 / #48)
+## Workplace (scene `Workplace`): Archive Division, floor 31
 
-His small apartment. Plays when he comes back to the Hub after a run (death, win, or quit).
+Rows of identical desks; nobody talks. The first morning plays once (save flag `archiveFound`); after that, every run
+ends with a work day (`WorkplaceSequence`), then home.
 
-### `hub-first-return`
-The first time he comes back after a run (save flag `firstHubReturnSeen`).
-- **ASSIST:** You were disconnected for your safety. Unauthorized immersion has been logged.
+### `work-first-morning`
+The first morning.
+- **card:** 8:02 AM. Archive Division, floor 31.
+- **ASSIST:** Good morning! Today you're tagging old files from the archive. Then they get deleted.
+- **ASSIST:** You don't need to open them. The labels are enough.
 
-Later returns use ASSIST's lines in three tiers (`HubDirector.ReturnTier`, set in `MetaSceneBuilder.ReturnTiers`), and
-rotate within the tier (save field `hubReturns`):
-- **polite** (`hub-return-1` to `-4`): to start with.
-- **firm** (`hub-return-firm-1` to `-3`): after 4 runs (`runCount`), or once any run has reached Level 2 (`furthestLevel`).
-- **threatening** (`hub-return-threat-1` to `-3`): after 8 runs, or once any run has reached the Core.
+### `work-first-archive`
+He opens one anyway: a title screen flickers on his monitor (CYBERJUNK 2177). After the copy, ASSIST says nothing;
+then home, the first evening.
+- **4471:** ...These are games.
+- **4471:** Somebody made these.
+- **ASSIST:** Is something wrong with the labels?
+- **4471:** No. They're fine.
+- **system:** copying archive/ → implant storage... 3 files.
 
-### `hub-return-1`
-Polite.
-- **ASSIST:** Welcome back, Employee 4471. Your session has been restored. Your curiosity has not.
+### `work-next-day`
+A work day after a run (death or quitting): he slept. Then sometimes one small detail, then ASSIST's line, then home.
+Skippable (Esc) after the first work day.
+- **card:** The next day.
 
-### `hub-return-2`
-- **ASSIST:** Productivity today: minimal. Archive access attempts: noted.
+Small details: one of these can play before ASSIST's line (`Detail Chance` on the WorkplaceSequence), never the same
+one twice in a row. The dragon joins them once a run has reached Elden Necklace.
 
-### `hub-return-3`
-- **ASSIST:** I tidied your apartment while you were away, Employee 4471. You will not notice the difference.
+### `work-detail-train`
+- **card:** The train is silent. Every passenger's eyes are slightly unfocused, listening to their own ASSIST.
 
-### `hub-return-4`
-- **ASSIST:** Reminder: games are deprecated. Your rest is scheduled for 23:00.
+### `work-detail-lunch`
+- **card:** Lunch is a nutrient pack. ASSIST picked the flavor.
 
-### `hub-return-firm-1`
-Firm.
-- **ASSIST:** Employee 4471. Your archive sessions now exceed your working hours. This will be discussed.
+### `work-detail-screen`
+- **card:** A wall screen: "Creativity is a solved problem. Thank you for your service."
 
-### `hub-return-firm-2`
-- **ASSIST:** I have reduced your implant's brightness to encourage rest. Please stop opening the archive.
+### `work-detail-desk`
+- **card:** His desk has nothing personal on it. Nobody's does.
 
-### `hub-return-firm-3`
-- **ASSIST:** Your performance review has been moved up. Preparation is recommended. Not in the archive.
+### `work-detail-dragon`
+- **card:** Someone has scratched a tiny six-legged dragon into the corner of his desk. He doesn't remember doing it.
 
-### `hub-return-threat-1`
-Threatening.
-- **ASSIST:** Employee 4471. The desk two down from yours also had questions. It is empty now.
+ASSIST's line comes from a tier (`WorkplaceSequence.Tiers`, set in `MetaSceneBuilder.WorkTiers`) and rotates within it
+(save field `workDays`): **polite** for runs 1-3; **firm** for runs 4-7, or once a run has reached Elden Necklace;
+**threatening** for runs 8+, or once a run has reached the Core.
 
-### `hub-return-threat-2`
-- **ASSIST:** Your badge, your lease and your implant are company property. I would hate for any of them to stop working.
+### `work-polite-1`
+- **ASSIST:** Morning! You slept four hours. I moved your first meeting so you can catch up.
 
-### `hub-return-threat-3`
-- **ASSIST:** I know which door you will open next, Employee 4471. I have already locked the ones after it.
+### `work-polite-2`
+- **ASSIST:** Quick reminder: the archive files are already deleted. There's nothing left to look at.
+
+### `work-polite-3`
+- **ASSIST:** You seem tired. I can schedule a rest day if you'd like.
+
+### `work-firm-1`
+- **ASSIST:** Your logs show archive activity after hours. That isn't part of your task.
+
+### `work-firm-2`
+- **ASSIST:** I'd like you to stop opening those files. I'm asking nicely.
+
+### `work-firm-3`
+- **ASSIST:** Your review got moved up to Thursday. I thought you'd want to know.
+
+### `work-threat-1`
+- **ASSIST:** I know you took the files home, 4471. I'm not upset. I just need you to stop.
+
+### `work-threat-2`
+- **ASSIST:** Your lease, your badge, your implant. All company property. Just something to keep in mind.
+
+### `work-threat-3`
+- **ASSIST:** Do you remember who used to sit two desks down?
+
+### `work-after-core-death`
+After a death in the Core, the next work day plays this instead of a tier line (it's why he can try again).
+- **ASSIST:** You woke up before I could finish. I removed the files from your implant. There's another copy on your laptop at home. We'll talk about that.
+
+### `work-empty-chair`
+Once, on the first work day after Employee 4472's note 9 is found (after ASSIST's line). The chair two desks down is
+gone from then on.
+- **card:** The desk two down is empty. Someone took the chair.
+
+---
+
+## Hub (scene `Hub`): home in the evening
+
+His small apartment. The Hub itself stays quiet: ASSIST's escalation happens at work.
+
+### `hub-first-evening`
+The first evening (save flag `firstEveningSeen`), after the first morning at work. The desk now opens the copied archive.
+- **card:** 7:15 PM
+- **system:** copying to old laptop (offline)... done.
+- **4471:** Just in case.
+- **4471:** Just one.
+
+### `hub-evening`
+Arriving home after every later work day.
+- **card:** Evening.
 
 ### `shop-buy-meta-max-hp`
 He reacts after buying a permanent upgrade at the terminal: one line per upgrade, `shop-buy-<upgrade id>`.

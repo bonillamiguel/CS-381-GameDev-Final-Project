@@ -49,7 +49,8 @@ Every line the game plays is in **`docs/story.md`** (the script; imported into `
 | Lines | Played by |
 | --- | --- |
 | `opening-*` | `OpeningSequence` (Opening scene) |
-| `hub-first-return`, `hub-return-1..4` | `HubDirector` when he comes back to the Hub after a run |
+| `work-*` | `WorkplaceSequence` (Workplace scene): the first morning, then a work day after every run |
+| `hub-first-evening`, `hub-evening` | `HubDirector` when he comes home (the first evening once, then "Evening.") |
 | `shop-buy-<upgrade id>` (his line), `shop-first-purchase` (ASSIST, first purchase ever) | `UpgradeShopScreen` after buying a permanent upgrade |
 | `level-2-intro`, `level-3-intro` | `StoryTriggers` (Level 2 / 3 scene) when the floor starts |
 | `boss-adam`, `boss-godrick`, `boss-assist` | `StoryTriggers` the first time the player enters the boss room |

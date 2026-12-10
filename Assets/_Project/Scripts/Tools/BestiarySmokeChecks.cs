@@ -67,6 +67,11 @@ namespace Game.Tools
                 .Select(e => e != null ? e.Id : "null").ToList();
             check(incomplete.Count == 0, $"{tag} every entry has a sprite, archived from, inspired by, ASSIST's and his note" +
                 (incomplete.Count > 0 ? " (missing: " + string.Join(", ", incomplete) + ")" : ""));
+            // S5 playtest: archived_from and inspired_by are shown inside double quotes, so they can't contain any.
+            var nested = data.Entries.Where(e => e != null && ((e.ArchivedFrom ?? "").Contains("\"") || (e.InspiredBy ?? "").Contains("\"")))
+                .Select(e => e.Id).ToList();
+            check(nested.Count == 0, $"{tag} no double quotes inside a quoted archived_from / inspired_by" +
+                (nested.Count > 0 ? " (" + string.Join(", ", nested) + ")" : ""));
             foreach (BestiaryKind kind in Enum.GetValues(typeof(BestiaryKind)))
                 check(data.OfKind(kind).Count > 0, $"{tag} archive.index has {kind} entries ({data.OfKind(kind).Count})");
 

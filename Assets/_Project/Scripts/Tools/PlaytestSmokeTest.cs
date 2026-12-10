@@ -284,7 +284,7 @@ namespace Game.Tools
             if (level == 1)
                 yield return TestMinimapFade(tag);
             if (level <= 2)
-                yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
+                yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: the empty-pool fallback
             CheckHudBacking(tag);
             CheckEnemyMix(tag);
             // #129: every enemy type reaches the player from behind walls in every room template of the level.
@@ -1042,9 +1042,11 @@ namespace Game.Tools
         }
 
         /// <summary>
-        /// Fragment rooms (#40): 1-2 side rooms off the main path; normal offers never include imagination upgrades; entering
-        /// one offers 2 imagination upgrades as human lines; picking raises suspicion and FragmentCollected (tier 1 line),
-        /// leaving changes nothing.
+        /// Fragment rooms (#40): 1-2 side rooms off the main path; normal offers never include imagination upgrades. Both
+        /// levels leave first: nothing changes, and walking back in offers the same cards (S5 playtest). pick (Level 1):
+        /// 2 imagination upgrades as human lines; picking one raises suspicion and FragmentCollected (tier 1 line). Not
+        /// pick (Level 2): the floor's imagination pool is emptied on purpose first, so the room offers the fallback cards
+        /// (S6); taking rest heals with no suspicion. Either way the fragment is gone and the room is spent after.
         /// </summary>
         private IEnumerator TestFragmentRoom(string tag, FloorGenerator generator, bool pick)
         {
@@ -1069,25 +1071,62 @@ namespace Game.Tools
                 Check(false, $"{tag} a fragment room and its screen");
                 yield break;
             }
+            if (!pick)
+                yield return EmptyImaginationPool(tag, manager); // Level 2: the fallback, on purpose (S6)
             int suspicionBefore = RunStats.Current.Suspicion, fragmentsBefore = RunStats.Current.FragmentsCollected;
             int changes = 0;
             void OnChanged(int _) => changes++;
             GameEvents.SuspicionChanged += OnChanged;
-            MovePlayerInto(generator.SideRooms[0]);
+            Room room = generator.SideRooms[0];
+            var visual = room.GetComponentInChildren<Game.Art.FragmentVisual>(true);
+            MovePlayerInto(room);
             yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
             int available = 0;
             foreach (UpgradeData u in startedFloor.FragmentUpgrades)
                 if (u != null && RunStats.Current.CountOf(u) < u.MaxStacks)
                     available++;
-            int expected = Mathf.Min(2, available); // everything already taken: "nothing left here"
+            int expected = Mathf.Min(2, available);
             bool human = screen.Offer.Count == expected;
             foreach (UpgradeData u in screen.Offer)
                 human &= u.Pool == UpgradePool.Imagination && !u.CodeLine.Contains(";");
             Check(screen.IsOpen && Time.timeScale == 0f && human,
                 $"{tag} fragment room offers {expected} imagination upgrades as human lines ({screen.Offer.Count}; {available} not taken yet)");
-            Check(screen.HeadingShown == (screen.Offer.Count > 0),
-                $"{tag} fragment room shows \"take one?\" only when it offers something ({screen.Offer.Count} offered)");
-            yield return Screenshot("fragment_room");
+            Check(screen.ChoiceCount > 0 && screen.HeadingShown,
+                $"{tag} fragment room never opens empty: \"take one?\" over {screen.ChoiceCount} cards");
+            if (pick)
+                Check(available > 0 && !screen.ShowingFallback && screen.ChoiceCount == expected,
+                    $"{tag} imagination left ({available}): no fallback ({screen.ChoiceCount} cards)");
+            else
+                Check(available == 0 && screen.ShowingFallback && screen.ChoiceCount == (screen.FallbackCredits > 0 ? 2 : 1),
+                    $"{tag} nothing left to imagine (emptied on purpose): the room offers the fallback instead " +
+                    $"({screen.ChoiceCount} cards: rest{(screen.FallbackCredits > 0 ? $", payday +{screen.FallbackCredits}" : "")})");
+            yield return Screenshot(pick ? "fragment_room" : "fragment_room_fallback");
+
+            // Leaving takes nothing; the room keeps its offer and opens again (S5 playtest).
+            var before = new List<UpgradeData>(screen.Offer);
+            int cardsBefore = screen.ChoiceCount;
+            bool fallbackBefore = screen.ShowingFallback;
+            screen.Leave();
+            Check(!screen.IsOpen && RunStats.Current.Suspicion == suspicionBefore && changes == 0 && Time.timeScale > 0f,
+                $"{tag} leave() takes nothing and suspicion stays {suspicionBefore}");
+            MovePlayerInto(generator.StartRoom);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(!screen.IsOpen && visual != null && visual.gameObject.activeSelf,
+                $"{tag} out of the fragment room: the fragment is still there (nothing taken)");
+            MovePlayerInto(room);
+            yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
+            bool same = screen.Offer.Count == before.Count && screen.ChoiceCount == cardsBefore && screen.ShowingFallback == fallbackBefore;
+            for (int i = 0; same && i < before.Count; i++)
+                same &= screen.Offer[i] == before[i];
+            Check(screen.IsOpen && same && cardsBefore > 0 && visual.gameObject.activeSelf && RunStats.Current.Suspicion == suspicionBefore,
+                $"{tag} left without taking one: walking back in offers the same {cardsBefore} cards again" +
+                $"{(fallbackBefore ? " (the fallback)" : "")}, fragment still there, suspicion still {RunStats.Current.Suspicion}");
+            if (!screen.IsOpen)
+            {
+                GameEvents.SuspicionChanged -= OnChanged;
+                yield break;
+            }
+
             if (pick)
             {
                 UpgradeData chosen = screen.Offer[0];
@@ -1103,50 +1142,48 @@ namespace Game.Tools
             }
             else
             {
-                screen.Leave();
-                Check(!screen.IsOpen && RunStats.Current.Suspicion == suspicionBefore && changes == 0 && Time.timeScale > 0f,
-                    $"{tag} leave() takes nothing and suspicion stays {suspicionBefore}");
+                // The rest card: heals, spends the room, no suspicion, not an imagination fragment.
+                Health health = PlayerLocator.PlayerHealth;
+                health.Revive(0.5f);
+                float hurt = health.Current;
+                bool took = screen.Pick(0);
+                yield return null;
+                float healed = Mathf.Min(health.Max, hurt + health.Max * screen.FallbackHealFraction);
+                Check(took && !screen.IsOpen && Mathf.Abs(health.Current - healed) < 0.5f && Time.timeScale > 0f &&
+                      RunStats.Current.Suspicion == suspicionBefore && changes == 0 && RunStats.Current.FragmentsCollected == fragmentsBefore,
+                    $"{tag} taking the fallback (rest): {hurt:0} -> {health.Current:0} of {health.Max:0} HP, suspicion still " +
+                    $"{RunStats.Current.Suspicion}, fragments still {RunStats.Current.FragmentsCollected}");
+                health.Revive(1f);
             }
-            yield return FragmentStaysUntilTaken(tag, generator, screen, pick);
             GameEvents.SuspicionChanged -= OnChanged;
-            Check(pick || changes == 0, $"{tag} suspicion only changes when a fragment is taken ({changes} changes)");
-        }
+            Check(pick || changes == 0, $"{tag} suspicion only changes when an imagination fragment is taken ({changes} changes)");
 
-        /// <summary>
-        /// S5 playtest: a fragment room keeps its offer until one is taken. After leave(), walking out and back in opens it
-        /// again with the same offer, the fragment still floating, suspicion unchanged (then leave() again). After a pick,
-        /// walking back in opens nothing and the fragment is gone.
-        /// </summary>
-        private IEnumerator FragmentStaysUntilTaken(string tag, FloorGenerator generator, FragmentScreen screen, bool picked)
-        {
-            Room room = generator.SideRooms[0];
-            var visual = room.GetComponentInChildren<Game.Art.FragmentVisual>(true);
-            var before = new List<UpgradeData>(screen.Offer);
-            int suspicion = RunStats.Current.Suspicion;
+            // Taken (a fragment or the fallback): the fragment is gone and the room is spent.
             yield return MetaSmokeFlow.WaitFor(() => !GamePause.IsPaused, 10f); // the tier 1 line after a pick
             MovePlayerInto(generator.StartRoom);
             yield return new WaitForSecondsRealtime(0.5f);
-            Check(!screen.IsOpen && (visual == null || visual.gameObject.activeSelf == !picked),
-                $"{tag} out of the fragment room: the fragment is {(picked ? "gone (taken)" : "still there (not taken)")}");
+            Check(!visual.gameObject.activeSelf, $"{tag} the fragment is gone once {(pick ? "one is" : "the fallback is")} taken");
             MovePlayerInto(room);
-            if (picked)
-            {
-                yield return new WaitForSecondsRealtime(1f);
-                Check(!screen.IsOpen && screen.TakenIn(room.gameObject),
-                    $"{tag} after a pick the fragment room is spent: walking back in opens nothing");
-                if (screen.IsOpen)
-                    screen.Leave();
-                yield break;
-            }
-            yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
-            bool same = screen.Offer.Count == before.Count;
-            for (int i = 0; same && i < before.Count; i++)
-                same &= screen.Offer[i] == before[i];
-            Check(screen.IsOpen && same && before.Count > 0 && visual != null && visual.gameObject.activeSelf &&
-                  RunStats.Current.Suspicion == suspicion,
-                $"{tag} left without picking: walking back in offers the same {before.Count} again, fragment still there, " +
-                $"suspicion still {RunStats.Current.Suspicion}");
-            screen.Leave();
+            yield return new WaitForSecondsRealtime(1f);
+            Check(!screen.IsOpen && screen.TakenIn(room.gameObject),
+                $"{tag} after taking {(pick ? "a fragment" : "the fallback")} the room is spent: walking back in opens nothing");
+            if (screen.IsOpen)
+                screen.Leave();
+        }
+
+        /// <summary>
+        /// S6: takes every imagination upgrade of the floor the run can still take, so its fragment room has nothing left
+        /// to offer and must show the fallback. (By Level 2 a smoke run had often taken them all by chance.)
+        /// </summary>
+        private IEnumerator EmptyImaginationPool(string tag, UpgradeManager manager)
+        {
+            int applied = 0;
+            if (manager != null)
+                foreach (UpgradeData u in startedFloor.FragmentUpgrades)
+                    while (u != null && applied < 50 && RunStats.Current.CountOf(u) < u.MaxStacks && manager.Apply(u))
+                        applied++;
+            yield return MetaSmokeFlow.WaitFor(() => !GamePause.IsPaused, 15f); // ASSIST's suspicion lines
+            Log($"{tag} emptied the floor's imagination pool on purpose: {applied} taken, suspicion {RunStats.Current.Suspicion}");
         }
 
         private static bool ContainsRoom(IReadOnlyList<Room> rooms, Room room)

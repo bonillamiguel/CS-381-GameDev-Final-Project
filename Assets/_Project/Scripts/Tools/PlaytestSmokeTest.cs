@@ -154,9 +154,13 @@ namespace Game.Tools
                 errors++;
         }
 
+        private PauseWatchSmokeChecks pauseWatch;
+
         private IEnumerator Start()
         {
             Log("start");
+            pauseWatch = new PauseWatchSmokeChecks(Check, Log); // the game is never left paused with nothing on screen
+            StartCoroutine(pauseWatch.Run());
             Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
                 $"{LaunchFlags.UnlockAllFlag} is only on when the build was started with it ({LaunchFlags.UnlockAll})");
             yield return new WaitForSecondsRealtime(1f);
@@ -1900,9 +1904,8 @@ namespace Game.Tools
         {
             Vector2 target = room.transform.position;
             foreach (Door door in room.Doors)
-                if (door != null && door.IsConnected && (room.Type == RoomType.Reward || door.ConnectedRoom == null ||
-                                                         door.ConnectedRoom.Type != RoomType.Reward))
-                    target = door.EntryPoint.position; // a main-path door, so clearing the room never walks into a fragment room
+                if (door != null && door.IsConnected && (IsSideRoom(room) || door.ConnectedRoom == null || !IsSideRoom(door.ConnectedRoom)))
+                    target = door.EntryPoint.position; // a main-path door, so clearing the room never walks into a fragment or shop room
             GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
                 body.position = target;
@@ -1985,8 +1988,12 @@ namespace Game.Tools
             Log($"screenshot {path}");
         }
 
+        /// <summary>Off the main path: fragment (Reward) and shop rooms.</summary>
+        private static bool IsSideRoom(Room room) => room.Type == RoomType.Reward || room.Type == RoomType.Shop;
+
         private void Finish()
         {
+            pauseWatch?.Summary();
             var stuck = new List<string>();
             foreach (KeyValuePair<string, int> e in EnemyNavigator.StuckFallbacksByEnemy)
                 stuck.Add($"{e.Key} {e.Value}");

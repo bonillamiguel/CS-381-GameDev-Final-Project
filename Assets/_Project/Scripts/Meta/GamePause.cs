@@ -34,6 +34,12 @@ namespace Game.Meta
         /// <summary>Raised with the new paused state when it changes.</summary>
         public static event Action<bool> PausedChanged;
 
+        /// <summary>What has the game paused right now (screens, dialogue...): for diagnostics and the smoke test.</summary>
+        public static IReadOnlyCollection<object> Holders => Pausers;
+
+        /// <summary>Raised with whatever stopped pausing (a screen or dialogue closed), even if others still pause.</summary>
+        public static event Action<object> Released;
+
         public static void Pause(object who) => Change(Pausers, who, true);
         public static void Resume(object who) => Change(Pausers, who, false);
         public static void LockPlayerInput(object who) => Change(InputLocks, who, true);
@@ -70,6 +76,8 @@ namespace Game.Meta
             if (!changed)
                 return;
             Apply();
+            if (!add && set == Pausers)
+                Released?.Invoke(who);
             if (wasPaused != IsPaused)
                 PausedChanged?.Invoke(IsPaused);
         }
@@ -92,6 +100,7 @@ namespace Game.Meta
             Pausers.Clear();
             InputLocks.Clear();
             PausedChanged = null;
+            Released = null;
             NormalTimeScale = 1f;
             Time.timeScale = 1f;
         }

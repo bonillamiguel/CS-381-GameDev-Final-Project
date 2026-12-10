@@ -63,6 +63,9 @@ namespace Game.UI
         private bool open;
 
         public bool IsOpen => open;
+
+        private GameObject currentRoom; // the room the player last entered (GameEvents.RoomEntered)
+        private GameObject waitingFor;  // a shop waiting for the game to unpause before it opens
         public int ItemCount => shown != null ? shown.Count : 0;
         public string Status => statusText != null ? statusText.text : "";
         public int UpgradePrice => upgradePrice;
@@ -106,17 +109,24 @@ namespace Game.UI
 
         private void HandleRoomEntered(GameObject room)
         {
-            if (room == null || !room.TryGetComponent(out Room r) || r.Type != RoomType.Shop)
+            currentRoom = room;
+            if (room == null || !room.TryGetComponent(out Room r) || r.Type != RoomType.Shop || waitingFor == room)
                 return;
             StartCoroutine(OpenWhenFree(room));
         }
 
-        /// <summary>Waits for anything else that has the game paused before opening.</summary>
+        /// <summary>
+        /// Waits for anything else that has the game paused (an upgrade pick when the room before it clears) before
+        /// opening, and only opens if the player is still in that shop by then. One wait per shop at a time.
+        /// </summary>
         private IEnumerator OpenWhenFree(GameObject room)
         {
+            waitingFor = room;
             while (GamePause.IsPaused)
                 yield return null;
-            Open(room);
+            waitingFor = null;
+            if (currentRoom == room)
+                Open(room);
         }
 
         /// <summary>Opens on a shop room's stock (rolled the first time). False if already open.</summary>

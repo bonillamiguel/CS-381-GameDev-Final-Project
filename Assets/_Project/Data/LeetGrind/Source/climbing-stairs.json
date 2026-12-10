@@ -107,5 +107,30 @@
       "            a, b = b, a + b",
       "        return a"
     ]
+  },
+  "cpp": {
+    "starter": [
+      "class Solution {",
+      "public:",
+      "    int climbStairs(int n) {",
+      "        // Count the ways to climb n steps, 1 or 2 at a time.",
+      "        return 0;",
+      "    }",
+      "};"
+    ],
+    "reference": [
+      "class Solution {",
+      "public:",
+      "    int climbStairs(int n) {",
+      "        int a = 1, b = 1;",
+      "        for (int i = 2; i <= n; i++) {",
+      "            int c = a + b;",
+      "            a = b;",
+      "            b = c;",
+      "        }",
+      "        return b;",
+      "    }",
+      "};"
+    ]
   }
 }

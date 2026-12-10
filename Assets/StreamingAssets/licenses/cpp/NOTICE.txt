@@ -1,0 +1,30 @@
+The C++ compiler bundled with Unprompted
+========================================
+
+StreamingAssets/cpp/ is an unmodified copy of w64devkit (x64 release) by
+Christopher Wellons: https://github.com/skeeto/w64devkit
+The game only runs its bin/g++.exe to compile the player's LeetGrind
+solutions, and then runs the program it made.
+
+w64devkit contains programs covered by the GNU General Public License,
+version 3 or (at your option) any later version, among them:
+  - GCC, the GNU Compiler Collection (g++, gcc, cc1plus, ...)
+  - GNU Binutils (as, ld, ...)
+  - GDB, the GNU debugger
+  - GNU Make
+The full text of the GPL is in COPYING3.txt next to this file. These
+programs come with NO WARRANTY, to the extent permitted by law.
+
+Libraries that GCC links into the programs it makes (libstdc++, libgcc) are
+covered by the GPL with the GCC Runtime Library Exception (COPYING.RUNTIME.txt
+next to this file). The Mingw-w64 runtime and winpthreads are under the
+licenses collected in StreamingAssets/cpp/COPYING.MinGW-w64-runtime.txt.
+
+Source code: the complete corresponding source of the w64devkit build is
+available from its release page and build scripts at
+https://github.com/skeeto/w64devkit (see its Dockerfile and src/ folder,
+which list each upstream source archive), and from the upstream projects:
+https://gcc.gnu.org, https://www.gnu.org/software/binutils/,
+https://www.gnu.org/software/gdb/, https://www.gnu.org/software/make/ and
+https://www.mingw-w64.org. The version shipped is in
+StreamingAssets/cpp/VERSION.txt.

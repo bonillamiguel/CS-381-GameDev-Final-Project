@@ -6,8 +6,23 @@ namespace Game.LeetGrind
     /// Two Sum: class Solution { public int[] twoSum(int[] nums, int target) }.
     /// Input "[2,7,11,15]; 9". Expected the two indices, "[0,1]", in either order.
     /// </summary>
-    public class TwoSumHarness : IProblemHarness, IPythonHarness
+    public class TwoSumHarness : IProblemHarness, IPythonHarness, ICppHarness
     {
+        public string CppSignatureHint =>
+            "Your code needs: class Solution { public: vector<int> twoSum(vector<int>& nums, int target) { ... } };";
+
+        public string BuildCpp(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<(string, string)>();
+            foreach (string input in inputs)
+            {
+                HarnessText.TrySplit(input, out string nums, out string target);
+                tests.Add((CppDriver.IntVector("a0", HarnessText.ArrayBody(nums)) + " int a1 = " + target.Trim() + ";",
+                    "judge::fmt(Solution().twoSum(a0, a1))"));
+            }
+            return CppDriver.Build(marker, tests);
+        }
+
         public string PythonSignatureHint =>
             "Your code needs: class Solution: def twoSum(self, nums: List[int], target: int) -> List[int]: ...";
 

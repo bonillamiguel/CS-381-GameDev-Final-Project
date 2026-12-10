@@ -20,20 +20,25 @@ namespace Game.LeetGrind
     ///
     /// Python (JudgeAsync with CodeLanguage.Python): the harness's IPythonHarness writes main.py, which loads the
     /// player's solution.py and prints the same marked lines; PythonRunner runs it under the same timeout and kill rules.
+    /// C++ (CodeLanguage.Cpp): the harness's ICppHarness writes main.cpp, which #includes the player's solution.cpp;
+    /// CppRunner compiles it with g++ and runs it, each step under its own timeout with the same kill rules.
     /// </summary>
     public class CodeJudge
     {
         private readonly JavaRunner runner;
         private readonly PythonRunner pythonRunner;
+        private readonly CppRunner cppRunner;
 
-        public CodeJudge(JavaRunnerSettings settings = null, PythonRunnerSettings python = null)
+        public CodeJudge(JavaRunnerSettings settings = null, PythonRunnerSettings python = null, CppRunnerSettings cpp = null)
         {
             runner = new JavaRunner(settings);
             pythonRunner = new PythonRunner(python);
+            cppRunner = new CppRunner(cpp);
         }
 
         public JavaRunner Runner => runner;
         public PythonRunner PythonRunner => pythonRunner;
+        public CppRunner CppRunner => cppRunner;
 
         /// <summary>Judges Java code. Call on the main thread (reads the problem asset); the work runs on worker threads.</summary>
         public Task<JudgeResult> JudgeAsync(CodingProblem problem, string playerCode, bool includeHidden,
@@ -83,6 +88,16 @@ namespace Game.LeetGrind
                 string driver = python.BuildPython(inputs, marker);
                 return pythonRunner.RunAsync(driver, playerCode ?? "", null, cancel).ContinueWith(
                     run => Grade(result, run.Result, SameLines.Instance, harness, null, tests, hidden, marker),
+                    CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            }
+
+            if (language == CodeLanguage.Cpp)
+            {
+                if (!(harness is ICppHarness cpp))
+                    return Fail(result, $"'{problem.Title}' can't be solved in C++ yet.");
+                string driver = cpp.BuildCpp(inputs, marker);
+                return cppRunner.RunAsync(driver, playerCode ?? "", null, cancel).ContinueWith(
+                    run => Grade(result, run.Result, CppProgram.Instance, harness, cpp.CppSignatureHint, tests, hidden, marker),
                     CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
             }
 
@@ -208,10 +223,24 @@ namespace Game.LeetGrind
                 string where = result.FirstFailure != null
                     ? (result.FirstFailure.Hidden ? $"hidden test {result.FirstFailure.Number}" : $"test {result.FirstFailure.Number}")
                     : "the end";
-                string stopped = !done ? $" The program stopped early (exit code {run.ExitCode})." : "";
+                string stopped = !done ? $" The program stopped early (exit code {run.ExitCode}{CrashText(run.ExitCode)})." : "";
                 result.Message = $"Wrong answer: {result.PassedCount}/{tests.Count} tests passed; first failure: {where}.{stopped}";
             }
             return result;
+        }
+
+        /// <summary>What a Windows crash exit code means (C++ programs), e.g. ": a stack overflow"; "" for others.</summary>
+        public static string CrashText(int exitCode)
+        {
+            switch ((uint)exitCode)
+            {
+                case 0xC0000005: return ": it read or wrote memory it doesn't own (a bad pointer or an index out of range)";
+                case 0xC00000FD: return ": a stack overflow (recursion too deep?)";
+                case 0xC0000094: return ": an integer division by zero";
+                case 0xC0000409: return ": it overran a buffer";
+                case 3: return ": it aborted (an uncaught exception or a failed assert)";
+                default: return "";
+            }
         }
 
         /// <summary>"12 OK [[...]]" -> 12, "OK [[...]]".</summary>

@@ -125,5 +125,29 @@
       "            best = max(best, p - low)",
       "        return best"
     ]
+  },
+  "cpp": {
+    "starter": [
+      "class Solution {",
+      "public:",
+      "    int maxProfit(vector<int>& prices) {",
+      "        // Buy once, sell once later. Return the best profit (0 if none).",
+      "        return 0;",
+      "    }",
+      "};"
+    ],
+    "reference": [
+      "class Solution {",
+      "public:",
+      "    int maxProfit(vector<int>& prices) {",
+      "        int best = 0, low = INT_MAX;",
+      "        for (int p : prices) {",
+      "            low = min(low, p);",
+      "            best = max(best, p - low);",
+      "        }",
+      "        return best;",
+      "    }",
+      "};"
+    ]
   }
 }

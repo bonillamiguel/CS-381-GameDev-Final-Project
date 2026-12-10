@@ -17,8 +17,8 @@ Update this file and commit it with every item.
 | 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | #149 | done |
 | 8 | Python | `stretch-8-python` | #150 | done |
 | 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | #151 | done |
-| 10 | Controller support | `stretch-10-controller` | (see branch) | done |
-| 11 | C++ | `stretch-11-cpp` | | next |
+| 10 | Controller support | `stretch-10-controller` | #152 | done |
+| 11 | C++ | `stretch-11-cpp` | #153 | done |
 
 ## Notes for a resumed session
 
@@ -33,3 +33,101 @@ Update this file and commit it with every item.
   C++ starters and references go in `"python"` / `"cpp"` blocks next to `"java"`. To check harness changes without
   Unity, build a scratch console project from the pure-C# LeetGrind files (harnesses, `JudgeProtocol`, `JavaProgram`)
   and run each reference against `Assets/StreamingAssets/jdk/bin/java.exe`.
+
+## S1 build and smoke run (Builds/Unprompted-S1)
+
+First real build of the whole stack: built, smoke test `5 failed checks, 0 errors`. Fixed on the branch each came from
+(later branches rebased on top, force-pushed):
+
+| Fail | Cause | Fixed on |
+| --- | --- | --- |
+| `notes_4472/ stays shut with no notes found` | `DeskMenu.OpenNotes()` only relied on the greyed-out button | 3 |
+| `L1-2/L2-2/L3-2 the second floor starts in the landing` | `FloorAssetBuilder` gave every room floor the start room; the `Room_L*_Landing` prefabs were never used (existing floor-2 assets are moved over on the next build) | 1 |
+| `L3 0 enemies drawn with real sprites` | the pathing check restored the time scale it found, which was a hit-stop's slow motion left by the Hallucination roster check | 5 |
+
+Unity-generated assets and `.meta` files from the build (including the `.cs.meta` of every new script, which were
+never committed) went to the earliest branch where they're valid: every script, field and asset they reference
+exists there, and story / problem assets match that branch's `docs/story.md` section or JSON. Scenes need item 10/11
+scripts, so they're on 11.
+
+Build size: the player's copy of `StreamingAssets/cpp` is trimmed after the build (`CppBuildTrimmer`,
+`CppToolchainTrim`): 727 MB -> 309 MB. Every C++ reference still passes and every starter still fails against the
+trimmed copy (checked outside Unity with PATH limited to Windows' system folders).
+
+## S2 build and smoke run (Builds/Unprompted-S2)
+
+694 MB (C++ toolchain trimmed 727 -> 309 MB). Smoke `4 failed checks, 0 errors`:
+
+| Fail | Cause | Fixed on |
+| --- | --- | --- |
+| `L1-2/L2-2/L3-2 the second floor starts in the landing` | the S1 migration used `EditorAssetUtil.Set`, which the create-only policy skips on existing assets; `MoveToLanding` now writes the field directly. The three `Floor_L*_2_*` assets change on the next build and get committed on 5. | 1 |
+| `L1 one shop room off the main path (0)` | seed-dependent since #151 (S1 logged the same warning on the unchecked quit-to-Hub run): with two combat rooms, the fragment rooms can take every free door. `FloorGenerator` retries with the next seed (Layout Attempts, 25); the smoke test sweeps 30 seeds of every room floor | 9 |
+
+## S3 build and smoke run (Builds/Unprompted-S3)
+
+Landing fix and the 180-layout shop sweep pass. Smoke `16 failed checks, 0 errors`, all from one cause after
+`L1 game resumed`: the game stayed paused for the rest of Level 1.
+
+Cause: the retry put the shop off combat room 1, and the smoke test's `MovePlayerInto` (which only avoided fragment
+doors) parked the player on the shop's doorway. When the room cleared, the player stepped into the shop
+(`RoomEntered S0 Room_L1_Fragment`); the shop waited for the upgrade pick, then opened (paused) and the test never
+left it. Not a stale pause: the shop was open and showing, and a real player can leave it (button, B, Esc).
+
+Fixed on 9: `MovePlayerInto` treats shops as side rooms; `ShopScreen` only opens after a pause if the player is still
+in that shop, one wait per shop; `GamePause.Holders` and `GamePause.Released` (additive); the smoke test's pause watch
+fails any pause holder that keeps the game paused with nothing on screen, every frame of the run, and sums up every
+screen and dialogue close at the end.
+
+The three `Floor_L*_2_*` assets (start room -> landing, written by the S3 build) are committed on 5; the three level
+scenes (the floor generator's new `layoutAttempts` field) on 11.
+
+## S4 and the review edits
+
+S4: build 694 MB, `git status` clean, smoke `0 failed checks`, pause watch PASS (106 closes, 0 left paused).
+
+Review edits before playtesting:
+
+| Edit | Change | On |
+| --- | --- | --- |
+| 1 | `ending-4472`: the two reviewed lines | 3 |
+| 2 | Fragment rooms counted per level again (about 1.35 a level, as before the floors; it was about 2.7): `Fragment Rooms` (1) on the level's first room floor, `Extra Fragment Room Chance` (35%) on its last room floor, none on boss floors. Same fields and defaults. The layout retry also covers a fragment room that didn't fit. Smoke: 40-seed sweep per level (average within 0.25 of 1.35, each level 1 or 2). Suspicion tiers stay at 1 / 3 / 5. | 1, 9 |
+| 3 | "Pop-up Ad": every name the game shows already says it; ids and file names keep `popup` (no renames; saved bestiary keys) | none |
+| 4 | Controls lists (keyboard and gamepad): "code editor" | 10 |
+| 5 | The "inspired by" lines keep the real games' names | none |
+| 6 | Draft markers removed from every line: the 202 this stack added and the 18 drafted before it (reviewed before the Dec 1 playtest). The convention note at the top of `docs/story.md` stays for future drafts. | 3, 11 |
+
+Expected after the S5 build: `ending-4472.asset` (commit on 3), `controls.asset` and `controls-gamepad.asset` (commit on
+10) change.
+No scene changes (no new fields).
+
+## S5 build, smoke and playtest
+
+S5: build 694 MB, `git status` showed exactly the three regenerated story assets (committed on 3 and 10), smoke
+`0 failed checks`, fragment rooms per level 1.35 / 1.33 / 1.35, pause watch 106 closes, 0 left paused.
+
+Playtest fixes:
+
+| # | Fix | On |
+| --- | --- | --- |
+| 1 | Shop kiosk: E (gamepad Y) within 2.5 of the kiosk opens the shop again while you're in the room (`ShopKiosk`, the ShopScreen's kiosk prompt; the flask doesn't drink there). Smoke: prompt + key claim, reopen with the same stock, no prompt away from it; Y on the virtual gamepad (10). | 9, 10 |
+| 2 | Fragment rooms keep their offer until one is taken: leaving takes nothing and the room opens again on the next visit with the same offer; the fragment floats until taken; suspicion only rises on a pick. Smoke: back in after leave() and after a pick. | 1 |
+| 3 | Elden Necklace ground messages never repeat within a run (remembered per `RunStats.Current`). Smoke: floors 2 and 3 show none from earlier floors. | 2 |
+| 4 | Employee 4472's notes: vivid cyan, 1.35x, a soft breathing glow (`NoteBeacon`, set by the NoteSpawner's Look fields). Smoke: tint and glow on every note; in Elden Necklace a different sprite and a hue 0.2+ from the messages'. | 3 |
+| 5 | Code editor tab: the close mark was a mis-encoded multiplication sign in `JavaEditorScreen.tabFormat`; now built from its code. No other mis-encoded text in scripts, docs, data, scenes or prefabs. | 8 |
+| 6 | Bestiary: CAPTCHA Turret's inspired_by uses single quotes inside. Smoke: no double quotes in any quoted archived_from / inspired_by. | 6 |
+
+Expected after the S6 build: `Data/Dialogue/Story/bestiary-captcha-turret.asset` (commit on 6) and the five scenes
+(`tabFormat` in all; the shop's kiosk prompt and the NoteSpawner's Look fields in the three levels; commit on 11).
+
+## S6 build and smoke run (Builds/Unprompted-S6)
+
+Build 694 MB, 0 errors; `git status` showed exactly `bestiary-captcha-turret.asset` (committed on 6) and the five
+scenes (committed on 11). Smoke `1 failed check`, pause watch 108 closes, 0 left paused.
+
+`L2 left without picking: walking back in offers the same 0 again`: by Level 2 the run had taken every imagination
+upgrade, so the fragment room offered nothing under a glowing fragment. Fixed on 1: the room offers fallback cards
+instead (rest: heals 100%; payday: +40 credits; FragmentScreen's Fallback fields). Taking one spends the room like a
+fragment, with no suspicion. The smoke test now empties Level 2's imagination pool on purpose and checks the fallback;
+Level 1 checks leave + back in before picking.
+
+Expected after the S7 build: the three level scenes (the FragmentScreen's new Fallback fields; commit on 11).

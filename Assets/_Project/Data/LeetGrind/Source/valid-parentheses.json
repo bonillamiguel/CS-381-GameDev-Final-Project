@@ -143,5 +143,32 @@
       "                stack.append(c)",
       "        return not stack"
     ]
+  },
+  "cpp": {
+    "starter": [
+      "class Solution {",
+      "public:",
+      "    bool isValid(string s) {",
+      "        // Return true if every bracket is closed properly.",
+      "        return false;",
+      "    }",
+      "};"
+    ],
+    "reference": [
+      "class Solution {",
+      "public:",
+      "    bool isValid(string s) {",
+      "        string stack;",
+      "        for (char c : s) {",
+      "            if (c == '(' || c == '[' || c == '{') { stack.push_back(c); continue; }",
+      "            if (stack.empty()) return false;",
+      "            char open = stack.back();",
+      "            stack.pop_back();",
+      "            if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) return false;",
+      "        }",
+      "        return stack.empty();",
+      "    }",
+      "};"
+    ]
   }
 }

@@ -88,6 +88,11 @@ namespace Game.Dungeon.EditorTools
                 Waves = W(2, 3, 3, 3),
             };
             yield return new RoomSpec { Name = FragmentName, Type = RoomType.Reward, Width = 14, Height = 10, Doors = Doors.All };
+            // Three floors per level: floor 2 starts in the Landing, room floors end in the Exit room, the boss floor starts
+            // in the Antechamber (FloorAssetBuilder.Level.Floors).
+            yield return LandingSpec(3);
+            yield return ExitSpec(3);
+            yield return AntechamberSpec(3);
 
             yield return new RoomSpec
             {

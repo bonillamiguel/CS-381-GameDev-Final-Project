@@ -36,6 +36,14 @@ namespace Game.Meta
         }
 
         public int LevelReached { get; set; } = 1;
+        /// <summary>
+        /// The floor the run is on (set on FloorStarted, and by the RunManager just before it loads the next floor). The
+        /// floors of a level share its scene, so the FloorGenerator builds this floor when its scene loads; null = the
+        /// scene's first floor.
+        /// </summary>
+        public FloorData Floor { get; set; }
+        /// <summary>Room floors left through their exit this run.</summary>
+        public int FloorsCleared { get; set; }
         public string LevelName { get; set; } = "";
         public float Seconds { get; set; }
         public int EnemiesKilled { get; set; }

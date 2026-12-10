@@ -65,8 +65,16 @@ namespace Game.Tools
                 yield break;
             }
 
-            List<GameObject> rooms = new[] { floor.StartRoom }.Concat(floor.RoomTemplates)
-                .Concat(new[] { floor.FragmentRoom, floor.BossRoom }).Where(r => r != null).Distinct().ToList();
+            // Every room of the level: this floor's start, combat templates and fragment room, then the start and end room
+            // of each of the level's floors (landing, exit room, antechamber, boss room).
+            var levelRooms = new List<GameObject>();
+            for (FloorData f = floor; f != null && f.LevelNumber == floor.LevelNumber; f = f.NextFloor)
+            {
+                levelRooms.Add(f.StartRoom);
+                levelRooms.Add(f.EndRoom);
+            }
+            List<GameObject> rooms = new[] { floor.StartRoom }.Concat(floor.RoomTemplates).Concat(new[] { floor.FragmentRoom })
+                .Concat(levelRooms).Where(r => r != null).Distinct().ToList();
             List<GameObject> regular = WithMinions(floor.EnemyPool);
             List<GameObject> elites = floor.EliteEnemyPool.Where(e => e != null).Distinct().ToList();
             log($"{tag} pathing: {rooms.Count} rooms x {regular.Count} enemy types + {elites.Count} elites: " +

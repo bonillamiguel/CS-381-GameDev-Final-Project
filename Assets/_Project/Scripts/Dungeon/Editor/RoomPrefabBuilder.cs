@@ -74,6 +74,44 @@ namespace Game.Dungeon.EditorTools
             return result;
         }
 
+        // ---------- Rooms every level has (three floors per level) ----------
+
+        /// <summary>Where a level's second floor starts (the plain arrival room, no pickups).</summary>
+        public static RoomSpec LandingSpec(int level) => new RoomSpec
+        {
+            Name = $"Room_L{level}_Landing", Type = RoomType.Start, Width = 14, Height = 10, Doors = Doors.All,
+        };
+
+        /// <summary>Ends a room floor: a small room with the way down (FloorExit) in the middle.</summary>
+        public static RoomSpec ExitSpec(int level) => new RoomSpec
+        {
+            Name = $"Room_L{level}_Exit", Type = RoomType.Exit, Width = 14, Height = 10, Doors = Doors.All, Customize = AddFloorExit,
+        };
+
+        /// <summary>
+        /// Where a boss floor starts: a hall with four pillars, one door from the boss room. Every path stays 2 tiles wide
+        /// (pillars 2 tiles from the walls and from the doorways).
+        /// </summary>
+        public static RoomSpec AntechamberSpec(int level) => new RoomSpec
+        {
+            Name = $"Room_L{level}_Antechamber", Type = RoomType.Start, Width = 16, Height = 12, Doors = Doors.All,
+            Obstacles = new[] { new RectInt(-5, 1, 2, 2), new RectInt(3, 1, 2, 2), new RectInt(-5, -3, 2, 2), new RectInt(3, -3, 2, 2) },
+        };
+
+        /// <summary>The exit object in the middle of an exit room: a trigger with a FloorExit (ArtApplier gives it its look).</summary>
+        public static void AddFloorExit(GameObject room)
+        {
+            GameObject exit = EditorAssetUtil.Child(room.transform, "Exit");
+            var trigger = exit.AddComponent<CircleCollider2D>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.8f;
+            var sprite = exit.AddComponent<SpriteRenderer>();
+            sprite.sprite = PlaceholderSprites.Get(PlaceholderShape.Diamond);
+            sprite.color = new Color(0.45f, 1f, 0.75f);
+            sprite.sortingOrder = SortingOrders.Enemies;
+            exit.AddComponent<FloorExit>();
+        }
+
         public static GameObject Load(string folder, string roomName) =>
             AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/{roomName}.prefab");
 

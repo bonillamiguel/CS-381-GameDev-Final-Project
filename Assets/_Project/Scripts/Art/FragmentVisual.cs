@@ -5,14 +5,13 @@ using UnityEngine;
 namespace Game.Art
 {
     /// <summary>
-    /// The fragment floating in a fragment room (#40). The FragmentScreen opens the first time the player walks in; once
-    /// a fragment has been taken there, or the player has been in and left, there's nothing left to take, so it goes away.
-    /// Talks only through GameEvents.
+    /// The fragment floating in a fragment room (#40). The FragmentScreen opens when the player walks in; it stays until
+    /// a fragment is taken in its room (leaving without one keeps it, S5 playtest). Talks only through GameEvents.
     /// </summary>
     public class FragmentVisual : MonoBehaviour
     {
         private GameObject room;
-        private bool visited;
+        private bool inRoom; // the player is in this fragment's room (the last RoomEntered)
 
         private void Awake()
         {
@@ -32,17 +31,11 @@ namespace Game.Art
             GameEvents.FragmentCollected -= HandleFragmentCollected;
         }
 
-        private void HandleRoomEntered(GameObject entered)
-        {
-            if (entered == room)
-                visited = true;
-            else if (visited)
-                gameObject.SetActive(false);
-        }
+        private void HandleRoomEntered(GameObject entered) => inRoom = entered != null && entered == room;
 
         private void HandleFragmentCollected(UpgradeData _)
         {
-            if (visited)
+            if (inRoom)
                 gameObject.SetActive(false);
         }
     }

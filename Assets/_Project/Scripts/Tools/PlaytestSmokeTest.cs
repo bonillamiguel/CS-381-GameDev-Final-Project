@@ -70,6 +70,7 @@ namespace Game.Tools
         /// <summary>Story dialogue (opening, hub lines, boss intros) is clicked through so the run never waits on it.</summary>
         private bool autoAdvanceDialogue = true;
         private MetaSmokeFlow meta;
+        private FloorSmokeChecks floors;
         private ProblemSnapshot problemSnapshot;
 
         /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
@@ -186,19 +187,35 @@ namespace Game.Tools
             if (hub != null)
                 hub.UseDesk();
 
+            floors = new FloorSmokeChecks(Check, Log, dialoguesSeen);
             for (int level = 1; level <= LevelCount; level++)
             {
-                // Wait for this level's floor (the previous level's boss loads it).
-                float deadline = Time.realtimeSinceStartup + 15f;
-                while ((startedFloor == null || startedFloor.LevelNumber != level) && Time.realtimeSinceStartup < deadline)
-                    yield return null;
-                Check(startedFloor != null && startedFloor.LevelNumber == level, $"level {level} started");
-                if (startedFloor == null || startedFloor.LevelNumber != level)
+                // Each level is three floors: two room floors (left through their exit), then the boss floor.
+                // Floor 1: wait for it (the previous level's boss loads it), then the full set of checks, ending at the exit.
+                bool ok = false;
+                yield return WaitForFloor(level, 1, result => ok = result);
+                if (!ok)
                     break;
                 yield return new WaitForSecondsRealtime(1.5f);
-
-                bool ok = false;
                 yield return PlayLevel(level, result => ok = result);
+                if (!ok)
+                    break;
+
+                // Floor 2: the run carries on in the same scene, the room count carries on from floor 1.
+                yield return WaitForFloor(level, 2, result => ok = result);
+                if (!ok)
+                    break;
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return floors.SecondFloor($"L{level}-2", FindAnyObjectByType<FloorGenerator>(), MovePlayerInto, result => ok = result);
+                if (!ok)
+                    break;
+
+                // Floor 3: the antechamber, then the boss.
+                yield return WaitForFloor(level, 3, result => ok = result);
+                if (!ok)
+                    break;
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return PlayBossFloor(level, result => ok = result);
                 if (!ok)
                     break;
             }
@@ -215,6 +232,10 @@ namespace Game.Tools
             Check(RunStats.Current.DamageDealt > 0f && winStats.Contains("damage_dealt") && winStats.Contains("credits_earned") &&
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
+            Check(RunStats.Current.FloorsCleared == LevelCount * 2,
+                $"{LevelCount * 2} room floors left through their exit ({RunStats.Current.FloorsCleared})");
+            yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
+            Check(dialoguesSeen.Contains("floor-3-3-outro"), "the beat after ASSIST plays before the victory screen");
             CheckProblemAfterRun();
             yield return CheckDraftsClearOnNewGame();
 
@@ -226,11 +247,23 @@ namespace Game.Tools
             Finish();
         }
 
+        /// <summary>Waits for the given floor of the given level to start (the previous floor's exit or boss loads it).</summary>
+        private IEnumerator WaitForFloor(int level, int floorNumber, System.Action<bool> done)
+        {
+            float deadline = Time.realtimeSinceStartup + 30f; // the outro beat plays first
+            while ((startedFloor == null || startedFloor.LevelNumber != level || startedFloor.FloorNumber != floorNumber) &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            bool ok = startedFloor != null && startedFloor.LevelNumber == level && startedFloor.FloorNumber == floorNumber;
+            Check(ok, $"level {level} floor {floorNumber} started ({startedFloor?.DisplayName} {startedFloor?.FloorNumber} {startedFloor?.FloorName})");
+            done(ok);
+        }
+
         private IEnumerator PlayLevel(int level, System.Action<bool> done)
         {
             string tag = $"L{level}";
             var generator = FindAnyObjectByType<FloorGenerator>();
-            Check(generator != null && generator.Rooms.Count >= 6, $"{tag} floor generated ({generator?.Rooms.Count} rooms)");
+            Check(generator != null && generator.Rooms.Count >= 4, $"{tag} floor generated ({generator?.Rooms.Count} rooms)");
             Check(PlayerLocator.Player != null, $"{tag} player spawned");
             if (generator == null || generator.Rooms.Count < 2 || PlayerLocator.Player == null)
             {
@@ -244,13 +277,14 @@ namespace Game.Tools
                 meta?.CheckPermanentUpgradeApplied();
                 meta?.CheckNoTutorial();
             }
+            floors.FirstFloor(tag, generator);
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);
             if (level == 1)
                 yield return TestMinimapFade(tag);
             if (level <= 2)
-                yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: leave without picking
+                yield return TestFragmentRoom(tag, generator, pick: level == 1); // Level 2: the empty-pool fallback
             CheckHudBacking(tag);
             CheckEnemyMix(tag);
             // #129: every enemy type reaches the player from behind walls in every room template of the level.
@@ -351,6 +385,35 @@ namespace Game.Tools
                     Check(abilitiesSeen.Contains(id), $"{tag} HUD got cooldown updates for '{id}'");
             }
 
+            // Floor 1 ends at its exit: the next floor of this level loads.
+            bool exited = false;
+            yield return floors.TakeExit(tag, generator, MovePlayerInto, result => exited = result);
+            done(exited);
+        }
+
+        /// <summary>The level's boss floor: the antechamber, then the boss (phase 2, then dead), then its outro beat.</summary>
+        private IEnumerator PlayBossFloor(int level, System.Action<bool> done)
+        {
+            string tag = $"L{level}";
+            var generator = FindAnyObjectByType<FloorGenerator>();
+            if (generator == null || PlayerLocator.Player == null)
+            {
+                Check(false, $"{tag} boss floor generated with a player");
+                done(false);
+                yield break;
+            }
+            PlayerLocator.PlayerHealth.AddInvincibilityLock();
+            // The scene reloaded for this floor: listen to its AudioManager too (what floor 1 played still counts).
+            audioManager = FindAnyObjectByType<AudioManager>();
+            if (audioManager != null)
+                audioManager.Played += clip => clipsPlayed.Add(clip);
+            floors.BossFloor(tag, generator);
+            if (generator.BossRoom == null)
+            {
+                done(false);
+                yield break;
+            }
+
             // Boss.
             MovePlayerInto(generator.BossRoom);
             yield return new WaitForSecondsRealtime(4f);
@@ -395,6 +458,12 @@ namespace Game.Tools
             }
             yield return null;
             CheckAudioPlayed(tag, level);
+            string outro = $"floor-{level}-3-outro";
+            if (level < LevelCount)
+            {
+                yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(outro), 8f);
+                Check(dialoguesSeen.Contains(outro), $"{tag} the beat after the boss (`{outro}`) plays before the next level");
+            }
             done(true);
         }
 
@@ -938,8 +1007,9 @@ namespace Game.Tools
         {
             var minimap = FindAnyObjectByType<MinimapView>();
             var icons = FindAnyObjectByType<DoorIcons>();
-            Check(icons != null && icons.IconCount >= generator.Rooms.Count - 1 && icons.CountOf(RoomType.Boss) == 1 &&
-                  icons.CountOf(RoomType.Combat) > 0, $"{tag} door icons show the room type behind each door ({icons?.IconCount} icons)");
+            RoomType end = generator.LastRoom != null ? generator.LastRoom.Type : RoomType.Boss; // exit room on a room floor
+            Check(icons != null && icons.IconCount >= generator.Rooms.Count - 1 && icons.CountOf(end) == 1 &&
+                  icons.CountOf(RoomType.Combat) > 0, $"{tag} door icons show the room type behind each door ({icons?.IconCount} icons, one {end})");
             if (before)
             {
                 Check(minimap != null && minimap.CellCount == generator.AllRooms.Count && minimap.ShownCount >= 2 &&
@@ -972,9 +1042,11 @@ namespace Game.Tools
         }
 
         /// <summary>
-        /// Fragment rooms (#40): 1-2 side rooms off the main path; normal offers never include imagination upgrades; entering
-        /// one offers 2 imagination upgrades as human lines; picking raises suspicion and FragmentCollected (tier 1 line),
-        /// leaving changes nothing.
+        /// Fragment rooms (#40): 1-2 side rooms off the main path; normal offers never include imagination upgrades. Both
+        /// levels leave first: nothing changes, and walking back in offers the same cards (S5 playtest). pick (Level 1):
+        /// 2 imagination upgrades as human lines; picking one raises suspicion and FragmentCollected (tier 1 line). Not
+        /// pick (Level 2): the floor's imagination pool is emptied on purpose first, so the room offers the fallback cards
+        /// (S6); taking rest heals with no suspicion. Either way the fragment is gone and the room is spent after.
         /// </summary>
         private IEnumerator TestFragmentRoom(string tag, FloorGenerator generator, bool pick)
         {
@@ -999,25 +1071,62 @@ namespace Game.Tools
                 Check(false, $"{tag} a fragment room and its screen");
                 yield break;
             }
+            if (!pick)
+                yield return EmptyImaginationPool(tag, manager); // Level 2: the fallback, on purpose (S6)
             int suspicionBefore = RunStats.Current.Suspicion, fragmentsBefore = RunStats.Current.FragmentsCollected;
             int changes = 0;
             void OnChanged(int _) => changes++;
             GameEvents.SuspicionChanged += OnChanged;
-            MovePlayerInto(generator.SideRooms[0]);
+            Room room = generator.SideRooms[0];
+            var visual = room.GetComponentInChildren<Game.Art.FragmentVisual>(true);
+            MovePlayerInto(room);
             yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
             int available = 0;
             foreach (UpgradeData u in startedFloor.FragmentUpgrades)
                 if (u != null && RunStats.Current.CountOf(u) < u.MaxStacks)
                     available++;
-            int expected = Mathf.Min(2, available); // everything already taken: "nothing left here"
+            int expected = Mathf.Min(2, available);
             bool human = screen.Offer.Count == expected;
             foreach (UpgradeData u in screen.Offer)
                 human &= u.Pool == UpgradePool.Imagination && !u.CodeLine.Contains(";");
             Check(screen.IsOpen && Time.timeScale == 0f && human,
                 $"{tag} fragment room offers {expected} imagination upgrades as human lines ({screen.Offer.Count}; {available} not taken yet)");
-            Check(screen.HeadingShown == (screen.Offer.Count > 0),
-                $"{tag} fragment room shows \"take one?\" only when it offers something ({screen.Offer.Count} offered)");
-            yield return Screenshot("fragment_room");
+            Check(screen.ChoiceCount > 0 && screen.HeadingShown,
+                $"{tag} fragment room never opens empty: \"take one?\" over {screen.ChoiceCount} cards");
+            if (pick)
+                Check(available > 0 && !screen.ShowingFallback && screen.ChoiceCount == expected,
+                    $"{tag} imagination left ({available}): no fallback ({screen.ChoiceCount} cards)");
+            else
+                Check(available == 0 && screen.ShowingFallback && screen.ChoiceCount == (screen.FallbackCredits > 0 ? 2 : 1),
+                    $"{tag} nothing left to imagine (emptied on purpose): the room offers the fallback instead " +
+                    $"({screen.ChoiceCount} cards: rest{(screen.FallbackCredits > 0 ? $", payday +{screen.FallbackCredits}" : "")})");
+            yield return Screenshot(pick ? "fragment_room" : "fragment_room_fallback");
+
+            // Leaving takes nothing; the room keeps its offer and opens again (S5 playtest).
+            var before = new List<UpgradeData>(screen.Offer);
+            int cardsBefore = screen.ChoiceCount;
+            bool fallbackBefore = screen.ShowingFallback;
+            screen.Leave();
+            Check(!screen.IsOpen && RunStats.Current.Suspicion == suspicionBefore && changes == 0 && Time.timeScale > 0f,
+                $"{tag} leave() takes nothing and suspicion stays {suspicionBefore}");
+            MovePlayerInto(generator.StartRoom);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(!screen.IsOpen && visual != null && visual.gameObject.activeSelf,
+                $"{tag} out of the fragment room: the fragment is still there (nothing taken)");
+            MovePlayerInto(room);
+            yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
+            bool same = screen.Offer.Count == before.Count && screen.ChoiceCount == cardsBefore && screen.ShowingFallback == fallbackBefore;
+            for (int i = 0; same && i < before.Count; i++)
+                same &= screen.Offer[i] == before[i];
+            Check(screen.IsOpen && same && cardsBefore > 0 && visual.gameObject.activeSelf && RunStats.Current.Suspicion == suspicionBefore,
+                $"{tag} left without taking one: walking back in offers the same {cardsBefore} cards again" +
+                $"{(fallbackBefore ? " (the fallback)" : "")}, fragment still there, suspicion still {RunStats.Current.Suspicion}");
+            if (!screen.IsOpen)
+            {
+                GameEvents.SuspicionChanged -= OnChanged;
+                yield break;
+            }
+
             if (pick)
             {
                 UpgradeData chosen = screen.Offer[0];
@@ -1033,11 +1142,48 @@ namespace Game.Tools
             }
             else
             {
-                screen.Leave();
-                Check(!screen.IsOpen && RunStats.Current.Suspicion == suspicionBefore && changes == 0 && Time.timeScale > 0f,
-                    $"{tag} leave() takes nothing and suspicion stays {suspicionBefore}");
+                // The rest card: heals, spends the room, no suspicion, not an imagination fragment.
+                Health health = PlayerLocator.PlayerHealth;
+                health.Revive(0.5f);
+                float hurt = health.Current;
+                bool took = screen.Pick(0);
+                yield return null;
+                float healed = Mathf.Min(health.Max, hurt + health.Max * screen.FallbackHealFraction);
+                Check(took && !screen.IsOpen && Mathf.Abs(health.Current - healed) < 0.5f && Time.timeScale > 0f &&
+                      RunStats.Current.Suspicion == suspicionBefore && changes == 0 && RunStats.Current.FragmentsCollected == fragmentsBefore,
+                    $"{tag} taking the fallback (rest): {hurt:0} -> {health.Current:0} of {health.Max:0} HP, suspicion still " +
+                    $"{RunStats.Current.Suspicion}, fragments still {RunStats.Current.FragmentsCollected}");
+                health.Revive(1f);
             }
             GameEvents.SuspicionChanged -= OnChanged;
+            Check(pick || changes == 0, $"{tag} suspicion only changes when an imagination fragment is taken ({changes} changes)");
+
+            // Taken (a fragment or the fallback): the fragment is gone and the room is spent.
+            yield return MetaSmokeFlow.WaitFor(() => !GamePause.IsPaused, 10f); // the tier 1 line after a pick
+            MovePlayerInto(generator.StartRoom);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(!visual.gameObject.activeSelf, $"{tag} the fragment is gone once {(pick ? "one is" : "the fallback is")} taken");
+            MovePlayerInto(room);
+            yield return new WaitForSecondsRealtime(1f);
+            Check(!screen.IsOpen && screen.TakenIn(room.gameObject),
+                $"{tag} after taking {(pick ? "a fragment" : "the fallback")} the room is spent: walking back in opens nothing");
+            if (screen.IsOpen)
+                screen.Leave();
+        }
+
+        /// <summary>
+        /// S6: takes every imagination upgrade of the floor the run can still take, so its fragment room has nothing left
+        /// to offer and must show the fallback. (By Level 2 a smoke run had often taken them all by chance.)
+        /// </summary>
+        private IEnumerator EmptyImaginationPool(string tag, UpgradeManager manager)
+        {
+            int applied = 0;
+            if (manager != null)
+                foreach (UpgradeData u in startedFloor.FragmentUpgrades)
+                    while (u != null && applied < 50 && RunStats.Current.CountOf(u) < u.MaxStacks && manager.Apply(u))
+                        applied++;
+            yield return MetaSmokeFlow.WaitFor(() => !GamePause.IsPaused, 15f); // ASSIST's suspicion lines
+            Log($"{tag} emptied the floor's imagination pool on purpose: {applied} taken, suspicion {RunStats.Current.Suspicion}");
         }
 
         private static bool ContainsRoom(IReadOnlyList<Room> rooms, Room room)

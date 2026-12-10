@@ -34,7 +34,7 @@ namespace Game.Dungeon
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard[jumpToBossKey].wasPressedThisFrame)
                 return;
-            Room boss = generator != null ? generator.BossRoom : null;
+            Room boss = generator != null ? generator.LastRoom : null; // the boss room, or the exit room on a room floor
             if (boss == null || player == null)
             {
                 Debug.Log("[FloorDebugKeys] No boss room or player yet.", this);

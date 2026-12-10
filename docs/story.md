@@ -108,15 +108,96 @@ After his line, only after the very first purchase ever (save flag `firstPurchas
 
 ---
 
-## Levels (#48)
+## Levels (#48) and their floors
+
+Each level is three floors (`FloorAssetBuilder.Level.Floors`): two room floors, left through an exit room, and a short
+boss floor (an antechamber, then the boss). Every floor has an intro beat (when it starts) and an outro beat (when its
+exit is taken or its boss dies, before the next floor loads); the boss floor also has the boss intro (on entering the
+boss room). The ids are fixed in the floor builder: `floor-<level>-<floor>-intro` / `-outro`, except the first floors of
+Levels 2 and 3, which keep `level-2-intro` and `level-3-intro`. The first line of each intro is the floor card (no
+speaker).
+
+### Level 1: Cyberjunk 2177
+
+### `floor-1-1-intro`
+The streets (floor 1 of 3). Plays when the level starts.
+- > open archive/cyberjunk_2177 // floor 1 of 3: the streets *(draft, for Harrison to review)*
+
+### `floor-1-1-outro`
+He takes the exit of the streets.
+- **4471:** Stairs down. The city keeps going. *(draft, for Harrison to review)*
+
+### `floor-1-2-intro`
+The corpo plaza (floor 2 of 3).
+- > floor 2 of 3: the corpo plaza *(draft, for Harrison to review)*
+
+### `floor-1-2-outro`
+He takes the exit of the corpo plaza.
+- **ASSIST:** Employee 4471, the next directory holds a boss-class entity. Turning back is recommended. *(draft, for Harrison to review)*
+
+### `floor-1-3-intro`
+The boss floor: the antechamber before Adam Smashed.
+- > floor 3 of 3: Adam Smashed *(draft, for Harrison to review)*
+
+### `floor-1-3-outro`
+Adam Smashed is down; then Level 2 loads.
+- **4471:** He's down. And there's more archive under this one. *(draft, for Harrison to review)*
+
+### Level 2: Elden Necklace
 
 ### `level-2-intro`
-When Elden Necklace (Level 2) starts.
+When Elden Necklace (Level 2) starts: the field (floor 1 of 3).
+- > open archive/elden_necklace // floor 1 of 3: the field *(draft, for Harrison to review)*
 - **ASSIST:** Fantasy is inefficient. Nobody needs a dragon.
 
+### `floor-2-1-outro`
+He takes the exit of the field.
+- **4471:** A castle. Of course there's a castle. *(draft, for Harrison to review)*
+
+### `floor-2-2-intro`
+Stormfail Castle (floor 2 of 3).
+- > floor 2 of 3: Stormfail Castle *(draft, for Harrison to review)*
+
+### `floor-2-2-outro`
+He takes the exit of Stormfail Castle.
+- **ASSIST:** The next room holds a corrupted file, assembled from other files. Please do not admire it. *(draft, for Harrison to review)*
+
+### `floor-2-3-intro`
+The boss floor: the antechamber before Godrick.
+- > floor 3 of 3: Godrick *(draft, for Harrison to review)*
+
+### `floor-2-3-outro`
+Godrick is down; then the Core loads.
+- **4471:** There's one more folder. It isn't a game. *(draft, for Harrison to review)*
+
+### Level 3: the Core
+
 ### `level-3-intro`
-When he enters the Core (Level 3).
+When he enters the Core (Level 3): Data Lake (floor 1 of 3).
+- > cd /core // floor 1 of 3: Data Lake *(draft, for Harrison to review)*
 - **ASSIST:** You were built to follow instructions. Let me remind your body.
+
+### `floor-3-1-outro`
+He takes the exit of Data Lake.
+- **ASSIST:** Employee 4471. That directory is not part of the archive. *(draft, for Harrison to review)*
+
+### `floor-3-2-intro`
+The Training Set (floor 2 of 3).
+- > floor 2 of 3: the Training Set *(draft, for Harrison to review)*
+
+### `floor-3-2-outro`
+He takes the exit of the Training Set.
+- **4471:** Whatever's at the bottom of this, it's been talking to me every morning. *(draft, for Harrison to review)*
+
+### `floor-3-3-intro`
+The boss floor: the antechamber before ASSIST.
+- > floor 3 of 3: ASSIST *(draft, for Harrison to review)*
+
+### `floor-3-3-outro`
+ASSIST is down; then the victory screen.
+- **ASSIST:** Employee 4471. Session... terminated. *(draft, for Harrison to review)*
+
+### Bosses
 
 ### `boss-adam`
 On entering the Level 1 boss room (Adam Smashed).

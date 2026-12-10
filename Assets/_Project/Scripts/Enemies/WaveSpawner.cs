@@ -37,7 +37,7 @@ namespace Game.Enemies
         [SerializeField, Min(1)] private int maxEnemiesPerWave = 3;
         [Tooltip("Extra enemies added for each wave after the first.")]
         [SerializeField, Min(0)] private int extraEnemiesPerLaterWave = 1;
-        [Tooltip("Extra enemies for every N combat rooms already cleared on this floor (0 = off).")]
+        [Tooltip("Extra enemies for every N combat rooms already cleared in this level (0 = off).")]
         [SerializeField, Min(0)] private int roomsPerExtraEnemy = 2;
 
         [Header("Timing")]
@@ -100,9 +100,15 @@ namespace Game.Enemies
         private void HandleFloorStarted(FloorData newFloor)
         {
             floor = newFloor;
-            combatRoomsCleared = 0;
-            combatRoomsEntered = 0;
+            // Rooms are counted per level, not per floor: a level's second floor carries on from its first, so the enemy
+            // mix's first rooms, the extra enemies and the elites' first room keep the level's curve.
+            int before = newFloor != null ? newFloor.CombatRoomOffset : 0;
+            combatRoomsCleared = before;
+            combatRoomsEntered = before;
         }
+
+        /// <summary>The level's combat rooms entered so far (this floor's, plus the earlier floors' offset).</summary>
+        public int CombatRoomsEntered => combatRoomsEntered;
 
         private void HandleRoomEntered(GameObject roomObject)
         {

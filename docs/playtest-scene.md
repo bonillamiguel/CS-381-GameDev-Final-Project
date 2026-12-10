@@ -15,7 +15,7 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
    | Weapons | Tools > Playtest > Create Weapon Assets | `Data/Weapon_Debugger`, `Data/Weapon_MantisButterKnives` |
    | Player | Tools > Playtest > Build Player Prefab | `Prefabs/Player_Playtest.prefab` (variant of `Player.prefab`) |
    | Rooms | Tools > Dungeon > Generate Level 1 Rooms | `Prefabs/Dungeon/Level1/Room_L1_*.prefab` (8) |
-   | Floors | Tools > Dungeon > Create Floor Data (Levels 1-3) | `Data/Floors/Floor_L1_Cyberjunk`, `Floor_L2_EldenNecklace`, `Floor_L3_Core` (chained through Next Floor) |
+   | Floors | Tools > Dungeon > Create Floor Data (Levels 1-3) | the level assets `Data/Floors/Floor_L1_Cyberjunk`, `Floor_L2_EldenNecklace`, `Floor_L3_Core`, and the 9 floors `Floor_L<level>_<floor>_<Name>` (chained through Next Floor; made last, after the story and music) |
    | Enemies | Tools > Playtest > Create Enemy Assets | `Data/Enemies/*`, `Prefabs/Enemies/*` |
    | Enemy mixes (#35) | Tools > Playtest > Create Enemy Mixes (Levels 1-3) | `Data/Enemies/Mix/EnemyMix_L1..L3` (each level's WaveSpawner Mix) |
    | Boss | Tools > Playtest > Create Boss Assets | `Boss_AdamSmashed`, `Enemy_AdamTurret` |
@@ -63,11 +63,15 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
 5. **Build settings** (File > Build Profiles): `Title` (0) → `Opening` (1) → `Hub` (2) → `Ending` (3) →
    `Level1_Cyberjunk` (4) → `Level2_EldenNecklace` (5) → `Level3_Core` (6).
 
-## One run, three levels
+## One run, three levels, nine floors
 
+- Each level is three floors sharing its scene (docs/rooms.md, "Floors: three per level"). Taking a room floor's exit
+  (`FloorExit` â†’ `GameEvents.FloorExitReached`) raises `FloorCompleted`; the RunManager waits `Next Floor Delay` (1.2 s)
+  and the floor's outro beat, then loads the scene again on the next floor (`RunStats.Floor`), HP carried without a heal.
 - Beating a boss raises `FloorCompleted`. If the floor has a **Next Floor**, the RunManager turns the controls off
-  (and makes the player invincible), waits `Next Level Delay` (2.5 s), then loads the next floor's `Scene Name`.
-  The last floor (no Next Floor) ends the run as a win instead.
+  (and makes the player invincible), waits `Next Level Delay` (2.5 s) and the boss floor's outro beat, then loads the
+  next floor's `Scene Name`.
+  The last floor (no Next Floor) ends the run as a win instead (after its outro beat).
 - What carries over (`RunStats.Current`, which survives scene loads): every upgrade (re-applied when the new player
   spawns), the run's stats and suspicion, the weapons carried (pickups too), and HP: the fraction you had, plus
   `Heal Between Levels` (35% of max HP).
@@ -94,9 +98,10 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   Editor), and the save is not changed (`Scripts/Meta/LaunchFlags.cs`).
 - **Smoke test** of a build (no window; first the meta flow: title, new game with its confirm, all four opening
   branches, the Hub, a run that dies after earning credits, back to the Hub with them, buying a permanent upgrade; then
-  from the desk it plays a whole run by itself: on each of the three levels a combat room, the
-  upgrade screen and the boss (phase 2, then dead), then the level change, and the win after Level 3; checks the
-  events; exit code 0 = all passed):
+  from the desk it plays a whole run by itself: on each of the three levels a combat room and the upgrade screen on
+  floor 1, the exit to floor 2 (same run, landing room, rooms counted on, HP without a heal), its exit to the boss floor
+  (antechamber + boss room), the boss (phase 2, then dead) and the story beats between floors, then the level change, and
+  the win after Level 3; checks the events; exit code 0 = all passed):
 
   ```
   Builds\Windows\Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log

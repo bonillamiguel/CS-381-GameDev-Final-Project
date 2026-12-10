@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Elden Necklace
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the summonable spirit jellyfish of Elden Ring
+    text: the spirit jellyfish players could call to help them
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: It sends mail. Nobody asked for mail.

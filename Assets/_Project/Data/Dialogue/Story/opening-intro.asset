@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: opening-intro
   lines:
+  - speaker: card
+    text: 11:48 PM
+    portrait: {fileID: 0}
   - speaker: 4471
-    text: Okay. Three Sum. People used to do these every night. This is how real engineers trained.
+    text: Okay. Three Sum.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: People used to do these every night.
     portrait: {fileID: 0}

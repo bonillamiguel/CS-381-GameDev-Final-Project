@@ -1,0 +1,371 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L1-1
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 1
+  floor: 1
+  place: Night City's streets
+  wallProps:
+  - name: Vending machine
+    sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 1
+    weight: 3
+    light: 1
+    flip: 1
+  - name: Arcade
+    sprite: {fileID: -851645737, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+  - name: Food stall
+    sprite: {fileID: 1645641727, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.75, b: 0.8, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Food stall
+    sprite: {fileID: -1915562074, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.75, b: 0.8, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Grill
+    sprite: {fileID: 139483047, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.8, b: 0.4, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Holo-ad
+    sprite: {fileID: -1691398886, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+  - name: Holo-ad
+    sprite: {fileID: -612040932, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 1
+    weight: 1
+    light: 1
+    flip: 1
+  - name: Street gate
+    sprite: {fileID: 965920543, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.8, b: 0.9, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Bin
+    sprite: {fileID: -1042539337, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Hydrant
+    sprite: {fileID: 461963373, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Phone booth
+    sprite: {fileID: -951724378, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  floorProps:
+  - name: Trash bag
+    sprite: {fileID: -77465660, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 0.7
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Tire
+    sprite: {fileID: -409951960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Bottle
+    sprite: {fileID: -186024326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 0.6
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Warning sign
+    sprite: {fileID: -102893019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+  decals:
+  - name: Puddle
+    sprite: {fileID: 2095538186, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.55, b: 0.9, a: 0.16}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Manhole
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Grate
+    sprite: {fileID: -1718604000, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Cable
+    sprite: {fileID: -1431004958, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  cover:
+  - name: Parked car
+    sprite: {fileID: 502949545, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.55, b: 0.65, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 0
+  - name: Parked car
+    sprite: {fileID: -951724378, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.5, b: 0.6, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+  - name: Crate
+    sprite: {fileID: -1387834193, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Food cart
+    sprite: {fileID: -1037734169, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.75, g: 0.7, b: 0.35, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  wallPropsPer100: 6
+  floorPropsPer100: 2
+  decalsPer100: 7
+  coverShare: 0.7
+  minPerRoom: 6
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
+  landmarkRoom: 0
+  landmarkName: The neon bar where Kay and Jackie plan the job
+  landmark:
+  - name: Letter B
+    sprite: {fileID: 1481377538, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -4.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Letter A
+    sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -3.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    order: 0
+  - name: Letter R
+    sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -2.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Counter
+    sprite: {fileID: -2066815035, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -5.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Counter
+    sprite: {fileID: -1196729747, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -4.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Counter
+    sprite: {fileID: -1196729747, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -3.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Counter
+    sprite: {fileID: 1602100112, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -2.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Bottles
+    sprite: {fileID: -186024326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -4.5, y: 2.6}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Bottles
+    sprite: {fileID: 1101711945, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -3.5, y: 2.6}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -5.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -4.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -3.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -2.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Booth table
+    sprite: {fileID: -514693268, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.32, b: 0.42, a: 1}
+    position: {x: 4.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 3.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 5.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Booth table
+    sprite: {fileID: -514693268, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.32, b: 0.42, a: 1}
+    position: {x: 4.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 3.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 5.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Jukebox
+    sprite: {fileID: -851645737, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -5.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    order: 0
+  - name: String lights
+    sprite: {fileID: -1519267887, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 4.5, y: 3.6}
+    scale: {x: 2, y: 1}
+    flat: 0
+    light: 1
+    order: 0
+  - name: Rug
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.75, b: 0.85, a: 0.35}
+    position: {x: 0, y: -2.5}
+    scale: {x: 3, y: 2}
+    flat: 1
+    light: 0
+    order: 0
+  landmarkOnly: 1
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmPulseSpeed: 2.5

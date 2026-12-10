@@ -15,11 +15,14 @@ MonoBehaviour:
   id: ending-notifications
   lines:
   - speaker: 
+    text: Implant offline.
+    portrait: {fileID: 0}
+  - speaker: 
     text: Account suspended.
     portrait: {fileID: 0}
   - speaker: 
     text: Badge revoked.
     portrait: {fileID: 0}
   - speaker: 
-    text: Housing reassigned.
+    text: Housing reassigned. Vacate by noon.
     portrait: {fileID: 0}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Cold Pizza at 3 A.M.
   description: +15% attack speed and +10% move speed.
-  codeLine: The best code you ever wrote, you wrote at 3 a.m.
+  codeLine: 'A developer''s comment in the code: // 3am. cold pizza. ship it.'
   icon: {fileID: 0}
   pool: 1
   rarity: 1

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: opening-couldnt-run
   lines:
   - speaker: 4471
-    text: The old compiler's broken again.
+    text: The compiler's broken again.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: Legacy tools are discouraged, Employee 4471.
+    text: That toolchain is deprecated. I can run things for you instead.
     portrait: {fileID: 0}

@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Elden Necklace
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the shield soldiers at the gates of Stormveil in Elden Ring
+    text: the shield soldiers at a castle gate
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Its uniform has not been washed since launch.

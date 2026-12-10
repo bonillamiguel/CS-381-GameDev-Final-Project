@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-1-1-outro
   lines:
-  - speaker: KAY (archived)
-    text: There's a dead CEO on a chip in my head, and he will not stop giving me notes.
+  - speaker: JACKIE BELLS
+    text: Last night as nobodies, choom.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: It's 2 AM. You have work in six hours.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: The hero has a voice in his head. Telling him what to do.
+    text: I know.
     portrait: {fileID: 0}

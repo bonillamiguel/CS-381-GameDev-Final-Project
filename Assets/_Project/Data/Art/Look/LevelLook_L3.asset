@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00fe004e7e484a4b85af0f6846541c1c, type: 3}
+  m_Name: LevelLook_L3
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.LevelLookData
+  globalColor: {r: 0.85, g: 0.92, b: 1, a: 1}
+  globalIntensity: 0.72
+  playerLight: 1
+  playerLightColor: {r: 0.85, g: 0.92, b: 1, a: 1}
+  playerLightIntensity: 0.5
+  playerLightRadius: 5
+  playerUnlit: 1
+  telegraphsUnlit: 1
+  accentColors:
+  - {r: 0.6, g: 0.8, b: 1, a: 1}
+  - {r: 0.85, g: 0.9, b: 1, a: 1}
+  accentIntensity: 0.35
+  accentRadius: 5
+  accentInset: 0.7
+  accentsPerRoom: 2
+  accentFlicker: 0
+  bloomIntensity: 0.35
+  bloomThreshold: 1.15
+  bloomScatter: 0.6
+  bloomTint: {r: 1, g: 1, b: 1, a: 1}
+  vignetteIntensity: 0.4
+  vignetteColor: {r: 0, g: 0.02, b: 0.06, a: 1}
+  postExposure: -0.2
+  contrast: 28
+  saturation: -25
+  colorFilter: {r: 0.95, g: 0.98, b: 1, a: 1}

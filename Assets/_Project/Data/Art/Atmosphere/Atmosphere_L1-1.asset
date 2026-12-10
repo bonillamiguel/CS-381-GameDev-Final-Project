@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8588dfb9476340b4916974dea88b1056, type: 3}
+  m_Name: Atmosphere_L1-1
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorAtmosphereData
+  level: 1
+  floor: 1
+  particles:
+  - name: Rain
+    sprites:
+    - {fileID: 394452819, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.78, b: 1, a: 1}
+    count: 150
+    velocityMin: {x: -4, y: -21}
+    velocityMax: {x: -3, y: -16}
+    sway: 0
+    swaySpeed: 1
+    spin: 0
+    angle: -11
+    scale: {x: 0.14, y: 0.9}
+    sizeJitter: 0.25
+    alphaMin: 0.2
+    alphaMax: 0.4
+    twinkle: 0
+    overRooms: 1
+  ripples:
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    perSecond: 0
+    lifetime: 1.6
+    startScale: 0.4
+    endScale: 2.2
+  neonFlicker: 0.6
+  glitch:
+    perSecond: 0
+    duration: 0.18
+    offset: 0.3
+    colorA: {r: 0.3, g: 1, b: 1, a: 1}
+    colorB: {r: 1, g: 0.85, b: 0.35, a: 1}
+  backdrops:
+  - name: Data centers (far)
+    sprites:
+    - {fileID: 1030668160, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1777291675, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1403796530, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1178477182, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1139537559, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -12942580, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.1, g: 0.12, b: 0.24, a: 1}
+    count: 12
+    spacing: 4.2
+    scale: {x: 4, y: 6}
+    y: -2.5
+    parallax: 0.92
+    order: -20
+  - name: Data-center lights
+    sprites:
+    - {fileID: -471968744, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.72, b: 0.38, a: 0.55}
+    count: 30
+    spacing: 1.7
+    scale: {x: 0.25, y: 0.25}
+    y: -0.8
+    parallax: 0.92
+    order: -19
+  - name: Data centers (near)
+    sprites:
+    - {fileID: 1403796530, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1139537559, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1030668160, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1178477182, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.14, g: 0.17, b: 0.32, a: 1}
+    count: 14
+    spacing: 3.3
+    scale: {x: 3, y: 4}
+    y: -5
+    parallax: 0.8
+    order: -18
+  roomBacking: {r: 0, g: 0, b: 0, a: 0}

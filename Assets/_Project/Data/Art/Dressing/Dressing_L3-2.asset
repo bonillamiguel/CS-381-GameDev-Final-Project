@@ -1,0 +1,310 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L3-2
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 3
+  floor: 2
+  place: 'Original: stitched from the earlier levels'
+  wallProps:
+  - name: Copied vending machine
+    sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.75, g: 0.7, b: 0.45, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Copied holo-ad
+    sprite: {fileID: -1691398886, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.65, b: 0.75, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Copied banner
+    sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.7, b: 0.4, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+  - name: Copied torch
+    sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.75, b: 0.45, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Copied tree
+    sprite: {fileID: -1582337722, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.4, g: 0.5, b: 0.38, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  floorProps:
+  - name: Copied tire
+    sprite: {fileID: -409951960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Copied rubble
+    sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+  decals:
+  - name: Neon street tile
+    sprite: {fileID: -1922808305, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.25, b: 0.55, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 0
+  - name: Castle cobble
+    sprite: {fileID: -43315575, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.5, b: 0.47, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 0
+  - name: Moss tile
+    sprite: {fileID: -43315575, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+  cover:
+  - name: Neon wall
+    sprite: {fileID: 280686827, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.65, b: 0.75, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+  - name: Castle wall
+    sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+  wallPropsPer100: 5
+  floorPropsPer100: 2
+  decalsPer100: 14
+  coverShare: 1
+  minPerRoom: 6
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
+  landmarkRoom: 1
+  landmarkName: A wall of every archived game's title screen, copied
+  landmark:
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: -5.5, y: 3.5}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -851984057, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -5.5, y: 3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 1
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: -4.2, y: 3.5}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: -4.2, y: 3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 1
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: -2.9, y: 3.5}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: 604643510, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.85, b: 0.35, a: 1}
+    position: {x: -2.9, y: 3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 1
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: 2.6, y: 3.5}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: 503201696, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    position: {x: 2.6, y: 3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: 3.9, y: 3.5}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -1192950090, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    position: {x: 3.9, y: 3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: 5.2, y: 3.5}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -2008137234, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.65, b: 0.75, a: 1}
+    position: {x: 5.2, y: 3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: -5.5, y: 2.2}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -851984057, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -5.5, y: 2.2}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: -4.2, y: 2.2}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -543672654, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: -4.2, y: 2.2}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: -2.9, y: 2.2}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: 604643510, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.85, b: 0.35, a: 1}
+    position: {x: -2.9, y: 2.2}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: 2.6, y: 2.2}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: 503201696, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    position: {x: 2.6, y: 2.2}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: 3.9, y: 2.2}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -1192950090, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    position: {x: 3.9, y: 2.2}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  - name: Title screen
+    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    position: {x: 5.2, y: 2.2}
+    scale: {x: 1.2, y: 1.2}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Title art
+    sprite: {fileID: -2008137234, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.65, b: 0.75, a: 1}
+    position: {x: 5.2, y: 2.2}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 1
+  landmarkOnly: 1
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmPulseSpeed: 2.5

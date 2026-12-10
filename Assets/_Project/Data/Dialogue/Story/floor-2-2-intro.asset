@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-2-2-intro
   lines:
-  - speaker: 
-    text: '> floor 2 of 3: Stormfail Castle'
+  - speaker: card
+    text: 'floor 2 of 3: Stormfail Castle.'
+    portrait: {fileID: 0}
+  - speaker: CASTLE GUARD
+    text: Lord Godrick wears the arms of better men. Turn back, Smudged.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: These messages are unverified user content. I have not indexed them. They are not helpful.
-    portrait: {fileID: 0}
-  - speaker: 4471
-    text: One of them saved my life two rooms ago.
+    text: Those messages are from strangers. You can't trust them.
     portrait: {fileID: 0}

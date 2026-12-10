@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: boss-adam
   lines:
+  - speaker: JOHNNY SILVERWARE
+    text: Smashed. Fifty years I've been waiting for this.
+    portrait: {fileID: 0}
   - speaker: ASSIST
-    text: 'Archived entity detected: Adam Smashed. Recommended action: close the file, Employee 4471.'
+    text: That one's dangerous. You can just log off.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: In a minute.
     portrait: {fileID: 0}

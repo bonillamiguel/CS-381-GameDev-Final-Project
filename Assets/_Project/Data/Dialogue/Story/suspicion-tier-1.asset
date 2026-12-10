@@ -15,5 +15,5 @@ MonoBehaviour:
   id: suspicion-tier-1
   lines:
   - speaker: ASSIST
-    text: Employee 4471, you opened an unindexed file. This has been noted. Please continue working.
+    text: You opened something you weren't supposed to. That's okay. Just don't do it again.
     portrait: {fileID: 0}

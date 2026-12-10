@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the wall turrets of every boss arena in Cyberpunk 2077
+    text: the wall turrets of a rooftop boss arena
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Bolted down. Admirably committed to one position.

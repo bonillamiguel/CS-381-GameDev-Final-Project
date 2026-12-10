@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Mom's Fridge Drawing
   description: +20 max HP.
-  codeLine: You drew it in second grade. It's still on the fridge.
+  codeLine: A six-legged dragon a kid drew of the game. Their mom scanned it in.
   icon: {fileID: 0}
   pool: 1
   rarity: 1

@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Elden Necklace
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: Elden Ring's grafted lord, who stitched other people's limbs onto himself
+    text: a lord who glued other people's limbs onto himself
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Assembled from other people's parts. A sensible design.

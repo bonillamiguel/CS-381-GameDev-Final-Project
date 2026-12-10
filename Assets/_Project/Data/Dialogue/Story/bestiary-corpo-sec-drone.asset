@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the corporate security drones of Cyberpunk 2077
+    text: the security drones that guard a megacorp's lobby
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: A colleague. It also reports on you, Employee 4471.

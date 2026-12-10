@@ -17,26 +17,17 @@ MonoBehaviour:
   - speaker: left by moss_wizard
     text: rest here. the next room hates you.
     portrait: {fileID: 0}
-  - speaker: left by Ser_Clank
-    text: shield up before the door. trust me.
-    portrait: {fileID: 0}
   - speaker: left by quietkestrel
     text: 'if anyone still plays this: hello. you''re not alone.'
     portrait: {fileID: 0}
   - speaker: left by dadplays
     text: my daughter beat the knight before I did. proud. annoyed.
     portrait: {fileID: 0}
-  - speaker: left by xX_Tarnish_Xx
-    text: it's a trap. it's always a trap. go anyway.
-    portrait: {fileID: 0}
   - speaker: left by lanternfish
     text: jars explode. don't hug the jars.
     portrait: {fileID: 0}
   - speaker: left by Old_Ruth
     text: servers close tomorrow. thank you, everyone. it was fun.
-    portrait: {fileID: 0}
-  - speaker: left by grassguy
-    text: touch grass. there is grass here. it counts.
     portrait: {fileID: 0}
   - speaker: left by nightshift_nadia
     text: played this every night after work. it made the work bearable.

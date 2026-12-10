@@ -15,5 +15,5 @@ MonoBehaviour:
   id: shop-buy-meta-flask
   lines:
   - speaker: 4471
-    text: One for now. One for later.
+    text: Two mugs. Living large.
     portrait: {fileID: 0}

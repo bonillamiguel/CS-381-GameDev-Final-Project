@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Hand-Drawn Map
   description: The minimap shows every room of each floor.
-  codeLine: Someone drew every room of this place by hand. For fun.
+  codeLine: A player's scanned paper map. Coffee stain on the boss room.
   icon: {fileID: 0}
   pool: 1
   rarity: 1

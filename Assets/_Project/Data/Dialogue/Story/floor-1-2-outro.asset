@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-1-2-outro
   lines:
+  - speaker: JACKIE BELLS
+    text: Take it, Kay. Put the chip in. Go.
+    portrait: {fileID: 0}
+  - speaker: JOHNNY SILVERWARE
+    text: Wake up, kid. Relax. I'm just here to help.
+    portrait: {fileID: 0}
   - speaker: 4471
-    text: ASSIST. My implant. Is that how you talk to me? From in here?
-    portrait: {fileID: 0}
-  - speaker: ASSIST
-    text: I am a productivity feature, Employee 4471. He is a fictional malfunction. The comparison is not useful.
-    portrait: {fileID: 0}
-  - speaker: ASSIST
-    text: The next directory holds a boss-class entity. Turning back is recommended.
+    text: ...Huh.
     portrait: {fileID: 0}

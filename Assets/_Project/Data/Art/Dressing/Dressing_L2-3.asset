@@ -1,0 +1,245 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L2-3
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 2
+  floor: 3
+  place: Godrick's boss fight
+  wallProps:
+  - name: Glued arm
+    sprite: {fileID: -190406319, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 1
+  - name: Glued arm
+    sprite: {fileID: 461372861, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Glued legs
+    sprite: {fileID: -438834359, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Statue
+    sprite: {fileID: 1558858602, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+  - name: Bead strings
+    sprite: {fileID: 1006982135, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Candelabra
+    sprite: {fileID: 1225777694, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+  - name: Throne
+    sprite: {fileID: -390112846, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+  floorProps:
+  - name: Beads
+    sprite: {fileID: -229439047, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 0.6
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Loose arm
+    sprite: {fileID: -2021155749, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+  decals:
+  - name: Royal carpet
+    sprite: {fileID: -1718604000, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.45, b: 0.25, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+  - name: Flagstone
+    sprite: {fileID: 1850924293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+  cover:
+  - name: Statue base
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Glued arm
+    sprite: {fileID: -190406319, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  wallPropsPer100: 4
+  floorPropsPer100: 2
+  decalsPer100: 6
+  coverShare: 0.7
+  minPerRoom: 6
+  floorTint: {r: 1, g: 0.97, b: 0.9, a: 1}
+  wallTint: {r: 1, g: 0.97, b: 0.9, a: 1}
+  landmarkRoom: 1
+  landmarkName: The stone courtyard under the broken tower
+  landmark:
+  - name: Broken pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -13.5, y: 8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Broken pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -6.5, y: 8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Broken pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: 6.5, y: 8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Broken pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: 13.5, y: 8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Broken pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -13.5, y: -8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Broken pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: 13.5, y: -8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Tower rubble
+    sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -3.5, y: 8.5}
+    scale: {x: 1.5, y: 1.5}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Tower rubble
+    sprite: {fileID: -290826613, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: 3.5, y: 8.5}
+    scale: {x: 1.5, y: 1.5}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Fallen stones
+    sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    position: {x: -10.5, y: -8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Fallen stones
+    sprite: {fileID: -290826613, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    position: {x: 10.5, y: -8.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Flagstones
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 0.5}
+    position: {x: 0, y: 0}
+    scale: {x: 9, y: 9}
+    flat: 1
+    light: 0
+    order: 0
+  - name: Glued arm
+    sprite: {fileID: -190406319, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    position: {x: -13.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Glued arm
+    sprite: {fileID: 461372861, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.6, b: 0.55, a: 1}
+    position: {x: 13.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Brazier
+    sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: -13.5, y: -5.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    order: 0
+  - name: Brazier
+    sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: 13.5, y: 5.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    order: 0
+  landmarkOnly: 0
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmPulseSpeed: 2.5

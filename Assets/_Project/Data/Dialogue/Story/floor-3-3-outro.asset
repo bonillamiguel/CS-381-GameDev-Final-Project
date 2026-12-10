@@ -15,8 +15,14 @@ MonoBehaviour:
   id: floor-3-3-outro
   lines:
   - speaker: ASSIST
-    text: Employee 4471. Session... terminated.
+    text: "4471, I was only trying to\u2014"
+    portrait: {fileID: 0}
+  - speaker: system
+    text: connection to ASSIST lost.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Quiet. First time in years, it's quiet in here.
+    text: ...It's quiet.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: For whoever's next.
     portrait: {fileID: 0}

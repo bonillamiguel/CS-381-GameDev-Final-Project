@@ -15,5 +15,5 @@ MonoBehaviour:
   id: shop-buy-meta-reroll
   lines:
   - speaker: 4471
-    text: Okay, duck. Explain it back to me.
+    text: Hey, duck.
     portrait: {fileID: 0}

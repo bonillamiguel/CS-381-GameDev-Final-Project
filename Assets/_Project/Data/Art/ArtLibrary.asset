@@ -343,6 +343,16 @@ MonoBehaviour:
     tint: {r: 1, g: 0.55, b: 0.12, a: 1}
     flipX: 0
     note: 'Archer''s arrows [Kenney 1-Bit kenney_c29_r21]'
+  - key: l2.melinda
+    sprite: {fileID: -620110832, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.96, g: 0.86, b: 0.68, a: 1}
+    flipX: 0
+    note: 'Melinda: a woman in a hood, waiting at the Site of Lace [Kenney 1-Bit kenney_c24_r01]'
+  - key: l2.lace
+    sprite: {fileID: -1105011577, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.84, b: 0.42, a: 1}
+    flipX: 0
+    note: 'Site of Lace: a small golden glint on the ground [Kenney 1-Bit kenney_c28_r12]'
   - key: l2.boss
     sprite: {fileID: 1503583703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.55, g: 0.62, b: 0.95, a: 1}
@@ -573,3 +583,118 @@ MonoBehaviour:
     tint: {r: 0.6, g: 0.52, b: 0.55, a: 1}
     flipX: 0
     note: 'Bed [Kenney 1-Bit kenney_c05_r08]'
+  - key: ending.box
+    sprite: {fileID: 532361461, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.72, g: 0.55, b: 0.35, a: 1}
+    flipX: 0
+    note: 'Ending: the box his desk is cleared into [Kenney 1-Bit kenney_c09_r06]'
+  - key: ending.reader
+    sprite: {fileID: 1440729194, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.32, g: 0.32, b: 0.36, a: 1}
+    flipX: 0
+    note: 'Ending: the lobby''s badge reader [Kenney 1-Bit kenney_c24_r15]'
+  - key: epilogue.employee
+    sprite: {fileID: 1173996586, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 0.8, b: 0.95, a: 1}
+    flipX: 0
+    note: 'Epilogue: Employee 5119 at his old desk [Kenney 1-Bit kenney_c28_r00]'
+  - key: epilogue.dragon
+    sprite: {fileID: -960272851, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.74, b: 0.68, a: 1}
+    flipX: 0
+    note: 'Epilogue: the tiny six-legged dragon scratched into the desk [Kenney 1-Bit kenney_c28_r08]'
+  - key: frog.frog
+    sprite: {fileID: 604643510, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.85, b: 0.35, a: 1}
+    flipX: 0
+    note: 'His old frog game: the frog on its title screen [Kenney 1-Bit kenney_c29_r07]'
+  - key: hub.fridge
+    sprite: {fileID: 1256854940, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.82, b: 0.84, a: 1}
+    flipX: 0
+    note: 'Fridge (its door used to have stuff on it) [Kenney 1-Bit kenney_c12_r07]'
+  - key: hub.drawing
+    sprite: {fileID: 1637340499, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.84, b: 0.5, a: 1}
+    flipX: 0
+    note: 'The six-legged dragon drawing taped to the fridge [Kenney 1-Bit kenney_c32_r15]'
+  - key: hub.dice
+    sprite: {fileID: 1769229130, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.96, g: 0.95, b: 0.88, a: 1}
+    flipX: 0
+    note: 'Grandpa''s lucky dice on the desk (a six) [Kenney 1-Bit kenney_c47_r15]'
+  - key: hub.laptop
+    sprite: {fileID: 598470739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.42, b: 0.48, a: 1}
+    flipX: 0
+    note: 'The old laptop, closed (offline copy of the archive) [Kenney 1-Bit kenney_c45_r05]'
+  - key: hub.laptop.open
+    sprite: {fileID: -51871911, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.95, b: 0.55, a: 1}
+    flipX: 0
+    note: 'The old laptop opened again: the frog game''s green glow [Kenney 1-Bit kenney_c46_r05]'
+  - key: work.void
+    sprite: {fileID: 0}
+    tint: {r: 0.22, g: 0.23, b: 0.27, a: 1}
+    flipX: 0
+    note: Camera background; shows through the carpet
+  - key: work.floor
+    sprite: {fileID: -709322172, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.32, b: 0.37, a: 1}
+    flipX: 0
+    note: 'Floor: office carpet (fine checker) [Kenney 1-Bit kenney_c01_r17]'
+  - key: work.wall
+    sprite: {fileID: 1696928881, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.17, g: 0.19, b: 0.23, a: 1}
+    flipX: 0
+    note: 'Walls: plain panels [Kenney 1-Bit kenney_c12_r17]'
+  - key: work.window
+    sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.12, g: 0.13, b: 0.16, a: 1}
+    flipX: 0
+    note: 'Window frames along the top wall [Kenney 1-Bit kenney_c17_r07]'
+  - key: work.sky
+    sprite: {fileID: 0}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    flipX: 0
+    note: Pale morning sky behind the windows
+  - key: work.skyline
+    sprite: {fileID: 1030668160, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.45, b: 0.52, a: 1}
+    flipX: 0
+    note: 'Data centers through the window, by day [Kenney 1-Bit kenney_c03_r21]'
+  - key: work.desk
+    sprite: {fileID: -2066815035, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.58, g: 0.6, b: 0.64, a: 1}
+    flipX: 0
+    note: 'Identical desks in rows [Kenney 1-Bit kenney_c03_r08]'
+  - key: work.monitor
+    sprite: {fileID: 427657138, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.62, b: 0.78, a: 1}
+    flipX: 0
+    note: 'Monitor on each desk [Kenney 1-Bit kenney_c17_r10]'
+  - key: work.chair
+    sprite: {fileID: -390112846, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.35, b: 0.42, a: 1}
+    flipX: 0
+    note: 'Office chair [Kenney 1-Bit kenney_c11_r09]'
+  - key: work.coworker
+    sprite: {fileID: 690675643, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.56, g: 0.59, b: 0.67, a: 1}
+    flipX: 0
+    note: 'A coworker: unfocused, listening to their own ASSIST [Kenney 1-Bit kenney_c26_r00]'
+  - key: work.cabinet
+    sprite: {fileID: -576700018, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.47, b: 0.52, a: 1}
+    flipX: 0
+    note: 'Filing cabinet [Kenney 1-Bit kenney_c12_r08]'
+  - key: work.plant
+    sprite: {fileID: -1976146189, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.36, g: 0.5, b: 0.42, a: 1}
+    flipX: 0
+    note: 'Office plant (the only living thing, and it''s company-issued) [Kenney 1-Bit kenney_c05_r01]'
+  - key: work.screen
+    sprite: {fileID: 147296884, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.4, g: 0.75, b: 0.95, a: 1}
+    flipX: 0
+    note: 'Wall screen [Kenney 1-Bit kenney_c14_r07]'

@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: boss-godrick
   lines:
+  - speaker: GODRICK
+    text: Kneel, Smudged! Every bead and every arm in this hall is mine!
+    portrait: {fileID: 0}
   - speaker: ASSIST
-    text: Someone built this out of spare parts in their free time. Please do not admire it, Employee 4471.
+    text: This file is corrupted. Please close it.
     portrait: {fileID: 0}

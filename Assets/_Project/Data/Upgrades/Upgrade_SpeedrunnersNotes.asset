@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Speedrunner's Notes
   description: +20% move speed.
-  codeLine: You've done this route a hundred times. Go faster.
+  codeLine: A speedrunner's route file, given away for free.
   icon: {fileID: 0}
   pool: 1
   rarity: 1

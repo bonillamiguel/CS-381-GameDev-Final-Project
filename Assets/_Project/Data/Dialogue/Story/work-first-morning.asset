@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 756c00d0eecf6974e82111e669348186, type: 3}
+  m_Name: work-first-morning
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
+  id: work-first-morning
+  lines:
+  - speaker: card
+    text: 8:02 AM. Archive Division, floor 31.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: Good morning! Today you're tagging old files from the archive. Then they get deleted.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: You don't need to open them. The labels are enough.
+    portrait: {fileID: 0}

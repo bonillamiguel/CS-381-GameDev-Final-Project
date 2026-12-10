@@ -15,14 +15,14 @@ MonoBehaviour:
   id: bestiary-cold-pizza
   lines:
   - speaker: archived from
-    text: 'not archived: his own memory'
+    text: 'a developer''s comment left in the code: // 3am. cold pizza. ship it.'
     portrait: {fileID: 0}
-  - speaker: inspired by
-    text: every game jam that ever ran past midnight
+  - speaker: reminds him of
+    text: the college game jam where he made his frog game
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Nutritionally indefensible.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: The best things I ever made, I made at 3 A.M. with cold pizza.
+    text: Somebody shipped this at 3 A.M. and left a note about the pizza.
     portrait: {fileID: 0}

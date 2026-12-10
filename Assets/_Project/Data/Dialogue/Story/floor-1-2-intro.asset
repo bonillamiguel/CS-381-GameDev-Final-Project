@@ -14,12 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-1-2-intro
   lines:
-  - speaker: 
-    text: '> floor 2 of 3: the corpo plaza'
+  - speaker: card
+    text: 'floor 2 of 3: Konbini Plaza.'
     portrait: {fileID: 0}
-  - speaker: JOHNNY GOLDENPARACHUTE (archived)
-    text: Kid, you're doing it wrong. Let me drive. Corner office by Tuesday.
-    portrait: {fileID: 0}
-  - speaker: KAY (archived)
-    text: Get out of my head, Johnny.
+  - speaker: JACKIE BELLS
+    text: Chip's in the case. Easy money.
     portrait: {fileID: 0}

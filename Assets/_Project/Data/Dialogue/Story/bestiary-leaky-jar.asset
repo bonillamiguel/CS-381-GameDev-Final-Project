@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Elden Necklace
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the walking pots of Elden Ring
+    text: a pot that walks, and holds a grudge
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: A container with a leak and a temper. Both unresolved.

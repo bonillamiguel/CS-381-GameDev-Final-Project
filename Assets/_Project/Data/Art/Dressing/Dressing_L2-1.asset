@@ -1,0 +1,271 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L2-1
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 2
+  floor: 1
+  place: Limgrave
+  wallProps:
+  - name: Tree
+    sprite: {fileID: -1582337722, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 1
+  - name: Tree
+    sprite: {fileID: 475818963, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Tree
+    sprite: {fileID: -253561160, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Broken arch
+    sprite: {fileID: -1225483155, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Ruined wall
+    sprite: {fileID: 1729736358, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Camp tent
+    sprite: {fileID: 819329590, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  - name: Gravestone
+    sprite: {fileID: 437020054, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  floorProps:
+  - name: Campfire
+    sprite: {fileID: -1523729216, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 1
+    weight: 1
+    light: 1
+    flip: 1
+  - name: Rocks
+    sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    scale: 0.8
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Flowers
+    sprite: {fileID: -1253126794, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 0.7
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Shrub
+    sprite: {fileID: -15807227, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 0.8
+    weight: 2
+    light: 0
+    flip: 1
+  decals:
+  - name: Grass
+    sprite: {fileID: 1194947933, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 1
+  - name: Grass
+    sprite: {fileID: -1669226332, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 1
+  - name: Grass
+    sprite: {fileID: -1431404216, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Dirt
+    sprite: {fileID: 1449078247, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  cover:
+  - name: Bush
+    sprite: {fileID: 278134845, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 1
+  - name: Bush
+    sprite: {fileID: 1112215967, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Bush
+    sprite: {fileID: 1810971862, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Boulder
+    sprite: {fileID: -290826613, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  wallPropsPer100: 5
+  floorPropsPer100: 2
+  decalsPer100: 9
+  coverShare: 0.7
+  minPerRoom: 6
+  floorTint: {r: 0.92, g: 1, b: 0.88, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
+  landmarkRoom: 0
+  landmarkName: The Site of Lace
+  landmark:
+  - name: Glow ring
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.45, a: 0.45}
+    position: {x: -3.5, y: 2}
+    scale: {x: 2.5, y: 2.5}
+    flat: 1
+    light: 0
+    order: 0
+  - name: Broken arch
+    sprite: {fileID: -1225483155, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -3.5, y: 3.6}
+    scale: {x: 1.5, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Pillar
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -5.5, y: 2}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Pillar stump
+    sprite: {fileID: 325183511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    position: {x: -1.5, y: 2}
+    scale: {x: 0.8, y: 0.8}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Golden leaves
+    sprite: {fileID: 1139083273, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: -4.5, y: 0.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    order: 0
+  - name: Tree
+    sprite: {fileID: -253561160, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    position: {x: 5.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Tree
+    sprite: {fileID: 475818963, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    position: {x: 4.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Tree
+    sprite: {fileID: -1582337722, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    position: {x: 5.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Grass
+    sprite: {fileID: -1669226332, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    position: {x: -5.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 1
+    light: 0
+    order: 0
+  - name: Grass
+    sprite: {fileID: -1431404216, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    position: {x: -4.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 1
+    light: 0
+    order: 0
+  - name: Flowers
+    sprite: {fileID: -1253126794, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: 3.5, y: -3.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 0
+  - name: Campfire
+    sprite: {fileID: -1523729216, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: 4.5, y: -1.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    order: 0
+  - name: Log
+    sprite: {fileID: -77465660, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    position: {x: 3.5, y: -1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    order: 0
+  landmarkOnly: 1
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmPulseSpeed: 2.5

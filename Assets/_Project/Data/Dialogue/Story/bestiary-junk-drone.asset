@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the scrap robots that wander the streets of Cyberpunk 2077
+    text: the scrap robots that wander a neon city's streets
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: A cleaning unit with ambition. Ambition has been deprecated.

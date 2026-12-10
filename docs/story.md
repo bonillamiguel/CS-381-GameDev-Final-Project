@@ -613,5 +613,5 @@ The controls panel while a gamepad is in use (stretch #10; same format as `contr
 - **menus:** stick / d-pad to move, A to pick, B to go back *(draft, for Harrison to review)*
 - **upgrade pick:** A on a card; reroll: Y *(draft, for Harrison to review)*
 - **dialogue:** A *(draft, for Harrison to review)*
-- **Java editor:** B closes it (typing needs a keyboard) *(draft, for Harrison to review)*
+- **code editor:** B closes it (typing needs a keyboard) *(draft, for Harrison to review)*
 - **Hub:** Y uses the desk, the terminal or the LeetGrind station *(draft, for Harrison to review)*

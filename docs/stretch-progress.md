@@ -118,3 +118,16 @@ Playtest fixes:
 
 Expected after the S6 build: `Data/Dialogue/Story/bestiary-captcha-turret.asset` (commit on 6) and the five scenes
 (`tabFormat` in all; the shop's kiosk prompt and the NoteSpawner's Look fields in the three levels; commit on 11).
+
+## S6 build and smoke run (Builds/Unprompted-S6)
+
+Build 694 MB, 0 errors; `git status` showed exactly `bestiary-captcha-turret.asset` (committed on 6) and the five
+scenes (committed on 11). Smoke `1 failed check`, pause watch 108 closes, 0 left paused.
+
+`L2 left without picking: walking back in offers the same 0 again`: by Level 2 the run had taken every imagination
+upgrade, so the fragment room offered nothing under a glowing fragment. Fixed on 1: the room offers fallback cards
+instead (rest: heals 100%; payday: +40 credits; FragmentScreen's Fallback fields). Taking one spends the room like a
+fragment, with no suspicion. The smoke test now empties Level 2's imagination pool on purpose and checks the fallback;
+Level 1 checks leave + back in before picking.
+
+Expected after the S7 build: the three level scenes (the FragmentScreen's new Fallback fields; commit on 11).

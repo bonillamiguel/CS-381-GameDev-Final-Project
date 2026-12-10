@@ -62,3 +62,21 @@ trimmed copy (checked outside Unity with PATH limited to Windows' system folders
 | --- | --- | --- |
 | `L1-2/L2-2/L3-2 the second floor starts in the landing` | the S1 migration used `EditorAssetUtil.Set`, which the create-only policy skips on existing assets; `MoveToLanding` now writes the field directly. The three `Floor_L*_2_*` assets change on the next build and get committed on 5. | 1 |
 | `L1 one shop room off the main path (0)` | seed-dependent since #151 (S1 logged the same warning on the unchecked quit-to-Hub run): with two combat rooms, the fragment rooms can take every free door. `FloorGenerator` retries with the next seed (Layout Attempts, 25); the smoke test sweeps 30 seeds of every room floor | 9 |
+
+## S3 build and smoke run (Builds/Unprompted-S3)
+
+Landing fix and the 180-layout shop sweep pass. Smoke `16 failed checks, 0 errors`, all from one cause after
+`L1 game resumed`: the game stayed paused for the rest of Level 1.
+
+Cause: the retry put the shop off combat room 1, and the smoke test's `MovePlayerInto` (which only avoided fragment
+doors) parked the player on the shop's doorway. When the room cleared, the player stepped into the shop
+(`RoomEntered S0 Room_L1_Fragment`); the shop waited for the upgrade pick, then opened (paused) and the test never
+left it. Not a stale pause: the shop was open and showing, and a real player can leave it (button, B, Esc).
+
+Fixed on 9: `MovePlayerInto` treats shops as side rooms; `ShopScreen` only opens after a pause if the player is still
+in that shop, one wait per shop; `GamePause.Holders` and `GamePause.Released` (additive); the smoke test's pause watch
+fails any pause holder that keeps the game paused with nothing on screen, every frame of the run, and sums up every
+screen and dialogue close at the end.
+
+The three `Floor_L*_2_*` assets (start room -> landing, written by the S3 build) are committed on 5; the three level
+scenes (the floor generator's new `layoutAttempts` field) on 11.

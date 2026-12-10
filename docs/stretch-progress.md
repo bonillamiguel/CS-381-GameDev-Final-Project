@@ -99,3 +99,22 @@ Review edits before playtesting:
 Expected after the S5 build: `ending-4472.asset` (commit on 3), `controls.asset` and `controls-gamepad.asset` (commit on
 10) change.
 No scene changes (no new fields).
+
+## S5 build, smoke and playtest
+
+S5: build 694 MB, `git status` showed exactly the three regenerated story assets (committed on 3 and 10), smoke
+`0 failed checks`, fragment rooms per level 1.35 / 1.33 / 1.35, pause watch 106 closes, 0 left paused.
+
+Playtest fixes:
+
+| # | Fix | On |
+| --- | --- | --- |
+| 1 | Shop kiosk: E (gamepad Y) within 2.5 of the kiosk opens the shop again while you're in the room (`ShopKiosk`, the ShopScreen's kiosk prompt; the flask doesn't drink there). Smoke: prompt + key claim, reopen with the same stock, no prompt away from it; Y on the virtual gamepad (10). | 9, 10 |
+| 2 | Fragment rooms keep their offer until one is taken: leaving takes nothing and the room opens again on the next visit with the same offer; the fragment floats until taken; suspicion only rises on a pick. Smoke: back in after leave() and after a pick. | 1 |
+| 3 | Elden Necklace ground messages never repeat within a run (remembered per `RunStats.Current`). Smoke: floors 2 and 3 show none from earlier floors. | 2 |
+| 4 | Employee 4472's notes: vivid cyan, 1.35x, a soft breathing glow (`NoteBeacon`, set by the NoteSpawner's Look fields). Smoke: tint and glow on every note; in Elden Necklace a different sprite and a hue 0.2+ from the messages'. | 3 |
+| 5 | Code editor tab: the close mark was a mis-encoded multiplication sign in `JavaEditorScreen.tabFormat`; now built from its code. No other mis-encoded text in scripts, docs, data, scenes or prefabs. | 8 |
+| 6 | Bestiary: CAPTCHA Turret's inspired_by uses single quotes inside. Smoke: no double quotes in any quoted archived_from / inspired_by. | 6 |
+
+Expected after the S6 build: `Data/Dialogue/Story/bestiary-captcha-turret.asset` (commit on 6) and the five scenes
+(`tabFormat` in all; the shop's kiosk prompt and the NoteSpawner's Look fields in the three levels; commit on 11).

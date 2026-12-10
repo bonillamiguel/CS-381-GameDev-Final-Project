@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | | in progress |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (waiting for the S8 build + screenshots) |
 
 Design decisions (keep to them when resuming):
 

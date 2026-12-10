@@ -74,7 +74,7 @@ namespace Game.Tools
         /// kiosk the prompt shows and claims the interact key (the flask doesn't drink); using it opens the same stock,
         /// paused; away from the kiosk the prompt hides.
         /// </summary>
-        private IEnumerator KioskReopens(string tag, Room shop, ShopScreen screen)
+        private IEnumerator KioskReopens(string tag, Room shop, ShopScreen screen, GamepadSmokeChecks gamepad = null)
         {
             var kiosk = shop.GetComponentInChildren<ShopKiosk>();
             GameObject player = PlayerLocator.Player;
@@ -88,7 +88,23 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => screen.KioskPromptShown.Length > 0, 2f);
             check(screen.KioskInRange && Game.Player.InteractFocus.Taken && screen.KioskPromptShown.Contains("[E]"),
                 $"{tag} at the shop kiosk: '{screen.KioskPromptShown}', E opens the shop, not the flask (focus {Game.Player.InteractFocus.Taken})");
-            check(screen.UseKiosk() && screen.IsOpen && GamePause.IsPaused && screen.IsSold(0) == soldBefore,
+            bool reopened;
+            if (gamepad != null)
+            {
+                // Stretch #10: the real button (Y is Player/Interact on a gamepad).
+                gamepad.Plug();
+                yield return gamepad.Press(UnityEngine.InputSystem.LowLevel.GamepadButton.North);
+                gamepad.Unplug();
+                reopened = screen.IsOpen;
+                check(reopened, $"{tag} gamepad: Y at the kiosk opens the shop again");
+                if (!reopened)
+                    reopened = screen.UseKiosk();
+            }
+            else
+            {
+                reopened = screen.UseKiosk();
+            }
+            check(reopened && screen.IsOpen && GamePause.IsPaused && screen.IsSold(0) == soldBefore,
                 $"{tag} E at the kiosk opens the shop again with the same stock (first item sold: {screen.IsSold(0)})");
             check(screen.KioskPromptShown.Length == 0, $"{tag} no kiosk prompt over the open shop");
             screen.Leave();
@@ -208,7 +224,7 @@ namespace Game.Tools
 
             screen.Leave();
             check(!screen.IsOpen && !GamePause.IsPaused && Time.timeScale == 1f, $"{tag} shop: leave() closes it, the game resumes");
-            yield return KioskReopens(tag, shop, screen);
+            yield return KioskReopens(tag, shop, screen, gamepad);
             int extra = SaveSystem.Data.credits - creditsBefore;
             if (extra > 0)
                 SaveSystem.TrySpend(extra); // the test's top-up, back out

@@ -12,8 +12,19 @@ namespace Game.LeetGrind
     /// Answers are compared ignoring the order of the triplets and the order inside each triplet; duplicates count
     /// (a duplicate triplet is a wrong answer).
     /// </summary>
-    public class ThreeSumHarness : IProblemHarness
+    public class ThreeSumHarness : IProblemHarness, IPythonHarness
     {
+        public string PythonSignatureHint =>
+            "Your code needs: class Solution: def threeSum(self, nums: List[int]) -> List[List[int]]: ...";
+
+        public string BuildPython(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<string>();
+            foreach (string input in inputs)
+                tests.Add("(" + PythonDriver.List(HarnessText.ArrayBody(input)) + ",)");
+            return PythonDriver.Build(marker, tests, "threeSum", PythonSignatureHint, "fmt(S().threeSum(*args))");
+        }
+
         public string SignatureHint => "Your code needs: class Solution { public List<List<Integer>> threeSum(int[] nums) { ... } }";
 
         public bool TryCheckTest(ProblemTest test, out string problem)

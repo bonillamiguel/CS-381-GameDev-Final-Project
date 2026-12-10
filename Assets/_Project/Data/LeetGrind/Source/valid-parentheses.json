@@ -122,5 +122,26 @@
       "    }",
       "}"
     ]
+  },
+  "python": {
+    "starter": [
+      "class Solution:",
+      "    def isValid(self, s: str) -> bool:",
+      "        # Return True if every bracket is closed properly.",
+      "        return False"
+    ],
+    "reference": [
+      "class Solution:",
+      "    def isValid(self, s: str) -> bool:",
+      "        pairs = {')': '(', ']': '[', '}': '{'}",
+      "        stack = []",
+      "        for c in s:",
+      "            if c in pairs:",
+      "                if not stack or stack.pop() != pairs[c]:",
+      "                    return False",
+      "            else:",
+      "                stack.append(c)",
+      "        return not stack"
+    ]
   }
 }

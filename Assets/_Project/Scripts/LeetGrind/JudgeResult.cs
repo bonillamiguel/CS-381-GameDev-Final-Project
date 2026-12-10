@@ -34,6 +34,8 @@ namespace Game.LeetGrind
     public class JudgeResult
     {
         public JudgeVerdict Verdict;
+        /// <summary>The language the code was judged as.</summary>
+        public CodeLanguage Language;
         public bool IncludedHidden;
         public readonly List<TestOutcome> Tests = new List<TestOutcome>();
         public int PassedCount;

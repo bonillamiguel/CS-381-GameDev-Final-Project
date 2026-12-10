@@ -75,21 +75,27 @@ namespace Game.Tools
                       && !string.IsNullOrEmpty(p.ReferenceSolution) && !string.IsNullOrEmpty(p.Description),
                     $"{p.Id}: text, starter, reference, {p.ExampleTests.Count} examples and {p.HiddenTests.Count} hidden tests fit the harness" +
                     (bad.Count > 0 ? $" ({string.Join("; ", bad)})" : ""));
-                if (p.Id == JavaSmokeChecks.ThreeSumId)
-                    continue; // JavaSmokeChecks.RunThreeSum judges it
                 int all = p.ExampleTests.Count + p.HiddenTests.Count;
+                foreach (CodeLanguage language in CodeLanguages.All)
+                {
+                    string tag = $"{p.Id} ({CodeLanguages.Id(language)})";
+                    check(p.Supports(language) && !string.IsNullOrEmpty(p.ReferenceSolutionFor(language)),
+                        $"{tag}: has starter code and a reference solution");
+                    if (!p.Supports(language) || (language == CodeLanguage.Java && p.Id == JavaSmokeChecks.ThreeSumId))
+                        continue; // Java Three Sum: JavaSmokeChecks.RunThreeSum judges it
 
-                JudgeResult pass = null;
-                yield return JavaSmokeChecks.Await(judge.JudgeAsync(p, p.ReferenceSolution, includeHidden: true), r => pass = r);
-                if (pass.Verdict != JudgeVerdict.Passed)
-                    log($"{p.Id} reference: {pass.Verdict} {pass.Message} {pass.CompileErrors} {pass.FirstFailure?.Error}");
-                check(pass.Verdict == JudgeVerdict.Passed && pass.PassedCount == all,
-                    $"{p.Id}: the reference solution passes all {all} tests ({pass.Verdict}, {pass.PassedCount}/{pass.TotalCount}, {pass.ElapsedSeconds:0.00} s)");
+                    JudgeResult pass = null;
+                    yield return JavaSmokeChecks.Await(judge.JudgeAsync(p, language, p.ReferenceSolutionFor(language), includeHidden: true), r => pass = r);
+                    if (pass.Verdict != JudgeVerdict.Passed)
+                        log($"{tag} reference: {pass.Verdict} {pass.Message} {pass.CompileErrors} {pass.FirstFailure?.Error}");
+                    check(pass.Verdict == JudgeVerdict.Passed && pass.PassedCount == all,
+                        $"{tag}: the reference solution passes all {all} tests ({pass.Verdict}, {pass.PassedCount}/{pass.TotalCount}, {pass.ElapsedSeconds:0.00} s)");
 
-                JudgeResult fail = null;
-                yield return JavaSmokeChecks.Await(judge.JudgeAsync(p, p.StarterCode, includeHidden: true), r => fail = r);
-                check(fail.Verdict == JudgeVerdict.Failed && fail.PassedCount < all,
-                    $"{p.Id}: the starter code compiles and fails ({fail.Verdict}, {fail.PassedCount}/{all})");
+                    JudgeResult fail = null;
+                    yield return JavaSmokeChecks.Await(judge.JudgeAsync(p, language, p.StarterCodeFor(language), includeHidden: true), r => fail = r);
+                    check(fail.Verdict == JudgeVerdict.Failed && fail.PassedCount < all,
+                        $"{tag}: the starter code runs and fails ({fail.Verdict}, {fail.PassedCount}/{all})");
+                }
             }
         }
 
@@ -154,10 +160,13 @@ namespace Game.Tools
                 $"Hub: back on the list, Two Sum is marked solved ('{screen.RowText(index)}', '{screen.Status}')");
             yield return PlaytestSmokeTest.Screenshot("hub_leetgrind_solved");
 
+            // Again, in Python (stretch #8): the language button switches the code box, and the choice is remembered.
             int again = SaveSystem.Data.credits;
-            yield return SolveAtTerminal(screen, index, twoSum);
+            yield return SolveAtTerminal(screen, index, twoSum, CodeLanguage.Python);
             check(screen.LastReward == 0 && SaveSystem.Data.credits == again,
-                $"Hub: solving Two Sum again pays nothing ({SaveSystem.Data.credits - again})");
+                $"Hub: solving Two Sum again (in Python) pays nothing ({SaveSystem.Data.credits - again})");
+            check(SaveSystem.Data.codeLanguage == "python", $"Hub: the editor remembers Python in the save ('{SaveSystem.Data.codeLanguage}')");
+            yield return LanguageRoundTrip(screen, index, twoSum);
 
             screen.Close();
             yield return null;
@@ -173,7 +182,9 @@ namespace Game.Tools
         }
 
         /// <summary>Opens the problem from the list, submits its reference solution, closes the editor.</summary>
-        private IEnumerator SolveAtTerminal(LeetGrindTerminalScreen screen, int index, CodingProblem problem)
+        /// <summary>Opens the problem from the list, switches to the language, submits its reference solution, closes the editor.</summary>
+        private IEnumerator SolveAtTerminal(LeetGrindTerminalScreen screen, int index, CodingProblem problem,
+                                            CodeLanguage language = CodeLanguage.Java)
         {
             JavaEditorScreen editor = screen.Editor;
             bool opened = screen.OpenProblem(index);
@@ -181,11 +192,34 @@ namespace Game.Tools
                 $"Hub: picking {problem.Title} opens the editor on it");
             if (!opened)
                 yield break;
-            editor.Code = problem.ReferenceSolution;
+            if (editor.Language != language)
+            {
+                bool switched = editor.NextLanguage() && editor.Language == language;
+                string file = CodeLanguages.FileName(language);
+                check(switched && editor.Code == problem.StarterCodeFor(language) && editor.TabText.Contains(file) &&
+                      editor.LanguageLabel.Contains(CodeLanguages.Id(language)),
+                    $"Hub: the language button switches to {CodeLanguages.Id(language)} with its starter code ('{editor.LanguageLabel}', tab '{editor.TabText}')");
+                yield return PlaytestSmokeTest.Screenshot("editor_" + CodeLanguages.Id(language));
+            }
+            editor.Code = problem.ReferenceSolutionFor(language);
             editor.Submit();
             yield return MetaSmokeFlow.WaitFor(() => !editor.IsRunning, 30f);
-            check(editor.LastResult != null && editor.LastResult.Verdict == JudgeVerdict.Passed,
-                $"Hub: {problem.Title} submitted from the workstation passes ({editor.LastResult?.Verdict})");
+            check(editor.LastResult != null && editor.LastResult.Verdict == JudgeVerdict.Passed && editor.LastResult.Language == language,
+                $"Hub: {problem.Title} submitted from the workstation in {CodeLanguages.Id(language)} passes ({editor.LastResult?.Verdict})");
+            editor.Close();
+            yield return null;
+        }
+
+        /// <summary>Reopens in the remembered language; switching back to Java brings back the Java draft.</summary>
+        private IEnumerator LanguageRoundTrip(LeetGrindTerminalScreen screen, int index, CodingProblem problem)
+        {
+            JavaEditorScreen editor = screen.Editor;
+            if (!screen.OpenProblem(index))
+                yield break;
+            bool python = editor.Language == CodeLanguage.Python && editor.Code == problem.PythonReferenceSolution;
+            bool back = editor.SetLanguage(CodeLanguage.Java) && editor.Code == problem.ReferenceSolution;
+            check(python && back && SaveSystem.Data.codeLanguage == "java",
+                $"Hub: the editor reopens in Python with its draft, and Java keeps its own draft (python {python}, java {back})");
             editor.Close();
             yield return null;
         }

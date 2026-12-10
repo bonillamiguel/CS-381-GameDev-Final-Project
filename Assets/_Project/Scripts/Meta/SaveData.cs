@@ -35,6 +35,8 @@ namespace Game.Meta
         public bool gameBeaten;
         /// <summary>ASSIST has commented on the first permanent upgrade ever bought.</summary>
         public bool firstPurchaseSeen;
+        /// <summary>The code editor's last picked language ("java", "python"); the editor opens in it.</summary>
+        public string codeLanguage = "java";
 
         /// <summary>Employee 4472's notes found so far (0-based: level by level, floor by floor). Reread at the Hub desk.</summary>
         public List<int> notesFound = new List<int>();

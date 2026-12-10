@@ -7,8 +7,38 @@ namespace Game.LeetGrind
     /// (val, next, three constructors) defined by the harness. Input "[1,2,3]", expected "[3,2,1]" ("[]" = empty list).
     /// A list that loops back on itself prints as "cycle" (a wrong answer, not a hang).
     /// </summary>
-    public class ReverseLinkedListHarness : IProblemHarness
+    public class ReverseLinkedListHarness : IProblemHarness, IPythonHarness
     {
+        public string PythonSignatureHint =>
+            "Your code needs: class Solution: def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]: ... " +
+            "(ListNode is defined for you)";
+
+        public string BuildPython(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<string>();
+            foreach (string input in inputs)
+                tests.Add("(" + PythonDriver.List(HarnessText.ArrayBody(input)) + ",)");
+            string helpers =
+                "class ListNode:\n" +
+                "    def __init__(self, val=0, next=None):\n" +
+                "        self.val = val\n" +
+                "        self.next = next\n" +
+                "def build(values):\n" +
+                "    head = None\n" +
+                "    for v in reversed(values):\n" +
+                "        head = ListNode(v, head)\n" +
+                "    return head\n" +
+                "def show(node):\n" +
+                "    out = []\n" +
+                "    while node is not None:\n" +
+                "        if len(out) >= " + MaxNodes + ": return 'cycle'\n" +
+                "        out.append(fmt(node.val))\n" +
+                "        node = node.next\n" +
+                "    return '[' + ','.join(out) + ']'\n";
+            return PythonDriver.Build(marker, tests, "reverseList", PythonSignatureHint, "show(S().reverseList(build(*args)))",
+                helpers, "ListNode");
+        }
+
         /// <summary>Most nodes read back before the answer counts as a cycle.</summary>
         public const int MaxNodes = 10000;
 

@@ -6,8 +6,22 @@ namespace Game.LeetGrind
     /// Two Sum: class Solution { public int[] twoSum(int[] nums, int target) }.
     /// Input "[2,7,11,15]; 9". Expected the two indices, "[0,1]", in either order.
     /// </summary>
-    public class TwoSumHarness : IProblemHarness
+    public class TwoSumHarness : IProblemHarness, IPythonHarness
     {
+        public string PythonSignatureHint =>
+            "Your code needs: class Solution: def twoSum(self, nums: List[int], target: int) -> List[int]: ...";
+
+        public string BuildPython(IReadOnlyList<string> inputs, string marker)
+        {
+            var tests = new List<string>();
+            foreach (string input in inputs)
+            {
+                HarnessText.TrySplit(input, out string nums, out string target);
+                tests.Add("(" + PythonDriver.List(HarnessText.ArrayBody(nums)) + ", " + target.Trim() + ")");
+            }
+            return PythonDriver.Build(marker, tests, "twoSum", PythonSignatureHint, "fmt(S().twoSum(*args))");
+        }
+
         public string SignatureHint => "Your code needs: class Solution { public int[] twoSum(int[] nums, int target) { ... } }";
 
         public bool TryCheckTest(ProblemTest test, out string problem)

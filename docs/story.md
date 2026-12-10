@@ -342,8 +342,8 @@ He walks out under a skyline of data centers.
 
 ### `ending-4472`
 Only if the save has found all of Employee 4472's notes: he says this right after `ending-line`.
-- **4471:** Two desks down from mine there's a chair nobody is allowed to sit in. *(draft, for Harrison to review)*
-- **4471:** I read every one of your notes, 4472. Wherever they reassigned you, I'm coming to find you. *(draft, for Harrison to review)*
+- **4471:** Two desks down from mine there's a chair nobody is allowed to sit in.
+- **4471:** I read every one of your notes, 4472. I left one for whoever comes next.
 
 ### `ending-card`
 The final card, one line at a time.

@@ -94,7 +94,7 @@ Review edits before playtesting:
 | 3 | "Pop-up Ad": every name the game shows already says it; ids and file names keep `popup` (no renames; saved bestiary keys) | none |
 | 4 | Gamepad controls list: "code editor" | 10 |
 | 5 | The "inspired by" lines keep the real games' names | none |
-| 6 | Draft markers removed from every line this stack added (202). The 17 drafted lines that were on main before the stack keep theirs. | 3, 11 |
+| 6 | Draft markers removed from every line this stack added (202). The 18 drafted lines that were on main before the stack keep theirs. | 3, 11 |
 
 Expected after the S5 build: `ending-4472.asset` (commit on 3) and `controls-gamepad.asset` (commit on 10) change.
 No scene changes (no new fields).

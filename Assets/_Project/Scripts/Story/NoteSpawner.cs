@@ -10,6 +10,7 @@ namespace Game.Story
     /// Employee 4472's notes (docs/story.md, `notes-4472`: one line per note, level by level, floor by floor). When a floor
     /// is generated, puts that floor's note in a random combat room (on a boss floor: in the antechamber). Reading it (E)
     /// saves it in SaveData.notesFound, so it can be reread at the Hub desk; all of them add a line to the ending.
+    /// Each note gets a NoteBeacon (its own colour, size and a soft glow) so it doesn't pass for a players' message.
     /// </summary>
     public class NoteSpawner : MonoBehaviour
     {
@@ -24,6 +25,18 @@ namespace Game.Story
         [Tooltip("Keeps the note this far from any other readable (a ground message).")]
         [SerializeField, Min(0f)] private float spacing = 2f;
         [SerializeField] private string promptText = "[E] read the note";
+
+        [Header("Look (S5 playtest: not like the players' messages)")]
+        [Tooltip("The note's colour (the messages are warm orange).")]
+        [SerializeField] private Color noteTint = new Color(0.35f, 0.95f, 1f, 1f);
+        [SerializeField, Min(0.1f)] private float noteScale = 1.35f;
+        [Tooltip("The soft glow under the note.")]
+        [SerializeField] private Color glowColor = new Color(0.3f, 0.85f, 1f, 0.55f);
+        [Tooltip("Width of the glow, in world units.")]
+        [SerializeField, Min(0f)] private float glowDiameter = 3.2f;
+        [Tooltip("How much the glow fades in and out (0 = steady).")]
+        [SerializeField, Range(0f, 1f)] private float glowPulse = 0.5f;
+        [SerializeField, Min(0f)] private float glowPulseSpeed = 2f;
 
         /// <summary>The note on this floor (null if none).</summary>
         public Readable Placed { get; private set; }
@@ -100,6 +113,9 @@ namespace Game.Story
             Placed = Instantiate(prefab, spot.at, Quaternion.identity, spot.room.transform);
             Placed.name = $"Note4472 {index + 1}";
             Placed.Show(notes, index, 1, promptText);
+            if (Placed.TryGetComponent(out SpriteRenderer _))
+                Placed.gameObject.AddComponent<NoteBeacon>()
+                    .Configure(noteTint, noteScale, glowColor, glowDiameter, glowPulse, glowPulseSpeed);
             Placed.Read += HandleRead;
             PlacedIndex = index;
         }

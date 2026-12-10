@@ -20,6 +20,8 @@ namespace Game.Tools
     {
         public const string MessagesId = "elden-messages";
         private const int MinMessages = 12;
+        /// <summary>How far (around the colour wheel, 0..0.5) a note's hue must be from the messages' (S5 playtest).</summary>
+        private const float MinHueGap = 0.2f;
 
         private readonly Action<bool, string> check;
         private readonly Action<string> log;
@@ -162,6 +164,7 @@ namespace Game.Tools
                     apart &= other == note || Vector2.Distance(other.transform.position, note.transform.position) >= 2f;
             check(note != null && spawner.PlacedIndex == expected && whereItShould && apart,
                 $"{tag} note {expected + 1} of {spawner.Notes?.Lines.Count} lies in {room?.name} ({(floor.IsBossFloor ? "the antechamber" : "a combat room")}, apart from the messages)");
+            NoteStandsOut(tag, note);
             var reader = UnityEngine.Object.FindAnyObjectByType<ReadableReader>();
             var runner = UnityEngine.Object.FindAnyObjectByType<DialogueRunner>();
             if (note == null || reader == null || runner == null)
@@ -179,6 +182,37 @@ namespace Game.Tools
             }
             check(!runner.IsPlaying && SaveSystem.Data.HasNote(expected),
                 $"{tag} note {expected + 1} saved for the desk ({SaveSystem.Data.NotesFoundCount} found)");
+        }
+
+        /// <summary>
+        /// S5 playtest: the note doesn't pass for a players' message: a NoteBeacon with its tint and a soft glow showing;
+        /// where there are messages (Elden Necklace), a different sprite and a hue at least MinHueGap away from theirs.
+        /// </summary>
+        private void NoteStandsOut(string tag, Readable note)
+        {
+            if (note == null)
+                return;
+            var beacon = note.GetComponent<NoteBeacon>();
+            var sprite = note.GetComponent<SpriteRenderer>();
+            var messages = UnityEngine.Object.FindAnyObjectByType<GroundMessages>();
+            SpriteRenderer message = messages != null && messages.Placed.Count > 0 && messages.Placed[0] != null
+                ? messages.Placed[0].GetComponent<SpriteRenderer>() : null;
+            bool glowing = beacon != null && beacon.Glow != null && beacon.Glow.enabled && beacon.Glow.sprite != null &&
+                           beacon.Glow.color.a > 0f && beacon.GlowDiameter > 0f;
+            float gap = message != null && sprite != null ? HueGap(sprite.color, message.color) : 1f;
+            bool apart = message == null || (sprite != null && sprite.sprite != message.sprite && gap >= MinHueGap);
+            check(glowing && sprite != null && sprite.color == beacon.NoteTint && apart,
+                $"{tag} the note stands out: its own colour and a soft glow ({beacon?.GlowDiameter:0.0} wide)" +
+                (message != null ? $", hue {gap:0.00} from the messages' (min {MinHueGap}), its own sprite" : ""));
+        }
+
+        /// <summary>How far apart two colours' hues are (0..0.5, around the colour wheel).</summary>
+        private static float HueGap(Color a, Color b)
+        {
+            Color.RGBToHSV(a, out float ha, out _, out _);
+            Color.RGBToHSV(b, out float hb, out _, out _);
+            float d = Mathf.Abs(ha - hb);
+            return Mathf.Min(d, 1f - d);
         }
 
         private static string Join(DialogueData data)

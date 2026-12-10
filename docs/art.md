@@ -80,7 +80,7 @@ Cells are `column, row` of `monochrome-transparent_packed.png`, counted from 0 a
 | `door.icon.exit` | Door icon, exit room behind: stairs | 2, 6 | mint |
 | `floor.exit` / `floor.exit.glow` | The exit to the next floor (exit rooms): stairs, with a glow | 2, 6 | mint |
 | `story.message` / `story.message.glow` | A message an old player left on the ground (Elden Necklace): scroll | 33, 15 | 1, 0.68, 0.3 |
-| `story.note` / `story.note.glow` | One of Employee 4472's notes: folded receipt | 34, 15 | 0.75, 0.95, 1 |
+| `story.note` / `story.note.glow` | One of Employee 4472's notes: folded receipt. In the game the `NoteSpawner`'s Look settings override this: vivid cyan (0.35, 0.95, 1), 1.35x size, a soft breathing glow 3.2 units wide (`NoteBeacon`), so it doesn't pass for a message | 34, 15 | 0.75, 0.95, 1 |
 | `elite.marker` | Gold ring around elites | 39, 13 | 1, 0.82, 0.2 |
 | `fx.blast` | Explosion and boss impact flash (colour comes from the attack) | 27, 12 | white |
 

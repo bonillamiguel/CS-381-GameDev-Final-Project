@@ -720,6 +720,7 @@ namespace Game.Tools
                 yield break;
             yield return Screenshot("victory_screen");
             dialogues.Clear();
+            PlaytestSmokeTest.HoldDialogueId = "ending-dawn"; // S8: kept open for its screenshot
             end.Restart();
             yield return WaitScene("Ending");
             var ending = UnityEngine.Object.FindAnyObjectByType<EndingSequence>();
@@ -731,11 +732,16 @@ namespace Game.Tools
             bool denied = false, chair = false;
             string card = "", credits = "";
             var phases = new HashSet<EndingSequence.Phase>();
+            var opening = EndingSequence.Phase.None;
             var shots = new HashSet<string>();
             float deadline = Time.realtimeSinceStartup + 60f;
             while (ActiveScene == "Ending" && ending != null && Time.realtimeSinceStartup < deadline)
             {
                 phases.Add(ending.Current);
+                foreach (EndingSequence.Phase p in ending.Visited) // a phase can be over before the first look (S8: scene fade-in)
+                    phases.Add(p);
+                if (opening == EndingSequence.Phase.None && ending.Visited.Count > 0)
+                    opening = ending.Visited[0];
                 notifications = Mathf.Max(notifications, ending.NotificationsShown);
                 denied |= ending.AccessDeniedShown;
                 chair |= ending.EmptyChairShown;
@@ -743,6 +749,13 @@ namespace Game.Tools
                     card = ending.CardText;
                 if (ending.CreditsText.Length > credits.Length)
                     credits = ending.CreditsText;
+                if (ending.Current == EndingSequence.Phase.Dawn && !shots.Contains("d") &&
+                    UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner dawnRunner && dawnRunner.IsPlaying)
+                {
+                    shots.Add("d");
+                    yield return Screenshot("ending_dawn");
+                    PlaytestSmokeTest.HoldDialogueId = "epilogue-morning"; // the next one to keep open
+                }
                 if (ending.Current == EndingSequence.Phase.Notifications && notifications == 4 && !shots.Contains("n"))
                 {
                     shots.Add("n");
@@ -772,7 +785,10 @@ namespace Game.Tools
                 }
                 yield return null;
             }
-            check(dialogues.Contains("ending-dawn") && phases.Contains(EndingSequence.Phase.Dawn), "the ending opens on the 6:00 AM card");
+            if (PlaytestSmokeTest.HoldDialogueId == "ending-dawn")
+                PlaytestSmokeTest.HoldDialogueId = null;
+            check(dialogues.Contains("ending-dawn") && opening == EndingSequence.Phase.Dawn,
+                $"the ending opens on the 6:00 AM card (first phase {opening})");
             check(notifications == 4, $"four notifications stack up on a black screen, one at a time ({notifications})");
             check(phases.Contains(EndingSequence.Phase.Lobby) && dialogues.Contains("ending-lobby") && denied,
                 "he goes to work anyway: the lobby card, the badge reader says ACCESS DENIED");
@@ -814,6 +830,7 @@ namespace Game.Tools
                 {
                     new LookSmokeChecks(check, log).Place("epilogue", "Epilogue"); // S8 item 12
                     yield return Screenshot("epilogue_morning");
+                    PlaytestSmokeTest.HoldDialogueId = null;
                 }
                 if (epilogue.Current == EpilogueSequence.Phase.Files && !ShotTaken("f"))
                     yield return Screenshot("epilogue_files");
@@ -821,6 +838,7 @@ namespace Game.Tools
                     yield return Screenshot("epilogue_frog_game");
                 yield return null;
             }
+            PlaytestSmokeTest.HoldDialogueId = null;
             check(dialogues.Contains("epilogue-card") && dialogues.Contains("epilogue-morning"),
                 "epilogue: some years later, ASSIST's good morning to Employee 5119");
             check(files && title.Contains("made for fun. just for fun.") && note.Contains("I'm 4471") && note.Contains("keep going."),

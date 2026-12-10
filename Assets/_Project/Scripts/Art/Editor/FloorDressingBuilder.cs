@@ -136,7 +136,7 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Puddle", 14, 5, C(0.3f, 0.55f, 0.9f), 3),
+                    P("Puddle", 14, 5, C(0.3f, 0.55f, 0.9f, 0.16f), 2), // faint: a full disc read as a blue dot (S8 review)
                     P("Manhole", 24, 14, Steel, 1),
                     P("Grate", 13, 14, Steel, 1),
                     P("Cable", 11, 14, DarkSteel, 1),
@@ -192,7 +192,7 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Marble slab", 19, 16, marble, 4, flip: false),
+                    P("Marble slab", 19, 16, C(0.78f, 0.8f, 0.88f, 0.14f), 3, flip: false), // faint (S8 review)
                     P("Inlay", 25, 15, C(0.8f, 0.75f, 0.5f), 1, flip: false),
                     P("Cable", 11, 14, DarkSteel, 1),
                 },
@@ -238,7 +238,7 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Polished tile", 19, 16, C(0.55f, 0.65f, 0.8f), 3, flip: false),
+                    P("Polished tile", 19, 16, C(0.55f, 0.65f, 0.8f, 0.16f), 2, flip: false), // faint (S8 review)
                     P("Stripe", 11, 13, NeonYellow, 1),
                 },
                 cover: new List<Prop>

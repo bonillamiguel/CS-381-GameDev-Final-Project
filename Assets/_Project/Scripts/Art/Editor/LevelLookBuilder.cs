@@ -38,10 +38,11 @@ namespace Game.Art.EditorTools
                 accents: new List<Color> { C(1f, 0.75f, 0.3f), C(1f, 0.45f, 0.15f) }, accent: (0.75f, 5f, 2, 0f),
                 bloom: (0.8f, 0.9f, C(1f, 0.9f, 0.7f)), vignette: (0.35f, C(0.12f, 0.05f, 0f)),
                 grading: (0f, 8f, 5f, C(1f, 0.97f, 0.9f)));
-            Make("L3", global: (C(0.85f, 0.92f, 1f), 0.85f), player: (Color.white, 1f, 6f),
-                accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.6f, 6f, 2, 0f),
-                bloom: (1f, 0.8f, Color.white), vignette: (0.4f, C(0f, 0.02f, 0.06f)),
-                grading: (0.1f, 18f, -25f, C(0.95f, 0.98f, 1f)));
+            // S8 review: the pale floor bloomed everywhere at threshold 0.8; now only real highlights glow, a touch darker.
+            Make("L3", global: (C(0.85f, 0.92f, 1f), 0.72f), player: (C(0.85f, 0.92f, 1f), 0.5f, 5f),
+                accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.35f, 5f, 2, 0f),
+                bloom: (0.35f, 1.15f, Color.white), vignette: (0.4f, C(0f, 0.02f, 0.06f)),
+                grading: (-0.2f, 28f, -25f, C(0.95f, 0.98f, 1f)));
 
             // Story places (S8 item 12): no room accents; the scene builder places their own lights.
             var none = new List<Color>();

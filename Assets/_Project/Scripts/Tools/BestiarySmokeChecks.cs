@@ -111,6 +111,9 @@ namespace Game.Tools
         /// <summary>Hub: archive.index from the pause menu, then from the desk.</summary>
         public IEnumerator Hub(PauseMenu menu, DeskMenu desk)
         {
+            // Esc is ignored for one frame after anything paused (so the Esc that closes a dialogue doesn't open the menu).
+            if (menu != null)
+                yield return MetaSmokeFlow.WaitFor(() => menu.CanOpen, 3f);
             if (menu != null && menu.Open())
             {
                 menu.ShowArchive();

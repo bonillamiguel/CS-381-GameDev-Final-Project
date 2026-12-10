@@ -140,12 +140,18 @@ namespace Game.Tools
 
         private void OnDisable() => Application.logMessageReceived -= HandleLog;
 
+        /// <summary>
+        /// A dialogue (by id) that auto-advance leaves open, so a screenshot can be taken of it (S8: the 6:00 AM card and
+        /// the epilogue morning pass before the scene has faded in). Cleared by whoever set it.
+        /// </summary>
+        public static string HoldDialogueId;
+
         private void Update()
         {
             if (!autoAdvanceDialogue)
                 return;
             var runner = FindAnyObjectByType<Game.Story.DialogueRunner>();
-            if (runner != null && runner.IsPlaying)
+            if (runner != null && runner.IsPlaying && (HoldDialogueId == null || runner.Current == null || runner.Current.Id != HoldDialogueId))
                 runner.Advance();
         }
 
@@ -1819,17 +1825,40 @@ namespace Game.Tools
             Vector3 home = player.transform.position;
             var corners = new Vector3[4];
             panel.GetWorldCorners(corners);
+            var snap = cam.GetComponent<CameraRoomSnap>();
+            bool snapOn = snap != null && snap.enabled;
+            follow.enabled = false; // hold the camera still (S8: the room snap too)
+            if (snap != null)
+                snap.enabled = false;
+            Vector3 camAt = cam.transform.position;
             Vector3 behind = cam.ScreenToWorldPoint((corners[0] + corners[2]) * 0.5f);
             behind.z = home.z;
-            follow.enabled = false;
             Place(player, behind);
-            yield return new WaitForSecondsRealtime(0.6f);
-            Check(minimap.SomethingBehind && minimap.Alpha < 0.5f,
-                $"{tag} the minimap fades while the player is behind it (alpha {minimap.Alpha:0.00})");
+            // S8: watched every frame, with what happened logged, so a failure says why.
+            bool everBehind = false;
+            float minAlpha = 1f;
+            float until = Time.realtimeSinceStartup + 0.6f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                everBehind |= minimap.SomethingBehind;
+                minAlpha = Mathf.Min(minAlpha, minimap.Alpha);
+            }
+            Vector3 playerAt = player.transform.position;
+            Vector2 bodyAt = player.TryGetComponent(out Rigidbody2D body) ? body.position : (Vector2)playerAt;
+            bool faded = minimap.SomethingBehind && minimap.Alpha < 0.5f;
+            Check(faded, $"{tag} the minimap fades while the player is behind it (alpha {minimap.Alpha:0.00})");
+            if (!faded)
+                Log($"{tag} minimap fade: put at {behind}, player now {playerAt} (body {bodyAt}), camera {camAt} -> {cam.transform.position}, " +
+                    $"behind seen {everBehind}, lowest alpha {minAlpha:0.00}, timeScale {Time.timeScale}, paused {GamePause.IsPaused}, " +
+                    $"panel {corners[0]}..{corners[2]}, screen {Screen.width}x{Screen.height}, cam rect {cam.pixelRect}, " +
+                    $"collider {(player.GetComponentInChildren<Collider2D>() is Collider2D c ? $"{c.GetType().Name} on {c.enabled}, trigger {c.isTrigger}, body sim {(body != null && body.simulated)}" : "none")}");
             Place(player, home);
             yield return new WaitForSecondsRealtime(0.6f);
             Check(minimap.SomethingBehind || minimap.Alpha > 0.9f, $"{tag} the minimap comes back when nothing is behind it (alpha {minimap.Alpha:0.00})");
             follow.enabled = true;
+            if (snap != null)
+                snap.enabled = snapOn;
         }
 
         private static void Place(GameObject player, Vector3 position)
@@ -2074,6 +2103,10 @@ namespace Game.Tools
             if (i < 0 || i + 1 >= args.Length || Application.isBatchMode)
                 yield break;
             System.IO.Directory.CreateDirectory(args[i + 1]);
+            // S8: never mid fade-in (SceneFader); a fade-out is left alone (its scene change is coming).
+            float until = Time.realtimeSinceStartup + 1f;
+            while (SceneFader.Instance != null && SceneFader.Instance.Fading && !SceneFader.Instance.Pending && Time.realtimeSinceStartup < until)
+                yield return null;
             yield return new WaitForEndOfFrame();
             string path = System.IO.Path.Combine(args[i + 1], name + ".png");
             ScreenCapture.CaptureScreenshot(path);

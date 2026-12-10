@@ -121,9 +121,28 @@ and they are committed afterwards on the top branch.
    `LookSmokeChecks.Place` in Workplace / Hub / Ending / Epilogue (+ `epilogue_morning` shot), `TitleSkyline`,
    `SpeakerColors` after the full run.
 
-**Next (after item 12):** the user builds `Builds/Unprompted-S8` and runs the smoke with `-smokeshots
-Builds/screens-S8`; review the screenshots, tune the look assets (lights, dressing, atmosphere), commit the
-build-generated assets on the top branch, then the final report.
+**S8 build 1 (done):** 4 failed checks, 0 errors, 63 screenshots. Findings (fixed on `s8-12-scenes-ui`):
+- *The ending opens on the 6:00 AM card*: the game is fine. The smoke auto-advances dialogue every frame, so
+  `ending-dawn` ended while `WaitScene` waited out the new 0.18 s + 0.35 s scene fade, before the loop looked.
+  `EndingSequence.Visited` now records every phase; the test reads it. The smoke also holds `ending-dawn` and
+  `epilogue-morning` open for their screenshots (`PlaytestSmokeTest.HoldDialogueId`) and never shoots mid fade-in.
+- *Hub: the workstation closes (unpaused)* and *Hub menu opens for archive.index*: the game is fine. S8 item 3's
+  `hub-assist-leetgrind` starts the frame after the workstation closes (a dialogue pauses), and `PauseMenu.CanOpen`
+  is false for one frame after any pause (by design: the Esc that closes a dialogue doesn't open the menu). The
+  checks now allow ASSIST's line and wait for `CanOpen`.
+- *L1 the minimap fades while the player is behind it*: not explained by the log. The fade code, HUD, physics and
+  camera are unchanged in S8; the camera lead can't matter (the test turns CameraFollow off) and no room snap fired.
+  The test now also holds the room snap, watches every frame and logs positions, camera, colliders and pause state
+  on failure. Read that line in the next smoke log.
+- Look review: L1 puddle / marble-slab / polished-tile decals were opaque discs and squares (now faint); the L2
+  golden tree was a flat yellow block (now smaller, far, faint); L3 bloomed the whole pale floor (bloom 0.35 at
+  threshold 1.15, exposure -0.2, softer player light). The generated Look / Dressing / Atmosphere assets were
+  deleted (untracked build output) so the next build regenerates them with the new values.
+
+**Next:** the user rebuilds S8 and reruns the smoke; check the minimap diagnostic, re-review the screenshots
+(`ending_dawn`, `epilogue_morning` are new), commit the build-generated assets (dialogue, floors, look, dressing,
+atmosphere, Feel, SpeakerStyles, scenes incl. Workplace/Epilogue, EditorBuildSettings) on the top branch, then the
+final report.
 
 ---
 

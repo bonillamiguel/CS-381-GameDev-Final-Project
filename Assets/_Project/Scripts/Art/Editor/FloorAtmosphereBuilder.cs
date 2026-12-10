@@ -115,8 +115,9 @@ namespace Game.Art.EditorTools
 
         private static List<Backdrop> GoldenTree(Color tree, Color forest) => new List<Backdrop>
         {
+            // Far away and faint (S8 review: at 14 units and half alpha it was a flat yellow block over the void).
             new Backdrop { name = "The golden tree", sprites = S((4, 2)), tint = tree, count = 1, spacing = 400f,
-                scale = new Vector2(14f, 14f), y = 3f, parallax = 0.97f, order = -20 },
+                scale = new Vector2(9f, 9f), y = 5f, parallax = 0.97f, order = -20 },
             new Backdrop { name = "Forest line", sprites = S((0, 1), (2, 1), (4, 1), (1, 1)), tint = forest, count = 18, spacing = 2.2f,
                 scale = new Vector2(2.5f, 2.5f), y = -5f, parallax = 0.85f, order = -19 },
         };
@@ -137,7 +138,7 @@ namespace Game.Art.EditorTools
             Make(1, 2, new List<Particles> { Rain(60, 0.25f) }, neon: 0.7f, backdrops: Skyline(skyFar, skyNear, skyLights));
             Make(1, 3, new List<Particles> { Rain(190, 0.45f) }, neon: 0.5f, backdrops: Skyline(skyFar, skyNear, skyLights));
 
-            Color tree = C(1f, 0.82f, 0.35f, 0.55f), forest = C(0.13f, 0.15f, 0.11f);
+            Color tree = C(0.62f, 0.48f, 0.2f, 0.22f), forest = C(0.13f, 0.15f, 0.11f);
             Make(2, 1, new List<Particles> { Embers(25), Leaves(28) }, backdrops: GoldenTree(tree, forest));
             Make(2, 2, new List<Particles> { Embers(40), Leaves(12) }, backdrops: GoldenTree(tree, forest));
             Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(tree, forest));
@@ -147,7 +148,7 @@ namespace Game.Art.EditorTools
                 ripples: new FloorAtmosphereData.Ripples { sprite = KenneyPack.Cell(24, 14), tint = C(0.55f, 0.7f, 0.95f, 0.7f),
                     perSecond = 1.5f, lifetime = 1.8f, startScale = 0.4f, endScale = 2.4f });
             var copiedSky = Skyline(C(0.72f, 0.75f, 0.82f, 0.6f), C(0.78f, 0.8f, 0.86f, 0.6f), C(0.6f, 0.65f, 0.75f, 0.4f));
-            copiedSky.AddRange(GoldenTree(C(0.85f, 0.8f, 0.6f, 0.3f), C(0.75f, 0.77f, 0.8f, 0.4f)));
+            copiedSky.AddRange(GoldenTree(C(0.85f, 0.8f, 0.6f, 0.18f), C(0.75f, 0.77f, 0.8f, 0.4f)));
             Make(3, 2, new List<Particles> { Rain(35, 0.2f), Embers(12), Words(15, C(0.55f, 0.6f, 0.75f)) }, backdrops: copiedSky,
                 glitch: new FloorAtmosphereData.Glitch { perSecond = 6f, duration = 0.15f, offset = 0.35f,
                     colorA = C(0.3f, 1f, 1f), colorB = C(1f, 0.85f, 0.35f) });

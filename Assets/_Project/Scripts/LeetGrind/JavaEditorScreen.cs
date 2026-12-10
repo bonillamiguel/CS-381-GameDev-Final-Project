@@ -67,8 +67,10 @@ namespace Game.LeetGrind
         [SerializeField] private string emptyOutputText = "// output appears here";
         [Tooltip("The language button's label; {0} = java / python.")]
         [SerializeField] private string languageFormat = "language = \"{0}\";";
-        [Tooltip("The file tab's label; {0} = icon colour, {1} = icon letters, {2} = file name.")]
-        [SerializeField] private string tabFormat = "<color={0}>{1}</color>  {2}   Ã—";
+        [Tooltip("The file tab's label; {0} = icon colour, {1} = icon letters, {2} = file name. Ends in a times sign, written " +
+                 "as its code so the source stays ASCII (S5 playtest: a mis-encoded copy showed as two wrong characters).")]
+        [SerializeField] private string tabFormat = "<color={0}>{1}</color>  {2}   " + TimesSign;
+        private const char TimesSign = (char)0x00D7; // the multiplication sign, a tab's close mark
         [Tooltip("Characters of an answer shown in the output before it's cut.")]
         [SerializeField, Min(20)] private int maxAnswerChars = 300;
 

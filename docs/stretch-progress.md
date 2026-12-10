@@ -17,8 +17,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 5 | Fragments as traces of real people | `s8-5-fragments` | #158 | done |
 | 6 | Forced Core | `s8-6-forced-core` | #159 | done |
 | 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | #160 | done |
-| 8 | Lighting and post-processing | `s8-8-lighting` | | in progress |
-| 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | |
+| 8 | Lighting and post-processing | `s8-8-lighting` | #161 | done |
+| 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | in progress |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | | |
 | 11 | Game feel | `s8-11-game-feel` | | |
 | 12 | Story scenes and UI look | `s8-12-scenes-ui` | | |
@@ -96,6 +96,13 @@ and they are committed afterwards on the top branch.
    `Sprite-Unlit-Default` (`Telegraph.DefaultMaterial`, static, set by the lighting). `PlaytestSceneBuilder
    .CreateGlobalLight` / `AddLighting` are public so story scenes can reuse them (item 12). Smoke:
    `LookSmokeChecks.Lighting` per level. Tune after the screenshots.
+9. **Maps.** Room layouts stay per level (prefabs untouched); each floor's room set is a `FloorDressingData`
+   (`Data/Art/Dressing/Dressing_L{l}-{f}`, create-only via `FloorDressingBuilder`, Kenney cells): wall props, open
+   props, decals, cover over obstacles, tile tints, a landmark room (StartRoom / EndRoom / NoteRoom) built from fixed
+   pieces, Konbini Plaza's alarm lights. `RoomDressing` (Art, in each level scene) places it a frame after generation,
+   with its own System.Random (gameplay randomness untouched), no colliders. Table in docs/art.md. Smoke:
+   `LookSmokeChecks.Dressing` on every floor (dressed, no room under the minimum, landmark pieces, no colliders,
+   alarms) + screenshots `landmark_L*-*` and `rooms_L*-*` (camera peek via `LookSmokeChecks.Peek`).
 
 ---
 

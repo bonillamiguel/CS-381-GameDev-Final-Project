@@ -1,0 +1,383 @@
+using System.Collections;
+using System.Collections.Generic;
+using Game.Dungeon;
+using Game.Story;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Tilemaps;
+
+namespace Game.Art
+{
+    /// <summary>
+    /// Dresses every room of the floor from that floor's FloorDressingData (S8 item 9): props along the walls, small
+    /// things in the open, decals snapped to the tiles, sprites over the obstacle blocks, the floor's tile tints, the
+    /// landmark room's pieces and (Konbini Plaza) pulsing alarm lights. Decoration only: no colliders, and its own
+    /// random numbers (seeded from the floor's seed), so gameplay and its randomness are untouched.
+    /// Runs a frame after the floor is generated, so 4472's note is already in its room (Data Lake's landmark).
+    /// </summary>
+    public class RoomDressing : MonoBehaviour
+    {
+        [SerializeField] private FloorGenerator generator;
+        [Tooltip("Optional: where 4472's note is (for a NoteRoom landmark).")]
+        [SerializeField] private NoteSpawner notes;
+        [SerializeField] private List<FloorDressingData> floors = new List<FloorDressingData>();
+
+        [Header("Placement")]
+        [Tooltip("Nothing within this of a doorway.")]
+        [SerializeField, Min(0f)] private float doorClearance = 2.6f;
+        [Tooltip("Nothing within this of an enemy spawn point.")]
+        [SerializeField, Min(0f)] private float spawnClearance = 1.2f;
+        [Tooltip("Rooms with something in the middle (start, exit, fragment, shop): keep this much of the middle clear.")]
+        [SerializeField, Min(0f)] private float centreClearance = 2.8f;
+        [Tooltip("Start rooms: spots kept clear too (the Site of Lace).")]
+        [SerializeField] private List<Vector2> startRoomClear = new List<Vector2> { new Vector2(-3.5f, 2f) };
+        [SerializeField, Min(0.5f)] private float wallPropSpacing = 2f;
+        [SerializeField, Min(0.5f)] private float floorPropSpacing = 3f;
+        [SerializeField, Min(0.5f)] private float decalSpacing = 1.5f;
+        [SerializeField] private int decalOrder = 1;
+        [SerializeField] private int propOrder = 2;
+        [Range(0f, 1f)] [SerializeField] private float decalAlpha = 0.55f;
+
+        [Header("Lights")]
+        [SerializeField, Min(0)] private int maxPropLightsPerRoom = 3;
+        [SerializeField, Min(0.1f)] private float propLightRadius = 2.6f;
+        [SerializeField, Min(0f)] private float propLightIntensity = 0.7f;
+        [SerializeField, Min(0.1f)] private float alarmRadius = 7f;
+        [SerializeField, Min(0f)] private float alarmIntensity = 1f;
+
+        private readonly Dictionary<Room, int> counts = new Dictionary<Room, int>();
+        private readonly List<Light2D> alarms = new List<Light2D>();
+        private Coroutine pending;
+
+        public FloorDressingData Current { get; private set; }
+        public Room LandmarkRoom { get; private set; }
+        public int LandmarkPieces { get; private set; }
+        public bool Dressed { get; private set; }
+        public IReadOnlyList<Light2D> Alarms => alarms;
+        public IReadOnlyList<FloorDressingData> Floors => floors;
+
+        /// <summary>Pieces placed in the room (props, decals, cover and landmark pieces).</summary>
+        public int CountIn(Room room) => room != null && counts.TryGetValue(room, out int n) ? n : 0;
+
+        private void OnEnable()
+        {
+            if (generator != null)
+                generator.Generated += HandleGenerated;
+        }
+
+        private void OnDisable()
+        {
+            if (generator != null)
+                generator.Generated -= HandleGenerated;
+        }
+
+        private void Start()
+        {
+            if (generator != null && generator.AllRooms.Count > 0 && !Dressed && pending == null)
+                HandleGenerated(generator);
+        }
+
+        private void HandleGenerated(FloorGenerator _)
+        {
+            if (pending != null)
+                StopCoroutine(pending);
+            pending = StartCoroutine(DressNextFrame());
+        }
+
+        private IEnumerator DressNextFrame()
+        {
+            yield return null; // the note spawner places its note on the same event
+            pending = null;
+            DressFloor();
+        }
+
+        private FloorDressingData Find(int level, int floor)
+        {
+            foreach (FloorDressingData d in floors)
+                if (d != null && d.level == level && d.floor == floor)
+                    return d;
+            return null;
+        }
+
+        private void DressFloor()
+        {
+            counts.Clear();
+            alarms.Clear();
+            LandmarkRoom = null;
+            LandmarkPieces = 0;
+            Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
+            if (Current == null)
+                return;
+            LandmarkRoom = LandmarkFor(Current.landmarkRoom);
+            var random = new System.Random(generator.UsedSeed * 31 + Current.level * 7 + Current.floor);
+            foreach (Room room in generator.AllRooms)
+                if (room != null)
+                    Dress(room, random);
+            Dressed = true;
+        }
+
+        private Room LandmarkFor(FloorDressingData.Where where)
+        {
+            switch (where)
+            {
+                case FloorDressingData.Where.StartRoom: return generator.StartRoom;
+                case FloorDressingData.Where.EndRoom: return generator.LastRoom;
+                case FloorDressingData.Where.NoteRoom:
+                    return notes != null && notes.Placed != null ? notes.Placed.GetComponentInParent<Room>() : null;
+                default: return null;
+            }
+        }
+
+        // ---------- One room ----------
+
+        private class Grid
+        {
+            public Tilemap Floor, Walls;
+            public int MinX, MaxX, MinY, MaxY;
+            public bool Wall(int x, int y) => Walls != null && Walls.HasTile(new Vector3Int(x, y, 0));
+            public bool Outer(int x, int y) => x == MinX || x == MaxX || y == MinY || y == MaxY;
+        }
+
+        private void Dress(Room room, System.Random random)
+        {
+            Transform old = null;
+            foreach (Transform child in room.transform)
+                if (child.GetComponent<DressingRoot>() != null)
+                    old = child;
+            if (old != null)
+                Destroy(old.gameObject);
+
+            var root = new GameObject("Dressing").transform;
+            root.SetParent(room.transform, false);
+            root.gameObject.AddComponent<DressingRoot>();
+
+            Grid grid = GridOf(room);
+            if (grid.Floor != null) grid.Floor.color = Current.floorTint;
+            if (grid.Walls != null) grid.Walls.color = Current.wallTint;
+
+            var taken = new List<Vector2>();
+            var blocked = Blocked(room);
+            int placed = 0, lights = 0;
+            bool landmark = room == LandmarkRoom;
+            if (landmark)
+            {
+                Vector2 origin = Current.landmarkRoom == FloorDressingData.Where.NoteRoom && notes != null && notes.Placed != null
+                    ? (Vector2)notes.Placed.transform.localPosition
+                    : Vector2.zero;
+                foreach (FloorDressingData.Piece piece in Current.landmark)
+                {
+                    if (piece == null || piece.sprite == null)
+                        continue;
+                    Vector2 at = origin + piece.position;
+                    if (Mathf.Abs(at.x) > room.Size.x * 0.5f - 1f || Mathf.Abs(at.y) > room.Size.y * 0.5f - 1f)
+                        continue;
+                    if (!piece.flat && grid.Wall(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y)))
+                        continue;
+                    SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at, piece.scale,
+                        (piece.flat ? decalOrder : propOrder) + piece.order, false);
+                    if (piece.light)
+                        Light(sr.transform, piece.tint, propLightRadius * 1.3f, propLightIntensity);
+                    taken.Add(at);
+                    LandmarkPieces++;
+                    placed++;
+                }
+            }
+
+            float area = room.Size.x * room.Size.y / 100f;
+            bool props = !(landmark && Current.landmarkOnly);
+            // Cover over the obstacles.
+            if (props)
+                for (int x = grid.MinX + 1; x < grid.MaxX; x++)
+                    for (int y = grid.MinY + 1; y < grid.MaxY; y++)
+                        if (grid.Wall(x, y) && Current.cover.Count > 0 && random.NextDouble() < Current.coverShare)
+                        {
+                            FloorDressingData.Prop p = Pick(Current.cover, random);
+                            Place(root, p, new Vector2(x + 0.5f, y + 0.5f), propOrder, random, ref lights);
+                            placed++;
+                        }
+            // Decals on the tiles.
+            placed += Scatter(root, grid, Current.decals, Mathf.RoundToInt(area * Current.decalsPer100), decalSpacing,
+                c => true, blocked, taken, random, decalOrder, ref lights, decal: true);
+            if (props)
+            {
+                placed += Scatter(root, grid, Current.wallProps, Mathf.RoundToInt(area * Current.wallPropsPer100), wallPropSpacing,
+                    c => NextToOuterWall(grid, c), blocked, taken, random, propOrder, ref lights, decal: false);
+                placed += Scatter(root, grid, Current.floorProps, Mathf.RoundToInt(area * Current.floorPropsPer100), floorPropSpacing,
+                    c => !NextToOuterWall(grid, c), blocked, taken, random, propOrder, ref lights, decal: false);
+            }
+            // No empty rooms: top up with wall props (or decals) up to the minimum.
+            int guard = 0;
+            while (placed < Current.minPerRoom && guard++ < 4)
+            {
+                List<FloorDressingData.Prop> pool = Current.wallProps.Count > 0 ? Current.wallProps : Current.decals;
+                bool asDecal = pool == Current.decals;
+                int added = Scatter(root, grid, pool, Current.minPerRoom - placed, wallPropSpacing * 0.75f,
+                    c => asDecal || NextToOuterWall(grid, c), blocked, taken, random, asDecal ? decalOrder : propOrder,
+                    ref lights, decal: asDecal);
+                placed += added;
+                if (added == 0)
+                    break;
+            }
+
+            if (Current.alarmColor.a > 0f && room.Type == RoomType.Combat)
+            {
+                Vector2 half = room.Size * 0.5f - Vector2.one * 1.5f;
+                alarms.Add(Light(root, Current.alarmColor, alarmRadius, alarmIntensity, new Vector2(-half.x, half.y)));
+                alarms.Add(Light(root, Current.alarmColor, alarmRadius, alarmIntensity, new Vector2(half.x, -half.y)));
+            }
+            counts[room] = placed;
+
+            int Scatter(Transform parent, Grid g, List<FloorDressingData.Prop> pool, int count, float spacing,
+                System.Func<Vector2Int, bool> allowed, System.Func<Vector2, bool> isBlocked, List<Vector2> used,
+                System.Random rng, int order, ref int lightCount, bool decal)
+            {
+                if (pool.Count == 0 || count <= 0)
+                    return 0;
+                int done = 0;
+                for (int attempt = 0; attempt < count * 12 && done < count; attempt++)
+                {
+                    var c = new Vector2Int(rng.Next(g.MinX + 1, g.MaxX), rng.Next(g.MinY + 1, g.MaxY));
+                    if (g.Wall(c.x, c.y) || !allowed(c))
+                        continue;
+                    Vector2 at = new Vector2(c.x + 0.5f, c.y + 0.5f);
+                    if (isBlocked(at) || TooClose(used, at, spacing))
+                        continue;
+                    FloorDressingData.Prop p = Pick(pool, rng);
+                    SpriteRenderer sr = Place(parent, p, at, order, rng, ref lightCount);
+                    if (decal)
+                        sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, sr.color.a * decalAlpha);
+                    used.Add(at);
+                    done++;
+                }
+                return done;
+            }
+        }
+
+        private SpriteRenderer Place(Transform root, FloorDressingData.Prop p, Vector2 at, int order, System.Random random, ref int lights)
+        {
+            SpriteRenderer sr = Sprite(root, p.name, p.sprite, p.tint, at, Vector2.one * p.scale, order, p.flip && random.Next(2) == 0);
+            if (p.light && lights < maxPropLightsPerRoom)
+            {
+                Light(sr.transform, p.tint, propLightRadius, propLightIntensity);
+                lights++;
+            }
+            return sr;
+        }
+
+        private static bool NextToOuterWall(Grid g, Vector2Int c) =>
+            c.x == g.MinX + 1 || c.x == g.MaxX - 1 || c.y == g.MinY + 1 || c.y == g.MaxY - 1;
+
+        private static bool TooClose(List<Vector2> used, Vector2 at, float spacing)
+        {
+            foreach (Vector2 u in used)
+                if ((u - at).sqrMagnitude < spacing * spacing)
+                    return true;
+            return false;
+        }
+
+        private System.Func<Vector2, bool> Blocked(Room room)
+        {
+            var doors = new List<Vector2>();
+            foreach (Door door in room.Doors)
+                if (door != null)
+                    doors.Add(door.transform.localPosition);
+            var spawns = new List<Vector2>();
+            foreach (Transform t in room.EnemySpawnPoints)
+                if (t != null)
+                    spawns.Add(t.localPosition);
+            bool centre = room.Type != RoomType.Combat && room.Type != RoomType.Boss;
+            bool start = room == generator.StartRoom;
+            return at =>
+            {
+                foreach (Vector2 d in doors)
+                    if ((d - at).sqrMagnitude < doorClearance * doorClearance)
+                        return true;
+                foreach (Vector2 s in spawns)
+                    if ((s - at).sqrMagnitude < spawnClearance * spawnClearance)
+                        return true;
+                if (centre && at.sqrMagnitude < centreClearance * centreClearance)
+                    return true;
+                if (start)
+                    foreach (Vector2 spot in startRoomClear)
+                        if ((spot - at).sqrMagnitude < 2.5f * 2.5f)
+                            return true;
+                return false;
+            };
+        }
+
+        private static Grid GridOf(Room room)
+        {
+            var g = new Grid
+            {
+                MinX = -(int)room.Size.x / 2, MaxX = (int)room.Size.x / 2 - 1,
+                MinY = -(int)room.Size.y / 2, MaxY = (int)room.Size.y / 2 - 1,
+            };
+            foreach (Tilemap t in room.GetComponentsInChildren<Tilemap>(true))
+            {
+                if (t.GetComponent<TilemapCollider2D>() != null)
+                    g.Walls = t;
+                else if (g.Floor == null)
+                    g.Floor = t;
+            }
+            return g;
+        }
+
+        private static FloorDressingData.Prop Pick(List<FloorDressingData.Prop> pool, System.Random random)
+        {
+            int total = 0;
+            foreach (FloorDressingData.Prop p in pool)
+                total += p != null && p.sprite != null ? Mathf.Max(1, p.weight) : 0;
+            int roll = random.Next(Mathf.Max(1, total));
+            foreach (FloorDressingData.Prop p in pool)
+            {
+                if (p == null || p.sprite == null)
+                    continue;
+                roll -= Mathf.Max(1, p.weight);
+                if (roll < 0)
+                    return p;
+            }
+            return pool[0];
+        }
+
+        private static SpriteRenderer Sprite(Transform parent, string name, Sprite sprite, Color tint, Vector2 at, Vector2 scale,
+            int order, bool flip)
+        {
+            var go = new GameObject(string.IsNullOrEmpty(name) ? "Prop" : name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = new Vector3(scale.x, scale.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = tint;
+            sr.sortingOrder = order;
+            sr.flipX = flip;
+            return sr;
+        }
+
+        private static Light2D Light(Transform parent, Color color, float radius, float intensity, Vector2 at = default)
+        {
+            var go = new GameObject("Light");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = new Color(color.r, color.g, color.b, 1f);
+            light.intensity = intensity;
+            light.pointLightOuterRadius = radius;
+            light.pointLightInnerRadius = radius * 0.1f;
+            light.falloffIntensity = 0.8f;
+            return light;
+        }
+
+        private void Update()
+        {
+            if (Current == null || alarms.Count == 0)
+                return;
+            // Alarm: a slow red pulse, never fully dark.
+            float pulse = 0.35f + 0.65f * (0.5f + 0.5f * Mathf.Sin(Time.time * Current.alarmPulseSpeed * Mathf.PI));
+            foreach (Light2D light in alarms)
+                if (light != null)
+                    light.intensity = alarmIntensity * pulse;
+        }
+    }
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Game.Core;
 using UnityEngine;
 
@@ -40,6 +41,9 @@ namespace Game.Dungeon
         [SerializeField] private Sprite shopSprite;
         [SerializeField] private Color shopTint = new Color(1f, 0.85f, 0.3f, 1f);
         [SerializeField, Min(0.1f)] private float shopSpriteScale = 1.6f;
+        [Tooltip("A room floor always gets its shop rooms: if a seed's layout leaves no free door for one, the next seed is " +
+                 "tried, up to this many layouts.")]
+        [SerializeField, Min(1)] private int layoutAttempts = 25;
 
         [Header("Elite rooms (stretch #9)")]
         [Tooltip("Combat rooms per room floor that are elite (never the first combat room; needs 2+ combat rooms).")]
@@ -139,15 +143,53 @@ namespace Game.Dungeon
             }
 
             UsedSeed = seed != 0 ? seed : Environment.TickCount;
-            var rng = new System.Random(UsedSeed);
-            int combatCount = rng.Next(floor.MinRooms, floor.MaxRooms + 1);
+            System.Random rng;
+            int combatCount;
+            for (int attempt = 1; ; attempt++)
+            {
+                if (!BuildLayout(out rng, out combatCount))
+                    return;
+                bool shopsShort = !floor.IsBossFloor && shops.Count < shopRooms;
+                if (!shopsShort)
+                    break;
+                if (attempt >= layoutAttempts)
+                {
+                    Debug.LogWarning($"[FloorGenerator] Only room for {shops.Count} of {shopRooms} shop rooms after {attempt} layouts.", this);
+                    break;
+                }
+                Debug.Log($"[FloorGenerator] Seed {UsedSeed} left no free door for a shop room; trying seed {UsedSeed + 1}.", this);
+                DiscardLayout();
+                UsedSeed++;
+            }
+
+            MarkEliteRooms(rng);
+            allRooms.AddRange(rooms);
+            allRooms.AddRange(sideRooms);
+            allRooms.AddRange(shops);
+
+            foreach (Room room in allRooms)
+                foreach (Door door in room.Doors)
+                    if (door != null && !door.IsConnected)
+                        door.Seal();
+
+            Debug.Log($"[FloorGenerator] {floor.DisplayName} floor {floor.FloorNumber} ({floor.FloorName}): start + {combatCount} combat + " +
+                      $"{(floor.IsBossFloor ? "boss" : "exit")}, {elites.Count} elite, {shops.Count} shop (seed {UsedSeed}).", this);
+            PlacePlayerInStartRoom();
+            Generated?.Invoke(this);
+        }
+
+        /// <summary>One layout from UsedSeed: the main path, its doors, then the fragment and shop side rooms.</summary>
+        private bool BuildLayout(out System.Random rng, out int combatCount)
+        {
+            rng = new System.Random(UsedSeed);
+            combatCount = rng.Next(floor.MinRooms, floor.MaxRooms + 1);
 
             List<Step> path = Plan(rng, combatCount);
             if (path == null)
             {
                 Debug.LogError($"[FloorGenerator] Couldn't fit {combatCount} rooms with the doors the templates have. " +
                                "Add templates with more door combinations.", this);
-                return;
+                return false;
             }
 
             Vector2 spacing = CellSize();
@@ -170,20 +212,22 @@ namespace Game.Dungeon
 
             PlaceFragmentRooms(rng, path, spacing);
             PlaceShopRooms(rng, path, spacing);
-            MarkEliteRooms(rng);
-            allRooms.AddRange(rooms);
-            allRooms.AddRange(sideRooms);
-            allRooms.AddRange(shops);
+            return true;
+        }
 
-            foreach (Room room in allRooms)
-                foreach (Door door in room.Doors)
-                    if (door != null && !door.IsConnected)
-                        door.Seal();
-
-            Debug.Log($"[FloorGenerator] {floor.DisplayName} floor {floor.FloorNumber} ({floor.FloorName}): start + {combatCount} combat + " +
-                      $"{(floor.IsBossFloor ? "boss" : "exit")}, {elites.Count} elite, {shops.Count} shop (seed {UsedSeed}).", this);
-            PlacePlayerInStartRoom();
-            Generated?.Invoke(this);
+        /// <summary>Throws away a layout that didn't fit (hidden at once; destroyed at the end of the frame).</summary>
+        private void DiscardLayout()
+        {
+            foreach (Room room in rooms.Concat(sideRooms).Concat(shops))
+                if (room != null)
+                {
+                    room.gameObject.SetActive(false);
+                    Destroy(room.gameObject);
+                }
+            rooms.Clear();
+            sideRooms.Clear();
+            shops.Clear();
+            cells.Clear();
         }
 
         /// <summary>
@@ -220,8 +264,6 @@ namespace Game.Dungeon
                 sr.color = shopTint;
                 sr.sortingOrder = 5;
             }
-            if (shops.Count < shopRooms)
-                Debug.LogWarning($"[FloorGenerator] Only room for {shops.Count} of {shopRooms} shop rooms.", this);
         }
 
         /// <summary>Elite rooms (stretch #9): Elite Rooms combat rooms of the main path, never the first one.</summary>

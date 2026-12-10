@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Game.Combat;
 using Game.Core;
 using Game.Dungeon;
@@ -22,6 +24,53 @@ namespace Game.Tools
     {
         private readonly Action<bool, string> check;
         private readonly Action<string> log;
+
+        /// <summary>Layouts tried per room floor by the shop sweep (seeds 1 x 7919 .. SweepSeeds x 7919).</summary>
+        private const int SweepSeeds = 30;
+
+        /// <summary>
+        /// Every room floor of the run (this floor and the ones after it) gets exactly one shop room, whatever the seed:
+        /// a spare generator far from the level builds SweepSeeds layouts of each, then is destroyed. It never moves the
+        /// player and raises no floor events.
+        /// </summary>
+        private IEnumerator ShopInEveryLayout(string tag, FloorGenerator live)
+        {
+            var floors = new List<FloorData>();
+            for (FloorData f = live != null ? live.Floor : null; f != null && floors.Count < 12; f = f.NextFloor)
+                if (!f.IsBossFloor)
+                    floors.Add(f);
+            var go = new GameObject("ShopSweep (smoke test)");
+            go.SetActive(false);
+            go.transform.position = new Vector3(-4000f, -4000f, 0f);
+            var spare = go.AddComponent<FloorGenerator>();
+            SetField(spare, "generateOnAwake", false);
+            SetField(spare, "raiseFloorStarted", false);
+            go.SetActive(true);
+
+            int layouts = 0;
+            var missing = new List<string>();
+            foreach (FloorData f in floors)
+                for (int s = 1; s <= SweepSeeds; s++)
+                {
+                    SetField(spare, "floor", f);
+                    SetField(spare, "seed", s * 7919);
+                    spare.Generate();
+                    layouts++;
+                    if (spare.ShopRooms.Count != 1 || spare.ShopRooms[0].Type != RoomType.Shop ||
+                        !spare.SideRooms.All(r => r.Type == RoomType.Reward))
+                        missing.Add($"{f.name} seed {s * 7919}: {spare.ShopRooms.Count} shops");
+                    if (s % 10 == 0)
+                        yield return null;
+                }
+            UnityEngine.Object.Destroy(go);
+            yield return null;
+            check(floors.Count >= 2 && missing.Count == 0,
+                $"{tag} every room floor gets one shop room in every layout ({layouts - missing.Count}/{layouts} layouts over " +
+                $"{floors.Count} room floors{(missing.Count > 0 ? "; missing: " + string.Join(", ", missing.Take(5)) : "")})");
+        }
+
+        private static void SetField(FloorGenerator generator, string field, object value) =>
+            typeof(FloorGenerator).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(generator, value);
 
         public RoomVarietySmokeChecks(Action<bool, string> check, Action<string> log)
         {
@@ -112,6 +161,7 @@ namespace Game.Tools
         /// <summary>The floor's elite room: marked, cleared (more waves), bonus credits and the extra pick.</summary>
         public IEnumerator Elite(string tag, FloorGenerator generator, Action<Room> moveInto, Func<int> killAll)
         {
+            yield return ShopInEveryLayout(tag, generator);
             Room elite = generator != null && generator.EliteRooms.Count > 0 ? generator.EliteRooms[0] : null;
             EliteRoom marker = elite != null ? elite.GetComponent<EliteRoom>() : null;
             check(elite != null && marker != null && elite.Type == RoomType.Combat && elite != generator.Rooms[1] &&

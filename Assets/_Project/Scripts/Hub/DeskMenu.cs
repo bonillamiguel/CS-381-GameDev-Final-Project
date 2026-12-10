@@ -183,7 +183,7 @@ namespace Game.Hub
                 return;
             if (runner != null && runner.IsPlaying)
                 return;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (Game.Controls.MenuInput.BackPressed)
             {
                 if (NotesOpen)
                     CloseNotes();

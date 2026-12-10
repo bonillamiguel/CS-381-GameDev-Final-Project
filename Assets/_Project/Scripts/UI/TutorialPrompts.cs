@@ -13,10 +13,14 @@ namespace Game.UI
     /// DialogueData (speaker = the action, text = the prompt; docs/story.md), in order; each goes away once the player
     /// does it. Leaving the first room, or doing the last one, ends the tutorial and saves the flag.
     /// Actions: move, shoot, dash, special (RMB), swap (Q), flask (E), build (Tab), pause (Esc).
+    /// With a gamepad (stretch #10) each prompt is the line with the same action from Gamepad Prompts
+    /// (`tutorial-prompts-gamepad`), and it switches when the controls do.
     /// </summary>
     public class TutorialPrompts : MonoBehaviour
     {
         [SerializeField] private DialogueData prompts;
+        [Tooltip("The same prompts for a gamepad (speaker = the same action). Optional.")]
+        [SerializeField] private DialogueData gamepadPrompts;
         [SerializeField] private GameObject panel;
         [SerializeField] private Text promptText;
         [Tooltip("Move input above this (0..1) counts as moving.")]
@@ -24,12 +28,22 @@ namespace Game.UI
 
         private int step = -1;
         private GameObject startRoom;
-        private InputAction move;
+        private InputAction move, special, interact;
 
         public bool Running => step >= 0 && prompts != null && step < prompts.Lines.Count;
         /// <summary>The action the current prompt waits for (e.g. "move"), or empty.</summary>
         public string CurrentAction => Running ? prompts.Lines[step].speaker : "";
-        public string CurrentText => Running ? prompts.Lines[step].text : "";
+        public string CurrentText => Running ? TextFor(prompts.Lines[step].speaker, prompts.Lines[step].text) : "";
+
+        private string TextFor(string action, string keyboardText)
+        {
+            if (!Game.Controls.ControlScheme.UsingGamepad || gamepadPrompts == null)
+                return keyboardText;
+            foreach (DialogueLine line in gamepadPrompts.Lines)
+                if (line != null && line.speaker == action)
+                    return line.text;
+            return keyboardText;
+        }
 
         /// <summary>Should a run with these stats show the tutorial?</summary>
         public static bool ShouldRun(SaveData save, RunStats run) =>
@@ -38,6 +52,8 @@ namespace Game.UI
         private void Awake()
         {
             move = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Move") : null;
+            special = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Special") : null;
+            interact = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Interact") : null;
             if (panel != null)
                 panel.SetActive(false);
         }
@@ -50,6 +66,13 @@ namespace Game.UI
             GameEvents.RoomEntered += HandleRoomEntered;
             GameEvents.DialogueStarted += HandleDialogueStarted;
             GameEvents.DialogueEnded += HandleDialogueEnded;
+            Game.Controls.ControlScheme.Changed += HandleControlsChanged;
+        }
+
+        private void HandleControlsChanged(bool _)
+        {
+            if (Running && promptText != null)
+                promptText.text = CurrentText;
         }
 
         private void OnDisable()
@@ -60,6 +83,7 @@ namespace Game.UI
             GameEvents.RoomEntered -= HandleRoomEntered;
             GameEvents.DialogueStarted -= HandleDialogueStarted;
             GameEvents.DialogueEnded -= HandleDialogueEnded;
+            Game.Controls.ControlScheme.Changed -= HandleControlsChanged;
         }
 
         private void Start()
@@ -98,19 +122,15 @@ namespace Game.UI
         {
             if (!Running)
                 return;
-            Keyboard kb = Keyboard.current;
-            Mouse mouse = Mouse.current;
             if (move != null && move.enabled && move.ReadValue<Vector2>().magnitude >= moveThreshold)
                 Notify("move");
-            if (mouse != null && mouse.rightButton.wasPressedThisFrame)
+            if (special != null && special.WasPressedThisFrame())
                 Notify("special");
-            if (kb == null)
-                return;
-            if (kb.eKey.wasPressedThisFrame)
+            if (interact != null && interact.WasPressedThisFrame())
                 Notify("flask");
-            if (kb.tabKey.wasPressedThisFrame)
+            if (Game.Controls.MenuInput.BuildPressed)
                 Notify("build");
-            if (kb.escapeKey.wasPressedThisFrame)
+            if (Game.Controls.MenuInput.PausePressed)
                 Notify("pause");
         }
 

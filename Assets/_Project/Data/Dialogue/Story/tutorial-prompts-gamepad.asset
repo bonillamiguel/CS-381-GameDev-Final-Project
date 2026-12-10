@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 756c00d0eecf6974e82111e669348186, type: 3}
+  m_Name: tutorial-prompts-gamepad
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
+  id: tutorial-prompts-gamepad
+  lines:
+  - speaker: move
+    text: '// move: left stick'
+    portrait: {fileID: 0}
+  - speaker: shoot
+    text: '// shoot: right stick aims, RT fires (hold to keep firing)'
+    portrait: {fileID: 0}
+  - speaker: dash
+    text: '// dash: A. You can''t be hit mid-dash.'
+    portrait: {fileID: 0}
+  - speaker: special
+    text: '// special: LT'
+    portrait: {fileID: 0}
+  - speaker: swap
+    text: '// swap weapons: RB'
+    portrait: {fileID: 0}
+  - speaker: flask
+    text: '// flask: Y heals you (when you''re hurt)'
+    portrait: {fileID: 0}
+  - speaker: build
+    text: '// build screen: View shows your weapons, upgrades and stats'
+    portrait: {fileID: 0}
+  - speaker: pause
+    text: '// pause: Start'
+    portrait: {fileID: 0}

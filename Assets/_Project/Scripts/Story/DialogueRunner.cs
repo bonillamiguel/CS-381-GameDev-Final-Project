@@ -175,13 +175,6 @@ namespace Game.Story
                 continueHint.SetActive(!IsTyping);
         }
 
-        private static bool AdvancePressed()
-        {
-            Keyboard kb = Keyboard.current;
-            Mouse mouse = Mouse.current;
-            return (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame ||
-                                   kb.numpadEnterKey.wasPressedThisFrame)) ||
-                   (mouse != null && mouse.leftButton.wasPressedThisFrame);
-        }
+        private static bool AdvancePressed() => Game.Controls.MenuInput.AdvancePressed;
     }
 }

@@ -44,13 +44,20 @@ namespace Game.UI.EditorTools
             return canvas;
         }
 
-        /// <summary>An EventSystem using the Input System UI module (the project uses the new Input System only).</summary>
+        /// <summary>
+        /// An EventSystem using the Input System UI module (the project uses the new Input System only), with the gamepad
+        /// helpers (stretch #10): GamepadSelection (menus always have a selected button with a gamepad) and InputPrompts
+        /// (key labels switch to the gamepad's).
+        /// </summary>
         public static EventSystem EventSystem()
         {
             var go = new GameObject("EventSystem");
             var system = go.AddComponent<EventSystem>();
             var module = go.AddComponent<InputSystemUIInputModule>();
             module.AssignDefaultActions();
+            go.AddComponent<Game.Controls.GamepadSelection>();
+            var prompts = go.AddComponent<Game.Controls.InputPrompts>();
+            EditorAssetUtil.Set(prompts, ("data", Game.Controls.EditorTools.InputPromptsBuilder.Build()));
             return system;
         }
 

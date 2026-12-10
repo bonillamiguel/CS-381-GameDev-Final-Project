@@ -269,7 +269,7 @@ namespace Game.UI
 
         private void Update()
         {
-            if (open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (open && Game.Controls.MenuInput.BackPressed)
                 Leave();
             UpdateKiosk();
         }

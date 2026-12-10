@@ -190,3 +190,21 @@ whole names (stacks as `x3`) while they fit, then `+N more`.
   enemy is behind it on screen (`Fade Group`, checked with a physics overlap of the panel's area in the world), so it
   never hides the fight. It also fades out (`Dialogue Alpha`, 0) while a conversation is open, because the dialogue box covers
   part of that corner.
+
+## Gamepad (stretch #10, `Scripts/Controls`)
+
+- **Bindings** are in the project-wide actions (`Assets/Settings/InputSystem_Actions.inputactions`, Gamepad group):
+  Attack `rightTrigger`, Special `leftTrigger`, Dash `buttonSouth`, Reload `buttonWest`, Interact `buttonNorth`,
+  Next / Previous `rightShoulder` / `leftShoulder` (and the d-pad), Move `leftStick`. Aiming reads the right stick
+  in `PlayerAim` (`Stick Dead Zone`, `Aim Where Moving`, `Stick Aim Distance`).
+- **`ControlScheme`** (static) knows whether the gamepad or the keyboard and mouse was used last, and raises `Changed`.
+- **`MenuInput`** (static) is the menu keys from either: Pause (Esc / Start), Back (Esc / B / Start), Build (Tab /
+  View), Reroll (R / Y), Advance (Space / Enter / click / A). Every screen that closed on Esc uses it.
+- **Menus** move and click through the EventSystem (the Input System UI module's default actions: stick / d-pad, A,
+  B). Every EventSystem (`UiFactory.EventSystem`) has a `GamepadSelection`: with the gamepad in use and nothing
+  selected, it selects the top-left button of the window on top, and it scrolls the selection into view in lists.
+- **Prompts**: every EventSystem also has an `InputPrompts` with `Data/UI/InputPrompts.asset` (keyboard label ->
+  gamepad label pairs, e.g. `[E]` -> `[Y]`, `[Esc]` -> `[B]`). With the gamepad in use it shows every UI label converted
+  (the code editor's text is never touched). Write UI text with keyboard labels; add a pair for a new one. The
+  tutorial and the controls lists have gamepad versions in docs/story.md (`tutorial-prompts-gamepad`,
+  `controls-gamepad`).

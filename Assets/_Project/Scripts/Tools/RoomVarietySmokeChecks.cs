@@ -74,7 +74,7 @@ namespace Game.Tools
         /// kiosk the prompt shows and claims the interact key (the flask doesn't drink); using it opens the same stock,
         /// paused; away from the kiosk the prompt hides.
         /// </summary>
-        private IEnumerator KioskReopens(string tag, Room shop, ShopScreen screen)
+        private IEnumerator KioskReopens(string tag, Room shop, ShopScreen screen, GamepadSmokeChecks gamepad = null)
         {
             var kiosk = shop.GetComponentInChildren<ShopKiosk>();
             GameObject player = PlayerLocator.Player;
@@ -88,7 +88,23 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => screen.KioskPromptShown.Length > 0, 2f);
             check(screen.KioskInRange && Game.Player.InteractFocus.Taken && screen.KioskPromptShown.Contains("[E]"),
                 $"{tag} at the shop kiosk: '{screen.KioskPromptShown}', E opens the shop, not the flask (focus {Game.Player.InteractFocus.Taken})");
-            check(screen.UseKiosk() && screen.IsOpen && GamePause.IsPaused && screen.IsSold(0) == soldBefore,
+            bool reopened;
+            if (gamepad != null)
+            {
+                // Stretch #10: the real button (Y is Player/Interact on a gamepad).
+                gamepad.Plug();
+                yield return gamepad.Press(UnityEngine.InputSystem.LowLevel.GamepadButton.North);
+                gamepad.Unplug();
+                reopened = screen.IsOpen;
+                check(reopened, $"{tag} gamepad: Y at the kiosk opens the shop again");
+                if (!reopened)
+                    reopened = screen.UseKiosk();
+            }
+            else
+            {
+                reopened = screen.UseKiosk();
+            }
+            check(reopened && screen.IsOpen && GamePause.IsPaused && screen.IsSold(0) == soldBefore,
                 $"{tag} E at the kiosk opens the shop again with the same stock (first item sold: {screen.IsSold(0)})");
             check(screen.KioskPromptShown.Length == 0, $"{tag} no kiosk prompt over the open shop");
             screen.Leave();
@@ -120,7 +136,7 @@ namespace Game.Tools
         }
 
         /// <summary>The floor's shop room: layout, then buying. Call before the floor's upgrades run out.</summary>
-        public IEnumerator Shop(string tag, FloorGenerator generator, Action<Room> moveInto)
+        public IEnumerator Shop(string tag, FloorGenerator generator, Action<Room> moveInto, GamepadSmokeChecks gamepad = null)
         {
             Room shop = generator != null && generator.ShopRooms.Count > 0 ? generator.ShopRooms[0] : null;
             check(shop != null && generator.ShopRooms.Count == 1 && shop.Type == RoomType.Shop && generator.AllRooms.Contains(shop) &&
@@ -159,7 +175,22 @@ namespace Game.Tools
             UpgradeData upgrade = screen.UpgradeAt(0);
             int owned = RunStats.Current.CountOf(upgrade);
             int credits = SaveSystem.Data.credits;
-            bool bought = screen.Buy(0);
+            bool bought;
+            if (gamepad != null)
+            {
+                // Stretch #10: bought with a gamepad (the first item is selected; A submits it).
+                gamepad.Plug();
+                yield return gamepad.Submit();
+                gamepad.Unplug();
+                bought = screen.IsSold(0);
+                gamepad.UiCheck(bought, $"{tag} gamepad: A buys the selected shop item");
+                if (!bought)
+                    bought = screen.Buy(0);
+            }
+            else
+            {
+                bought = screen.Buy(0);
+            }
             check(bought && SaveSystem.Data.credits == credits - screen.PriceAt(0) && screen.PriceAt(0) == screen.UpgradePrice &&
                   RunStats.Current.CountOf(upgrade) == owned + 1 && screen.IsSold(0) && screen.Status.Contains(upgrade.DisplayName),
                 $"{tag} shop: bought {upgrade?.DisplayName} for {screen.PriceAt(0)} credits ('{screen.Status}')");
@@ -193,7 +224,7 @@ namespace Game.Tools
 
             screen.Leave();
             check(!screen.IsOpen && !GamePause.IsPaused && Time.timeScale == 1f, $"{tag} shop: leave() closes it, the game resumes");
-            yield return KioskReopens(tag, shop, screen);
+            yield return KioskReopens(tag, shop, screen, gamepad);
             int extra = SaveSystem.Data.credits - creditsBefore;
             if (extra > 0)
                 SaveSystem.TrySpend(extra); // the test's top-up, back out

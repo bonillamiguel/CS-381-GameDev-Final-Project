@@ -194,8 +194,7 @@ namespace Game.Story
 
         private void Update()
         {
-            Keyboard kb = Keyboard.current;
-            if (Current != Phase.Done && kb != null && kb.escapeKey.wasPressedThisFrame && (runner == null || !runner.IsPlaying))
+            if (Current != Phase.Done && Game.Controls.MenuInput.BackPressed && (runner == null || !runner.IsPlaying))
             {
                 StopAllCoroutines();
                 Current = Phase.Done;

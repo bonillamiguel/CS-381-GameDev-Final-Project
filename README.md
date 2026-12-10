@@ -43,7 +43,7 @@ The first room of your first run teaches the controls. `Esc` pauses (resume, you
 
 ## Controls
 
-Mouse and keyboard; **mouse recommended** (you aim with it).
+Mouse and keyboard, or a gamepad (see below).
 
 | Action        | Input        |
 | ------------- | ------------ |
@@ -63,7 +63,23 @@ Mouse and keyboard; **mouse recommended** (you aim with it).
 | Java editor   | `Esc` closes it |
 | Hub           | `E` at the desk, the terminal or the LeetGrind workstation |
 
-The same list is on the title screen and in the pause menu.
+**Gamepad** (Xbox layout; any gamepad the Input System knows works, e.g. a DualShock or DualSense):
+
+| Action        | Gamepad      |
+| ------------- | ------------ |
+| Move / aim    | Left stick / right stick (let go of the right stick and you aim where you walk) |
+| Attack / special | `RT` / `LT` |
+| Dash          | `A`          |
+| Reload        | `X`          |
+| Swap weapon   | `RB` / `LB`, or d-pad left / right |
+| Flask, read, use (Hub) | `Y` |
+| Build screen / pause | `View` / `Start` |
+| Menus         | Stick or d-pad to move, `A` to pick, `B` to go back; `Y` rerolls the upgrades |
+| Dialogue      | `A`          |
+| Java editor   | `B` closes it (typing code needs a keyboard) |
+
+The game switches between the two as you use them: on-screen key labels like `[E]` become `[Y]`, and the tutorial
+and controls lists show the gamepad's buttons. The same lists are on the title screen and in the pause menu.
 
 ## Settings and save
 

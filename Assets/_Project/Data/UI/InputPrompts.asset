@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37d19f24525a4114991886830c9f4aa8, type: 3}
+  m_Name: InputPrompts
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Controls.InputPromptData
+  pairs:
+  - keyboard: '[1] [2] [3] or click to pick'
+    gamepad: '[A] to pick'
+  - keyboard: 'left  [R]'
+    gamepad: 'left  [Y]'
+  - keyboard: '[Space]'
+    gamepad: '[A]'
+  - keyboard: '[Esc]'
+    gamepad: '[B]'
+  - keyboard: '[Tab]'
+    gamepad: '[View]'
+  - keyboard: '[E]'
+    gamepad: '[Y]'
+  - keyboard: '[R]'
+    gamepad: '[X]'
+  - keyboard: '[RMB]'
+    gamepad: '[LT]'

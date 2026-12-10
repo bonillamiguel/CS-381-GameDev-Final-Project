@@ -458,6 +458,7 @@ namespace Game.UI.EditorTools
                 ("controlsText", controlsText),
                 ("controlsBackButton", back),
                 ("controls", controlsData),
+                ("gamepadControls", Game.Story.EditorTools.StoryImporter.Get("controls-gamepad")), // stretch #10
                 ("settingsPanel", settingsOverlay.gameObject),
                 ("settings", settings),
                 ("settingsBackButton", settingsBack));
@@ -595,7 +596,8 @@ namespace Game.UI.EditorTools
             Text text = UiFactory.LayoutLabel(panel, "PromptText", "// move: W A S D", theme.headingSize - 6, theme.function,
                 TextAnchor.MiddleCenter);
             var tutorial = canvas.gameObject.AddComponent<TutorialPrompts>();
-            EditorAssetUtil.Set(tutorial, ("prompts", prompts), ("panel", panel.gameObject), ("promptText", text));
+            EditorAssetUtil.Set(tutorial, ("prompts", prompts), ("panel", panel.gameObject), ("promptText", text),
+                ("gamepadPrompts", Game.Story.EditorTools.StoryImporter.Get("tutorial-prompts-gamepad"))); // stretch #10
             panel.gameObject.SetActive(false);
             return tutorial;
         }

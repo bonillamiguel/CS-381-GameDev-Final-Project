@@ -35,6 +35,8 @@ namespace Game.UI
         [SerializeField] private Text controlsText;
         [SerializeField] private Button controlsBackButton;
         [SerializeField] private DialogueData controls;
+        [Tooltip("The controls for a gamepad (`controls-gamepad`), shown while one is in use.")]
+        [SerializeField] private DialogueData gamepadControls;
 
         [Header("Settings panel")]
         [Tooltip("The overlay that holds the settings window (shown and hidden as a whole).")]
@@ -45,6 +47,8 @@ namespace Game.UI
         public bool ConfirmOpen => confirmPanel != null && confirmPanel.activeSelf;
         public bool ContinueAvailable => continueButton != null && continueButton.gameObject.activeSelf;
         public bool SettingsShown => settingsPanel != null && settingsPanel.activeSelf;
+        public bool ControlsShown => controlsPanel != null && controlsPanel.activeSelf;
+        public string ControlsText => controlsText != null ? controlsText.text : "";
         /// <summary>The settings() panel (volumes, fullscreen).</summary>
         public SettingsPanel Settings => settings;
 
@@ -59,8 +63,17 @@ namespace Game.UI
             controlsBackButton.onClick.AddListener(HideControls);
             confirmYesButton.onClick.AddListener(NewGame);
             confirmNoButton.onClick.AddListener(HideConfirm);
+            RefreshControls();
+        }
+
+        private void OnEnable() => Game.Controls.ControlScheme.Changed += HandleControlsChanged;
+        private void OnDisable() => Game.Controls.ControlScheme.Changed -= HandleControlsChanged;
+        private void HandleControlsChanged(bool _) => RefreshControls();
+
+        private void RefreshControls()
+        {
             if (controlsText != null)
-                controlsText.text = ControlsFormatter.Format(controls);
+                controlsText.text = ControlsFormatter.Format(controls, gamepadControls);
         }
 
         private void Start()
@@ -76,8 +89,7 @@ namespace Game.UI
 
         private void Update()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            if (!Game.Controls.MenuInput.BackPressed)
                 return;
             if (controlsPanel.activeSelf)
                 HideControls();
@@ -124,6 +136,7 @@ namespace Game.UI
 
         public void ShowControls()
         {
+            RefreshControls();
             controlsPanel.SetActive(true);
             Select(controlsBackButton);
         }

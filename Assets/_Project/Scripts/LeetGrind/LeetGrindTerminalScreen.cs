@@ -201,7 +201,7 @@ namespace Game.LeetGrind
         private void Update()
         {
             // The editor's own Esc closes it; the same press must not close the list too.
-            if (IsOpen && editorClosedFrame != Time.frameCount && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (IsOpen && editorClosedFrame != Time.frameCount && Game.Controls.MenuInput.BackPressed)
                 Close();
         }
     }

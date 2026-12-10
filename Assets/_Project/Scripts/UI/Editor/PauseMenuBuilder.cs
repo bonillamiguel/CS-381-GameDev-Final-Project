@@ -72,6 +72,7 @@ namespace Game.UI.EditorTools
                 ("settingsPanel", settingsPanel),
                 ("controlsText", controlsText),
                 ("controls", controls),
+                ("gamepadControls", Game.Story.EditorTools.StoryImporter.Get("controls-gamepad")), // stretch #10
                 ("progression", progression),
                 ("buildScreen", buildScreen),
                 ("resumeButton", buttons[0]),

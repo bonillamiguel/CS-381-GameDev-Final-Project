@@ -54,15 +54,12 @@ namespace Game.UI
 
         private void Update()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
-                return;
             if (open)
             {
-                if (keyboard.tabKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+                if (Game.Controls.MenuInput.BuildPressed || Game.Controls.MenuInput.BackPressed)
                     Close();
             }
-            else if (keyboard.tabKey.wasPressedThisFrame)
+            else if (Game.Controls.MenuInput.BuildPressed)
             {
                 Open();
             }

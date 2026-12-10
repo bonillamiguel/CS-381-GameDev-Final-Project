@@ -94,7 +94,7 @@ namespace Game.Hub
 
         private void Update()
         {
-            if (open && (runner == null || !runner.IsPlaying) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (open && (runner == null || !runner.IsPlaying) && Game.Controls.MenuInput.BackPressed)
                 Close();
         }
 

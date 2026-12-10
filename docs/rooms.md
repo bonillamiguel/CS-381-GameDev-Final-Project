@@ -178,7 +178,9 @@ sets its type to `RoomType.Shop` (`Room.SetSideRoomType`), removes the fragment 
 Walking in opens the `ShopScreen` (paused): `Upgrade Choices` (2) upgrades the run can still take, at `Upgrade Price`
 (35) credits each, and a patch that heals `Heal Fraction` (40%) of max HP at `Heal Price` (20). Paid with the save's
 credits (the same ones the Hub terminal takes). Each item sells once; the stock is rolled the first time the room is
-entered and kept if you come back. The patch is refused at full HP. `leave()` or Esc closes it.
+entered and kept if you come back. The patch is refused at full HP. `leave()` or Esc closes it. While you're still in
+the room, E (gamepad Y) within `Kiosk Range` (2.5) of the kiosk (`ShopKiosk`) opens it again; the prompt
+`[E] shop.open();` shows there, and the flask doesn't drink.
 
 ## Elite rooms (stretch #9)
 

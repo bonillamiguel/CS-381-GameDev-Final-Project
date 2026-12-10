@@ -69,6 +69,47 @@ namespace Game.Tools
                 $"{floors.Count} room floors{(missing.Count > 0 ? "; missing: " + string.Join(", ", missing.Take(5)) : "")})");
         }
 
+        /// <summary>
+        /// S5 playtest: after leaving, interact at the kiosk opens the shop again while the player is in the room. At the
+        /// kiosk the prompt shows and claims the interact key (the flask doesn't drink); using it opens the same stock,
+        /// paused; away from the kiosk the prompt hides.
+        /// </summary>
+        private IEnumerator KioskReopens(string tag, Room shop, ShopScreen screen)
+        {
+            var kiosk = shop.GetComponentInChildren<ShopKiosk>();
+            GameObject player = PlayerLocator.Player;
+            if (kiosk == null || player == null)
+            {
+                check(false, $"{tag} shop kiosk ({kiosk != null}) and player found");
+                yield break;
+            }
+            bool soldBefore = screen.IsSold(0);
+            Teleport(player, (Vector2)kiosk.transform.position + Vector2.down);
+            yield return MetaSmokeFlow.WaitFor(() => screen.KioskPromptShown.Length > 0, 2f);
+            check(screen.KioskInRange && Game.Player.InteractFocus.Taken && screen.KioskPromptShown.Contains("[E]"),
+                $"{tag} at the shop kiosk: '{screen.KioskPromptShown}', E opens the shop, not the flask (focus {Game.Player.InteractFocus.Taken})");
+            check(screen.UseKiosk() && screen.IsOpen && GamePause.IsPaused && screen.IsSold(0) == soldBefore,
+                $"{tag} E at the kiosk opens the shop again with the same stock (first item sold: {screen.IsSold(0)})");
+            check(screen.KioskPromptShown.Length == 0, $"{tag} no kiosk prompt over the open shop");
+            screen.Leave();
+            yield return null;
+            Teleport(player, (Vector2)kiosk.transform.position + Vector2.right * 4.5f);
+            yield return MetaSmokeFlow.WaitFor(() => screen.KioskPromptShown.Length == 0, 2f);
+            check(!screen.KioskInRange && screen.KioskPromptShown.Length == 0 && !screen.IsOpen,
+                $"{tag} away from the kiosk: no prompt ('{screen.KioskPromptShown}')");
+        }
+
+        private static void Teleport(GameObject player, Vector2 position)
+        {
+            if (player.TryGetComponent(out Rigidbody2D body))
+            {
+                body.position = position;
+                body.linearVelocity = Vector2.zero;
+            }
+            player.transform.position = position;
+            Physics2D.SyncTransforms();
+        }
+
         private static void SetField(FloorGenerator generator, string field, object value) =>
             typeof(FloorGenerator).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(generator, value);
 
@@ -152,6 +193,7 @@ namespace Game.Tools
 
             screen.Leave();
             check(!screen.IsOpen && !GamePause.IsPaused && Time.timeScale == 1f, $"{tag} shop: leave() closes it, the game resumes");
+            yield return KioskReopens(tag, shop, screen);
             int extra = SaveSystem.Data.credits - creditsBefore;
             if (extra > 0)
                 SaveSystem.TrySpend(extra); // the test's top-up, back out

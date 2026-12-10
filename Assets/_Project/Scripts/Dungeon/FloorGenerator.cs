@@ -256,10 +256,11 @@ namespace Game.Dungeon
                 shop.SetSideRoomType(RoomType.Shop);
                 foreach (Game.Art.FragmentVisual fragment in shop.GetComponentsInChildren<Game.Art.FragmentVisual>(true))
                     Destroy(fragment.gameObject);
-                if (shopSprite == null)
-                    continue;
                 var kiosk = new GameObject("ShopKiosk");
                 kiosk.transform.SetParent(shop.transform, false);
+                kiosk.AddComponent<ShopKiosk>(); // E / Y here opens the shop again (S5 playtest)
+                if (shopSprite == null)
+                    continue;
                 kiosk.transform.localScale = Vector3.one * shopSpriteScale;
                 var sr = kiosk.AddComponent<SpriteRenderer>();
                 sr.sprite = shopSprite;

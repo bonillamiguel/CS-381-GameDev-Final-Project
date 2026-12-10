@@ -569,9 +569,17 @@ namespace Game.UI.EditorTools
             Button leave = UiFactory.Button(window, "LeaveButton", "> leave();  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 new Vector2(400f, 64f), theme);
             leave.GetComponentInChildren<Text>().color = theme.function;
+            // S5 playtest: the kiosk's prompt (bottom centre, like the read prompt), shown while the shop is closed.
+            RectTransform kioskPanel = UiFactory.Panel(canvas.transform, "KioskPrompt", new Vector2(0.5f, 0f), new Vector2(0f, 200f),
+                vertical: false, TextAnchor.MiddleCenter, theme);
+            Text kioskText = UiFactory.LayoutLabel(kioskPanel, "PromptText", "[E] shop.open();", theme.bodySize, theme.text,
+                TextAnchor.MiddleCenter);
+            kioskPanel.gameObject.SetActive(false);
             var component = canvas.gameObject.AddComponent<ShopScreen>();
             EditorAssetUtil.Set(component, ("root", screen.gameObject), ("upgrades", upgrades), ("itemButtons", buttons),
-                ("itemTexts", texts), ("creditsText", credits), ("statusText", status), ("leaveButton", leave));
+                ("itemTexts", texts), ("creditsText", credits), ("statusText", status), ("leaveButton", leave),
+                ("interactAction", EditorAssetUtil.ActionRef("Player/Interact")), ("kioskPromptPanel", kioskPanel.gameObject),
+                ("kioskPromptText", kioskText));
             screen.gameObject.SetActive(false);
             return component;
         }

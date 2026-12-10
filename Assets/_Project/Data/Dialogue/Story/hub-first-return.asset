@@ -17,3 +17,12 @@ MonoBehaviour:
   - speaker: ASSIST
     text: You were disconnected for your safety. Unauthorized immersion has been logged.
     portrait: {fileID: 0}
+  - speaker: 
+    text: '**polite** (`hub-return-1` to `-4`): to start with.'
+    portrait: {fileID: 0}
+  - speaker: 
+    text: '**firm** (`hub-return-firm-1` to `-3`): after 4 runs (`runCount`), or once any run has reached Level 2 (`furthestLevel`).'
+    portrait: {fileID: 0}
+  - speaker: 
+    text: '**threatening** (`hub-return-threat-1` to `-3`): after 8 runs, or once any run has reached the Core.'
+    portrait: {fileID: 0}

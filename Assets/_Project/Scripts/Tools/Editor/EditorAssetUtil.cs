@@ -173,10 +173,30 @@ namespace Game.Tools.EditorTools
                 case System.Collections.IList list:
                     p.arraySize = list.Count;
                     for (int k = 0; k < list.Count; k++)
-                        p.GetArrayElementAtIndex(k).objectReferenceValue = list[k] as Object;
+                    {
+                        SerializedProperty element = p.GetArrayElementAtIndex(k);
+                        if (element.propertyType == SerializedPropertyType.ObjectReference)
+                            element.objectReferenceValue = list[k] as Object;
+                        else if (list[k] != null && element.propertyType == SerializedPropertyType.Generic)
+                            SetFields(element, list[k]); // a [Serializable] class: field by field
+                        else
+                            SetValue(element, list[k]);
+                    }
                     break;
                 default:
                     throw new System.ArgumentException($"Can't set '{p.name}' from a {value.GetType().Name}.");
+            }
+        }
+
+        /// <summary>Sets the public fields of a [Serializable] class element from an instance of it.</summary>
+        private static void SetFields(SerializedProperty element, object value)
+        {
+            foreach (System.Reflection.FieldInfo f in value.GetType().GetFields(
+                         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+            {
+                SerializedProperty child = element.FindPropertyRelative(f.Name);
+                if (child != null)
+                    SetValue(child, f.GetValue(value));
             }
         }
 

@@ -170,7 +170,8 @@ namespace Game.Tools.EditorTools
                 ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstReturn", StoryImporter.Get("hub-first-return")),
-                ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")));
+                ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")),
+                ("returnTiers", ReturnTiers()));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, HubScenePath);
         }
@@ -222,6 +223,29 @@ namespace Game.Tools.EditorTools
             screen.gameObject.SetActive(false);
             return shop;
         }
+
+        /// <summary>
+        /// ASSIST's later-return lines by tier (#4): polite at first, firm after 4 runs or once a run reaches Level 2,
+        /// threatening after 8 runs or once a run reaches the Core (docs/story.md).
+        /// </summary>
+        private static List<HubDirector.ReturnTier> ReturnTiers() => new List<HubDirector.ReturnTier>
+        {
+            new HubDirector.ReturnTier
+            {
+                name = "polite", minRuns = 0, minLevel = 0,
+                lines = StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4"),
+            },
+            new HubDirector.ReturnTier
+            {
+                name = "firm", minRuns = 4, minLevel = 2,
+                lines = StoryImporter.GetAll("hub-return-firm-1", "hub-return-firm-2", "hub-return-firm-3"),
+            },
+            new HubDirector.ReturnTier
+            {
+                name = "threatening", minRuns = 8, minLevel = 3,
+                lines = StoryImporter.GetAll("hub-return-threat-1", "hub-return-threat-2", "hub-return-threat-3"),
+            },
+        };
 
         /// <summary>A Hub window: dark overlay, a centred window of the given size with a tab bar. Returns the window.</summary>
         private static RectTransform HubWindow(UiTheme theme, string canvasName, string tab, Vector2 size, out GameObject root)

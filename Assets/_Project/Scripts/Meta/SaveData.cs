@@ -22,6 +22,8 @@ namespace Game.Meta
         public List<UpgradeLevel> upgradeLevels = new List<UpgradeLevel>();
         /// <summary>Highest level a run can start at (1 = only Level 1; beating a level's boss unlocks the next).</summary>
         public int highestUnlockedLevel = 1;
+        /// <summary>Furthest level any run has reached (0 = none yet). Picks how sharp ASSIST's Hub lines are.</summary>
+        public int furthestLevel;
         public int runCount;
         /// <summary>How many times the player has come back to the Hub after a run (picks the rotating ASSIST line).</summary>
         public int hubReturns;

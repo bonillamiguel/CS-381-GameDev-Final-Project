@@ -176,6 +176,11 @@ namespace Game.Meta
             Stats.Floor = floor;
             Stats.LevelReached = Mathf.Max(Stats.LevelReached, floor.LevelNumber);
             Stats.LevelName = floor.DisplayName;
+            if (floor.LevelNumber > SaveSystem.Data.furthestLevel)
+            {
+                SaveSystem.Data.furthestLevel = floor.LevelNumber; // ASSIST's Hub lines get sharper (HubDirector)
+                SaveSystem.Save();
+            }
         }
 
         private string lastHitBy = "";

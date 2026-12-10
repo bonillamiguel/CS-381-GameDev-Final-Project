@@ -10,9 +10,9 @@ Update this file and commit it with every item.
 | 0 | Ignore the Python and C++ toolchains (like the JDK) | `stretch-0-ignore-toolchains` | #142 | done |
 | 1 | Area structure: 3 floors per area | `stretch-1-area-floors` | #143 | done |
 | 2 | Area storylines | `stretch-2-area-stories` | #144 | done |
-| 3 | Employee 4472's notes | `stretch-3-notes-4472` | (see branch) | done |
-| 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | | next |
-| 5 | Themed enemies per area | `stretch-5-themed-enemies` | | |
+| 3 | Employee 4472's notes | `stretch-3-notes-4472` | #145 | done |
+| 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | (see branch) | done |
+| 5 | Themed enemies per area | `stretch-5-themed-enemies` | | next |
 | 6 | Bestiary (archive.index) | `stretch-6-bestiary` | | |
 | 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | | |
 | 8 | Python | `stretch-8-python` | | |

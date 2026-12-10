@@ -18,7 +18,8 @@ Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
   With `-smoketest`, saves live in a `smoketest` subfolder.
 - Fields: `credits`, `upgradeLevels` (permanent upgrade id -> level), `highestUnlockedLevel`, `runCount`,
   `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`, `firstPurchaseSeen`,
-  `notesFound` (Employee 4472's notes read so far, 0-based: level by level, floor by floor).
+  `notesFound` (Employee 4472's notes read so far, 0-based: level by level, floor by floor), `furthestLevel` (furthest
+  level any run has reached).
 - Every change is written straight away (`SaveSystem.Save()`), so quitting never loses credits.
 
 ## Credits
@@ -52,7 +53,11 @@ combat room (`NoteSpawner`; on a boss floor, in the antechamber), read with E; f
 the ending (docs/story.md).
 **Esc** opens the Hub's menu (`PauseMenu` without `build()` and `quit_to_hub()`): `resume()`, `controls()`,
 `settings()`, `quit_to_title()`.
-Coming back from a run, ASSIST says `hub-first-return` once per save, then rotates `hub-return-1..4`.
+Coming back from a run, ASSIST says `hub-first-return` once per save; after that its line comes from a tier
+(`HubDirector.ReturnTier`, rotating within it): **polite** (`hub-return-1..4`), **firm** (`hub-return-firm-1..3`, after
+4 runs or once a run has reached Level 2) and **threatening** (`hub-return-threat-1..3`, after 8 runs or once a run has
+reached the Core). The thresholds are on the HubDirector (set by `MetaSceneBuilder.ReturnTiers`); the furthest level is
+the save's `furthestLevel`, updated by the RunManager when a floor starts.
 Buying an upgrade plays his line for that upgrade (`shop-buy-<upgrade id>`, e.g. `shop-buy-meta-max-hp`); after the
 very first purchase ever (save flag `firstPurchaseSeen`), ASSIST follows with `shop-first-purchase`.
 

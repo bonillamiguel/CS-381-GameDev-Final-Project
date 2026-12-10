@@ -97,9 +97,17 @@ namespace Game.Hub
 
         public bool LevelSelectOpen => levelSelect != null && levelSelect.activeSelf;
 
-        /// <summary>Levels the desk offers: 1 up to the save's highest unlocked level (every level in a build started with -unlockAll).</summary>
-        public int UnlockedLevels => Mathf.Clamp(LaunchFlags.UnlockAll ? int.MaxValue : SaveSystem.Data.highestUnlockedLevel,
-                                                 1, progression != null ? progression.LevelCount : 1);
+        [Tooltip("The last level the desk offers (script v2: the Core is never chosen, ASSIST forces him in after Godrick). " +
+                 "-unlockAll still offers every level.")]
+        [SerializeField, Min(1)] private int deskMaxLevel = 2;
+
+        /// <summary>
+        /// Levels the desk offers: 1 up to the save's highest unlocked level, at most Desk Max Level (every level in a build
+        /// started with -unlockAll).
+        /// </summary>
+        public int UnlockedLevels => LaunchFlags.UnlockAll
+            ? Mathf.Max(1, progression != null ? progression.LevelCount : 1)
+            : Mathf.Clamp(SaveSystem.Data.highestUnlockedLevel, 1, Mathf.Min(deskMaxLevel, progression != null ? progression.LevelCount : 1));
 
         /// <summary>How many level buttons can be started right now.</summary>
         public int PlayableLevelChoices

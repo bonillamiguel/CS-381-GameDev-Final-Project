@@ -104,7 +104,9 @@ the Hub. Saves from before the day cycle that already have runs count as having 
 ## Level select (#42)
 
 Beating a level's boss once (in any run) unlocks starting at the next level (`highestUnlockedLevel` in the save).
-Once Level 2 is unlocked, the desk opens a level select (`level_1()`, `level_2()`, `level_3()`). A run that starts
+Once Level 2 is unlocked, the desk opens a level select (`level_1()`, `level_2()`). The Core is never on it (script
+v2: ASSIST forces him in after Godrick; `HubDirector.deskMaxLevel` = 2); `-unlockAll` still offers `level_3()`. Inside
+the Core, quit_to_hub() shows "// logout disabled" and does nothing (`PauseMenu`). A run that starts
 later gets `Free Picks Per Skipped Level` (4, `Progression.asset`) upgrade picks per level skipped, one after another
 on the normal upgrade screen as the level starts (`FreePicksGranter`). Level-select runs never show the tutorial.
 

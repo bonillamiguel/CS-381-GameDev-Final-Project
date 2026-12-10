@@ -260,6 +260,13 @@ namespace Game.Audio
             musicSource.Play();
         }
 
+        /// <summary>Stops the music (e.g. the Core's hum when ASSIST's connection is lost). PlayMusic starts it again.</summary>
+        public void StopMusic()
+        {
+            if (musicSource != null)
+                musicSource.Stop();
+        }
+
         private void ApplyMusicVolume() =>
             musicSource.volume = Mathf.Clamp01(musicVolume * musicSetting * musicTrackVolume * (dimmed ? musicOnDeath : 1f));
 

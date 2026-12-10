@@ -14,8 +14,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | #155 | done |
 | 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | #156 | done |
 | 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | #157 | done |
-| 5 | Fragments as traces of real people | `s8-5-fragments` | | in progress |
-| 6 | Forced Core | `s8-6-forced-core` | | |
+| 5 | Fragments as traces of real people | `s8-5-fragments` | #158 | done |
+| 6 | Forced Core | `s8-6-forced-core` | | in progress |
 | 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | |
 | 8 | Lighting and post-processing | `s8-8-lighting` | | |
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | |
@@ -74,6 +74,14 @@ and they are committed afterwards on the top branch.
    .RemindsHimOf` / `SecondField`, screen `fragmentBodyFormat`), area "unindexed files". Fragment card lines
    (codeLine) from the script, migrated once on existing assets (`StarterUpgradeBuilder.MoveFragmentLines`). His pickup
    line: `FragmentLines` (Story, on StoryTriggers' object) on `GameEvents.FragmentCollected`. Smoke: L1 pick plays it.
+6. **Forced Core.** The hijack is the first part of `level-3-intro` (lines before its card): `CoreSequence` (Story, on
+   StoryTriggers' object in Level 3) shows a full-screen tear and cuts the music until the card. `PauseMenu`:
+   quit_to_hub() disabled from Level 3 ("// logout disabled"). Desk level select stops at Level 2
+   (`HubDirector.deskMaxLevel`; -unlockAll still all). ASSIST phase 2 line, swapped for the fragment-won't-run version
+   when a fragment was taken. `RunEndScreen` death line by level (`death-lines`; vitals = Core). After ASSIST: hum
+   stops on the system line (`AudioManager.StopMusic`, new), debug-port panel uploads the frog game on his last line.
+   Smoke: `CoreHijack`, `CoreLogoutDisabled` (also with -unlockAll), phase-2 fragment line, upload, death line, level
+   select = 2 levels (a level-select run now starts at Level 2).
 
 ---
 

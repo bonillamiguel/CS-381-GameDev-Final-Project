@@ -17,7 +17,8 @@ namespace Game.UI
     ///   settings()     master, music and sound-effects volume, fullscreen (SettingsPanel, the same as the Title's;
     ///                  GameSettings, saved per machine);
     ///   archive.index  the bestiary (BestiaryScreen); Esc or back returns here;
-    ///   quit_to_hub()  ends the run (Quit) and loads the Hub (credits are already saved);
+    ///   quit_to_hub()  ends the run (Quit) and loads the Hub (credits are already saved); disabled in the Core
+    ///                  (script v2: ASSIST has hijacked the session, "logout disabled");
     ///   quit_to_title() the same, to the Title.
     /// </summary>
     public class PauseMenu : MonoBehaviour
@@ -49,6 +50,15 @@ namespace Game.UI
 
         [Header("Settings")]
         [SerializeField] private SettingsPanel settings;
+
+        [Header("The forced Core")]
+        [Tooltip("From this level on, quit_to_hub() is disabled (logout disabled).")]
+        [SerializeField, Min(1)] private int logoutDisabledFromLevel = 3;
+        [SerializeField] private string logoutDisabledLabel = "// logout disabled";
+        private bool logoutDisabled;
+
+        /// <summary>quit_to_hub() is shown but disabled (the Core).</summary>
+        public bool QuitToHubDisabled => logoutDisabled;
 
         private bool open;
         private bool pausedLastFrame;
@@ -96,6 +106,7 @@ namespace Game.UI
         {
             GameEvents.PlayerDied += HandleRunOver;
             GameEvents.RunEnded += HandleRunEnded;
+            GameEvents.FloorStarted += HandleFloorStarted;
             Game.Controls.ControlScheme.Changed += HandleControlsChanged;
         }
 
@@ -111,6 +122,7 @@ namespace Game.UI
         {
             GameEvents.PlayerDied -= HandleRunOver;
             GameEvents.RunEnded -= HandleRunEnded;
+            GameEvents.FloorStarted -= HandleFloorStarted;
             Game.Controls.ControlScheme.Changed -= HandleControlsChanged;
             if (open)
                 Close();
@@ -222,7 +234,23 @@ namespace Game.UI
         }
 
         /// <summary>quit_to_hub(): the run ends like any other (script v2): he sleeps, works the next day, then the Hub.</summary>
-        public void QuitToHub() => Leave(progression != null ? progression.WorkplaceScene : "Workplace");
+        public void QuitToHub()
+        {
+            if (logoutDisabled)
+                return;
+            Leave(progression != null ? progression.WorkplaceScene : "Workplace");
+        }
+
+        private void HandleFloorStarted(FloorData floor)
+        {
+            logoutDisabled = floor != null && floor.LevelNumber >= logoutDisabledFromLevel;
+            if (quitToHubButton == null)
+                return;
+            quitToHubButton.interactable = !logoutDisabled;
+            Text label = quitToHubButton.GetComponentInChildren<Text>();
+            if (label != null && logoutDisabled)
+                label.text = logoutDisabledLabel;
+        }
         public void QuitToTitle() => Leave(progression != null ? progression.TitleScene : "Title");
 
         private void Leave(string scene)

@@ -348,6 +348,8 @@ namespace Game.Tools
             foreach (string key in new[] { "time", "rooms_cleared", "kills", "damage_dealt", "upgrades", "fragments", "suspicion", "credits_earned", "killed_by" })
                 allStats &= stats.Contains(key);
             check(allStats && stats.Contains($"+{earned}"), "death screen: time, rooms, kills, damage dealt, upgrades, fragments, suspicion, credits earned, killed by");
+            check(end != null && end.ShownSubtitle.Contains("ASSIST") && end.ShownSubtitle.Contains("That's okay. I can just do it for you."),
+                $"death screen: ASSIST's line for dying in Cyberjunk 2177 ('{end?.ShownSubtitle}')");
             yield return Screenshot("death_screen");
             end.Restart(); // sleep(): the next work day, then home
             yield return WorkDay("work day 1", "polite");
@@ -546,22 +548,27 @@ namespace Game.Tools
             yield return Apartment(firstEvening: false);
             yield return DeskNotes(hub);
             hub.UseDesk();
-            check(hub.LevelSelectOpen && hub.LevelChoices == 3, $"the desk opens the level select with 3 levels ({hub.LevelChoices})");
+            // Script v2: the Core is never chosen (ASSIST forces him in after Godrick), so the desk offers Levels 1-2 only.
+            check(hub.LevelSelectOpen && hub.LevelChoices == 2 && SaveSystem.Data.highestUnlockedLevel == 3,
+                $"the desk opens the level select with Levels 1 and 2 only, though the Core is unlocked ({hub.LevelChoices})");
             yield return Screenshot("level_select");
             hub.CloseLevelSelect();
             check(!hub.LevelSelectOpen && !GamePause.IsPaused, "back closes the level select");
             hub.UseDesk();
             hub.StartRun(3, fromLevelSelect: true);
-            yield return WaitScene("Level3_Core");
+            yield return null;
+            check(ActiveScene == HubScene && hub.LevelSelectOpen, "the desk can't start a run in the Core");
+            hub.StartRun(2, fromLevelSelect: true);
+            yield return WaitScene("Level2_EldenNecklace");
             int owed = RunStats.Current.PendingFreePicks;
             var progression = UnityEngine.Object.FindAnyObjectByType<RunManager>()?.Progression;
             int perLevel = progression != null ? progression.FreePicksPerSkippedLevel : 4;
-            check(RunStats.Current.FromLevelSelect && RunStats.Current.StartLevel == 3 && owed == 2 * perLevel,
-                $"starting at Level 3: {owed} free picks ({perLevel} per skipped level)");
+            check(RunStats.Current.FromLevelSelect && RunStats.Current.StartLevel == 2 && owed == perLevel,
+                $"starting at Level 2: {owed} free picks ({perLevel} per skipped level)");
             var screen = UnityEngine.Object.FindAnyObjectByType<UpgradeScreen>();
             int picks = 0;
             float deadline = Time.realtimeSinceStartup + 40f;
-            while (picks < 2 * perLevel && Time.realtimeSinceStartup < deadline)
+            while (picks < perLevel && Time.realtimeSinceStartup < deadline)
             {
                 yield return WaitFor(() => screen != null && screen.IsOpen, 8f);
                 if (screen == null || !screen.IsOpen)
@@ -571,7 +578,7 @@ namespace Game.Tools
                 picks++;
                 yield return null;
             }
-            check(picks == 2 * perLevel && RunStats.Current.Upgrades.Count == 2 * perLevel && RunStats.Current.PendingFreePicks == 0,
+            check(picks == perLevel && RunStats.Current.Upgrades.Count == perLevel && RunStats.Current.PendingFreePicks == 0,
                 $"took {picks} free picks one after another ({RunStats.Current.Upgrades.Count} upgrades)");
             var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
             check(tutorial == null || !tutorial.Running, "no tutorial on a level-select run");
@@ -636,6 +643,22 @@ namespace Game.Tools
             yield return WaitScene("Level3_Core");
             check(SceneManager.GetActiveScene().name == "Level3_Core" && RunStats.Current.StartLevel == 3,
                 "-unlockAll: a run starts at Level 3 from the desk");
+            yield return CoreLogoutDisabled("-unlockAll");
+        }
+
+        /// <summary>The forced Core: quit_to_hub() shows "logout disabled" and does nothing.</summary>
+        public IEnumerator CoreLogoutDisabled(string tag)
+        {
+            var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
+            yield return WaitFor(() => menu != null && menu.QuitToHubDisabled, 5f);
+            check(menu != null && menu.QuitToHubDisabled, $"{tag}: in the Core, quit_to_hub() is disabled (logout disabled)");
+            if (menu == null)
+                yield break;
+            string scene = ActiveScene;
+            menu.QuitToHub();
+            yield return null;
+            yield return null;
+            check(ActiveScene == scene && !RunStats.Current.Ended, $"{tag}: quit_to_hub() in the Core does nothing");
         }
 
         /// <summary>The Hub's Esc menu: resume, controls, settings, quit to title; no build() or quit_to_hub(). Ends on the Title.</summary>

@@ -18,6 +18,12 @@ namespace Game.Combat
         private SpriteRenderer sprite;
         private Color baseColor;
 
+        /// <summary>
+        /// Material new telegraphs use (null = the sprite default). The level's lighting sets it to the unlit material so
+        /// the red warnings never get darker with the lights (readability).
+        /// </summary>
+        public static Material DefaultMaterial { get; set; }
+
         /// <summary>0..1, set by the owner: the shape gets more opaque as the attack gets closer.</summary>
         public float Progress { get; set; }
 
@@ -27,6 +33,8 @@ namespace Game.Combat
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = sortingOrder;
+            if (DefaultMaterial != null)
+                renderer.sharedMaterial = DefaultMaterial;
             var telegraph = go.AddComponent<Telegraph>();
             telegraph.baseColor = color;
             renderer.color = color;

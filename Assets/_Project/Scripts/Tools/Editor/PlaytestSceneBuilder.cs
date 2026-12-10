@@ -103,6 +103,7 @@ namespace Game.Tools.EditorTools
             Game.LeetGrind.EditorTools.ProblemImporter.ImportAll(); // Data/LeetGrind/Source/*.json -> the coding problems (docs/leetgrind.md)
             BuildLevelData();
             ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
+            LevelLookBuilder.Build(); // Data/Art/Look: each level's lights and post-processing (S8)
             MetaAssetBuilder.Build();
             SoundBankBuilder.Build(); // Kenney sound packs -> Data/Audio/SoundBank, Level 1-2 music (docs/audio.md)
             // The 9 floors (3 per level): last, so they can take everything above from their level asset.
@@ -218,9 +219,10 @@ namespace Game.Tools.EditorTools
 
             // The camera background shows through the floor tiles' transparent pixels, so it's the floor's base colour.
             CreateCamera(player.transform, ArtApplier.TintOf($"l{level.Number}.void"));
-            CreateGlobalLight();
+            Light2D globalLight = CreateGlobalLight();
 
             var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
+            AddLighting(LevelLookBuilder.Level(level.Number), globalLight, generator);
             EditorAssetUtil.Set(generator, ("floor", floor),
                 ("shopSprite", ArtApplier.SpriteOf("shop.kiosk")), ("shopTint", ArtApplier.TintOf("shop.kiosk"))); // stretch #9
             // Door reward icons (#43): what's behind each door (sprites and colours from the art library).
@@ -459,6 +461,7 @@ namespace Game.Tools.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = background;
             go.AddComponent<AudioListener>();
+            go.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true; // the look's bloom / vignette / grading
             AddPixelPerfect(go, PixelPerfectWidth, PixelPerfectHeight);
 
             var follow = go.AddComponent<CameraFollow>();
@@ -485,13 +488,31 @@ namespace Game.Tools.EditorTools
             ppc.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
         }
 
-        private static void CreateGlobalLight()
+        public static Light2D CreateGlobalLight()
         {
             var go = new GameObject("Global Light 2D");
             var light = go.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Global;
             light.intensity = 1f;
             light.color = Color.white;
+            return light;
+        }
+
+        /// <summary>
+        /// The look's lights and post-processing (S8 item 8): a LevelLighting with a global Volume. The generator
+        /// (optional) gets accent lights in its rooms.
+        /// </summary>
+        public static Game.Art.LevelLighting AddLighting(Game.Art.LevelLookData look, Light2D globalLight, FloorGenerator generator)
+        {
+            if (look == null)
+                return null;
+            var go = new GameObject("Lighting");
+            var volume = go.AddComponent<UnityEngine.Rendering.Volume>();
+            volume.isGlobal = true;
+            var lighting = go.AddComponent<Game.Art.LevelLighting>();
+            EditorAssetUtil.Set(lighting, ("look", look), ("globalLight", globalLight), ("volume", volume),
+                ("generator", generator), ("unlitMaterial", LevelLookBuilder.UnlitMaterial));
+            return lighting;
         }
 
         // ---------- Build settings ----------

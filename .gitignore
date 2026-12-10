@@ -153,6 +153,13 @@ crashlytics-build.properties
 /Assets/StreamingAssets/jdk/
 /Assets/StreamingAssets/jdk.meta
 
+# Bundled Python (Windows embeddable package) and C++ compiler (w64devkit): same as the JDK, each person downloads
+# them separately (see README.md). Never commit anything from these folders.
+/Assets/StreamingAssets/python/
+/Assets/StreamingAssets/python.meta
+/Assets/StreamingAssets/cpp/
+/Assets/StreamingAssets/cpp.meta
+
 # Windows folder settings (one came with a Kenney pack)
 desktop.ini
 desktop.ini.meta

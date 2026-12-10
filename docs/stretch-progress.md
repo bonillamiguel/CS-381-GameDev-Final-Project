@@ -1,0 +1,28 @@
+# Stretch goals: progress
+
+Resume file for the stretch-goal run (one PR per item, stacked: each branch starts from the one before, none merged).
+Update this file and commit it with every item.
+
+**Merge order** = the table order. Each PR's base is the branch above it.
+
+| # | Item | Branch | PR | Status |
+| --- | --- | --- | --- | --- |
+| 0 | Ignore the Python and C++ toolchains (like the JDK) | `stretch-0-ignore-toolchains` | (this PR) | done |
+| 1 | Area structure: 3 floors per area | `stretch-1-area-floors` | | next |
+| 2 | Area storylines | `stretch-2-area-stories` | | |
+| 3 | Employee 4472's notes | `stretch-3-notes-4472` | | |
+| 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | | |
+| 5 | Themed enemies per area | `stretch-5-themed-enemies` | | |
+| 6 | Bestiary (archive.index) | `stretch-6-bestiary` | | |
+| 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | | |
+| 8 | Python | `stretch-8-python` | | |
+| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | | |
+| 10 | Controller support | `stretch-10-controller` | | |
+| 11 | C++ | `stretch-11-cpp` | | |
+
+## Notes for a resumed session
+
+- Never launch Unity. Compile check: regenerate csprojs with globbed sources from the Unity ones (see the
+  `unity-build-loop` memory) and `dotnet build Assembly-CSharp-Editor.csproj`.
+- Never commit `Assets/StreamingAssets/{jdk,python,cpp}` or `Assets/Settings` build churn.
+- Drafted story lines go in `docs/story.md`, marked `*(draft, for Harrison to review)*`.

@@ -159,7 +159,8 @@ Each is attached to a free door of a combat room on the main path, in an empty g
 to the boss (`FloorGenerator.SideRooms`; `AllRooms` has both). The smoke test sweeps 40 seeds per level and checks the
 mean stays within 0.25 of 1.35 and every level gets 1 or 2.
 
-Walking in the first time opens the `FragmentScreen`: pick 1 of 2 imagination upgrades from the floor's
+Walking in opens the `FragmentScreen`, on every visit until one is taken (leaving keeps the room's offer and its
+fragment; suspicion only rises when you take one): pick 1 of 2 imagination upgrades from the floor's
 `Fragment Upgrades`, shown as their short human line (the upgrade's Code Line), or `leave()`. Imagination upgrades
 only come from here (the UpgradeManager's `Include Imagination` is off). Picking one raises
 `GameEvents.FragmentCollected`, and the RunManager adds the upgrade's suspicion cost.

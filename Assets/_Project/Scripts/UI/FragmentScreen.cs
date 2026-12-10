@@ -10,10 +10,11 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// Fragment side rooms (#40): the first time the player enters a Reward room, this offers Choices imagination
-    /// upgrades from the floor's Fragment Upgrades (only here, never after combat rooms), each shown as its short human
-    /// line instead of code. Picking one applies it through the UpgradeManager (UpgradePicked + FragmentCollected, which
-    /// raises suspicion). leave() closes it without picking. Pauses while open.
+    /// Fragment side rooms (#40): when the player enters a Reward room, this offers Choices imagination upgrades from the
+    /// floor's Fragment Upgrades (only here, never after combat rooms), each shown as its short human line instead of
+    /// code. Picking one applies it through the UpgradeManager (UpgradePicked + FragmentCollected, which raises
+    /// suspicion). leave() closes it without picking and takes nothing: the room keeps its offer (rolled once) and opens
+    /// again the next time the player walks in, until one is taken (S5 playtest). Pauses while open.
     /// </summary>
     public class FragmentScreen : MonoBehaviour
     {
@@ -29,11 +30,17 @@ namespace Game.UI
         [SerializeField] private string choiceFormat = "<size=36>\"{0}\"</size>\n<color=#6A9955>// {1}: {2}</color>";
 
         private FloorData floor;
-        private readonly HashSet<GameObject> visited = new HashSet<GameObject>();
+        private readonly HashSet<GameObject> taken = new HashSet<GameObject>();
+        private readonly Dictionary<GameObject, List<UpgradeData>> offers = new Dictionary<GameObject, List<UpgradeData>>();
         private readonly List<UpgradeData> offer = new List<UpgradeData>();
         private bool open;
+        private GameObject currentRoom; // the room the player last entered (GameEvents.RoomEntered)
+        private GameObject openRoom;    // the fragment room the screen is showing
+        private GameObject waitingFor;  // a fragment room waiting for the game to unpause before it opens
 
         public bool IsOpen => open;
+        /// <summary>A fragment was taken in this room (it won't open again).</summary>
+        public bool TakenIn(GameObject room) => room != null && taken.Contains(room);
         /// <summary>The "take one?" heading is showing (smoke test: hidden when nothing is offered).</summary>
         public bool HeadingShown => heading != null && heading.activeSelf;
         public IReadOnlyList<UpgradeData> Offer => offer;
@@ -69,36 +76,63 @@ namespace Game.UI
 
         private void HandleRoomEntered(GameObject room)
         {
-            if (room == null || !room.TryGetComponent(out Room r) || r.Type != RoomType.Reward || !visited.Add(room))
+            currentRoom = room;
+            if (room == null || !room.TryGetComponent(out Room r) || r.Type != RoomType.Reward || taken.Contains(room) ||
+                waitingFor == room)
                 return;
-            StartCoroutine(OpenWhenFree());
+            StartCoroutine(OpenWhenFree(room));
         }
 
-        /// <summary>Waits for anything else that has the game paused (the upgrade screen, a line) before opening.</summary>
-        private System.Collections.IEnumerator OpenWhenFree()
+        /// <summary>
+        /// Waits for anything else that has the game paused (the upgrade screen, a line) before opening, and only opens if
+        /// the player is still in that room by then. One wait per room at a time.
+        /// </summary>
+        private System.Collections.IEnumerator OpenWhenFree(GameObject room)
         {
+            waitingFor = room;
             while (GamePause.IsPaused)
                 yield return null;
-            Open();
+            waitingFor = null;
+            if (currentRoom == room)
+                Open(room);
         }
 
-        /// <summary>Rolls an offer from the floor's imagination upgrades the run can still take, and shows it.</summary>
-        public bool Open()
+        /// <summary>Opens on the room the player is in (see Open(room)).</summary>
+        public bool Open() => Open(currentRoom);
+
+        /// <summary>
+        /// Shows the room's offer: rolled from the floor's imagination upgrades the run can still take the first time,
+        /// the same one after that (less anything the run can no longer take). False if open or the room's fragment
+        /// was taken.
+        /// </summary>
+        public bool Open(GameObject room)
         {
-            if (open || root == null)
+            if (open || root == null || (room != null && taken.Contains(room)))
                 return false;
             offer.Clear();
-            var pool = new List<UpgradeData>();
-            if (floor != null)
-                foreach (UpgradeData u in floor.FragmentUpgrades)
-                    if (u != null && RunStats.Current.CountOf(u) < u.MaxStacks)
-                        pool.Add(u);
-            for (int i = 0; i < choices && pool.Count > 0; i++)
+            if (room != null && offers.TryGetValue(room, out List<UpgradeData> kept))
             {
-                int k = Random.Range(0, pool.Count);
-                offer.Add(pool[k]);
-                pool.RemoveAt(k);
+                foreach (UpgradeData u in kept)
+                    if (u != null && RunStats.Current.CountOf(u) < u.MaxStacks)
+                        offer.Add(u);
             }
+            else
+            {
+                var pool = new List<UpgradeData>();
+                if (floor != null)
+                    foreach (UpgradeData u in floor.FragmentUpgrades)
+                        if (u != null && RunStats.Current.CountOf(u) < u.MaxStacks)
+                            pool.Add(u);
+                for (int i = 0; i < choices && pool.Count > 0; i++)
+                {
+                    int k = Random.Range(0, pool.Count);
+                    offer.Add(pool[k]);
+                    pool.RemoveAt(k);
+                }
+                if (room != null)
+                    offers[room] = new List<UpgradeData>(offer);
+            }
+            openRoom = room;
             for (int i = 0; i < choiceButtons.Count; i++)
             {
                 bool used = i < offer.Count;
@@ -123,6 +157,8 @@ namespace Game.UI
             if (!open || index < 0 || index >= offer.Count || upgrades == null)
                 return false;
             UpgradeData chosen = offer[index];
+            if (openRoom != null)
+                taken.Add(openRoom);
             Close();
             return upgrades.Apply(chosen);
         }

@@ -1107,7 +1107,46 @@ namespace Game.Tools
                 Check(!screen.IsOpen && RunStats.Current.Suspicion == suspicionBefore && changes == 0 && Time.timeScale > 0f,
                     $"{tag} leave() takes nothing and suspicion stays {suspicionBefore}");
             }
+            yield return FragmentStaysUntilTaken(tag, generator, screen, pick);
             GameEvents.SuspicionChanged -= OnChanged;
+            Check(pick || changes == 0, $"{tag} suspicion only changes when a fragment is taken ({changes} changes)");
+        }
+
+        /// <summary>
+        /// S5 playtest: a fragment room keeps its offer until one is taken. After leave(), walking out and back in opens it
+        /// again with the same offer, the fragment still floating, suspicion unchanged (then leave() again). After a pick,
+        /// walking back in opens nothing and the fragment is gone.
+        /// </summary>
+        private IEnumerator FragmentStaysUntilTaken(string tag, FloorGenerator generator, FragmentScreen screen, bool picked)
+        {
+            Room room = generator.SideRooms[0];
+            var visual = room.GetComponentInChildren<Game.Art.FragmentVisual>(true);
+            var before = new List<UpgradeData>(screen.Offer);
+            int suspicion = RunStats.Current.Suspicion;
+            yield return MetaSmokeFlow.WaitFor(() => !GamePause.IsPaused, 10f); // the tier 1 line after a pick
+            MovePlayerInto(generator.StartRoom);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(!screen.IsOpen && (visual == null || visual.gameObject.activeSelf == !picked),
+                $"{tag} out of the fragment room: the fragment is {(picked ? "gone (taken)" : "still there (not taken)")}");
+            MovePlayerInto(room);
+            if (picked)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                Check(!screen.IsOpen && screen.TakenIn(room.gameObject),
+                    $"{tag} after a pick the fragment room is spent: walking back in opens nothing");
+                if (screen.IsOpen)
+                    screen.Leave();
+                yield break;
+            }
+            yield return MetaSmokeFlow.WaitFor(() => screen.IsOpen, 3f);
+            bool same = screen.Offer.Count == before.Count;
+            for (int i = 0; same && i < before.Count; i++)
+                same &= screen.Offer[i] == before[i];
+            Check(screen.IsOpen && same && before.Count > 0 && visual != null && visual.gameObject.activeSelf &&
+                  RunStats.Current.Suspicion == suspicion,
+                $"{tag} left without picking: walking back in offers the same {before.Count} again, fragment still there, " +
+                $"suspicion still {RunStats.Current.Suspicion}");
+            screen.Leave();
         }
 
         private static bool ContainsRoom(IReadOnlyList<Room> rooms, Room room)

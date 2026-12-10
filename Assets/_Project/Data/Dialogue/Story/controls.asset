@@ -53,7 +53,7 @@ MonoBehaviour:
   - speaker: dialogue
     text: Space / Enter / click
     portrait: {fileID: 0}
-  - speaker: Java editor
+  - speaker: code editor
     text: Esc closes it
     portrait: {fileID: 0}
   - speaker: Hub

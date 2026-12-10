@@ -56,7 +56,7 @@ MonoBehaviour:
   - speaker: dialogue
     text: A
     portrait: {fileID: 0}
-  - speaker: Java editor
+  - speaker: code editor
     text: B closes it (typing needs a keyboard)
     portrait: {fileID: 0}
   - speaker: Hub

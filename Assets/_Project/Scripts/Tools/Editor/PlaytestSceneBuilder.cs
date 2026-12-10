@@ -287,7 +287,9 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(suspicionTracker, ("data", MetaAssetBuilder.Suspicion()), ("runner", runner));
             // Story beats (#48): each floor's intro, boss intro and outro come from the floor itself (FloorData, docs/story.md).
             var story = new GameObject("StoryTriggers").AddComponent<Game.Story.StoryTriggers>();
-            EditorAssetUtil.Set(story, ("runner", runner));
+            // The boss's line when its second phase starts (docs/story.md, `boss-<boss>-phase2`).
+            string phase2 = level.Number == 1 ? "boss-adam-phase2" : level.Number == 2 ? "boss-godrick-phase2" : null;
+            EditorAssetUtil.Set(story, ("runner", runner), ("bossPhase2", phase2 != null ? StoryImporter.Get(phase2) : null));
             // Things to read with E (the prompt, then the dialogue box).
             ReadableBuilder.BuildReader(UiFactory.Theme(), runner);
             // Employee 4472's notes: one per floor, in a random room (docs/story.md, `notes-4472`).
@@ -303,11 +305,65 @@ namespace Game.Tools.EditorTools
                 EditorAssetUtil.Set(messages,
                     ("generator", generator),
                     ("prefab", ReadableBuilder.BuildGroundMessage()),
-                    ("messages", StoryImporter.Get("elden-messages")));
+                    ("messages", StoryImporter.Get("elden-messages")),
+                    ("runner", runner),
+                    ("fixedLines", StoryImporter.Get("elden-fixed-messages")),
+                    ("fixedMessages", EldenFixedMessages()),
+                    ("firstRead", StoryImporter.Get("elden-first-message")));
+                BuildMelinda(story, runner, generator);
             }
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             BuildChurnGuard.SaveSceneIfChanged(scene, ScenePath(level));
+        }
+
+        /// <summary>
+        /// Elden Necklace's fixed messages (`elden-fixed-messages`, line by line): Stormfail Castle's warning in the
+        /// landing room ("...It was right." once the room after it is cleared), 4472's "keep going." in the room after
+        /// that ("...4472." only once note 4 is found), and "you can do this. we all did." by Godrick's door.
+        /// </summary>
+        private static List<Game.Story.GroundMessages.FixedMessage> EldenFixedMessages() =>
+            new List<Game.Story.GroundMessages.FixedMessage>
+            {
+                new Game.Story.GroundMessages.FixedMessage
+                {
+                    floor = 2, spot = Game.Story.GroundMessages.Spot.StartRoom, line = 0,
+                    afterNextRoom = StoryImporter.Get("elden-it-was-right"),
+                },
+                new Game.Story.GroundMessages.FixedMessage
+                {
+                    floor = 2, spot = Game.Story.GroundMessages.Spot.PathRoom, pathIndex = 2, line = 1,
+                    onRead = StoryImporter.Get("elden-4472-message"), onReadNeedsNote = 3,
+                },
+                new Game.Story.GroundMessages.FixedMessage
+                {
+                    floor = 3, spot = Game.Story.GroundMessages.Spot.BossDoor, line = 2,
+                },
+            };
+
+        /// <summary>Melinda at the Site of Lace in Limpgrave's landing room (MelindaGuide, on the StoryTriggers' object).</summary>
+        private static void BuildMelinda(Game.Story.StoryTriggers story, Game.Story.DialogueRunner runner, FloorGenerator generator)
+        {
+            var site = new GameObject("SiteOfLace");
+            var lace = new GameObject("Lace").AddComponent<SpriteRenderer>();
+            lace.transform.SetParent(site.transform, false);
+            lace.transform.localPosition = new Vector3(0.9f, -0.3f, 0f);
+            ArtApplier.Paint(lace, "l2.lace");
+            lace.sortingOrder = SortingOrders.Telegraphs;
+            var her = new GameObject("Melinda").AddComponent<SpriteRenderer>();
+            her.transform.SetParent(site.transform, false);
+            ArtApplier.Paint(her, "l2.melinda");
+            her.sortingOrder = SortingOrders.Enemies - 1;
+            her.gameObject.AddComponent<Game.Art.SpriteOutline>();
+            site.SetActive(false);
+
+            var guide = story.gameObject.AddComponent<Game.Story.MelindaGuide>();
+            EditorAssetUtil.Set(guide,
+                ("runner", runner), ("triggers", story), ("generator", generator), ("site", site),
+                ("meet", StoryImporter.Get("melinda-meet")),
+                ("floorLines", new List<DialogueData> { null, StoryImporter.Get("melinda-2-2"), StoryImporter.Get("melinda-2-3") }),
+                ("beatWithoutHer", StoryImporter.Get("floor-2-3-outro")),
+                ("beatWithHer", StoryImporter.Get("floor-2-3-outro-melinda")));
         }
 
         private static void BuildLevelUi(UiTheme theme, UpgradeManager upgradeManager)

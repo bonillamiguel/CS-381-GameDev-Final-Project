@@ -119,6 +119,8 @@ namespace Game.Art.EditorTools
             yield return C("l2.enemy.soldier.shield", Rgb(0.82f, 0.86f, 0.95f), "Smudged Soldier's shield bar (placeholder bar kept)");
             yield return D("l2.enemy.jellyfish", 25, 8, Rgb(0.7f, 0.82f, 1f), "Spirit Jellyfish: drifting jellyfish");
             yield return D("l2.arrow", 29, 21, EnemyShot, "Archer's arrows");
+            yield return D("l2.melinda", 24, 1, Rgb(0.96f, 0.86f, 0.68f), "Melinda: a woman in a hood, waiting at the Site of Lace");
+            yield return D("l2.lace", 28, 12, Rgb(1f, 0.84f, 0.42f), "Site of Lace: a small golden glint on the ground");
             yield return D("l2.boss", 30, 8, Rgb(0.55f, 0.62f, 0.95f), "Godrick the Glued: ogre");
             yield return D("l2.boss.limb.1", 41, 0, Rgb(0.45f, 0.55f, 0.85f), "Godrick's glued-on limb 1: glove");
             yield return D("l2.boss.limb.2", 42, 0, Rgb(0.62f, 0.72f, 0.98f), "Godrick's glued-on limb 2: other glove");

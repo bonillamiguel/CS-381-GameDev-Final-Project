@@ -12,8 +12,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | --- | --- | --- | --- | --- |
 | 1 | World and names | `s8-1-world-names` | #154 | done |
 | 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | #155 | done |
-| 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | | in progress |
-| 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | | |
+| 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | #156 | done |
+| 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | | in progress |
 | 5 | Fragments as traces of real people | `s8-5-fragments` | | |
 | 6 | Forced Core | `s8-6-forced-core` | | |
 | 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | |
@@ -62,6 +62,14 @@ and they are committed afterwards on the top branch.
    line an evening, each once (`assistHomeSeen`). Purchase lines and suspicion lines from the script. Art keys
    `hub.fridge`, `hub.drawing`, `hub.dice`, `hub.laptop`, `hub.laptop.open`. Smoke: `MetaSmokeFlow.Apartment` (first
    evening: window; after the full run: the reopened laptop, drawing/dice match the save), ASSIST's LeetGrind line.
+4. **Levels 1-2.** `DialogueRunner` gains the `choice` speaker (`A | B` buttons; `Choose(i)`, `LastChoice`; Advance()
+   from code picks the selected one). `StoryTriggers`: Boss Phase 2 line (polls the boss room's `IPhasedBoss`), and
+   `IBeatSwap` components on its GameObject can swap a beat. `MelindaGuide` (Level 2, on StoryTriggers): Site of Lace
+   in Limpgrave's landing room, meeting + choice (lasts the run), her floor lines, swaps Godrick's outro for
+   `floor-2-3-outro-melinda`. `GroundMessages`: fixed messages (warning in Stormfail's landing room + "...It was
+   right." after the next combat room clears; 4472's "keep going." two rooms in, "...4472." only with note 4; "you can
+   do this. we all did." by Godrick's door), first-message line; the two joke messages cut, Ser_Clank's moved to the
+   fixed set. Level 3's phase-2 line is left for item 6. Art keys `l2.melinda`, `l2.lace`. Smoke: `EldenSmokeChecks`.
 
 ---
 

@@ -64,6 +64,15 @@ namespace Game.Story.EditorTools
                     new Vector2(420f, 36f)),
                 "// [Space] continue", theme.smallSize, theme.comment, TextAnchor.LowerRight);
 
+            // Choices (`choice` lines): option buttons in a row across the box.
+            RectTransform choices = UiFactory.Rect(box, "Choices", new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -10f), new Vector2(-2f * Pad, 90f));
+            var choiceButtons = new System.Collections.Generic.List<Button>();
+            for (int i = 0; i < 2; i++)
+                choiceButtons.Add(UiFactory.Button(choices, $"Choice{i}", "> option", new Vector2(0.5f, 0.5f),
+                    new Vector2((i - 0.5f) * 520f, 0f), new Vector2(460f, 76f), theme));
+            choices.gameObject.SetActive(false);
+
             // Cards (`card` / `title` lines): full screen, over the box; the runner hides the box while one shows.
             var center = new Vector2(0.5f, 0.5f);
             RectTransform card = UiFactory.Fill(screen, "Card");
@@ -90,6 +99,7 @@ namespace Game.Story.EditorTools
                 ("box", box.gameObject), ("cardRoot", card.gameObject), ("cardGroup", cardGroup),
                 ("cardText", cardText), ("cardTitle", cardTitle),
                 ("systemColor", theme.comment), ("lineColor", theme.text),
+                ("choiceRoot", choices.gameObject), ("choiceButtons", choiceButtons),
                 ("debugDialogue", AssetDatabase.LoadAssetAtPath<DialogueData>(PlaceholderPath)));
             screen.gameObject.SetActive(false);
             return runner;

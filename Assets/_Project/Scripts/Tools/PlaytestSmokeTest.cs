@@ -225,8 +225,16 @@ namespace Game.Tools
                 if (!ok)
                     break;
                 yield return new WaitForSecondsRealtime(1.5f);
+                var elden2 = new EldenSmokeChecks(Check, Log, dialoguesSeen); // S8 item 4
+                if (level == 2)
+                    yield return elden2.MelindaFloorLine("L2-2", 2);
                 yield return new StorySmokeChecks(Check, Log).ReadNote($"L{level}-2", FindAnyObjectByType<FloorGenerator>());
-                yield return floors.SecondFloor($"L{level}-2", FindAnyObjectByType<FloorGenerator>(), MovePlayerInto, result => ok = result);
+                if (level == 2)
+                    yield return elden2.FixedMessagesCastle("L2-2", FindAnyObjectByType<FloorGenerator>());
+                var second = FindAnyObjectByType<FloorGenerator>();
+                yield return floors.SecondFloor($"L{level}-2", second, MovePlayerInto, result => ok = result);
+                if (level == 2)
+                    elden2.ItWasRight("L2-2", second);
                 if (!ok)
                     break;
 
@@ -314,6 +322,12 @@ namespace Game.Tools
                 story.SystemText("L1-3");
             }
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
+            if (level == 2)
+            {
+                var elden = new EldenSmokeChecks(Check, Log, dialoguesSeen); // S8 item 4
+                yield return elden.FirstMessage(tag);
+                yield return elden.Melinda(tag, generator);
+            }
             yield return story.ReadNote(tag, generator);
             new BestiarySmokeChecks(Check, Log).LevelCovered(tag, generator.Floor); // stretch #6
             CheckRoomsWalkable(tag, generator);
@@ -470,6 +484,12 @@ namespace Game.Tools
             if (audioManager != null)
                 audioManager.Played += clip => clipsPlayed.Add(clip);
             floors.BossFloor(tag, generator);
+            var elden = new EldenSmokeChecks(Check, Log, dialoguesSeen); // S8 item 4
+            if (level == 2)
+            {
+                yield return elden.MelindaFloorLine($"{tag}-3", 3);
+                elden.BossDoorMessage($"{tag}-3", generator);
+            }
             yield return new StorySmokeChecks(Check, Log).ReadNote($"{tag}-3", generator);
             if (generator.BossRoom == null)
             {
@@ -499,6 +519,12 @@ namespace Game.Tools
             health.TakeDamage(new DamageInfo(health.Max * (1f - threshold + 0.05f), Team.Player));
             yield return new WaitForSecondsRealtime(0.5f);
             Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
+            string phase2Line = level == 1 ? "boss-adam-phase2" : level == 2 ? "boss-godrick-phase2" : null;
+            if (phase2Line != null)
+            {
+                yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(phase2Line), 3f);
+                Check(dialoguesSeen.Contains(phase2Line), $"{tag} the boss's phase-2 line `{phase2Line}` plays when phase 2 starts");
+            }
             if (boss is AssistBoss assistBoss)
                 Check(SuspicionTracker.CurrentTier >= 1 && assistBoss.ExtraPatterns == SuspicionTracker.CurrentTier,
                     $"{tag} ASSIST has one extra attack pattern per suspicion tier ({assistBoss.ExtraPatterns} at tier {SuspicionTracker.CurrentTier})");
@@ -521,7 +547,8 @@ namespace Game.Tools
             }
             yield return null;
             CheckAudioPlayed(tag, level);
-            string outro = $"floor-{level}-3-outro";
+            // Godrick's outro has Melinda's line when he allowed her this run (the smoke test does).
+            string outro = $"floor-{level}-3-outro" + (level == 2 ? "-melinda" : "");
             if (level < LevelCount)
             {
                 yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(outro), 8f);

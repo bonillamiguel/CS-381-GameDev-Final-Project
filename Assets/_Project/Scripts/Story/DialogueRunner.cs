@@ -21,7 +21,9 @@ namespace Game.Story
     ///   card    a full-screen card (dark, centred text), e.g. "floor 2 of 3: Konbini Plaza." A press advances it, or it
     ///           advances by itself after Card Seconds;
     ///   title   a game's title card, "NAME | tagline": the name big, the tagline under it (timed like a card);
-    ///   system  system text in the box, in System Color, with no speaker name.
+    ///   system  system text in the box, in System Color, with no speaker name;
+    ///   choice  "A | B": the options as buttons in the box (click, or move and submit). The pick is LastChoice
+    ///           (0-based); the advance press doesn't skip it, but Advance() from code picks the selected one.
     ///
     /// Editor only: F7 plays Debug Dialogue (placeholder lines).
     /// </summary>
@@ -30,6 +32,7 @@ namespace Game.Story
         public const string CardSpeaker = "card";
         public const string TitleSpeaker = "title";
         public const string SystemSpeaker = "system";
+        public const string ChoiceSpeaker = "choice";
 
         [Tooltip("The dialogue box; switched on while playing. Must be a child, not this object.")]
         [SerializeField] private GameObject root;
@@ -65,6 +68,11 @@ namespace Game.Story
         [SerializeField] private Color systemColor = new Color(0.42f, 0.85f, 0.55f, 1f);
         [SerializeField] private Color lineColor = new Color(0.83f, 0.83f, 0.83f, 1f);
 
+        [Header("Choices")]
+        [Tooltip("Holds the option buttons; shown only on a `choice` line.")]
+        [SerializeField] private GameObject choiceRoot;
+        [SerializeField] private System.Collections.Generic.List<Button> choiceButtons = new System.Collections.Generic.List<Button>();
+
         [Header("Debug (Editor only)")]
         [SerializeField] private DialogueData debugDialogue;
         [SerializeField] private Key debugPlayKey = Key.F7;
@@ -77,6 +85,8 @@ namespace Game.Story
         private float openedAt;
         private float lineShownAt;
         private bool showingCard;
+        private bool choosing;
+        private string[] options = new string[0];
 
         public bool IsPlaying => dialogue != null;
         public DialogueData Current => dialogue;
@@ -97,6 +107,13 @@ namespace Game.Story
         public DialogueData DebugDialogue => debugDialogue;
         /// <summary>The line on screen (null when nothing plays).</summary>
         public DialogueLine CurrentLine => dialogue != null && lineIndex < dialogue.Lines.Count ? dialogue.Lines[lineIndex] : null;
+        /// <summary>A `choice` line is waiting for a pick.</summary>
+        public bool Choosing => IsPlaying && choosing;
+        /// <summary>The options on screen (empty unless Choosing).</summary>
+        public System.Collections.Generic.IReadOnlyList<string> Options => choosing ? options : new string[0];
+        /// <summary>The last pick (0-based; -1 before any) and the conversation it was made in.</summary>
+        public int LastChoice { get; private set; } = -1;
+        public DialogueData LastChoiceDialogue { get; private set; }
 
         /// <summary>Raised each time a line (or card) comes on screen, after it's shown (the smoke test records them).</summary>
         public static event System.Action<DialogueRunner> LineShown;
@@ -106,8 +123,9 @@ namespace Game.Story
 
         public static bool IsCardSpeaker(string speaker) => speaker == CardSpeaker || speaker == TitleSpeaker;
 
-        /// <summary>True for the special speakers (card, title, system), which are never shown as a name.</summary>
-        public static bool IsSpecialSpeaker(string speaker) => IsCardSpeaker(speaker) || speaker == SystemSpeaker;
+        /// <summary>True for the special speakers (card, title, system, choice), which are never shown as a name.</summary>
+        public static bool IsSpecialSpeaker(string speaker) =>
+            IsCardSpeaker(speaker) || speaker == SystemSpeaker || speaker == ChoiceSpeaker;
 
         private void Awake()
         {
@@ -115,6 +133,41 @@ namespace Game.Story
                 root.SetActive(false);
             if (cardRoot != null)
                 cardRoot.SetActive(false);
+            if (choiceRoot != null)
+                choiceRoot.SetActive(false);
+            for (int i = 0; i < choiceButtons.Count; i++)
+            {
+                int index = i;
+                if (choiceButtons[i] != null)
+                    choiceButtons[i].onClick.AddListener(() => Choose(index));
+            }
+        }
+
+        /// <summary>Picks an option of the `choice` line on screen and goes on. False if none is showing.</summary>
+        public bool Choose(int index)
+        {
+            if (!Choosing || index < 0 || index >= options.Length)
+                return false;
+            LastChoice = index;
+            LastChoiceDialogue = dialogue;
+            choosing = false;
+            if (choiceRoot != null)
+                choiceRoot.SetActive(false);
+            if (lineIndex + 1 < endLine)
+                ShowLine(lineIndex + 1);
+            else
+                End();
+            return true;
+        }
+
+        private int SelectedOption()
+        {
+            var system = UnityEngine.EventSystems.EventSystem.current;
+            GameObject selected = system != null ? system.currentSelectedGameObject : null;
+            for (int i = 0; i < choiceButtons.Count && i < options.Length; i++)
+                if (choiceButtons[i] != null && choiceButtons[i].gameObject == selected)
+                    return i;
+            return 0;
         }
 
         private void OnDisable()
@@ -156,6 +209,11 @@ namespace Game.Story
         {
             if (!IsPlaying)
                 return;
+            if (choosing)
+            {
+                Choose(SelectedOption());
+                return;
+            }
             if (IsTyping)
             {
                 typedChars = fullText.Length;
@@ -179,6 +237,11 @@ namespace Game.Story
             string speaker = line?.speaker ?? "";
             fullText = line?.text ?? "";
             typedChars = 0f;
+            choosing = speaker == ChoiceSpeaker;
+            options = choosing ? SplitOptions(fullText) : new string[0];
+            if (choosing)
+                fullText = choiceButtons.Count > 0 && choiceRoot != null ? "" : string.Join("    ", options);
+            ShowChoices();
 
             showingCard = IsCardSpeaker(speaker) && cardRoot != null;
             if (cardRoot != null)
@@ -212,6 +275,37 @@ namespace Game.Story
             LineShown?.Invoke(this);
         }
 
+        private static string[] SplitOptions(string text)
+        {
+            string[] parts = text.Split('|');
+            for (int i = 0; i < parts.Length; i++)
+                parts[i] = parts[i].Trim();
+            return parts;
+        }
+
+        private void ShowChoices()
+        {
+            if (choiceRoot == null)
+                return;
+            choiceRoot.SetActive(choosing);
+            if (!choosing)
+                return;
+            for (int i = 0; i < choiceButtons.Count; i++)
+            {
+                Button b = choiceButtons[i];
+                if (b == null)
+                    continue;
+                bool used = i < options.Length;
+                b.gameObject.SetActive(used);
+                Text label = b.GetComponentInChildren<Text>();
+                if (used && label != null)
+                    label.text = $"> {options[i]}";
+            }
+            var system = UnityEngine.EventSystems.EventSystem.current;
+            if (system != null && choiceButtons.Count > 0 && choiceButtons[0] != null)
+                system.SetSelectedGameObject(choiceButtons[0].gameObject);
+        }
+
         private void ShowCard(string speaker, string text)
         {
             string name = "", body = text;
@@ -238,6 +332,9 @@ namespace Game.Story
             dialogue = null;
             fullText = "";
             showingCard = false;
+            choosing = false;
+            if (choiceRoot != null)
+                choiceRoot.SetActive(false);
             if (cardRoot != null)
                 cardRoot.SetActive(false);
             if (box != null)
@@ -276,7 +373,8 @@ namespace Game.Story
                 typedChars += charactersPerSecond * Time.unscaledDeltaTime;
                 Refresh();
             }
-            if (Time.unscaledTime >= openedAt + inputGrace && Time.unscaledTime >= lineShownAt + inputGrace && AdvancePressed())
+            // On a choice the buttons take the input (click, or move and submit); the advance press doesn't skip it.
+            if (!choosing && Time.unscaledTime >= openedAt + inputGrace && Time.unscaledTime >= lineShownAt + inputGrace && AdvancePressed())
                 Advance();
         }
 
@@ -285,7 +383,7 @@ namespace Game.Story
             if (lineText != null && !showingCard)
                 lineText.text = fullText.Substring(0, VisibleCharacters);
             if (continueHint != null)
-                continueHint.SetActive(!IsTyping && !showingCard);
+                continueHint.SetActive(!IsTyping && !showingCard && !choosing);
         }
 
         private static bool AdvancePressed() => Game.Controls.MenuInput.AdvancePressed;

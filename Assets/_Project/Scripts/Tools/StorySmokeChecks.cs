@@ -321,7 +321,7 @@ namespace Game.Tools
             return string.Join(" ", parts);
         }
 
-        private static void Teleport(GameObject player, Vector2 position)
+        public static void Teleport(GameObject player, Vector2 position)
         {
             if (player.TryGetComponent(out Rigidbody2D body))
             {

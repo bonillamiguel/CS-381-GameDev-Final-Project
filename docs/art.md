@@ -78,6 +78,9 @@ Cells are `column, row` of `monochrome-transparent_packed.png`, counted from 0 a
 | `door.icon.fragment` | Door icon, fragment room behind: gem | 32, 10 | 1, 0.9, 0.45 |
 | `door.icon.boss` | Door icon, boss room behind: skull | 34, 12 | 0.85, 0.4, 1 |
 | `door.icon.exit` | Door icon, exit room behind: stairs | 2, 6 | mint |
+| `door.icon.shop` | Door icon, shop room behind: dollar sign | 35, 16 | gold |
+| `door.icon.elite` | Door icon, elite combat room behind: crown | 43, 2 | gold (`DoorIcons.Elite Color`) |
+| `shop.kiosk` | The shop's counter in shop rooms: coin stack | 40, 4 | gold |
 | `floor.exit` / `floor.exit.glow` | The exit to the next floor (exit rooms): stairs, with a glow | 2, 6 | mint |
 | `story.message` / `story.message.glow` | A message an old player left on the ground (Elden Necklace): scroll | 33, 15 | 1, 0.68, 0.3 |
 | `story.note` / `story.note.glow` | One of Employee 4472's notes: folded receipt. In the game the `NoteSpawner`'s Look settings override this: vivid cyan (0.35, 0.95, 1), 1.35x size, a soft breathing glow 3.2 units wide (`NoteBeacon`), so it doesn't pass for a message | 34, 15 | 0.75, 0.95, 1 |

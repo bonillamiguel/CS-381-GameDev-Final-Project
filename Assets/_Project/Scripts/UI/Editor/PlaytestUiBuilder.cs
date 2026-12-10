@@ -536,6 +536,54 @@ namespace Game.UI.EditorTools
             return component;
         }
 
+        /// <summary>Shop rooms (stretch #9): three item rows, the credits, a status line, leave().</summary>
+        public static ShopScreen BuildShopScreen(UiTheme theme, Game.Upgrades.UpgradeManager upgrades)
+        {
+            Canvas canvas = UiFactory.Canvas("ShopScreen", MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, new Color(0.08f, 0.06f, 0.02f, 0.8f), raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1300f, 820f));
+            UiFactory.Image(window, theme.background, raycast: true);
+            UiFactory.Label(
+                UiFactory.Rect(window, "Heading", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(-80f, 70f)),
+                "<color=#6A9955>// shop.exe: somebody left a vending machine running. it takes credits.</color>", theme.bodySize, theme.text,
+                TextAnchor.MiddleCenter);
+            Text credits = UiFactory.Label(
+                UiFactory.Rect(window, "Credits", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(70f, -100f), new Vector2(600f, 50f)),
+                "credits = 0;", theme.bodySize, theme.function, TextAnchor.MiddleLeft);
+            var buttons = new List<Button>();
+            var texts = new List<Text>();
+            for (int i = 0; i < 3; i++)
+            {
+                Button row = UiFactory.Button(window, $"Item{i}", "", new Vector2(0.5f, 1f), new Vector2(0f, -240f - i * 160f),
+                    new Vector2(1160f, 140f), theme, theme.bodySize - 2, TextAnchor.MiddleLeft);
+                Text label = row.GetComponentInChildren<Text>();
+                label.color = theme.stringColor;
+                buttons.Add(row);
+                texts.Add(label);
+            }
+            Text status = UiFactory.Label(
+                UiFactory.Rect(window, "Status", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(-140f, 44f)),
+                "", theme.smallSize + 2, theme.comment, TextAnchor.MiddleCenter);
+            Button leave = UiFactory.Button(window, "LeaveButton", "> leave();  [Esc]", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
+                new Vector2(400f, 64f), theme);
+            leave.GetComponentInChildren<Text>().color = theme.function;
+            // S5 playtest: the kiosk's prompt (bottom centre, like the read prompt), shown while the shop is closed.
+            RectTransform kioskPanel = UiFactory.Panel(canvas.transform, "KioskPrompt", new Vector2(0.5f, 0f), new Vector2(0f, 200f),
+                vertical: false, TextAnchor.MiddleCenter, theme);
+            Text kioskText = UiFactory.LayoutLabel(kioskPanel, "PromptText", "[E] shop.open();", theme.bodySize, theme.text,
+                TextAnchor.MiddleCenter);
+            kioskPanel.gameObject.SetActive(false);
+            var component = canvas.gameObject.AddComponent<ShopScreen>();
+            EditorAssetUtil.Set(component, ("root", screen.gameObject), ("upgrades", upgrades), ("itemButtons", buttons),
+                ("itemTexts", texts), ("creditsText", credits), ("statusText", status), ("leaveButton", leave),
+                ("interactAction", EditorAssetUtil.ActionRef("Player/Interact")), ("kioskPromptPanel", kioskPanel.gameObject),
+                ("kioskPromptText", kioskText));
+            screen.gameObject.SetActive(false);
+            return component;
+        }
+
         // ---------- Tutorial prompts (#50) ----------
 
         /// <summary>One prompt at a time, bottom centre above the weapon panel's height, on a dark panel.</summary>

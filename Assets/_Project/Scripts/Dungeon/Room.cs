@@ -11,7 +11,8 @@ namespace Game.Dungeon
         Combat,
         Boss,
         Reward,
-        Exit
+        Exit,
+        Shop, // stretch #9: a side room with the shop (never locks)
     }
 
     /// <summary>
@@ -59,6 +60,17 @@ namespace Game.Dungeon
         public Bounds WorldBounds => new Bounds(transform.position, new Vector3(size.x, size.y, 0f));
         public IReadOnlyList<Door> Doors => doors;
         public IReadOnlyList<Transform> EnemySpawnPoints => enemySpawnPoints;
+
+        /// <summary>
+        /// Re-purposes a side room that never locks into another type that never locks (the floor generator turns a copy
+        /// of the fragment room into a Shop). Does nothing for Combat or Boss, either way.
+        /// </summary>
+        public void SetSideRoomType(RoomType newType)
+        {
+            if (LocksOnEntry || newType == RoomType.Combat || newType == RoomType.Boss)
+                return;
+            type = newType;
+        }
 
         /// <summary>The door on the given side, or null if this room has none there.</summary>
         public Door GetDoor(DoorDirection direction)

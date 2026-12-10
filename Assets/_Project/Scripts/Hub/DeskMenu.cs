@@ -10,7 +10,8 @@ namespace Game.Hub
 {
     /// <summary>
     /// What the Hub desk opens (E at the desk): start_run() (a run at Level 1, or the level select), and Employee 4472's
-    /// notes found so far (NotesScreen), and archive.index (the bestiary, BestiaryScreen). Pauses while open; Esc or
+    /// notes found so far (NotesScreen), archive.index (the bestiary, BestiaryScreen) and heat.config() (the Heat
+    /// modifiers, HeatScreen, stretch #9). Pauses while open; Esc or
     /// close() closes it (Esc on the notes or the archive goes back here).
     /// The HubDirector listens to StartRunChosen.
     /// </summary>
@@ -24,9 +25,12 @@ namespace Game.Hub
         [SerializeField] private Button archiveButton;
         [SerializeField] private Game.UI.BestiaryScreen bestiary;
         [SerializeField] private DialogueRunner runner;
+        [SerializeField] private Button heatButton;
+        [SerializeField] private HeatScreen heatScreen;
 
         [Header("Wording")]
         [SerializeField] private string notesFormat = "> notes_4472/  <color=#6A9955>// {0} of {1} found</color>";
+        [SerializeField] private string heatFormat = "> heat.config();  <color=#6A9955>// {0} on, +{1:0}% credits</color>";
 
         private int closedFrame = -1;
         private bool archiveOpen;
@@ -39,6 +43,10 @@ namespace Game.Hub
         public NotesScreen Notes => notesScreen;
         public bool ArchiveOpen => archiveOpen && bestiary != null && bestiary.IsOpen;
         public Game.UI.BestiaryScreen Bestiary => bestiary;
+        public bool HeatOpen => heatScreen != null && heatScreen.IsOpen;
+        public HeatScreen Heat => heatScreen;
+        public string HeatLabel => heatButton != null && heatButton.GetComponentInChildren<Text>() != null
+            ? heatButton.GetComponentInChildren<Text>().text : "";
         public string NotesLabel => notesButton != null && notesButton.GetComponentInChildren<Text>() != null
             ? notesButton.GetComponentInChildren<Text>().text : "";
 
@@ -52,6 +60,9 @@ namespace Game.Hub
             if (archiveButton != null) archiveButton.onClick.AddListener(OpenArchive);
             if (bestiary != null && bestiary.BackButton != null)
                 bestiary.BackButton.onClick.AddListener(CloseArchive);
+            if (heatButton != null) heatButton.onClick.AddListener(OpenHeat);
+            if (heatScreen != null && heatScreen.BackButton != null)
+                heatScreen.BackButton.onClick.AddListener(CloseHeat);
             if (root != null)
                 root.SetActive(false);
         }
@@ -69,9 +80,10 @@ namespace Game.Hub
 
         public void Close()
         {
-            if (!IsOpen && !NotesOpen && !ArchiveOpen)
+            if (!IsOpen && !NotesOpen && !ArchiveOpen && !HeatOpen)
                 return;
             notesScreen?.Close();
+            heatScreen?.Close();
             if (archiveOpen)
             {
                 archiveOpen = false;
@@ -108,6 +120,24 @@ namespace Game.Hub
             Select(notesButton);
         }
 
+        public void OpenHeat()
+        {
+            if (heatScreen == null || !IsOpen)
+                return;
+            root.SetActive(false);
+            heatScreen.Open();
+        }
+
+        public void CloseHeat()
+        {
+            if (!HeatOpen)
+                return;
+            heatScreen.Close();
+            Refresh();
+            root.SetActive(true);
+            Select(heatButton);
+        }
+
         public void OpenArchive()
         {
             if (bestiary == null || !IsOpen)
@@ -135,6 +165,10 @@ namespace Game.Hub
                 label.text = string.Format(notesFormat, SaveSystem.Data.NotesFoundCount, total);
             if (notesButton != null)
                 notesButton.interactable = SaveSystem.Data.NotesFoundCount > 0;
+            Text heatLabel = heatButton != null ? heatButton.GetComponentInChildren<Text>() : null;
+            HeatData heat = heatScreen != null ? heatScreen.Heat : null;
+            if (heatLabel != null && heat != null)
+                heatLabel.text = string.Format(heatFormat, heat.ActiveCount, heat.CreditsBonus * 100f);
         }
 
         private static void Select(Button b)
@@ -145,7 +179,7 @@ namespace Game.Hub
 
         private void Update()
         {
-            if (!IsOpen && !NotesOpen && !ArchiveOpen)
+            if (!IsOpen && !NotesOpen && !ArchiveOpen && !HeatOpen)
                 return;
             if (runner != null && runner.IsPlaying)
                 return;
@@ -153,6 +187,8 @@ namespace Game.Hub
             {
                 if (NotesOpen)
                     CloseNotes();
+                else if (HeatOpen)
+                    CloseHeat();
                 else if (ArchiveOpen)
                     CloseArchive();
                 else

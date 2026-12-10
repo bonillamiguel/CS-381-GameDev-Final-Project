@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Game.Core;
 using UnityEngine;
 
@@ -33,9 +34,34 @@ namespace Game.Dungeon
         [Tooltip("Chance of one more fragment room per level, on its last room floor (the one before the boss floor).")]
         [SerializeField, Range(0f, 1f)] private float extraFragmentRoomChance = 0.35f;
 
+        [Header("Shop side rooms (stretch #9)")]
+        [Tooltip("Shop rooms per room floor (a copy of the fragment room, off the main path; none on boss floors).")]
+        [SerializeField, Min(0)] private int shopRooms = 1;
+        [Tooltip("Shown in the middle of a shop room.")]
+        [SerializeField] private Sprite shopSprite;
+        [SerializeField] private Color shopTint = new Color(1f, 0.85f, 0.3f, 1f);
+        [SerializeField, Min(0.1f)] private float shopSpriteScale = 1.6f;
+        [Tooltip("A room floor always gets its shop rooms and its fragment rooms: if a seed's layout leaves no free door for " +
+                 "one, the next seed is tried, up to this many layouts.")]
+        [SerializeField, Min(1)] private int layoutAttempts = 25;
+
+        [Header("Elite rooms (stretch #9)")]
+        [Tooltip("Combat rooms per room floor that are elite (never the first combat room; needs 2+ combat rooms).")]
+        [SerializeField, Min(0)] private int eliteRooms = 1;
+        [SerializeField, Min(0)] private int eliteExtraWaves = 1;
+        [Tooltip("Enemies per wave are multiplied by this (rounded up).")]
+        [SerializeField, Min(1f)] private float eliteEnemyMultiplier = 1.5f;
+        [Tooltip("Chance each enemy is swapped for its elite version (when the floor has one).")]
+        [SerializeField, Range(0f, 1f)] private float eliteSwapChance = 0.4f;
+        [SerializeField, Min(0)] private int eliteBonusCredits = 30;
+        [Tooltip("Extra upgrade picks after clearing it (on top of the usual one).")]
+        [SerializeField, Min(0)] private int eliteBonusPicks = 1;
+
         private readonly List<Room> rooms = new List<Room>();
         private readonly Dictionary<Room, Vector2Int> cells = new Dictionary<Room, Vector2Int>();
         private readonly List<Room> sideRooms = new List<Room>();
+        private readonly List<Room> shops = new List<Room>();
+        private readonly List<Room> elites = new List<Room>();
         private readonly List<Room> allRooms = new List<Room>();
         private GameObject player;
 
@@ -45,6 +71,10 @@ namespace Game.Dungeon
         public IReadOnlyList<Room> AllRooms => allRooms;
         /// <summary>Fragment rooms off the main path (not in Rooms).</summary>
         public IReadOnlyList<Room> SideRooms => sideRooms;
+        /// <summary>Shop rooms off the main path (not in Rooms or SideRooms; in AllRooms).</summary>
+        public IReadOnlyList<Room> ShopRooms => shops;
+        /// <summary>The elite combat rooms on the main path (they have an EliteRoom).</summary>
+        public IReadOnlyList<Room> EliteRooms => elites;
         /// <summary>The room's cell on the floor grid (start room = 0,0).</summary>
         public Vector2Int CellOf(Room room) => room != null && cells.TryGetValue(room, out Vector2Int c) ? c : Vector2Int.zero;
         public Room StartRoom => rooms.Count > 0 ? rooms[0] : null;
@@ -100,6 +130,8 @@ namespace Game.Dungeon
                     Destroy(old.gameObject);
             rooms.Clear();
             sideRooms.Clear();
+            shops.Clear();
+            elites.Clear();
             allRooms.Clear();
             cells.Clear();
 
@@ -111,15 +143,55 @@ namespace Game.Dungeon
             }
 
             UsedSeed = seed != 0 ? seed : Environment.TickCount;
-            var rng = new System.Random(UsedSeed);
-            int combatCount = rng.Next(floor.MinRooms, floor.MaxRooms + 1);
+            System.Random rng;
+            int combatCount;
+            for (int attempt = 1; ; attempt++)
+            {
+                if (!BuildLayout(out rng, out combatCount))
+                    return;
+                bool shopsShort = !floor.IsBossFloor && shops.Count < shopRooms;
+                bool fragmentsShort = sideRooms.Count < FragmentRoomsWanted; // a level's only guaranteed one is on floor 1
+                if (!shopsShort && !fragmentsShort)
+                    break;
+                if (attempt >= layoutAttempts)
+                {
+                    Debug.LogWarning($"[FloorGenerator] Only room for {shops.Count} of {shopRooms} shop rooms and {sideRooms.Count} of " +
+                                     $"{FragmentRoomsWanted} fragment rooms after {attempt} layouts.", this);
+                    break;
+                }
+                Debug.Log($"[FloorGenerator] Seed {UsedSeed} left no free door for a shop or fragment room; trying seed {UsedSeed + 1}.", this);
+                DiscardLayout();
+                UsedSeed++;
+            }
+
+            MarkEliteRooms(rng);
+            allRooms.AddRange(rooms);
+            allRooms.AddRange(sideRooms);
+            allRooms.AddRange(shops);
+
+            foreach (Room room in allRooms)
+                foreach (Door door in room.Doors)
+                    if (door != null && !door.IsConnected)
+                        door.Seal();
+
+            Debug.Log($"[FloorGenerator] {floor.DisplayName} floor {floor.FloorNumber} ({floor.FloorName}): start + {combatCount} combat + " +
+                      $"{(floor.IsBossFloor ? "boss" : "exit")}, {elites.Count} elite, {shops.Count} shop (seed {UsedSeed}).", this);
+            PlacePlayerInStartRoom();
+            Generated?.Invoke(this);
+        }
+
+        /// <summary>One layout from UsedSeed: the main path, its doors, then the fragment and shop side rooms.</summary>
+        private bool BuildLayout(out System.Random rng, out int combatCount)
+        {
+            rng = new System.Random(UsedSeed);
+            combatCount = rng.Next(floor.MinRooms, floor.MaxRooms + 1);
 
             List<Step> path = Plan(rng, combatCount);
             if (path == null)
             {
                 Debug.LogError($"[FloorGenerator] Couldn't fit {combatCount} rooms with the doors the templates have. " +
                                "Add templates with more door combinations.", this);
-                return;
+                return false;
             }
 
             Vector2 spacing = CellSize();
@@ -141,18 +213,23 @@ namespace Game.Dungeon
             }
 
             PlaceFragmentRooms(rng, path, spacing);
-            allRooms.AddRange(rooms);
-            allRooms.AddRange(sideRooms);
+            PlaceShopRooms(rng, path, spacing);
+            return true;
+        }
 
-            foreach (Room room in allRooms)
-                foreach (Door door in room.Doors)
-                    if (door != null && !door.IsConnected)
-                        door.Seal();
-
-            Debug.Log($"[FloorGenerator] {floor.DisplayName} floor {floor.FloorNumber} ({floor.FloorName}): start + {combatCount} combat + " +
-                      $"{(floor.IsBossFloor ? "boss" : "exit")} (seed {UsedSeed}).", this);
-            PlacePlayerInStartRoom();
-            Generated?.Invoke(this);
+        /// <summary>Throws away a layout that didn't fit (hidden at once; destroyed at the end of the frame).</summary>
+        private void DiscardLayout()
+        {
+            foreach (Room room in rooms.Concat(sideRooms).Concat(shops))
+                if (room != null)
+                {
+                    room.gameObject.SetActive(false);
+                    Destroy(room.gameObject);
+                }
+            rooms.Clear();
+            sideRooms.Clear();
+            shops.Clear();
+            cells.Clear();
         }
 
         /// <summary>
@@ -162,12 +239,62 @@ namespace Game.Dungeon
         private void PlaceFragmentRooms(System.Random rng, List<Step> path, Vector2 spacing)
         {
             FragmentRoomsWanted = floor.FragmentRoom != null ? FragmentRoomsFor(floor, rng) : 0;
-            if (floor.FragmentRoom == null || !floor.FragmentRoom.TryGetComponent(out Room template))
+            PlaceSideRooms(rng, path, spacing, FragmentRoomsWanted, sideRooms, "F");
+        }
+
+        /// <summary>
+        /// Shop rooms (stretch #9): Shop Rooms per room floor, placed like the fragment rooms (a copy of the fragment room
+        /// turned into a Shop: its fragment visual removed, the shop sprite in the middle).
+        /// </summary>
+        private void PlaceShopRooms(System.Random rng, List<Step> path, Vector2 spacing)
+        {
+            if (floor.IsBossFloor || shopRooms <= 0)
                 return;
-            int wanted = FragmentRoomsWanted;
+            PlaceSideRooms(rng, path, spacing, shopRooms, shops, "S");
+            foreach (Room shop in shops)
+            {
+                shop.SetSideRoomType(RoomType.Shop);
+                foreach (Game.Art.FragmentVisual fragment in shop.GetComponentsInChildren<Game.Art.FragmentVisual>(true))
+                    Destroy(fragment.gameObject);
+                var kiosk = new GameObject("ShopKiosk");
+                kiosk.transform.SetParent(shop.transform, false);
+                kiosk.AddComponent<ShopKiosk>(); // E / Y here opens the shop again (S5 playtest)
+                if (shopSprite == null)
+                    continue;
+                kiosk.transform.localScale = Vector3.one * shopSpriteScale;
+                var sr = kiosk.AddComponent<SpriteRenderer>();
+                sr.sprite = shopSprite;
+                sr.color = shopTint;
+                sr.sortingOrder = 5;
+            }
+        }
+
+        /// <summary>Elite rooms (stretch #9): Elite Rooms combat rooms of the main path, never the first one.</summary>
+        private void MarkEliteRooms(System.Random rng)
+        {
+            var candidates = new List<Room>();
+            for (int i = 2; i < rooms.Count - 1; i++) // rooms[1] is the first combat room
+                if (rooms[i] != null && rooms[i].Type == RoomType.Combat)
+                    candidates.Add(rooms[i]);
+            foreach (Room room in Shuffled(candidates, rng))
+            {
+                if (elites.Count >= eliteRooms)
+                    break;
+                var elite = room.gameObject.AddComponent<EliteRoom>();
+                elite.Configure(eliteExtraWaves, eliteEnemyMultiplier, eliteSwapChance, eliteBonusCredits, eliteBonusPicks);
+                room.gameObject.name += " (elite)";
+                elites.Add(room);
+            }
+        }
+
+        /// <summary>Puts up to 'wanted' copies of the fragment room on free doors of main-path combat rooms.</summary>
+        private void PlaceSideRooms(System.Random rng, List<Step> path, Vector2 spacing, int wanted, List<Room> into, string prefix)
+        {
+            if (wanted <= 0 || floor.FragmentRoom == null || !floor.FragmentRoom.TryGetComponent(out Room template))
+                return;
             var used = new HashSet<Vector2Int>();
-            foreach (Step s in path)
-                used.Add(s.Cell);
+            foreach (Vector2Int c in cells.Values)
+                used.Add(c);
 
             var options = new List<(Room from, DoorDirection dir, Vector2Int cell)>();
             for (int i = 1; i < rooms.Count - 1; i++) // combat rooms only (not start, not boss)
@@ -179,23 +306,25 @@ namespace Game.Dungeon
                 }
             options = Shuffled(options, rng);
 
+            int placed = 0;
             foreach (var option in options)
             {
-                if (sideRooms.Count >= wanted)
+                if (placed >= wanted)
                     break;
                 if (used.Contains(option.cell) || option.from.GetDoor(option.dir).IsConnected)
                     continue;
                 Vector3 position = transform.position + new Vector3(option.cell.x * spacing.x, option.cell.y * spacing.y, 0f);
                 GameObject go = Instantiate(floor.FragmentRoom, position, Quaternion.identity, transform);
                 var room = go.GetComponent<Room>();
-                go.name = $"F{sideRooms.Count} {floor.FragmentRoom.name}";
+                go.name = $"{prefix}{placed} {floor.FragmentRoom.name}";
                 option.from.GetDoor(option.dir).Connect(room.GetDoor(Door.Opposite(option.dir)));
                 used.Add(option.cell);
                 cells[room] = option.cell;
-                sideRooms.Add(room);
+                into.Add(room);
+                placed++;
             }
-            if (sideRooms.Count < wanted)
-                Debug.LogWarning($"[FloorGenerator] Only room for {sideRooms.Count} of {wanted} fragment rooms.", this);
+            if (placed < wanted && prefix == "F")
+                Debug.LogWarning($"[FloorGenerator] Only room for {placed} of {wanted} fragment rooms.", this);
         }
 
         /// <summary>

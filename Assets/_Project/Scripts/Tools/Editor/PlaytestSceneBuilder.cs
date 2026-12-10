@@ -215,7 +215,8 @@ namespace Game.Tools.EditorTools
             CreateGlobalLight();
 
             var generator = new GameObject("Dungeon").AddComponent<FloorGenerator>();
-            EditorAssetUtil.Set(generator, ("floor", floor));
+            EditorAssetUtil.Set(generator, ("floor", floor),
+                ("shopSprite", ArtApplier.SpriteOf("shop.kiosk")), ("shopTint", ArtApplier.TintOf("shop.kiosk"))); // stretch #9
             // Door reward icons (#43): what's behind each door (sprites and colours from the art library).
             var doorIcons = new GameObject("DoorIcons").AddComponent<DoorIcons>();
             EditorAssetUtil.Set(doorIcons, ("generator", generator),
@@ -227,6 +228,8 @@ namespace Game.Tools.EditorTools
                 ("fragmentColor", ArtApplier.TintOf("door.icon.fragment")),
                 ("bossColor", ArtApplier.TintOf("door.icon.boss")),
                 ("exitColor", ArtApplier.TintOf("door.icon.exit")),
+                ("shopSprite", ArtApplier.SpriteOf("door.icon.shop")), ("shopColor", ArtApplier.TintOf("door.icon.shop")),
+                ("eliteSprite", ArtApplier.SpriteOf("door.icon.elite")), ("eliteColor", ArtApplier.TintOf("door.icon.elite")),
                 ("sortingOrder", SortingOrders.WorldUI));
             var debugKeys = generator.gameObject.AddComponent<FloorDebugKeys>(); // F10: jump to the boss (Editor only)
             EditorAssetUtil.Set(debugKeys, ("generator", generator));
@@ -235,7 +238,8 @@ namespace Game.Tools.EditorTools
             WaveSpawnerSetup.Configure(spawner, floor, null);
             EditorAssetUtil.Set(spawner, ("suspicion", MetaAssetBuilder.Suspicion()),
                 ("warningColor", ArtApplier.TintOf("telegraph")), // spawn warnings use the same red as every telegraph
-                ("mix", AssetDatabase.LoadAssetAtPath<EnemyMixData>(EnemyMixBuilder.PathFor(level.Number)))); // #35
+                ("mix", AssetDatabase.LoadAssetAtPath<EnemyMixData>(EnemyMixBuilder.PathFor(level.Number))), // #35
+                ("heat", HeatBuilder.Build())); // stretch #9
 
             new GameObject("RoomDebug (F9 clears room, Editor only)").AddComponent<RoomDebugClear>();
 
@@ -257,14 +261,16 @@ namespace Game.Tools.EditorTools
                 ("firstLevelScene", FloorAssetBuilder.Level1SceneName),
                 ("endRunAfterLevel", 0),
                 ("autoRestartDelay", AutoRestartDelay),
-                ("progression", MetaAssetBuilder.Load()));
+                ("progression", MetaAssetBuilder.Load()),
+                ("heat", HeatBuilder.Build()));
             var credits = new GameObject("CreditsAwarder").AddComponent<CreditsAwarder>();
-            EditorAssetUtil.Set(credits, ("progression", MetaAssetBuilder.Load()));
+            EditorAssetUtil.Set(credits, ("progression", MetaAssetBuilder.Load()), ("heat", HeatBuilder.Build()));
 
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             BuildLevelUi(UiFactory.Theme(), upgradeManager);
             PlaytestUiBuilder.BuildMinimap(UiFactory.Theme(), generator); // #43
             PlaytestUiBuilder.BuildFragmentScreen(UiFactory.Theme(), upgradeManager); // #40
+            PlaytestUiBuilder.BuildShopScreen(UiFactory.Theme(), upgradeManager); // stretch #9
             if (level.Number == 1)
                 PlaytestUiBuilder.BuildTutorial(UiFactory.Theme(), StoryImporter.Get("tutorial-prompts")); // first room of the first run
             // The Java editor (F8 in the Editor opens it with Three Sum).

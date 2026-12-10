@@ -124,3 +124,22 @@ note**. Elites show their base enemy's first two lines and the shared `bestiary-
 - **Reading**: from the Hub desk's menu (`archive.index();`) and from the pause menu in the Hub and every level
   (`archive.index();`, after `settings();`). Tabs: enemies, elites, bosses, fragments. Locked entries show as
   `???  not archived yet` and can't be opened. Esc or back returns to the menu it came from (`BestiaryScreen`).
+
+## Heat (stretch #9)
+
+`heat.config();` on the Hub desk's menu lists the Heat modifiers (`Data/Meta/Heat.asset`, one `HeatModifierData`
+each in `Data/Meta/Heat/`, made by `HeatBuilder`). Click a row to switch it on or off; it's saved straight away
+(`SaveData.heat`, modifier ids) and applies to every run until switched off. Each one that's on adds its credits
+bonus to everything the `CreditsAwarder` pays (rooms, elite bonus, bosses), capped at `Max Credits Bonus` (+100%).
+The desk's button shows how many are on and the total bonus.
+
+| Modifier | Code line | Effect | Credits |
+|---|---|---|---|
+| Bloated Weights | `enemies.hp *= 1.3;` | enemies and bosses spawn with 30% more HP (`WaveSpawner`) | +20% |
+| Strict Mode | `damage.taken *= 1.25;` | the player takes 25% more damage (`RunManager`, the player's damage filter) | +20% |
+| Extra Epoch | `waves += 1;` | one more wave in every combat room (`WaveSpawner`) | +25% |
+| Memory Leak | `maxHP *= 0.8;` | -20% max HP (`RunManager`, a stat modifier) | +15% |
+| Throttled | `dash.cooldown += 0.5;` | +0.5 s dash cooldown (`RunManager`, a stat modifier) | +10% |
+
+Tune them on the assets: `Credits Bonus`, `Effect`, `Value` (multipliers are `1 + Value`), and for player stats
+`Stat` and `Modifier Type`. The builder only fills in new assets, so edits made in the Inspector stay.

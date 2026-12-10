@@ -103,11 +103,61 @@ MonoBehaviour:
     tint: {r: 0.85, g: 0.4, b: 1, a: 0.95}
     flipX: 0
     note: 'Door icon: boss room behind (skull) [Kenney 1-Bit kenney_c34_r12]'
+  - key: door.icon.exit
+    sprite: {fileID: 39600374, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 1, b: 0.75, a: 0.95}
+    flipX: 0
+    note: 'Door icon: the exit room behind, the way to the next floor (stairs) [Kenney 1-Bit kenney_c02_r06]'
+  - key: door.icon.shop
+    sprite: {fileID: 637102818, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.3, a: 0.95}
+    flipX: 0
+    note: 'Door icon: a shop room behind (dollar sign; stretch #9) [Kenney 1-Bit kenney_c35_r16]'
+  - key: door.icon.elite
+    sprite: {fileID: -2138264773, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.75, b: 0.2, a: 1}
+    flipX: 0
+    note: 'Door icon: an elite combat room behind (crown; stretch #9) [Kenney 1-Bit kenney_c43_r02]'
+  - key: shop.kiosk
+    sprite: {fileID: 1791712983, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.3, a: 1}
+    flipX: 0
+    note: 'The shop in a shop room (coin stack; stretch #9) [Kenney 1-Bit kenney_c40_r04]'
+  - key: floor.exit
+    sprite: {fileID: 39600374, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 1, b: 0.75, a: 1}
+    flipX: 0
+    note: 'The way down in a room floor''s exit room: stairs, mint (no enemy or reward uses it) [Kenney 1-Bit kenney_c02_r06]'
+  - key: floor.exit.glow
+    sprite: {fileID: 0}
+    tint: {r: 0.45, g: 1, b: 0.75, a: 0.45}
+    flipX: 0
+    note: Pulsing halo of the floor exit
   - key: elite.marker
     sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.2, a: 0.95}
     flipX: 0
     note: 'Gold ring around elite enemies [Kenney 1-Bit kenney_c39_r13]'
+  - key: story.message
+    sprite: {fileID: -333899754, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.68, b: 0.3, a: 1}
+    flipX: 0
+    note: 'A message an old player left on the ground (Elden Necklace): scroll, warm orange [Kenney 1-Bit kenney_c33_r15]'
+  - key: story.message.glow
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 0.6, b: 0.2, a: 0.45}
+    flipX: 0
+    note: Faint glow of a ground message
+  - key: story.note
+    sprite: {fileID: -934155164, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.75, g: 0.95, b: 1, a: 1}
+    flipX: 0
+    note: 'One of Employee 4472''s notes: a folded receipt, pale cyan [Kenney 1-Bit kenney_c34_r15]'
+  - key: story.note.glow
+    sprite: {fileID: 0}
+    tint: {r: 0.5, g: 0.9, b: 1, a: 0.45}
+    flipX: 0
+    note: Faint glow of a 4472 note
   - key: fx.blast
     sprite: {fileID: 273946115, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}
@@ -183,6 +233,16 @@ MonoBehaviour:
     tint: {r: 0.9, g: 0.48, b: 0.66, a: 1}
     flipX: 0
     note: 'Flatbread: flat loaf [Kenney 1-Bit kenney_c34_r19]'
+  - key: l1.enemy.punk
+    sprite: {fileID: 715378094, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.38, b: 0.62, a: 1}
+    flipX: 0
+    note: 'Booster Gang Punk: spiky-haired punk, arms up [Kenney 1-Bit kenney_c27_r02]'
+  - key: l1.enemy.secdrone
+    sprite: {fileID: 1432209477, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.88, g: 0.5, b: 0.98, a: 1}
+    flipX: 0
+    note: 'Corpo Sec Drone: camera-eye bot [Kenney 1-Bit kenney_c47_r00]'
   - key: l1.boss
     sprite: {fileID: 1901672168, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.88, g: 0.32, b: 0.72, a: 1}
@@ -263,6 +323,21 @@ MonoBehaviour:
     tint: {r: 0.5, g: 0.66, b: 1, a: 1}
     flipX: 0
     note: 'Leaky Jar: flask [Kenney 1-Bit kenney_c40_r11]'
+  - key: l2.enemy.soldier
+    sprite: {fileID: 664151587, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.6, g: 0.68, b: 0.85, a: 1}
+    flipX: 0
+    note: 'Smudged Soldier: helmeted foot soldier [Kenney 1-Bit kenney_c25_r03]'
+  - key: l2.enemy.soldier.shield
+    sprite: {fileID: 0}
+    tint: {r: 0.82, g: 0.86, b: 0.95, a: 1}
+    flipX: 0
+    note: Smudged Soldier's shield bar (placeholder bar kept)
+  - key: l2.enemy.jellyfish
+    sprite: {fileID: -984726730, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 0.82, b: 1, a: 1}
+    flipX: 0
+    note: 'Spirit Jellyfish: drifting jellyfish [Kenney 1-Bit kenney_c25_r08]'
   - key: l2.arrow
     sprite: {fileID: 1726573532, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.55, b: 0.12, a: 1}
@@ -378,6 +453,31 @@ MonoBehaviour:
     tint: {r: 0.28, g: 0.12, b: 0.34, a: 1}
     flipX: 0
     note: 'Fork Bomb: bomb [Kenney 1-Bit kenney_c45_r09]'
+  - key: l3.enemy.autocomplete
+    sprite: {fileID: 1265749176, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.4, g: 0.22, b: 0.66, a: 1}
+    flipX: 0
+    note: 'Autocomplete: mouse cursor [Kenney 1-Bit kenney_c35_r10]'
+  - key: l3.enemy.filter
+    sprite: {fileID: -757417527, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.34, g: 0.14, b: 0.44, a: 1}
+    flipX: 0
+    note: 'Content Filter: shield with a face [Kenney 1-Bit kenney_c37_r03]'
+  - key: l3.enemy.filter.shield
+    sprite: {fileID: 0}
+    tint: {r: 0.6, g: 0.32, b: 0.78, a: 1}
+    flipX: 0
+    note: Content Filter's shield bar (placeholder bar kept)
+  - key: l3.enemy.hallucination
+    sprite: {fileID: 715378094, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.62, g: 0.45, b: 0.85, a: 1}
+    flipX: 0
+    note: 'Hallucination: the Cyberjunk punk, in Core purple (it flickers) [Kenney 1-Bit kenney_c27_r02]'
+  - key: l3.enemy.captcha
+    sprite: {fileID: 252695924, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.2, b: 0.55, a: 1}
+    flipX: 0
+    note: 'CAPTCHA Turret: checkbox [Kenney 1-Bit kenney_c39_r15]'
   - key: l3.bullet
     sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.55, b: 0.12, a: 1}

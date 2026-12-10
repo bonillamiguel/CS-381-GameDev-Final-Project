@@ -68,6 +68,9 @@ namespace Game.Art.EditorTools
             yield return D("door.icon.fragment", 32, 10, Rgb(1f, 0.9f, 0.45f, 0.95f), "Door icon: fragment room behind (gem)");
             yield return D("door.icon.boss", 34, 12, Rgb(0.85f, 0.4f, 1f, 0.95f), "Door icon: boss room behind (skull)");
             yield return D("door.icon.exit", 2, 6, Rgb(0.45f, 1f, 0.75f, 0.95f), "Door icon: the exit room behind, the way to the next floor (stairs)");
+            yield return D("door.icon.shop", 35, 16, Rgb(1f, 0.85f, 0.3f, 0.95f), "Door icon: a shop room behind (dollar sign; stretch #9)");
+            yield return D("door.icon.elite", 43, 2, Rgb(1f, 0.75f, 0.2f, 1f), "Door icon: an elite combat room behind (crown; stretch #9)");
+            yield return D("shop.kiosk", 40, 4, Rgb(1f, 0.85f, 0.3f), "The shop in a shop room (coin stack; stretch #9)");
             yield return D("floor.exit", 2, 6, Rgb(0.45f, 1f, 0.75f), "The way down in a room floor's exit room: stairs, mint (no enemy or reward uses it)");
             yield return C("floor.exit.glow", Rgb(0.45f, 1f, 0.75f, 0.45f), "Pulsing halo of the floor exit");
             yield return D("elite.marker", 39, 13, Rgb(1f, 0.82f, 0.2f, 0.95f), "Gold ring around elite enemies");

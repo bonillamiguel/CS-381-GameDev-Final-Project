@@ -15,9 +15,9 @@ Update this file and commit it with every item.
 | 5 | Themed enemies per area | `stretch-5-themed-enemies` | #147 | done |
 | 6 | Bestiary (archive.index) | `stretch-6-bestiary` | #148 | done |
 | 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | #149 | done |
-| 8 | Python | `stretch-8-python` | (see branch) | done |
-| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | | next |
-| 10 | Controller support | `stretch-10-controller` | | |
+| 8 | Python | `stretch-8-python` | #150 | done |
+| 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | (see branch) | done |
+| 10 | Controller support | `stretch-10-controller` | | next |
 | 11 | C++ | `stretch-11-cpp` | | |
 
 ## Notes for a resumed session

@@ -65,7 +65,9 @@ upgrades.OfferChanged   // event: new offer, reroll, or cleared
   `Offer Fallback`; the card's wording is on `UpgradeScreen` (`Fallback Code / Name / Description`).
 
 Who calls it: the upgrade screen (#20) calls `CreateOffer()` when a combat room is cleared, `Reroll()` from its
-button and `Pick()` when a choice is clicked.
+button and `Pick()` when a choice is clicked. After an elite room it opens `1 + Bonus Picks` times, one after another
+(`UpgradeScreen.PicksLeft`). The shop (`ShopScreen`, stretch #9) stocks from `EligibleUpgrades()` and buys with
+`Apply()`, so it never sells an upgrade the run can't take.
 
 ## Stat math
 

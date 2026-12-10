@@ -71,6 +71,8 @@ namespace Game.Tools
         private bool autoAdvanceDialogue = true;
         private MetaSmokeFlow meta;
         private FloorSmokeChecks floors;
+        private HeatSmokeChecks heatChecks;
+        private RoomVarietySmokeChecks roomChecks;
         private ProblemSnapshot problemSnapshot;
 
         /// <summary>Every field of a CodingProblem as text, to prove nothing wrote into the asset during the run.</summary>
@@ -152,9 +154,13 @@ namespace Game.Tools
                 errors++;
         }
 
+        private PauseWatchSmokeChecks pauseWatch;
+
         private IEnumerator Start()
         {
             Log("start");
+            pauseWatch = new PauseWatchSmokeChecks(Check, Log); // the game is never left paused with nothing on screen
+            StartCoroutine(pauseWatch.Run());
             Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
                 $"{LaunchFlags.UnlockAllFlag} is only on when the build was started with it ({LaunchFlags.UnlockAll})");
             yield return new WaitForSecondsRealtime(1f);
@@ -174,12 +180,16 @@ namespace Game.Tools
             yield return PythonSmokeChecks.Run(catalog != null ? catalog.Find("two-sum") : null, Check, Log); // stretch #8
             yield return new LeetGrindSmokeChecks(Check, Log).Catalog(catalog); // stretch #7/#8: every problem, every language
 
+            heatChecks = new HeatSmokeChecks(Check, Log);
+            roomChecks = new RoomVarietySmokeChecks(Check, Log);
+
             // Meta flow: new game -> every opening branch -> Hub -> a run that dies -> Hub (credits kept) -> shop.
             meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);
             yield return meta.NewGameAndOpening();
             yield return meta.DeathRun(ClearOneRoom);
             yield return meta.BuyUpgrade();
             yield return meta.QuitToHubRun();
+            yield return heatChecks.Hub(meta.Hub); // stretch #9: two Heat modifiers on for Level 1's first floor
 
             // The full run, from the desk.
             startedFloor = null;
@@ -282,6 +292,8 @@ namespace Game.Tools
                 meta?.CheckNoTutorial();
             }
             floors.FirstFloor(tag, generator);
+            if (level == 1)
+                heatChecks.PlayerFilter(tag);
             var story = new StorySmokeChecks(Check, Log);
             story.AreaStory(tag, generator.Floor);
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
@@ -335,6 +347,9 @@ namespace Game.Tools
                 yield return TestTankShields(tag, generator.Rooms[0]);
             }
 
+            if (level == 1)
+                yield return roomChecks.Shop(tag, generator, MovePlayerInto); // stretch #9, before the upgrades run out
+
             // A combat room: go in, kill every wave.
             roomCleared = false;
             upgradePicked = false;
@@ -349,6 +364,8 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
             yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
             CheckEnemyArt(tag);
+            if (level == 1)
+                heatChecks.EnemyHealth(tag);
             yield return MeasurePressure($"{tag} combat room 1, first wave");
             yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
@@ -361,6 +378,8 @@ namespace Game.Tools
                     Log($"{tag} killed {killed} enemies");
             }
             Check(roomCleared, $"{tag} combat room cleared");
+            if (level == 1)
+                heatChecks.Paid(tag);
             Log($"DIFFICULTY {tag} combat room 1, all waves: {roomKills} enemies, {roomKillHp:0} HP in total");
 
             // Upgrade screen.
@@ -393,6 +412,12 @@ namespace Game.Tools
                 foreach (string id in new[] { PlayerAbilityStatus.SpecialId, PlayerAbilityStatus.ReloadId, "flask",
                                               "sandwichvistan", "bloodhoundsShuffle" })
                     Check(abilitiesSeen.Contains(id), $"{tag} HUD got cooldown updates for '{id}'");
+            }
+
+            if (level == 1)
+            {
+                yield return roomChecks.Elite(tag, generator, MovePlayerInto, () => KillAll<EnemyBase>()); // stretch #9
+                heatChecks.AllOff(tag);
             }
 
             // Floor 1 ends at its exit: the next floor of this level loads.
@@ -1879,9 +1904,8 @@ namespace Game.Tools
         {
             Vector2 target = room.transform.position;
             foreach (Door door in room.Doors)
-                if (door != null && door.IsConnected && (room.Type == RoomType.Reward || door.ConnectedRoom == null ||
-                                                         door.ConnectedRoom.Type != RoomType.Reward))
-                    target = door.EntryPoint.position; // a main-path door, so clearing the room never walks into a fragment room
+                if (door != null && door.IsConnected && (IsSideRoom(room) || door.ConnectedRoom == null || !IsSideRoom(door.ConnectedRoom)))
+                    target = door.EntryPoint.position; // a main-path door, so clearing the room never walks into a fragment or shop room
             GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
                 body.position = target;
@@ -1964,8 +1988,12 @@ namespace Game.Tools
             Log($"screenshot {path}");
         }
 
+        /// <summary>Off the main path: fragment (Reward) and shop rooms.</summary>
+        private static bool IsSideRoom(Room room) => room.Type == RoomType.Reward || room.Type == RoomType.Shop;
+
         private void Finish()
         {
+            pauseWatch?.Summary();
             var stuck = new List<string>();
             foreach (KeyValuePair<string, int> e in EnemyNavigator.StuckFallbacksByEnemy)
                 stuck.Add($"{e.Key} {e.Value}");

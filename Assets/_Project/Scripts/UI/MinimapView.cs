@@ -27,6 +27,9 @@ namespace Game.UI
         [SerializeField] private Color fragmentColor = new Color(0.4f, 0.95f, 1f, 1f);
         [Tooltip("The exit room of a room floor (the way to the next floor).")]
         [SerializeField] private Color exitColor = new Color(0.45f, 1f, 0.75f, 1f);
+        [SerializeField] private Color shopColor = new Color(1f, 0.85f, 0.3f, 1f);
+        [Tooltip("An elite combat room not visited yet.")]
+        [SerializeField] private Color eliteColor = new Color(1f, 0.65f, 0.15f, 1f);
 
         [Header("Fade when something is behind it")]
         [Tooltip("The panel's CanvasGroup. Fades out while the player or an enemy is under the panel on screen.")]
@@ -200,6 +203,10 @@ namespace Game.UI
                     color = fragmentColor;
                 else if (room != current && room.Type == RoomType.Exit)
                     color = exitColor;
+                else if (room != current && room.Type == RoomType.Shop)
+                    color = shopColor;
+                else if (room != current && !visited.Contains(room) && EliteRoom.Is(room.gameObject))
+                    color = eliteColor;
                 entry.Value.color = color;
             }
         }

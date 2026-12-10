@@ -170,6 +170,11 @@ namespace Game.Art.EditorTools
             yield return D("hub.monitor", 17, 10, Rgb(0.45f, 0.65f, 0.95f), "Monitor on the desk");
             yield return D("hub.terminal", 11, 6, Rgb(0.35f, 0.7f, 0.55f), "Terminal (permanent upgrades)");
             yield return D("hub.bed", 5, 8, Rgb(0.6f, 0.52f, 0.55f), "Bed");
+            yield return D("hub.fridge", 12, 7, Rgb(0.8f, 0.82f, 0.84f), "Fridge (its door used to have stuff on it)");
+            yield return D("hub.drawing", 32, 15, Rgb(1f, 0.84f, 0.5f), "The six-legged dragon drawing taped to the fridge");
+            yield return D("hub.dice", 47, 15, Rgb(0.96f, 0.95f, 0.88f), "Grandpa's lucky dice on the desk (a six)");
+            yield return D("hub.laptop", 45, 5, Rgb(0.42f, 0.42f, 0.48f), "The old laptop, closed (offline copy of the archive)");
+            yield return D("hub.laptop.open", 46, 5, Rgb(0.5f, 0.95f, 0.55f), "The old laptop opened again: the frog game's green glow");
 
             // ---- Workplace: Archive Division, floor 31 (cold fluorescent gray-blue; nothing personal) ----
             yield return C("work.void", Rgb(0.22f, 0.23f, 0.27f), "Camera background; shows through the carpet");

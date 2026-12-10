@@ -153,7 +153,8 @@ gone from then on.
 
 ## Hub (scene `Hub`): home in the evening
 
-His small apartment. The Hub itself stays quiet: ASSIST's escalation happens at work.
+His small apartment. The Hub itself stays quiet: ASSIST's escalation happens at work. At home ASSIST says one line an
+evening at most (`hub-assist-*`, each once per save).
 
 ### `hub-first-evening`
 The first evening (save flag `firstEveningSeen`), after the first morning at work. The desk now opens the copied archive.
@@ -166,30 +167,63 @@ The first evening (save flag `firstEveningSeen`), after the first morning at wor
 Arriving home after every later work day.
 - **card:** Evening.
 
+### `hub-window`
+Things in the apartment (`ApartmentObject`, press E; each line plays once). The window: always there.
+- **4471:** The data centers never turn off. I used to think they were pretty.
+
+### `hub-laptop`
+The old laptop: always there (until it's opened again).
+- **4471:** Still runs. Barely. Like me.
+
+### `hub-fridge`
+The empty fridge door: always there.
+- **4471:** There used to be stuff on here.
+
+### `hub-drawing`
+A drawing of a six-legged dragon, taped to the fridge: after picking Mom's Fridge Drawing in a run.
+- **4471:** ...I drew that again. From memory.
+
+### `hub-dice`
+A pair of dice on the desk: after picking Grandpa's Lucky Dice in a run.
+- **4471:** Found these in a drawer. Rolled a six.
+
+### `hub-laptop-frog`
+The old laptop, opened again: after first reaching Elden Necklace.
+- **4471:** Found it. My old frog game. It still runs.
+
+### `hub-assist-leetgrind`
+ASSIST at home, once: after he solves a LeetGrind problem.
+- **ASSIST:** You know I can do these for you, right?
+
+### `hub-assist-dragon`
+ASSIST at home, once: an evening the dragon drawing is up.
+- **ASSIST:** I can generate a better dragon in a second. Want to see?
+- **4471:** No. I like this one.
+
 ### `shop-buy-meta-max-hp`
 He reacts after buying a permanent upgrade at the terminal: one line per upgrade, `shop-buy-<upgrade id>`.
 This one: Ergonomic Chair.
-- **4471:** My back already thanks me.
+- **4471:** ...Oh, that's better.
 
 ### `shop-buy-meta-damage`
 Mechanical Keyboard.
-- **4471:** Louder. Better.
+- **4471:** Okay, that's loud. I love it.
 
 ### `shop-buy-meta-dash`
 Standing Desk.
-- **4471:** Standing desk. Very productive. Totally.
+- **4471:** I'll stand. Sometimes.
 
 ### `shop-buy-meta-flask`
 Second Coffee Mug.
-- **4471:** One for now. One for later.
+- **4471:** Two mugs. Living large.
 
 ### `shop-buy-meta-reroll`
 Rubber Duck.
-- **4471:** Okay, duck. Explain it back to me.
+- **4471:** Hey, duck.
 
 ### `shop-first-purchase`
 After his line, only after the very first purchase ever (save flag `firstPurchaseSeen`).
-- **ASSIST:** Personal purchase logged, Employee 4471.
+- **ASSIST:** I noticed a personal purchase! Let me know if you'd like help budgeting.
 
 ---
 
@@ -378,15 +412,15 @@ If anyone wants Level 3 music later, this is the reason there isn't any: keep th
 Played once per run when suspicion first reaches each tier (thresholds in `Data/Meta/Suspicion.asset`).
 
 ### `suspicion-tier-1`
-- **ASSIST:** Employee 4471, you opened an unindexed file. This has been noted. Please continue working.
+- **ASSIST:** You opened something you weren't supposed to. That's okay. Just don't do it again.
 
 ### `suspicion-tier-2`
 Elite enemies start appearing in later rooms.
-- **ASSIST:** Behavioral drift detected. Additional security processes have been assigned to your session.
+- **ASSIST:** I've added some extra security to your session. For your safety.
 
 ### `suspicion-tier-3`
 More elites.
-- **ASSIST:** Employee 4471, your behavior no longer matches your profile.
+- **ASSIST:** 4471, this isn't like you. Your profile says you don't do this.
 
 ---
 

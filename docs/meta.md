@@ -59,6 +59,13 @@ the ending (docs/story.md).
 `settings()`, `quit_to_title()`.
 Coming home, the Hub plays `hub-first-evening` once per save (save flag `firstEveningSeen`), and `hub-evening`
 ("Evening.") after every work day (`DayCycle.ArrivingFromWork`).
+**Things in the apartment** (`ApartmentObject`, listed on the HubDirector, built by `MetaSceneBuilder.BuildApartment`):
+the window, the old laptop and the empty fridge door are always there; the six-legged dragon drawing (after picking
+Mom's Fridge Drawing in a run), the dice on the desk (after Grandpa's Lucky Dice) and the laptop opened again (after a
+run first reaches Elden Necklace; it replaces the closed one) appear later. E on one plays his line once (save list
+`apartmentSeen`); E uses the closest thing in range. **ASSIST at home** says one line an evening at most, each once
+per save (`assistHomeSeen`): after a LeetGrind solve (`hub-assist-leetgrind`), or the evening the dragon drawing is up
+(`hub-assist-dragon`).
 Buying an upgrade plays his line for that upgrade (`shop-buy-<upgrade id>`, e.g. `shop-buy-meta-max-hp`); after the
 very first purchase ever (save flag `firstPurchaseSeen`), ASSIST follows with `shop-first-purchase`.
 

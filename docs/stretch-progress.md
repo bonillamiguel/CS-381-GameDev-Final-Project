@@ -11,8 +11,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | # | Item | Branch | PR | Status |
 | --- | --- | --- | --- | --- |
 | 1 | World and names | `s8-1-world-names` | #154 | done |
-| 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | | in progress |
-| 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | | |
+| 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | #155 | done |
+| 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | | in progress |
 | 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | | |
 | 5 | Fragments as traces of real people | `s8-5-fragments` | | |
 | 6 | Forced Core | `s8-6-forced-core` | | |
@@ -56,6 +56,12 @@ and they are committed afterwards on the top branch.
    `diedInCore`, `emptyChairCardSeen` (older saves with runs upgrade to archive found). Smoke: MetaSmokeFlow covers
    the opening card and mute, first morning/evening, work days 1-3 (polite, Core line, skip), tiers, and the
    threatening day with the empty chair after the full run.
+3. **Hub.** `ApartmentObject` (Hub): window, old laptop, fridge door; dragon drawing / dice after their fragments
+   (archive.index entry unlocked = picked); laptop opened again after reaching Elden Necklace. E plays each line once
+   (`apartmentSeen`); E picks the closest thing in range (`HubInteractable.DistanceToPlayer`). ASSIST at home: one
+   line an evening, each once (`assistHomeSeen`). Purchase lines and suspicion lines from the script. Art keys
+   `hub.fridge`, `hub.drawing`, `hub.dice`, `hub.laptop`, `hub.laptop.open`. Smoke: `MetaSmokeFlow.Apartment` (first
+   evening: window; after the full run: the reopened laptop, drawing/dice match the save), ASSIST's LeetGrind line.
 
 ---
 

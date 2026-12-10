@@ -49,6 +49,29 @@ namespace Game.Meta
         /// <summary>The work day's "desk two down is empty" card has played (after note 9).</summary>
         public bool emptyChairCardSeen;
 
+        /// <summary>Things in the apartment whose line has played (ApartmentObject ids): each plays once.</summary>
+        public List<string> apartmentSeen = new List<string>();
+        /// <summary>ASSIST's lines at home that have played (DialogueData ids): each plays once, one an evening at most.</summary>
+        public List<string> assistHomeSeen = new List<string>();
+
+        public bool HasApartmentSeen(string id) => apartmentSeen != null && apartmentSeen.Contains(id);
+
+        public bool AddApartmentSeen(string id) => AddOnce(ref apartmentSeen, id);
+
+        public bool HasAssistHomeSeen(string id) => assistHomeSeen != null && assistHomeSeen.Contains(id);
+
+        public bool AddAssistHomeSeen(string id) => AddOnce(ref assistHomeSeen, id);
+
+        private static bool AddOnce(ref List<string> list, string id)
+        {
+            if (list == null)
+                list = new List<string>();
+            if (string.IsNullOrEmpty(id) || list.Contains(id))
+                return false;
+            list.Add(id);
+            return true;
+        }
+
         /// <summary>The code editor's last picked language ("java", "python"); the editor opens in it.</summary>
         public string codeLanguage = "java";
 

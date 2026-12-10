@@ -18,7 +18,7 @@ MonoBehaviour:
     text: 'nowhere: this one is native to the Core'
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the "select every square with a traffic light" tests
+    text: the 'select every square with a traffic light' tests
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Please prove you are human. You have three attempts.

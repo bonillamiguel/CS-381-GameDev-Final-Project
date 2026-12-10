@@ -188,6 +188,7 @@ namespace Game.Tools
         /// <summary>A level's second floor: same run, same scene, the landing room, rooms counted on, then its exit.</summary>
         public IEnumerator SecondFloor(string tag, FloorGenerator generator, Action<Room> moveInto, Action<bool> done)
         {
+            MessagesNotRepeated(tag);
             if (generator == null || PlayerLocator.Player == null)
             {
                 check(false, $"{tag} second floor generated with a player");
@@ -210,6 +211,7 @@ namespace Game.Tools
         /// <summary>A level's boss floor: the antechamber and the boss room, nothing else.</summary>
         public void BossFloor(string tag, FloorGenerator generator)
         {
+            MessagesNotRepeated($"{tag}-3");
             FloorData floor = generator.Floor;
             check(floor != null && floor.FloorNumber == 3 && floor.IsBossFloor && generator.Rooms.Count == 2 &&
                   generator.BossRoom != null && generator.ExitRoom == null && generator.SideRooms.Count == 0,
@@ -220,6 +222,26 @@ namespace Game.Tools
             CheckCarriedOver($"{tag}-3");
             string intro = floor != null && floor.IntroDialogue != null ? floor.IntroDialogue.Id : "";
             check(dialogues.Contains(intro), $"{tag}-3 the boss floor's intro beat `{intro}` played");
+        }
+
+        /// <summary>
+        /// S5 playtest: Elden Necklace's ground messages never repeat within a run: none of this floor's lines was on an
+        /// earlier floor of the run, and none twice here. Levels without messages are skipped.
+        /// </summary>
+        private void MessagesNotRepeated(string tag)
+        {
+            var messages = UnityEngine.Object.FindAnyObjectByType<Game.Story.GroundMessages>();
+            if (messages == null || messages.PlacedLines.Count == 0)
+                return;
+            var repeats = new List<int>();
+            var earlier = new HashSet<int>(messages.EarlierThisRun);
+            foreach (int line in messages.PlacedLines)
+                if (earlier.Contains(line))
+                    repeats.Add(line);
+            var distinct = new HashSet<int>(messages.PlacedLines);
+            check(repeats.Count == 0 && distinct.Count == messages.PlacedLines.Count && messages.EarlierThisRun.Count > 0,
+                $"{tag} no ground message repeats this run: {messages.PlacedLines.Count} new here, {messages.EarlierThisRun.Count} " +
+                $"on earlier floors{(repeats.Count > 0 ? "; repeated: " + string.Join(", ", repeats) : "")}");
         }
 
         // ---------- Helpers ----------

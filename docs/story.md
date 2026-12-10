@@ -198,7 +198,7 @@ Godrick is down; then the Core loads.
 
 ### `elden-messages`
 The messages on the ground in Elden Necklace (`GroundMessages`): one line each, speaker = the player who left it. Four
-per floor, each a different one, read with E.
+per floor, read with E; none repeats within a run (16 lines, at most 9 placed a run).
 - **left by moss_wizard:** rest here. the next room hates you. *(draft, for Harrison to review)*
 - **left by Ser_Clank:** shield up before the door. trust me. *(draft, for Harrison to review)*
 - **left by quietkestrel:** if anyone still plays this: hello. you're not alone. *(draft, for Harrison to review)*

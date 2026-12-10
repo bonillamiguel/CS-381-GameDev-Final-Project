@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core;
 using Game.Dungeon;
+using Game.Meta;
 using UnityEngine;
 
 namespace Game.Story
@@ -9,6 +10,8 @@ namespace Game.Story
     /// Elden Necklace (Level 2): messages old players left each other on the ground. When the floor is generated, puts
     /// Per Floor of them in its rooms (the start room, and a spawn point of some combat rooms), each showing a different
     /// line of Messages (docs/story.md, `elden-messages`: speaker = the player who wrote it). Read with E (Readable).
+    /// No message repeats within a run (S5 playtest): lines placed on earlier floors of the run (RunStats.Current) are
+    /// left out; when they run out, a floor gets fewer.
     /// </summary>
     public class GroundMessages : MonoBehaviour
     {
@@ -25,6 +28,24 @@ namespace Game.Story
         private readonly List<Readable> placed = new List<Readable>();
 
         public IReadOnlyList<Readable> Placed => placed;
+
+        // The lines placed this run, on every floor so far (the scene reloads between floors, so this is static).
+        private static RunStats seenRun;
+        private static readonly HashSet<int> seenThisRun = new HashSet<int>();
+        private readonly List<int> mine = new List<int>();
+        private readonly HashSet<int> earlier = new HashSet<int>();
+
+        /// <summary>The lines this floor shows.</summary>
+        public IReadOnlyList<int> PlacedLines => mine;
+        /// <summary>The lines earlier floors of this run showed (none of them is on this floor).</summary>
+        public IReadOnlyCollection<int> EarlierThisRun => earlier;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOnPlay()
+        {
+            seenRun = null;
+            seenThisRun.Clear();
+        }
 
         private void OnEnable()
         {
@@ -52,6 +73,16 @@ namespace Game.Story
                 if (r != null)
                     Destroy(r.gameObject);
             placed.Clear();
+            if (seenRun != RunStats.Current)
+            {
+                seenRun = RunStats.Current;
+                seenThisRun.Clear();
+            }
+            foreach (int line in mine)
+                seenThisRun.Remove(line); // this floor placed again: its own lines are free
+            mine.Clear();
+            earlier.Clear();
+            earlier.UnionWith(seenThisRun);
             if (generator == null || prefab == null || messages == null || messages.Lines.Count == 0)
                 return;
 
@@ -73,7 +104,8 @@ namespace Game.Story
 
             var lines = new List<int>();
             for (int i = 0; i < messages.Lines.Count; i++)
-                lines.Add(i);
+                if (!seenThisRun.Contains(i))
+                    lines.Add(i);
             Shuffle(lines);
 
             for (int i = 0; i < spots.Count && i < perFloor && i < lines.Count; i++)
@@ -82,6 +114,8 @@ namespace Game.Story
                 r.name = $"GroundMessage {lines[i]}";
                 r.Show(messages, lines[i], 1, promptText);
                 placed.Add(r);
+                mine.Add(lines[i]);
+                seenThisRun.Add(lines[i]);
             }
         }
 

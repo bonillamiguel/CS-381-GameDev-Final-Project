@@ -20,7 +20,7 @@ MonoBehaviour:
   levelCardText: Welcome to the Lands Between Meetings
   currencyName: Runes (Expired)
   currencySprite: {fileID: 0}
-  startRoom: {fileID: 2306148343505321295, guid: 5289c449f744a184eb8a747f58498329, type: 3}
+  startRoom: {fileID: 7034814160855632662, guid: 88bceafb277180b468865a021467c8cf, type: 3}
   roomTemplates:
   - {fileID: 4925464623039332891, guid: 042ac873644d93d45a52bc8b945453d8, type: 3}
   - {fileID: 3386966279339135192, guid: 9e332535a7b7ce84ca8bab087282d6fa, type: 3}

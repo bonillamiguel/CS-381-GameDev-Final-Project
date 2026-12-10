@@ -20,7 +20,7 @@ MonoBehaviour:
   levelCardText: Welcome to Night-ish City
   currencyName: Teddies
   currencySprite: {fileID: 0}
-  startRoom: {fileID: 8899452399056927489, guid: d9c39cc33a9bddb4cbfc2fb6f5378093, type: 3}
+  startRoom: {fileID: 6677148509916448567, guid: 0980f6f443386d8419c471dd74b84251, type: 3}
   roomTemplates:
   - {fileID: 9198216143382443066, guid: b7d0fdbd1bcd6434ea7a0fcb449dc821, type: 3}
   - {fileID: 5796408623816158727, guid: 07497a4f3b524e247a7f4c87dc5c9217, type: 3}

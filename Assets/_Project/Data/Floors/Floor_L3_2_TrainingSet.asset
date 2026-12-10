@@ -20,7 +20,7 @@ MonoBehaviour:
   levelCardText: ASSIST is typing...
   currencyName: Tokens
   currencySprite: {fileID: 0}
-  startRoom: {fileID: 3464043348867465019, guid: a7dfe59ff0cb5ca469a1166187e7d13c, type: 3}
+  startRoom: {fileID: 8317179897182010984, guid: 70e3a6608cb1d304db8b2ae186f6324a, type: 3}
   roomTemplates:
   - {fileID: 3472221329631772288, guid: a9e27641f1fc088448bda9a7f79ead4a, type: 3}
   - {fileID: 7391495944583431712, guid: cff1f15f20e57c641908d3788ffd8e71, type: 3}

@@ -28,9 +28,9 @@ namespace Game.Dungeon
         [SerializeField] private bool generateOnAwake = true;
         [SerializeField] private bool raiseFloorStarted = true;
         [Header("Fragment side rooms (#40)")]
-        [Tooltip("Fragment rooms every floor gets, off the main path (FloorData.FragmentRoom).")]
+        [Tooltip("Fragment rooms each level gets, on its first room floor, off the main path (FloorData.FragmentRoom).")]
         [SerializeField, Min(0)] private int fragmentRooms = 1;
-        [Tooltip("Chance of one more fragment room.")]
+        [Tooltip("Chance of one more fragment room per level, on its last room floor (the one before the boss floor).")]
         [SerializeField, Range(0f, 1f)] private float extraFragmentRoomChance = 0.35f;
 
         private readonly List<Room> rooms = new List<Room>();
@@ -56,6 +56,8 @@ namespace Game.Dungeon
         public Room ExitRoom => LastRoom != null && LastRoom.Type == RoomType.Exit ? LastRoom : null;
         /// <summary>The seed the last floor was built with (log it to reproduce a layout).</summary>
         public int UsedSeed { get; private set; }
+        /// <summary>Fragment rooms the last layout asked for (FragmentRoomsFor); SideRooms has the ones that fit.</summary>
+        public int FragmentRoomsWanted { get; private set; }
 
         public event Action<FloorGenerator> Generated;
 
@@ -154,14 +156,15 @@ namespace Game.Dungeon
         }
 
         /// <summary>
-        /// Side rooms (#40): Fragment Rooms (+1 at Extra Fragment Room Chance) attached to a free door of a combat room on
-        /// the main path, in a free cell, so they're never on the way to the boss.
+        /// Side rooms (#40): the floor's share of the level's fragment rooms (FragmentRoomsFor), each attached to a free
+        /// door of a combat room on the main path, in a free cell, so they're never on the way to the boss.
         /// </summary>
         private void PlaceFragmentRooms(System.Random rng, List<Step> path, Vector2 spacing)
         {
+            FragmentRoomsWanted = floor.FragmentRoom != null ? FragmentRoomsFor(floor, rng) : 0;
             if (floor.FragmentRoom == null || !floor.FragmentRoom.TryGetComponent(out Room template))
                 return;
-            int wanted = fragmentRooms + (rng.NextDouble() < extraFragmentRoomChance ? 1 : 0);
+            int wanted = FragmentRoomsWanted;
             var used = new HashSet<Vector2Int>();
             foreach (Step s in path)
                 used.Add(s.Cell);
@@ -193,6 +196,22 @@ namespace Game.Dungeon
             }
             if (sideRooms.Count < wanted)
                 Debug.LogWarning($"[FloorGenerator] Only room for {sideRooms.Count} of {wanted} fragment rooms.", this);
+        }
+
+        /// <summary>
+        /// Fragment rooms are counted per level, so a level has as many as before it became three floors (review edit 2):
+        /// Fragment Rooms on the level's first room floor, one more at Extra Fragment Room Chance on its last room floor
+        /// (the one before the boss floor), none on a boss floor. A level with one room floor gets both there. The chance
+        /// is always rolled, so the rest of a seed's layout is the same on every floor.
+        /// </summary>
+        private int FragmentRoomsFor(FloorData f, System.Random rng)
+        {
+            bool extra = rng.NextDouble() < extraFragmentRoomChance;
+            if (f.IsBossFloor)
+                return 0;
+            bool first = f.FloorNumber <= 1;
+            bool last = f.NextIsNewLevel || f.NextFloor.IsBossFloor;
+            return (first ? fragmentRooms : 0) + (last && extra ? 1 : 0);
         }
 
         // ---------- Planning ----------

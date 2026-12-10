@@ -109,8 +109,8 @@ the `Floors` list of each level), chained through **Next Floor** across the whol
 | 3 the Core | Data Lake, 2-3 | the Training Set, 3-4 | ASSIST | 5-7 (as before) |
 
 - **Room floors**: the level's start room (floor 2: `Room_Lx_Landing`), the combat rooms, then `Room_Lx_Exit` (type
-  `Exit`): a small room with the way down (`FloorExit`, stairs) in the middle. Fragment side rooms as before (1, plus one
-  more at 35%, per room floor).
+  `Exit`): a small room with the way down (`FloorExit`, stairs) in the middle. Fragment side rooms are counted per
+  level, as before the split: 1 on floor 1, one more at 35% on floor 2 (see Fragment rooms below).
 - **Boss floors**: `Room_Lx_Antechamber` (a hall with four pillars, type Start), then the boss room. No combat rooms
   (`MinRooms` 0), no side rooms.
 - **One scene per level.** A level's floors share its scene (same `Scene Name`). The scene's `FloorGenerator` points at
@@ -152,9 +152,12 @@ It removes itself in builds.
 ## Fragment rooms (#40)
 
 Each level has a `Room_Lx_Fragment` prefab (Reward type, 14 x 10, a door on every side; the unused ones are sealed)
-in `FloorData.Fragment Room`. The `FloorGenerator` adds `Fragment Rooms` (1) of them per floor, plus one more at
-`Extra Fragment Room Chance` (35%), each attached to a free door of a combat room on the main path, in an empty grid
-cell, so they're never on the way to the boss (`FloorGenerator.SideRooms`; `AllRooms` has both).
+in `FloorData.Fragment Room`. The `FloorGenerator` adds `Fragment Rooms` (1) of them per level, on the level's first
+room floor, plus one more at `Extra Fragment Room Chance` (35%) on its last room floor (the one before the boss floor),
+none on boss floors: about 1.35 per level, the same as when a level was one floor (`FloorGenerator.FragmentRoomsFor`).
+Each is attached to a free door of a combat room on the main path, in an empty grid cell, so they're never on the way
+to the boss (`FloorGenerator.SideRooms`; `AllRooms` has both). The smoke test sweeps 40 seeds per level and checks the
+mean stays within 0.25 of 1.35 and every level gets 1 or 2.
 
 Walking in the first time opens the `FragmentScreen`: pick 1 of 2 imagination upgrades from the floor's
 `Fragment Upgrades`, shown as their short human line (the upgrade's Code Line), or `leave()`. Imagination upgrades

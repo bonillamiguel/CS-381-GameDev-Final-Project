@@ -26,6 +26,13 @@ namespace Game.Tools
             { 1, (4, 6) }, { 2, (5, 6) }, { 3, (5, 7) },
         };
 
+        /// <summary>Fragment rooms per level before the split into floors (1, plus one more at 35%), on average.</summary>
+        private const float FragmentsPerLevelBefore = 1.35f;
+        /// <summary>How far the swept average may be from FragmentsPerLevelBefore.</summary>
+        private const float FragmentsPerLevelTolerance = 0.25f;
+        /// <summary>Layouts of each room floor the fragment sweep builds (seeds 1 x 7919 .. FragmentSweepSeeds x 7919).</summary>
+        private const int FragmentSweepSeeds = 40;
+
         private readonly Action<bool, string> check;
         private readonly Action<string> log;
         private readonly List<string> dialogues;
@@ -80,6 +87,62 @@ namespace Game.Tools
             check(floor.IntroDialogue != null && chain.TrueForAll(f => f.OutroDialogue != null) &&
                   chain.Count == 3 && chain[1].IntroDialogue != null && chain[2].IntroDialogue != null && chain[2].BossIntroDialogue != null,
                 $"{tag} every floor has its story beats (intro and outro; the boss floor a boss intro)");
+            FragmentsPerLevel(tag, generator, chain);
+        }
+
+        /// <summary>
+        /// Review edit 2: fragment rooms are counted per level, so a level has about as many as before the split into
+        /// floors. A spare generator far from the level (with the live generator's fragment settings) builds every room
+        /// floor of the level with the same FragmentSweepSeeds seeds and adds up each seed's fragment rooms; the average
+        /// must be within FragmentsPerLevelTolerance of FragmentsPerLevelBefore, and every level gets Fragment Rooms or
+        /// one more. Built and destroyed in one frame: it never moves the player and raises no floor events.
+        /// </summary>
+        private void FragmentsPerLevel(string tag, FloorGenerator live, List<FloorData> chain)
+        {
+            const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            System.Reflection.FieldInfo Field(string name) => typeof(FloorGenerator).GetField(name, Private);
+            int guaranteed = (int)Field("fragmentRooms").GetValue(live);
+            float chance = (float)Field("extraFragmentRoomChance").GetValue(live);
+
+            var go = new GameObject("FragmentSweep (smoke test)");
+            go.SetActive(false);
+            go.transform.position = new Vector3(-6000f, -6000f, 0f);
+            var spare = go.AddComponent<FloorGenerator>();
+            Field("generateOnAwake").SetValue(spare, false);
+            Field("raiseFloorStarted").SetValue(spare, false);
+            Field("fragmentRooms").SetValue(spare, guaranteed);
+            Field("extraFragmentRoomChance").SetValue(spare, chance);
+            go.SetActive(true);
+
+            int total = 0, outside = 0, onBoss = 0;
+            string firstOutside = "";
+            for (int s = 1; s <= FragmentSweepSeeds; s++)
+            {
+                int level = 0;
+                foreach (FloorData f in chain)
+                {
+                    Field("floor").SetValue(spare, f);
+                    Field("seed").SetValue(spare, s * 7919);
+                    spare.Generate();
+                    level += spare.SideRooms.Count;
+                    if (f.IsBossFloor)
+                        onBoss += spare.SideRooms.Count;
+                }
+                total += level;
+                if (level < guaranteed || level > guaranteed + 1)
+                {
+                    outside++;
+                    if (firstOutside.Length == 0)
+                        firstOutside = $"; seed {s * 7919} has {level}";
+                }
+            }
+            UnityEngine.Object.Destroy(go);
+
+            float mean = (float)total / FragmentSweepSeeds;
+            check(Mathf.Abs(mean - FragmentsPerLevelBefore) <= FragmentsPerLevelTolerance && outside == 0 && onBoss == 0,
+                $"{tag} fragment rooms per level close to before the floors: {mean:0.00} on average over {FragmentSweepSeeds} " +
+                $"seeds (before: {FragmentsPerLevelBefore:0.00}; settings {guaranteed} + {chance:0.00}), each level " +
+                $"{guaranteed}-{guaranteed + 1} ({outside} outside{firstOutside}), {onBoss} on boss floors");
         }
 
         /// <summary>Walks onto the exit of a room floor: FloorCompleted, the outro beat, the run's state remembered.</summary>

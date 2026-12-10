@@ -72,6 +72,12 @@ namespace Game.Tools
                 .Select(e => e.Id).ToList();
             check(nested.Count == 0, $"{tag} no double quotes inside a quoted archived_from / inspired_by" +
                 (nested.Count > 0 ? " (" + string.Join(", ", nested) + ")" : ""));
+            // Script v2: the game itself only uses the parody names.
+            var real = data.Entries.Where(e => e != null && StorySmokeChecks.HasRealName(
+                    $"{e.ArchivedFrom} {e.InspiredBy} {e.AssistNote} {e.PlayerNote}"))
+                .Select(e => e.Id).ToList();
+            check(real.Count == 0, $"{tag} archive.index never names a real game (parody names only)" +
+                (real.Count > 0 ? " (" + string.Join(", ", real) + ")" : ""));
             foreach (BestiaryKind kind in Enum.GetValues(typeof(BestiaryKind)))
                 check(data.OfKind(kind).Count > 0, $"{tag} archive.index has {kind} entries ({data.OfKind(kind).Count})");
 

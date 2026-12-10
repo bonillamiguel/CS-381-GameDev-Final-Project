@@ -84,11 +84,24 @@ namespace Game.Tools
                     $"{tag} combat rooms per level as before the split: {min}-{max} (was {before.min}-{before.max})");
             check(chain.Count == 3 && chain[1].CombatRoomOffset == chain[0].MinRooms,
                 $"{tag} floor 2 counts its combat rooms after floor 1's ({(chain.Count > 1 ? chain[1].CombatRoomOffset : -1)})");
-            check(floor.IntroDialogue != null && chain.TrueForAll(f => f.OutroDialogue != null) &&
-                  chain.Count == 3 && chain[1].IntroDialogue != null && chain[2].IntroDialogue != null && chain[2].BossIntroDialogue != null,
-                $"{tag} every floor has its story beats (intro and outro; the boss floor a boss intro)");
+            string beats = string.Join(" ", chain.ConvertAll(f => (f.IntroDialogue != null ? "i" : "-") + (f.OutroDialogue != null ? "o" : "-") +
+                                                                   (f.BossIntroDialogue != null ? "b" : "-")));
+            string want = ScriptBeats.TryGetValue(floor.LevelNumber, out string w) ? w : "";
+            check(chain.Count == 3 && beats == want,
+                $"{tag} each floor has the story beats the script gives it (intro / outro / boss intro: {beats}, script: {want})");
             FragmentsPerLevel(tag, generator, chain);
         }
+
+        /// <summary>
+        /// The beats docs/script-v2.md gives each level's three floors: i = intro, o = outro, b = boss intro, - = none.
+        /// Elden Necklace's first two floors have no outro, and the boss floors of Levels 2 and 3 no intro card.
+        /// </summary>
+        private static readonly Dictionary<int, string> ScriptBeats = new Dictionary<int, string>
+        {
+            { 1, "io- io- iob" },
+            { 2, "i-- i-- -ob" },
+            { 3, "io- io- -ob" },
+        };
 
         /// <summary>
         /// Review edit 2: fragment rooms are counted per level, so a level has about as many as before the split into
@@ -179,9 +192,12 @@ namespace Game.Tools
             check(completedRaised, $"{tag} taking the exit completes the floor (FloorCompleted)");
 
             string outro = floor.OutroDialogue != null ? floor.OutroDialogue.Id : "";
-            yield return MetaSmokeFlow.WaitFor(() => dialogues.Contains(outro), 8f);
-            check(dialogues.Contains(outro), $"{tag} the floor's outro beat `{outro}` plays before the next floor");
-            check(MetaSmokeFlow.ActiveScene == floor.SceneName, $"{tag} the next floor waits for the outro (still in {MetaSmokeFlow.ActiveScene})");
+            if (outro.Length > 0)
+            {
+                yield return MetaSmokeFlow.WaitFor(() => dialogues.Contains(outro), 8f);
+                check(dialogues.Contains(outro), $"{tag} the floor's outro beat `{outro}` plays before the next floor");
+                check(MetaSmokeFlow.ActiveScene == floor.SceneName, $"{tag} the next floor waits for the outro (still in {MetaSmokeFlow.ActiveScene})");
+            }
             done(true);
         }
 
@@ -221,7 +237,8 @@ namespace Game.Tools
             CheckHud($"{tag}-3", floor);
             CheckCarriedOver($"{tag}-3");
             string intro = floor != null && floor.IntroDialogue != null ? floor.IntroDialogue.Id : "";
-            check(dialogues.Contains(intro), $"{tag}-3 the boss floor's intro beat `{intro}` played");
+            if (intro.Length > 0)
+                check(dialogues.Contains(intro), $"{tag}-3 the boss floor's intro beat `{intro}` played");
         }
 
         /// <summary>
@@ -255,7 +272,8 @@ namespace Game.Tools
                 $"{tag} room floor {number} ({floor?.FloorName}): start + {combat} combat rooms + exit room");
             CheckHud(tag, floor);
             string intro = floor != null && floor.IntroDialogue != null ? floor.IntroDialogue.Id : "";
-            check(dialogues.Contains(intro), $"{tag} the floor's intro beat `{intro}` played");
+            if (intro.Length > 0)
+                check(dialogues.Contains(intro), $"{tag} the floor's intro beat `{intro}` played");
         }
 
         private void CheckHud(string tag, FloorData floor)

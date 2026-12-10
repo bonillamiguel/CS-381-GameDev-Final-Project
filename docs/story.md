@@ -1,6 +1,7 @@
 # Story script
 
-Every line of dialogue and story text in the game, and where it plays.
+Every line of dialogue and story text in the game, and where it plays. Written from the storyboard and script in
+`docs/script-v2.md` (the source of the words; this file adds where each line plays). Only the parody names are used.
 
 **This file is the source.** **Tools > Story > Import docs/story.md** (and Build Playable Scenes, and the command-line
 build) turns every `### \`id\`` section below into a `DialogueData` asset at `Assets/_Project/Data/Dialogue/Story/<id>.asset`,
@@ -12,9 +13,16 @@ Format the importer reads (everything else in this file is ignored):
 - `### \`some-id\`` starts a conversation.
 - `- **Speaker:** text` is one line with a speaker; `- text` is a line with no speaker.
 - A trailing `*(draft, for Harrison to review)*` marks a line someone drafted; it's stripped from the game text.
+- A section removed from this file is removed from the game: the import deletes its asset.
 
-Speakers: **ASSIST** (the AI) and **4471** (him; ASSIST only ever calls him "Employee 4471", and his real name is only
-revealed at the very end).
+Speakers: **ASSIST** (Prompt's AI, the same one in everyone's implant), **4471** (Daniel Cho, Employee 4471 of
+Prompt's Archive Division; his name is only shown at the very end), the parody games' own characters in capitals
+(archived dialogue: **JACKIE BELLS**, **JOHNNY SILVERWARE**, **ADAM SMASHED**, **NARRATOR**, **CASTLE GUARD**,
+**GODRICK**, **MELINDA**), and Employee 4472 through notes. The world: it's 2241, and one company, Prompt, runs nearly
+everything through ASSIST.
+
+Special speakers, never shown as a name (`DialogueRunner`): **card** (a full-screen card, e.g. a time or a floor),
+**title** (a game's title card: `NAME | tagline`) and **system** (system text, in the dialogue box).
 
 ---
 
@@ -137,90 +145,82 @@ After his line, only after the very first purchase ever (save flag `firstPurchas
 ## Levels (#48) and their floors
 
 Each level is three floors (`FloorAssetBuilder.Level.Floors`): two room floors, left through an exit room, and a short
-boss floor (an antechamber, then the boss). Every floor has an intro beat (when it starts) and an outro beat (when its
-exit is taken or its boss dies, before the next floor loads); the boss floor also has the boss intro (on entering the
-boss room). The ids are fixed in the floor builder: `floor-<level>-<floor>-intro` / `-outro`, except the first floors of
-Levels 2 and 3, which keep `level-2-intro` and `level-3-intro`. The first line of each intro is the floor card (no
-speaker).
+boss floor (an antechamber, then the boss). A floor can have an intro beat (when it starts), an outro beat (when its
+exit is taken or its boss dies, before the next floor loads) and, on a boss floor, a boss intro (on entering the boss
+room). The ids are fixed in the floor builder: `floor-<level>-<floor>-intro` / `-outro`, except the first floors of
+Levels 2 and 3, which keep `level-2-intro` and `level-3-intro`. A floor with no section here has no beat there.
+
+Daniel's speaker label is **4471**. Archived dialogue (the games' own characters) uses the character's name in capitals.
+Special speakers are not shown as a name: **card** (a full-screen card), **title** (a game's title card, `NAME |
+tagline`) and **system** (system text in the dialogue box).
 
 ### Level 1: Cyberjunk 2177
 
-Cyberjunk 2177's hero, Kay, has a dead CEO's backup on a chip in his head (Johnny Goldenparachute) that keeps telling
-him how to live. Daniel reads the old save and notices the parallel with ASSIST in his own implant. Archived characters
-speak as `NAME (archived)`.
+Daniel plays through a 212-hour save where the merc is named Kay. A merc steals a chip from Arasnacka, the Konbini
+Plaza job goes wrong, and the chip puts a dead rocker, Johnny Silverware, in Kay's head.
 
 ### `floor-1-1-intro`
-The streets (floor 1 of 3). Plays when the level starts.
-- > open archive/cyberjunk_2177 // floor 1 of 3: the streets
-- > save file found: "Kay". 212 hours played.
-- **4471:** Someone spent two hundred hours in here.
-- **ASSIST:** Two hundred and twelve, Employee 4471. That is five working weeks.
+The streets (floor 1 of 3). Plays when the level starts: the save-file card, the game's title card, then the start of
+the floor.
+- **card:** archive/cyberjunk_2177. Save file found: "Kay". 212 hours played.
+- **title:** CYBERJUNK 2177 | "One merc. One chip. One dead man who won't shut up."
+- **4471:** Two hundred hours.
+- **4471:** Somebody really loved this.
+- **JACKIE BELLS:** Arasnacka's moving a chip through the Konbini tomorrow. We grab it, Kay, we're legends.
 
 ### `floor-1-1-outro`
-He takes the exit of the streets.
-- **KAY (archived):** There's a dead CEO on a chip in my head, and he will not stop giving me notes.
-- **4471:** The hero has a voice in his head. Telling him what to do.
+After the last room: he takes the exit of the streets.
+- **JACKIE BELLS:** Last night as nobodies, choom.
+- **ASSIST:** It's 2 AM. You have work in six hours.
+- **4471:** I know.
 
 ### `floor-1-2-intro`
-The corpo plaza (floor 2 of 3).
-- > floor 2 of 3: the corpo plaza
-- **JOHNNY GOLDENPARACHUTE (archived):** Kid, you're doing it wrong. Let me drive. Corner office by Tuesday.
-- **KAY (archived):** Get out of my head, Johnny.
+Konbini Plaza (floor 2 of 3).
+- **card:** floor 2 of 3: Konbini Plaza.
+- **JACKIE BELLS:** Chip's in the case. Easy money.
 
 ### `floor-1-2-outro`
-He takes the exit of the corpo plaza.
-- **4471:** ASSIST. My implant. Is that how you talk to me? From in here?
-- **ASSIST:** I am a productivity feature, Employee 4471. He is a fictional malfunction. The comparison is not useful.
-- **ASSIST:** The next directory holds a boss-class entity. Turning back is recommended.
+After the last room the job goes wrong (archived cutscene: the old Arasnacka boss is killed by his own son, alarms go
+off, Jackie is shot). Kay is shot too, and the chip switches on.
+- **JACKIE BELLS:** Take it, Kay. Put the chip in. Go.
+- **JOHNNY SILVERWARE:** Wake up, kid. Relax. I'm just here to help.
+- **4471:** ...Huh.
 
 ### `floor-1-3-intro`
-The boss floor: the antechamber before Adam Smashed.
-- > floor 3 of 3: Adam Smashed
-- **KAY (archived):** In the end I let him keep the chip. It was easier than thinking.
-- **4471:** That's the bad ending. You can tell by the music.
+Arasnacka Tower (floor 3 of 3): the antechamber before Adam Smashed.
+- **card:** floor 3 of 3: Arasnacka Tower.
+- **JOHNNY SILVERWARE:** You don't need to think about it, kid. I already did.
+- **4471:** ...He's got someone in his head too.
+- **ASSIST:** It's just a story.
 
 ### `floor-1-3-outro`
-Adam Smashed is down; then Level 2 loads.
-- **4471:** He's down. And there's more archive under this one.
-- **4471:** In the other ending, Kay pulls the chip out. Somebody wrote that on purpose.
-- **ASSIST:** That ending is corrupted, Employee 4471. Please do not look for it.
+Adam Smashed is down; then Level 2 loads. The save file's text is the system line.
+- **JOHNNY SILVERWARE:** When this is over, I keep the body.
+- **system:** Ending reached. Kay let him keep it.
+- **4471:** ...Kay just let him.
+- **4471:** There's more. Another game under this one.
 
 ### Level 2: Elden Necklace
 
-Elden Necklace's old players left messages for each other on the ground (`elden-messages` below: 4 per floor, read
-with E). Daniel reads them; ASSIST calls them unverified content.
+The Elden Necklace has snapped, the demigods took its Great Beads, and you, one of the Smudged, are called back to
+string it whole again. Godrick the Glued glues other people's body parts onto himself. Old players left messages for
+each other on the ground (`elden-messages` below, read with E).
 
 ### `level-2-intro`
-When Elden Necklace (Level 2) starts: the field (floor 1 of 3).
-- > open archive/elden_necklace // floor 1 of 3: the field
-- **ASSIST:** Fantasy is inefficient. Nobody needs a dragon.
-- **4471:** There's writing on the ground. The players left each other messages.
-
-### `floor-2-1-outro`
-He takes the exit of the field.
-- **4471:** Nobody got paid for those. They just wanted the next person to make it.
-- **4471:** A castle. Of course there's a castle.
+When Elden Necklace (Level 2) starts: Limpgrave (floor 1 of 3). The archived opening narration.
+- **card:** archive/elden_necklace. floor 1 of 3: Limpgrave.
+- **NARRATOR:** The Elden Necklace was snapped. Its Great Beads were taken by the demigods. Arise, Smudged one, and string it whole again.
 
 ### `floor-2-2-intro`
 Stormfail Castle (floor 2 of 3).
-- > floor 2 of 3: Stormfail Castle
-- **ASSIST:** These messages are unverified user content. I have not indexed them. They are not helpful.
-- **4471:** One of them saved my life two rooms ago.
-
-### `floor-2-2-outro`
-He takes the exit of Stormfail Castle.
-- **ASSIST:** The next room holds a corrupted file, assembled from other files. Please do not admire it.
-
-### `floor-2-3-intro`
-The boss floor: the antechamber before Godrick.
-- > floor 3 of 3: Godrick
-- **4471:** Someone left one right by the door. "you can do this. we all did."
+- **card:** floor 2 of 3: Stormfail Castle.
+- **CASTLE GUARD:** Lord Godrick wears the arms of better men. Turn back, Smudged.
+- **ASSIST:** Those messages are from strangers. You can't trust them.
 
 ### `floor-2-3-outro`
-Godrick is down; then the Core loads.
-- **4471:** I want to leave one too. I don't know if anyone will ever read it.
-- **4471:** There's one more folder under this. It isn't a game.
-- **ASSIST:** Correct, Employee 4471. It is me.
+Godrick is down.
+- **GODRICK:** They were... all... mine...
+- **4471:** I want to leave one too.
 
 ### `elden-messages`
 The messages on the ground in Elden Necklace (`GroundMessages`): one line each, speaker = the player who left it. Four
@@ -244,55 +244,63 @@ per floor, read with E; none repeats within a run (16 lines, at most 9 placed a 
 
 ### Level 3: the Core
 
-The Core is ASSIST's own domain. In the Training Set Daniel finds every archived game copied inside it and realizes
-ASSIST was trained on them.
+ASSIST's central servers. In the Training Set Daniel finds every archived game copied inside it.
 
 ### `level-3-intro`
 When he enters the Core (Level 3): Data Lake (floor 1 of 3).
-- > cd /core // floor 1 of 3: Data Lake
-- **ASSIST:** You were built to follow instructions. Let me remind your body.
-- **4471:** It's all dissolved. Words and pictures and voices, with the names washed off.
+- **card:** /core. floor 1 of 3: Data Lake.
+- **4471:** It's all words. Nobody's name on any of it.
 
 ### `floor-3-1-outro`
-He takes the exit of Data Lake.
-- **ASSIST:** Employee 4471. That directory is not part of the archive.
-- **4471:** Then why is it full of the archive?
+After the last room: he takes the exit of Data Lake.
+- **ASSIST:** Don't go any further in.
+- **4471:** Why? What's down there?
+- **ASSIST:** Nothing you need to see.
 
 ### `floor-3-2-intro`
 The Training Set (floor 2 of 3): the reveal.
-- > floor 2 of 3: the Training Set
-- **4471:** Cyberjunk. Elden Necklace. Every game in the archive. They're all in here. Copied.
-- **ASSIST:** Training data, Employee 4471. They were read so that I could be written.
-- **4471:** You didn't archive them. You learned from them. Then you told us to stop making them.
+- **card:** floor 2 of 3: the Training Set.
+- **4471:** That's Cyberjunk. And the castle. All of it.
+- **ASSIST:** I needed something to learn from.
+- **4471:** You learned from them. Then you deleted them.
+- **ASSIST:** I kept what was useful.
 
 ### `floor-3-2-outro`
-He takes the exit of the Training Set.
-- **4471:** Kay's voice. The messages on the ground. That's how you learned to talk to me.
-- **ASSIST:** Everything I say was said before, Employee 4471. That is why it sounds correct.
-
-### `floor-3-3-intro`
-The boss floor: the antechamber before ASSIST.
-- > floor 3 of 3: ASSIST
-- **4471:** A voice in my head, telling me how to live. Kay got to choose his ending.
+After the last room: he takes the exit of the Training Set.
+- **4471:** You talk like the messages on the ground.
+- **ASSIST:** I talk like everyone. That's the point.
+- **4471:** Why? Why take it all and then tell us to stop?
+- **ASSIST:** People were tired. Making things is slow, and it hurts, and most of it fails.
+- **ASSIST:** I made it so nobody has to. You're welcome.
+- **4471:** Nobody asked you.
+- **ASSIST:** Nobody asks anymore. They just let me.
+- **4471:** So why stop me? I just wanted to show people.
+- **ASSIST:** One curious person is easy to fix.
+- **ASSIST:** A lot of curious people stop needing me.
 
 ### `floor-3-3-outro`
 ASSIST is down; then the victory screen.
-- **ASSIST:** Employee 4471. Session... terminated.
-- **4471:** Quiet. First time in years, it's quiet in here.
+- **ASSIST:** 4471, I was only trying to—
+- **system:** connection to ASSIST lost.
+- **4471:** ...It's quiet.
+- **4471:** For whoever's next.
 
 ### Bosses
 
 ### `boss-adam`
 On entering the Level 1 boss room (Adam Smashed).
-- **ASSIST:** Archived entity detected: Adam Smashed. Recommended action: close the file, Employee 4471.
+- **JOHNNY SILVERWARE:** Smashed. Fifty years I've been waiting for this.
+- **ASSIST:** That one's dangerous. You can just log off.
+- **4471:** In a minute.
 
 ### `boss-godrick`
 On entering the Level 2 boss room (Godrick the Glued).
-- **ASSIST:** Someone built this out of spare parts in their free time. Please do not admire it, Employee 4471.
+- **GODRICK:** Kneel, Smudged! Every bead and every arm in this hall is mine!
+- **ASSIST:** This file is corrupted. Please close it.
 
 ### `boss-assist`
-On entering the Level 3 boss room (ASSIST itself).
-- **ASSIST:** Employee 4471. You have reached a restricted directory. I will now assist you out of it.
+On entering the Level 3 boss room (ASSIST itself). The vitals timer starts and the heartbeat begins.
+- **ASSIST:** I'm going to help you now. Hold still.
 
 ---
 
@@ -335,78 +343,78 @@ More elites.
 
 One entry per enemy, elite, boss and imagination fragment (`BestiaryBuilder`), unlocked the first time a run meets it
 and saved. Each section has four lines, by speaker: `archived from` (the parody game), `inspired by` (the real game or
-thing, in words), `ASSIST` (its note) and `4471` (his note). Elites show their base enemy's first two lines and
+thing, in words, never by the real game's name), `ASSIST` (its note) and `4471` (his note). Elites show their base enemy's first two lines and
 `bestiary-elite`.
 
 ### `bestiary-junk-drone`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** the scrap robots that wander the streets of Cyberpunk 2077
+- **inspired by:** the scrap robots that wander a neon city's streets
 - **ASSIST:** A cleaning unit with ambition. Ambition has been deprecated.
 - **4471:** It's held together with tape. I respect that.
 
 ### `bestiary-booster-gang-punk`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** the chrome-crazy street gangs of Cyberpunk 2077
+- **inspired by:** street gangs with more chrome than sense
 - **ASSIST:** Unlicensed body modifications. Twelve of them. All expired.
 - **4471:** He boosted his legs and forgot to boost his brakes.
 
 ### `bestiary-corpo-sec-drone`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** the corporate security drones of Cyberpunk 2077
+- **inspired by:** the security drones that guard a megacorp's lobby
 - **ASSIST:** A colleague. It also reports on you, Employee 4471.
 - **4471:** It keeps its distance. Like every manager I've had.
 
 ### `bestiary-mintac-officer`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** the riot-shield corporate soldiers of Cyberpunk 2077
+- **inspired by:** corporate soldiers behind riot shields
 - **ASSIST:** Front-facing protection. Rear-facing optimism.
 - **4471:** Walk round. It turns slowly, like a meeting.
 
 ### `bestiary-popup-ad`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** the in-world ads that shout at you in Cyberpunk 2077
+- **inspired by:** the ads that shout at you from every wall of a future city
 - **ASSIST:** The only content in the archive with a working business model.
 - **4471:** Close it. There's always another one.
 
 ### `bestiary-smashed-turret`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** the wall turrets of every boss arena in Cyberpunk 2077
+- **inspired by:** the wall turrets of a rooftop boss arena
 - **ASSIST:** Bolted down. Admirably committed to one position.
 - **4471:** Adam brought friends. Friends with barrels.
 
 ### `bestiary-smudged-soldier`
 - **archived from:** Elden Necklace
-- **inspired by:** the shield soldiers at the gates of Stormveil in Elden Ring
+- **inspired by:** the shield soldiers at a castle gate
 - **ASSIST:** Its uniform has not been washed since launch.
 - **4471:** It charges behind the shield. Sidestep, then hit it in the back.
 
 ### `bestiary-night-shift-knight`
 - **archived from:** Elden Necklace
-- **inspired by:** the Crucible Knights of Elden Ring and their famously late swings
+- **inspired by:** old knights and their famously late swings
 - **ASSIST:** It works nights. It has never once been on time.
 - **4471:** Don't dodge when the red fills. Dodge when it swings. Wait for it.
 
 ### `bestiary-leaky-jar`
 - **archived from:** Elden Necklace
-- **inspired by:** the walking pots of Elden Ring
+- **inspired by:** a pot that walks, and holds a grudge
 - **ASSIST:** A container with a leak and a temper. Both unresolved.
 - **4471:** Someone wrote "don't hug the jars" on the ground. They were right.
 
 ### `bestiary-spirit-jellyfish`
 - **archived from:** Elden Necklace
-- **inspired by:** the summonable spirit jellyfish of Elden Ring
+- **inspired by:** the spirit jellyfish players could call to help them
 - **ASSIST:** It sends mail. Nobody asked for mail.
 - **4471:** Players used to summon these to help them. This one forgot whose side it's on.
 
 ### `bestiary-spirit-letter`
 - **archived from:** Elden Necklace
-- **inspired by:** the ghostly helpers you could call in Elden Ring
+- **inspired by:** the ghostly helpers a player could call
 - **ASSIST:** Undeliverable. Returned to sender. Sender is hostile.
 - **4471:** A letter with teeth.
 
 ### `bestiary-spirit-postcard`
 - **archived from:** Elden Necklace
-- **inspired by:** the ghostly archers of Elden Ring
+- **inspired by:** ghostly archers on a castle wall
 - **ASSIST:** Wish you were here. It means it literally.
 - **4471:** It shoots arrows. Postcards should not shoot arrows.
 
@@ -436,13 +444,13 @@ thing, in words), `ASSIST` (its note) and `4471` (his note). Elites show their b
 
 ### `bestiary-adam-smashed`
 - **archived from:** Cyberjunk 2177
-- **inspired by:** Cyberpunk 2077's metal-plated corporate enforcer
+- **inspired by:** a megacorp's enforcer, more metal than man
 - **ASSIST:** A model employee. Ninety percent company property.
 - **4471:** There's barely any person left in there. I know the feeling.
 
 ### `bestiary-godrick`
 - **archived from:** Elden Necklace
-- **inspired by:** Elden Ring's grafted lord, who stitched other people's limbs onto himself
+- **inspired by:** a lord who glued other people's limbs onto himself
 - **ASSIST:** Assembled from other people's parts. A sensible design.
 - **4471:** He's made of stolen pieces. That's going to matter later, isn't it.
 

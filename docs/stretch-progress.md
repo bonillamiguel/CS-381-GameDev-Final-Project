@@ -1,4 +1,56 @@
-# Stretch goals: progress
+# S8: the new script (docs/script-v2.md) and the look
+
+Resume file for the S8 run. One PR per item, stacked (each branch starts from the one before; none merged). After each
+item: commit, push, open its PR, update this table, then start the next. The stretch stack below (#142-#153) is merged
+into main (Dec 9, 2026, merge commits, in order).
+
+**Source of truth:** `docs/script-v2.md`. `docs/story.md` is rewritten from it (parody names only; Daniel's speaker label
+stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMASHED`, `NARRATOR`, `CASTLE GUARD`,
+`GODRICK`, `MELINDA`). Each item owns its story.md sections.
+
+| # | Item | Branch | PR | Status |
+| --- | --- | --- | --- | --- |
+| 1 | World and names | `s8-1-world-names` | | in progress |
+| 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | | |
+| 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | | |
+| 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | | |
+| 5 | Fragments as traces of real people | `s8-5-fragments` | | |
+| 6 | Forced Core | `s8-6-forced-core` | | |
+| 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | |
+| 8 | Lighting and post-processing | `s8-8-lighting` | | |
+| 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | |
+| 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | | |
+| 11 | Game feel | `s8-11-game-feel` | | |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | | |
+
+Design decisions (keep to them when resuming):
+
+- Dialogue special speakers (handled by `DialogueRunner`, not shown as a name): `card` (full-screen card), `title`
+  (a game's title card: `NAME | tagline`), `system` (system text in the box, terminal style), `choice` (`A | B`
+  buttons; the pick is `DialogueRunner.LastChoice`). Everything else is a speaker label.
+- The story importer deletes `Data/Dialogue/Story` assets whose id is no longer in `docs/story.md`.
+- Never launch Unity. Compile check: `sh <scratchpad>/cc/cc.sh` (copied from the stretch run's scratchpad `cc/`).
+- Builder-made assets are create-only: changing an existing asset needs a one-time migration that writes the field
+  directly when it still holds the old value (see `FloorAssetBuilder.MoveToLanding`).
+- Shared contract changes (Scripts/Core) are additive only and listed in the PR and below.
+
+Shared contract changes so far: none.
+
+Build-generated files (dialogue assets, floor assets, scenes) are not hand-edited: the user's S8 build regenerates them,
+and they are committed afterwards on the top branch.
+
+### Item notes
+
+1. **World and names.** Floors renamed (Konbini Plaza, Arasnacka Tower, Limpgrave; existing assets migrated once by
+   `FloorAssetBuilder.RenameFromOld`); the floor builder now always writes each floor's beats from the script (a beat
+   the script doesn't have is cleared). Every floor beat rewritten from the script; floor cards and Cyberjunk's
+   save-file and title cards are `card` / `title` lines. The bestiary's "inspired by" lines no longer name the real
+   games. Title screen: "Prompt // Archive Division, floor 31 // 2241". Smoke: script beat map per floor, cards in
+   order, system text, floor names, no retired or real names.
+
+---
+
+# Stretch goals: progress (merged)
 
 Resume file for the stretch-goal run (one PR per item, stacked: each branch starts from the one before, none merged).
 Update this file and commit it with every item.

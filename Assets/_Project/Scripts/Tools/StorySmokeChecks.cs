@@ -54,24 +54,122 @@ namespace Game.Tools
                 }
             check(assistPolite, $"{tag} ASSIST only ever says \"Employee 4471\" in the level's beats");
 
+            var names = new List<string>();
+            for (FloorData f = firstFloor; f != null && f.LevelNumber == firstFloor.LevelNumber; f = f.NextFloor)
+                names.Add(f.FloorName);
+            string floorNames = string.Join(", ", names);
+            bool oldNames = false;
+            foreach (string old in RetiredNames)
+                oldNames |= all.Contains(old) || floorNames.Contains(old) || speakers.Contains(old);
+            check(!oldNames, $"{tag} no retired name in the level's floors or beats (script v2)");
+
             switch (firstFloor.LevelNumber)
             {
                 case 1:
-                    check(speakers.Contains("KAY (archived)") && speakers.Contains("JOHNNY GOLDENPARACHUTE (archived)") &&
-                          all.Contains("implant"),
-                        $"{tag} storyline: Kay, the construct in his head, and 4471 noticing his implant");
+                    check(speakers.Contains("JACKIE BELLS") && speakers.Contains("JOHNNY SILVERWARE") && all.Contains("Arasnacka") &&
+                          all.Contains("Konbini"),
+                        $"{tag} storyline: Jackie Bells, Johnny Silverware, the Konbini job against Arasnacka");
+                    check(floorNames == "the streets, Konbini Plaza, Arasnacka Tower", $"{tag} floor names ({floorNames})");
                     break;
                 case 2:
-                    check(all.Contains("messages"), $"{tag} storyline: the players' messages on the ground");
+                    check(speakers.Contains("NARRATOR") && speakers.Contains("CASTLE GUARD") && speakers.Contains("GODRICK") &&
+                          all.Contains("Smudged") && all.Contains("Great Beads"),
+                        $"{tag} storyline: the narrator, the castle guard and Godrick (the Smudged, the Great Beads)");
+                    check(floorNames == "Limpgrave, Stormfail Castle, Godrick", $"{tag} floor names ({floorNames})");
                     break;
                 case 3:
                     FloorData second = firstFloor.NextFloor;
                     string reveal = second != null && second.IntroDialogue != null ? Join(second.IntroDialogue) : "";
-                    check(second != null && second.FloorName.Contains("Training") && reveal.Contains("Copied") && reveal.Contains("Training data"),
-                        $"{tag} storyline: the Training Set floor reveals the archive was copied into ASSIST");
+                    check(second != null && reveal.Contains("Cyberjunk") && reveal.Contains("learn from"),
+                        $"{tag} storyline: the Training Set floor reveals ASSIST learned from the archive");
+                    check(floorNames == "Data Lake, the Training Set, ASSIST", $"{tag} floor names ({floorNames})");
                     break;
             }
-            log($"{tag} area story: {beats.Count} beats, speakers {string.Join(", ", speakers)}");
+            log($"{tag} area story: {beats.Count} beats, speakers {string.Join(", ", speakers)}, floors {floorNames}");
+        }
+
+        /// <summary>Names the game no longer uses (script v2): old floor names and archived speakers.</summary>
+        private static readonly string[] RetiredNames =
+        {
+            "(archived)", "GOLDENPARACHUTE", "Goldenparachute", "corpo plaza", "the field", "KAY",
+        };
+
+        /// <summary>Names of the real games and their characters, which the game never shows (only the parodies).</summary>
+        private static readonly string[] RealNames =
+        {
+            "Cyberpunk", "2077", "Elden Ring", "Night City", "Arasaka", "Konpeki", "Silverhand", "Jackie Welles", "Smasher",
+            "Limgrave", "Stormveil", "Tarnished", "Melina ", "Melina.", "Melina,", "Grafted", "Great Rune",
+        };
+
+        public static bool HasRealName(string text)
+        {
+            foreach (string name in RealNames)
+                if (!string.IsNullOrEmpty(text) && text.Contains(name))
+                    return true;
+            return false;
+        }
+
+        /// <summary>No line shown so far names a real game or character (parody names only, script v2).</summary>
+        public void NoRealNames(string tag)
+        {
+            List<ShownLine> real = Shown.FindAll(l => HasRealName(l.Text) || HasRealName(l.Speaker));
+            check(real.Count == 0, $"{tag} no line or card shown names a real game ({Shown.Count} shown" +
+                (real.Count > 0 ? "; " + string.Join(" | ", real.ConvertAll(l => l.Text)) : "") + ")");
+        }
+
+        // ---------- Cards and system text (script v2) ----------
+
+        /// <summary>One line as it came on screen.</summary>
+        public struct ShownLine
+        {
+            public string Id, Speaker, Text, ShownSpeaker, CardText;
+            public bool Card, System;
+        }
+
+        /// <summary>Every line shown since the smoke test started (DialogueRunner.LineShown).</summary>
+        public static readonly List<ShownLine> Shown = new List<ShownLine>();
+        private static bool recording;
+
+        public static void StartRecording()
+        {
+            if (recording)
+                return;
+            recording = true;
+            DialogueRunner.LineShown += r => Shown.Add(new ShownLine
+            {
+                Id = r.Current != null ? r.Current.Id : "",
+                Speaker = r.CurrentLine?.speaker ?? "",
+                Text = r.CurrentLine?.text ?? "",
+                ShownSpeaker = r.ShownSpeaker,
+                CardText = r.ShownCard,
+                Card = r.ShowingCard,
+                System = r.ShowingSystem,
+            });
+        }
+
+        /// <summary>
+        /// Level 1's first floor: the save-file card and the game's title card show full screen, in order, before the
+        /// first spoken line; a special speaker is never shown as a name.
+        /// </summary>
+        public void Cards(string tag)
+        {
+            int save = Shown.FindIndex(l => l.Id == "floor-1-1-intro" && l.Card && l.CardText.Contains("212 hours played"));
+            int title = Shown.FindIndex(l => l.Id == "floor-1-1-intro" && l.Card && l.CardText.StartsWith("CYBERJUNK 2177\n") &&
+                                             l.CardText.Contains("One dead man who won't shut up."));
+            int spoken = Shown.FindIndex(l => l.Id == "floor-1-1-intro" && !l.Card);
+            check(save >= 0 && title > save && spoken > title,
+                $"{tag} floor 1-1: the save-file card, then the title card with its tagline, then the first line ({save}, {title}, {spoken})");
+            bool named = Shown.Exists(l => DialogueRunner.IsSpecialSpeaker(l.ShownSpeaker));
+            check(!named, $"{tag} card / title / system is never shown as a speaker name");
+            int cards = Shown.FindAll(l => l.Card).Count;
+            log($"{tag} {cards} cards shown so far");
+        }
+
+        /// <summary>After Level 1: the save file's "Ending reached" line shows in the box as system text, with no name.</summary>
+        public void SystemText(string tag)
+        {
+            bool shown = Shown.Exists(l => l.Id == "floor-1-3-outro" && l.System && l.ShownSpeaker == "" && l.Text.StartsWith("Ending reached."));
+            check(shown, $"{tag} the save file's text after Adam Smashed shows as system text (no speaker name)");
         }
 
         /// <summary>Level 2 only: the messages on the ground are placed, each a different one, and E reads them.</summary>

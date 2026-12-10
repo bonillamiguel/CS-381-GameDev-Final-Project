@@ -378,14 +378,14 @@ namespace Game.UI.EditorTools
 
             UiFactory.Label(
                 UiFactory.Rect(screen, "Comment", center, center, center, new Vector2(0f, 390f), new Vector2(1400f, 50f)),
-                "// archive/assist/run_0.exe", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
+                "// Prompt // Archive Division, floor 31 // 2241", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
             UiFactory.Label(
                 UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 280f), new Vector2(1600f, 170f)),
                 $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
                 theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiFactory.Label(
                 UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 170f), new Vector2(1400f, 50f)),
-                $"<color={UiTheme.Hex(theme.stringColor)}>\"Three games. One assistant. No prompt.\"</color>",
+                $"<color={UiTheme.Hex(theme.stringColor)}>\"In Prompt's world, nothing happens unprompted.\"</color>",
                 theme.bodySize, theme.text, TextAnchor.MiddleCenter);
 
             Button cont = MenuButton(screen, "ContinueButton", "> continue();", new Vector2(0f, 70f), theme);

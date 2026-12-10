@@ -50,7 +50,7 @@ namespace Game.Tools.EditorTools
             UiTheme theme = UiFactory.Theme();
             ProgressionData progression = MetaAssetBuilder.Load();
             Camera(NightBackground, 5f);
-            Light();
+            Look("Opening");
 
             // His desk at night: desk, monitor, chair, a window with the data centers far off.
             Shape("Window", PlaceholderShape.Square, new Vector2(0f, 2.6f), new Vector2(7f, 2.6f), new Color(0.08f, 0.08f, 0.16f), -5);
@@ -103,7 +103,8 @@ namespace Game.Tools.EditorTools
             UiTheme theme = UiFactory.Theme();
             ProgressionData progression = MetaAssetBuilder.Load();
             Camera(ArtApplier.TintOf("work.void"), 5.5f, pixelPerfect: true);
-            Light();
+            Look("Workplace");
+            OfficeLights(Vector2.zero, new Color(0.85f, 0.93f, 1f));
 
             List<GameObject> chairs = Office(Vector2.zero, "");
             GameObject emptyChair = chairs[EmptyDesk]; // two desks down from his: nobody sits here
@@ -214,7 +215,11 @@ namespace Game.Tools.EditorTools
             UiTheme theme = UiFactory.Theme();
             ProgressionData progression = MetaAssetBuilder.Load();
             Camera(ArtApplier.TintOf("hub.void"), 5.5f, pixelPerfect: true);
-            Light();
+            Look("Hub");
+            PointLight("WindowGlow", new Vector2(0f, 4f), new Color(1f, 0.55f, 0.2f), 7f, 1.1f);
+            PointLight("DeskScreenLight", new Vector2(-4.8f, 2.9f), new Color(0.45f, 0.75f, 1f), 2.2f, 0.8f);
+            PointLight("LeetGrindLight", new Vector2(-5.2f, -2.2f), new Color(0.45f, 0.75f, 1f), 1.8f, 0.6f);
+            PointLight("TerminalLight", new Vector2(4.8f, 2.6f), new Color(0.4f, 0.9f, 0.6f), 1.8f, 0.6f);
 
             // The apartment: 14 x 8 floor, walls with colliders, a window strip with the data centers glowing orange.
             // Sprites and tints come from the art library (docs/art.md); the floor and walls are tiled, not stretched.
@@ -511,7 +516,13 @@ namespace Game.Tools.EditorTools
             ProgressionData progression = MetaAssetBuilder.Load();
             // Camera 1.3 lower than the scene's centre: the street he walks along stays above the dialogue box.
             Camera(new Color(0.06f, 0.04f, 0.06f), 5f, cameraY: EndingCameraY);
-            Light();
+            Look("Ending");
+            // The walk-out: the data centers glow orange on the skyline.
+            for (int i = 0; i < 3; i++)
+                PointLight($"DataCenterGlow{i}", new Vector2(-6f + i * 6f, 0.6f), DataCenterGlow, 6.5f, 1.2f);
+            // The lobby: cold office light behind the glass, the badge reader's red.
+            OfficeLights(LobbyOrigin + new Vector2(0f, 3.1f), new Color(0.8f, 0.88f, 1f), monitors: false);
+            PointLight("BadgeReaderLight", LobbyOrigin + new Vector2(0.6f, -0.6f), new Color(1f, 0.2f, 0.15f), 1.6f, 0.9f);
 
             // The street: a skyline of data centers with their orange glow, the street he walks back out along.
             Shape("Glow", PlaceholderShape.Square, new Vector2(0f, -0.4f), new Vector2(20f, 2.6f), DataCenterGlow * new Color(1f, 1f, 1f, 0.55f), -6);
@@ -634,7 +645,8 @@ namespace Game.Tools.EditorTools
             UiTheme theme = UiFactory.Theme();
             ProgressionData progression = MetaAssetBuilder.Load();
             Camera(ArtApplier.TintOf("work.void"), 5.5f, pixelPerfect: true);
-            Light();
+            Look("Epilogue");
+            OfficeLights(Vector2.zero, new Color(1f, 0.92f, 0.78f)); // morning through the windows
 
             Office(Vector2.zero, "");
             for (int i = 0; i < Desks.Length; i++)
@@ -739,6 +751,7 @@ namespace Game.Tools.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = background;
             go.AddComponent<AudioListener>();
+            go.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true; // the place's look (S8)
             if (pixelPerfect)
                 PlaytestSceneBuilder.AddPixelPerfect(go, 320, 180); // orthographic size 5.63, 6x at 1080p
         }
@@ -763,12 +776,42 @@ namespace Game.Tools.EditorTools
             return go;
         }
 
-        private static void Light()
+        /// <summary>
+        /// The place's look (S8 item 12): global light and post-processing from Data/Art/Look/LevelLook_{key}, and its
+        /// motes from Data/Art/Atmosphere/Atmosphere_{key} when there is one.
+        /// </summary>
+        private static void Look(string key)
         {
-            var light = new GameObject("Global Light 2D").AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Global;
-            light.intensity = 1f;
-            light.color = Color.white;
+            Light2D global = PlaytestSceneBuilder.CreateGlobalLight();
+            PlaytestSceneBuilder.AddLighting(LevelLookBuilder.Place(key), global, null);
+            Game.Art.FloorAtmosphereData motes = FloorAtmosphereBuilder.Place(key);
+            if (motes != null)
+                EditorAssetUtil.Set(new GameObject("Atmosphere").AddComponent<Game.Art.Atmosphere>(), ("place", (object)motes));
+        }
+
+        private static Light2D PointLight(string name, Vector2 at, Color color, float radius, float intensity)
+        {
+            var go = new GameObject(name);
+            go.transform.position = at;
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.pointLightOuterRadius = radius;
+            light.pointLightInnerRadius = radius * 0.15f;
+            light.falloffIntensity = 0.75f;
+            return light;
+        }
+
+        /// <summary>The office's light: daylight along the windows, and (optionally) each monitor's glow.</summary>
+        private static void OfficeLights(Vector2 origin, Color window, bool monitors = true)
+        {
+            for (int i = 0; i < 3; i++)
+                PointLight($"WindowLight{i}", origin + new Vector2(-5.5f + i * 5.5f, 3.6f), window, 5f, 0.7f);
+            if (!monitors)
+                return;
+            for (int i = 0; i < Desks.Length; i++)
+                PointLight($"MonitorLight{i}", origin + Desks[i] + new Vector2(0f, 0.45f), new Color(0.45f, 0.75f, 1f), 1.4f, 0.5f);
         }
 
         private static GameObject Shape(string name, PlaceholderShape shape, Vector2 position, Vector2 size, Color color, int order)

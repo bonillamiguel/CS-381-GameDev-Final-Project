@@ -375,14 +375,22 @@ namespace Game.UI.EditorTools
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
             UiFactory.Image(screen, theme.background);
             var center = new Vector2(0.5f, 0.5f);
+            // S8 item 12: the animated data-center skyline behind the menu (built at runtime by TitleSkyline).
+            RectTransform skylineRect = UiFactory.Fill(screen, "Skyline");
+            var skyline = skylineRect.gameObject.AddComponent<TitleSkyline>();
 
             UiFactory.Label(
                 UiFactory.Rect(screen, "Comment", center, center, center, new Vector2(0f, 390f), new Vector2(1400f, 50f)),
                 "// Prompt // Archive Division, floor 31 // 2241", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
-            UiFactory.Label(
+            Text titleText = UiFactory.Label(
                 UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 280f), new Vector2(1600f, 170f)),
                 $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
                 theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var buildings = new List<Sprite>();
+            foreach (var (col, row) in new[] { (3, 21), (4, 21), (5, 21), (6, 21), (7, 21), (5, 20) })
+                buildings.Add(Game.Art.EditorTools.KenneyPack.Cell(col, row));
+            EditorAssetUtil.Set(skyline, ("buildings", buildings), ("square", PlaceholderSprites.Get(PlaceholderShape.Square)),
+                ("title", titleText.rectTransform));
             UiFactory.Label(
                 UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 170f), new Vector2(1400f, 50f)),
                 $"<color={UiTheme.Hex(theme.stringColor)}>\"In Prompt's world, nothing happens unprompted.\"</color>",

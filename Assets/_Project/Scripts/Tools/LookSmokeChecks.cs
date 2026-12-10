@@ -182,6 +182,69 @@ namespace Game.Tools
             log($"{tag} feel: {FeelEffects.FlashesAdded} hit flashes added at runtime; {noFlash} live enemies without one");
         }
 
+        /// <summary>Item 12: a story scene has its place's look (lights, post) and motes.</summary>
+        public void Place(string tag, string key)
+        {
+            var lighting = UnityEngine.Object.FindAnyObjectByType<LevelLighting>();
+            check(lighting != null && lighting.Look != null && lighting.Look.name == $"LevelLook_{key}" && lighting.Profile != null,
+                $"{tag} look: {(lighting != null && lighting.Look != null ? lighting.Look.name : "no LevelLighting")}");
+            Camera camera = Camera.main;
+            var data = camera != null ? camera.GetComponent<UniversalAdditionalCameraData>() : null;
+            check(data != null && data.renderPostProcessing, $"{tag} look: camera renders post-processing");
+            int points = 0;
+            foreach (Light2D l in UnityEngine.Object.FindObjectsByType<Light2D>())
+                if (l.lightType == Light2D.LightType.Point)
+                    points++;
+            var atmosphere = UnityEngine.Object.FindAnyObjectByType<Atmosphere>();
+            check(atmosphere != null && atmosphere.Current != null && atmosphere.ParticleCount > 0,
+                $"{tag} look: {points} point lights, {(atmosphere != null ? atmosphere.ParticleCount : 0)} motes");
+        }
+
+        /// <summary>Item 12: the title's skyline is built and animates (drifts, blinks).</summary>
+        public IEnumerator TitleSkyline(string tag)
+        {
+            var skyline = UnityEngine.Object.FindAnyObjectByType<Game.UI.TitleSkyline>();
+            check(skyline != null && skyline.Buildings > 0 && skyline.Windows > 0 && skyline.RainDrops > 0,
+                $"{tag} skyline: {skyline?.Buildings} buildings, {skyline?.Windows} windows, {skyline?.RainDrops} rain drops");
+            if (skyline == null)
+                yield break;
+            float before = skyline.FarOffset;
+            float end = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < end)
+                yield return null;
+            check(!Mathf.Approximately(before, skyline.FarOffset) && skyline.Blinks > 0,
+                $"{tag} skyline: drifts ({before:0} -> {skyline.FarOffset:0}) and windows blink ({skyline.Blinks})");
+        }
+
+        /// <summary>Item 12: each speaker's lines came in their own box colours (ASSIST, Daniel, system text).</summary>
+        public void SpeakerColors(string tag)
+        {
+            var runner = UnityEngine.Object.FindAnyObjectByType<Game.Story.DialogueRunner>();
+            Game.Story.SpeakerStyleData styles = runner != null ? runner.SpeakerStyles : null;
+            check(styles != null && styles.styles.Count > 0, $"{tag} speakers: the dialogue box has speaker styles");
+            if (styles == null)
+                return;
+            Color? assist = null, daniel = null;
+            foreach (string speaker in new[] { "ASSIST", "4471", "system" })
+            {
+                var style = styles.For(speaker);
+                int i = StorySmokeChecks.Shown.FindIndex(l => l.Speaker == speaker && !l.Card);
+                if (style == null || i < 0)
+                {
+                    check(false, $"{tag} speakers: {speaker} has a style and a line shown");
+                    continue;
+                }
+                Color box = StorySmokeChecks.Shown[i].Box;
+                check(Same(box, style.box), $"{tag} speakers: {speaker}'s box is {box} (style {style.box})");
+                if (speaker == "ASSIST") assist = box;
+                if (speaker == "4471") daniel = box;
+            }
+            check(assist.HasValue && daniel.HasValue && !Same(assist.Value, daniel.Value), $"{tag} speakers: ASSIST and Daniel look different");
+        }
+
+        private static bool Same(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) < 0.01f && Mathf.Abs(a.g - b.g) < 0.01f && Mathf.Abs(a.b - b.b) < 0.01f && Mathf.Abs(a.a - b.a) < 0.01f;
+
         /// <summary>Moves the camera onto a room for a screenshot, then gives it back to the player.</summary>
         public static IEnumerator Peek(Room room, string shot)
         {

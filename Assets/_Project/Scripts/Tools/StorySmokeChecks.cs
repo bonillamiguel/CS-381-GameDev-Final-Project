@@ -124,6 +124,7 @@ namespace Game.Tools
         {
             public string Id, Speaker, Text, ShownSpeaker, CardText;
             public bool Card, System;
+            public Color Box; // S8 item 12: the box colour per speaker
         }
 
         /// <summary>Every line shown since the smoke test started (DialogueRunner.LineShown).</summary>
@@ -144,6 +145,7 @@ namespace Game.Tools
                 CardText = r.ShownCard,
                 Card = r.ShowingCard,
                 System = r.ShowingSystem,
+                Box = r.BoxColor,
             });
         }
 

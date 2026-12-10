@@ -42,6 +42,28 @@ namespace Game.Art.EditorTools
                 accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.6f, 6f, 2, 0f),
                 bloom: (1f, 0.8f, Color.white), vignette: (0.4f, C(0f, 0.02f, 0.06f)),
                 grading: (0.1f, 18f, -25f, C(0.95f, 0.98f, 1f)));
+
+            // Story places (S8 item 12): no room accents; the scene builder places their own lights.
+            var none = new List<Color>();
+            Make("Opening", global: (C(0.6f, 0.65f, 0.9f), 0.75f), player: (Color.white, 0.8f, 5f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.9f, 0.85f, Color.white), vignette: (0.4f, C(0.02f, 0.02f, 0.06f)),
+                grading: (0f, 10f, -5f, Color.white));
+            // The office: flat fluorescent light, a little cold and washed out.
+            Make("Workplace", global: (C(0.88f, 0.93f, 1f), 0.92f), player: (Color.white, 0.6f, 4f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.6f, 0.9f, C(0.85f, 0.95f, 1f)), vignette: (0.3f, C(0.02f, 0.03f, 0.06f)),
+                grading: (0f, 6f, -15f, C(0.95f, 0.98f, 1f)));
+            // Home: dim, warm, the orange city glow through the window.
+            Make("Hub", global: (C(1f, 0.8f, 0.62f), 0.72f), player: (C(1f, 0.92f, 0.8f), 0.9f, 4.5f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.9f, 0.85f, C(1f, 0.85f, 0.7f)), vignette: (0.42f, C(0.08f, 0.03f, 0f)),
+                grading: (0f, 8f, 5f, C(1f, 0.95f, 0.88f)));
+            // 6 AM: cold, grey, drained.
+            Make("Ending", global: (C(0.78f, 0.82f, 0.95f), 0.85f), player: (Color.white, 0.6f, 4f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (1f, 0.8f, C(1f, 0.75f, 0.5f)), vignette: (0.45f, C(0.02f, 0.02f, 0.04f)),
+                grading: (0f, 12f, -30f, Color.white));
+            // Morning, years later: soft, a little warmer than the office used to be.
+            Make("Epilogue", global: (C(1f, 0.96f, 0.88f), 0.95f), player: (Color.white, 0.6f, 4f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.7f, 0.88f, C(1f, 0.95f, 0.85f)), vignette: (0.25f, C(0.05f, 0.04f, 0.02f)),
+                grading: (0.05f, 6f, 0f, C(1f, 0.98f, 0.94f)));
         }
 
         private static void Make(string key, (Color color, float intensity) global,

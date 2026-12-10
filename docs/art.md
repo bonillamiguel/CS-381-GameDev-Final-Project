@@ -103,6 +103,20 @@ gaps.
 Effects use the unlit material (bright under any level light) and one pool. All tunables are on the Feel asset, the
 camera components (written by the scene builder) or `SceneFader`'s fields.
 
+## Story scenes and UI (S8)
+
+- **Story places** (Opening, Workplace, Hub, Ending, Epilogue) get a look like the levels (`LevelLook_{place}`: global
+  light, post-processing), their own point lights placed by `MetaSceneBuilder` (the office's window light and monitor
+  glow, the apartment's orange window glow and screens, the data centers' orange glow on the walk-out, the badge
+  reader's red in the lobby, morning light in the epilogue) and slow motes (`Atmosphere_{place}`: office dust, warm
+  dust at home, ash on the walk-out, sunlit dust in the epilogue).
+- **Dialogue box colours per speaker**: `Data/UI/SpeakerStyles.asset` (`SpeakerStyleData`, create-only via
+  `SpeakerStyleBuilder`): box, side stripe and name colour. Daniel (4471) green, ASSIST violet, system text terminal
+  green, 4472's notes and note.txt paper/amber, Cyberjunk voices cyan/pink, Elden voices stone/gold, the players'
+  messages ("left by ...") warm orange. Unlisted speakers keep the theme's colours.
+- **Title screen**: `TitleSkyline` (UI) behind the menu: the data-center skyline in two drifting layers, blinking
+  windows, the orange glow along the horizon, rain, and a short glitch on the title every few seconds.
+
 ## Readability rules
 
 | Rule | How |

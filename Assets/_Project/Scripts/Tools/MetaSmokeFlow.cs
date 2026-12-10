@@ -81,6 +81,7 @@ namespace Game.Tools
             yield return WaitScene(TitleScene);
             title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             check(title != null && title.ContinueAvailable, "title: continue() shows when a save exists");
+            yield return new LookSmokeChecks(check, log).TitleSkyline("title"); // S8 item 12
             yield return Screenshot("title");
             title.ShowSettings();
             yield return Screenshot("title_settings");
@@ -180,6 +181,7 @@ namespace Game.Tools
             yield return WaitFor(() => work.MonitorTitleShown, 15f);
             check(work.MonitorTitleShown && dialogues.Contains("work-first-morning") && !dialogues.Contains("work-first-archive"),
                 "first morning: ASSIST's task, then a title screen flickers on his monitor");
+            new LookSmokeChecks(check, log).Place("workplace", "Workplace"); // S8 item 12
             yield return Screenshot("workplace_first_morning");
             check(StorySmokeChecks.Shown.Exists(l => l.Id == "work-first-morning" && l.Card && l.CardText.StartsWith("8:02 AM. Archive Division, floor 31.")),
                 "first morning: the 8:02 AM card");
@@ -199,6 +201,7 @@ namespace Game.Tools
                   StorySmokeChecks.Shown.Exists(l => l.Id == "hub-first-evening" && l.System && l.Text.Contains("old laptop")),
                 "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            new LookSmokeChecks(check, log).Place("hub", "Hub"); // S8 item 12
             yield return Screenshot("hub");
             yield return Apartment(firstEvening: true);
         }
@@ -748,6 +751,7 @@ namespace Game.Tools
                 if (ending.Current == EndingSequence.Phase.Lobby && ending.AccessDeniedShown && !shots.Contains("l"))
                 {
                     shots.Add("l");
+                    new LookSmokeChecks(check, log).Place("ending", "Ending"); // S8 item 12
                     yield return Screenshot("ending_lobby");
                 }
                 if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))
@@ -806,6 +810,11 @@ namespace Game.Tools
                     title = epilogue.FrogTitleText;
                 if (epilogue.NoteText.Length > note.Length)
                     note = epilogue.NoteText;
+                if (epilogue.Current == EpilogueSequence.Phase.Morning && !ShotTaken("m"))
+                {
+                    new LookSmokeChecks(check, log).Place("epilogue", "Epilogue"); // S8 item 12
+                    yield return Screenshot("epilogue_morning");
+                }
                 if (epilogue.Current == EpilogueSequence.Phase.Files && !ShotTaken("f"))
                     yield return Screenshot("epilogue_files");
                 if (epilogue.Current == EpilogueSequence.Phase.FrogGame && note.Length > 0 && !ShotTaken("g"))

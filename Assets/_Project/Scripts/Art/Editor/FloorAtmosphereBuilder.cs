@@ -19,6 +19,33 @@ namespace Game.Art.EditorTools
 
         public static string PathFor(int level, int floor) => $"{Folder}/Atmosphere_L{level}-{floor}.asset";
 
+        public static string PlacePath(string key) => $"{Folder}/Atmosphere_{key}.asset";
+
+        public static FloorAtmosphereData Place(string key) => AssetDatabase.LoadAssetAtPath<FloorAtmosphereData>(PlacePath(key));
+
+        private static Particles Dust(int count, Color tint, Vector2 velocityMin, Vector2 velocityMax) => new Particles
+        {
+            name = "Dust", sprites = S((27, 20)), tint = tint, count = count, velocityMin = velocityMin, velocityMax = velocityMax,
+            sway = 0.25f, swaySpeed = 0.6f, scale = new Vector2(0.14f, 0.14f), sizeJitter = 0.4f, alphaMin = 0.12f, alphaMax = 0.35f,
+            twinkle = 0.3f, overRooms = true,
+        };
+
+        /// <summary>The story places (S8 item 12): just slow motes, no backdrops (their cameras don't move).</summary>
+        private static void Places()
+        {
+            MakePlace("Workplace", Dust(22, C(0.85f, 0.92f, 1f), new Vector2(-0.08f, -0.05f), new Vector2(0.08f, 0.1f)));
+            MakePlace("Hub", Dust(30, C(1f, 0.75f, 0.45f), new Vector2(-0.1f, -0.06f), new Vector2(0.1f, 0.12f)));
+            MakePlace("Ending", Dust(36, C(0.75f, 0.75f, 0.8f), new Vector2(-0.25f, -0.4f), new Vector2(0.05f, -0.15f))); // ash
+            MakePlace("Epilogue", Dust(26, C(1f, 0.9f, 0.65f), new Vector2(-0.06f, -0.04f), new Vector2(0.06f, 0.1f)));
+        }
+
+        private static void MakePlace(string key, Particles particles)
+        {
+            var d = EditorAssetUtil.LoadOrCreate<FloorAtmosphereData>(PlacePath(key));
+            EditorAssetUtil.Set(d, ("level", 0), ("floor", 0), ("particles", new List<Particles> { particles }),
+                ("backdrops", new List<Backdrop>()), ("neonFlicker", 0f));
+        }
+
         public static List<FloorAtmosphereData> LoadLevel(int level)
         {
             var list = new List<FloorAtmosphereData>();
@@ -125,6 +152,7 @@ namespace Game.Art.EditorTools
                 glitch: new FloorAtmosphereData.Glitch { perSecond = 6f, duration = 0.15f, offset = 0.35f,
                     colorA = C(0.3f, 1f, 1f), colorB = C(1f, 0.85f, 0.35f) });
             Make(3, 3, new List<Particles> { Words(12, C(0.75f, 0.8f, 0.9f)) }, backdrops: WhiteVoid(C(0.85f, 0.88f, 0.95f, 0.25f)));
+            Places();
         }
 
         private static void Make(int level, int floor, List<Particles> particles, List<Backdrop> backdrops, float neon = 0f,

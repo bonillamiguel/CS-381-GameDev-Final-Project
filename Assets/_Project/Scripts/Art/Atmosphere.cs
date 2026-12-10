@@ -18,6 +18,8 @@ namespace Game.Art
         [SerializeField] private FloorGenerator generator;
         [SerializeField] private RoomDressing dressing;
         [SerializeField] private List<FloorAtmosphereData> floors = new List<FloorAtmosphereData>();
+        [Tooltip("A story scene without a floor: this atmosphere plays from the start (S8 item 12).")]
+        [SerializeField] private FloorAtmosphereData place;
         [Tooltip("Particles over the rooms (rain, embers, leaves): under the HUD, over the world. Motes sit just over the floor.")]
         [SerializeField] private int overOrder = 19;
         [SerializeField] private int underOrder = 1;
@@ -89,6 +91,8 @@ namespace Game.Art
         {
             if (generator != null && generator.AllRooms.Count > 0 && Current == null)
                 HandleGenerated(generator);
+            else if (generator == null && place != null && Current == null)
+                Setup(place, 1);
         }
 
         private FloorAtmosphereData Find(int level, int floor)
@@ -101,20 +105,26 @@ namespace Game.Art
 
         private void HandleGenerated(FloorGenerator _)
         {
+            FloorAtmosphereData data = generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
+            Setup(data, generator.UsedSeed * 17 + (data != null ? data.level * 5 + data.floor : 0));
+        }
+
+        private void Setup(FloorAtmosphereData data, int seed)
+        {
             if (root != null)
                 Destroy(root.gameObject);
             bits.Clear(); rings.Clear(); glitched.Clear(); neon.Clear(); glitchable.Clear(); backdrop.Clear(); backings.Clear();
             RipplesSpawned = Glitches = NeonCuts = 0;
             dressingTaken = false;
             cam = Camera.main;
-            Current = generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
+            Current = data;
             if (Current == null || cam == null)
                 return;
-            random = new System.Random(generator.UsedSeed * 17 + Current.level * 5 + Current.floor);
+            random = new System.Random(seed);
             root = new GameObject("Atmosphere").transform;
 
             Color backingColour = Current.roomBacking.a > 0f ? Current.roomBacking : cam.backgroundColor;
-            if (Current.backdrops.Count > 0)
+            if (Current.backdrops.Count > 0 && generator != null)
                 foreach (Room room in generator.AllRooms)
                 {
                     if (room == null)
@@ -284,6 +294,8 @@ namespace Game.Art
 
         private Room RoomOnScreen()
         {
+            if (generator == null)
+                return null;
             Vector2 c = cam.transform.position;
             foreach (Room room in generator.AllRooms)
                 if (room != null && room.WorldBounds.Contains(new Vector3(c.x, c.y, room.transform.position.z)))

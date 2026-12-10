@@ -20,8 +20,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 8 | Lighting and post-processing | `s8-8-lighting` | #161 | done |
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
-| 11 | Game feel | `s8-11-game-feel` | | in progress |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | | |
+| 11 | Game feel | `s8-11-game-feel` | #164 | done |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | | in progress |
 
 Design decisions (keep to them when resuming):
 
@@ -114,6 +114,16 @@ and they are committed afterwards on the top branch.
    `SceneFlow.Load` fades out first (`Pending` until the scene loads; smoke `WaitScene` waits for it).
    `CameraFollow` movement lead; `ScreenShake` Perlin + falloff (no global Random), tuned values from the builder.
    Smoke: `LookSmokeChecks.Feel` after the full run.
+12. **Story scenes and UI.** `LevelLookBuilder` place looks (Opening, Workplace, Hub, Ending, Epilogue) applied by
+   `MetaSceneBuilder.Look` with point lights (`PointLight`, `OfficeLights`); `Atmosphere` gains a `place` (story scenes,
+   no generator) and `FloorAtmosphereBuilder` place motes. `SpeakerStyleData` (Story; `Data/UI/SpeakerStyles.asset`)
+   + `DialogueRunner` box / stripe / name colours per speaker. `TitleSkyline` (UI) on the title. Smoke:
+   `LookSmokeChecks.Place` in Workplace / Hub / Ending / Epilogue (+ `epilogue_morning` shot), `TitleSkyline`,
+   `SpeakerColors` after the full run.
+
+**Next (after item 12):** the user builds `Builds/Unprompted-S8` and runs the smoke with `-smokeshots
+Builds/screens-S8`; review the screenshots, tune the look assets (lights, dressing, atmosphere), commit the
+build-generated assets on the top branch, then the final report.
 
 ---
 

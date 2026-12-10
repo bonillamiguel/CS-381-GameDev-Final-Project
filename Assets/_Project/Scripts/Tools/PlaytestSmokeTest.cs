@@ -254,6 +254,7 @@ namespace Game.Tools
                 yield return null;
             Check(runResult == RunResult.Won, "run ended as a win after the last boss");
             new LookSmokeChecks(Check, Log).Feel("full run"); // S8 item 11
+            new LookSmokeChecks(Check, Log).SpeakerColors("full run"); // S8 item 12
             var endScreen = FindAnyObjectByType<RunEndScreen>();
             Check(endScreen != null && endScreen.IsShown, "end screen present");
             string winStats = endScreen != null ? endScreen.ShownStats : "";

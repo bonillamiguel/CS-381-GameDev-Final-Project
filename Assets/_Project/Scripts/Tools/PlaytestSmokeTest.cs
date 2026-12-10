@@ -1227,6 +1227,13 @@ namespace Game.Tools
                     $"{tag} picking {chosen.DisplayName}: FragmentCollected, suspicion {suspicionBefore} -> {RunStats.Current.Suspicion}");
                 yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("suspicion-tier-1"), 3f);
                 Check(suspicionBefore > 0 || dialoguesSeen.Contains("suspicion-tier-1"), $"{tag} ASSIST's tier 1 warning plays");
+                // S8 item 5: the fragment is a trace a real person left in the files; his line for it plays.
+                var fragmentLines = FindAnyObjectByType<Game.Story.FragmentLines>();
+                DialogueData pickupLine = fragmentLines != null ? fragmentLines.LineFor(chosen) : null;
+                yield return MetaSmokeFlow.WaitFor(() => pickupLine != null && dialoguesSeen.Contains(pickupLine.Id), 8f);
+                Check(pickupLine != null && dialoguesSeen.Contains(pickupLine.Id) && fragmentLines.LastPlayed == pickupLine &&
+                      !string.IsNullOrEmpty(chosen.CodeLine) && chosen.CodeLine.StartsWith("A "),
+                    $"{tag} {chosen.DisplayName}: a trace someone left in the files ('{chosen.CodeLine}'), his line `{pickupLine?.Id}` plays");
                 var hud = FindAnyObjectByType<HudController>();
                 Check(hud != null && hud.SuspicionShown.Contains($"suspicion = {RunStats.Current.Suspicion}"), $"{tag} HUD shows suspicion ('{hud?.SuspicionShown}')");
             }

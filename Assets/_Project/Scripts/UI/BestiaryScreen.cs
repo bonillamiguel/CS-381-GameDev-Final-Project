@@ -26,12 +26,16 @@ namespace Game.UI
         [SerializeField] private Button backButton;
 
         [Header("Wording")]
-        [SerializeField] private List<string> areaNames = new List<string> { "his own head", "Cyberjunk 2177", "Elden Necklace", "the Core" };
+        [SerializeField] private List<string> areaNames = new List<string> { "unindexed files", "Cyberjunk 2177", "Elden Necklace", "the Core" };
         [SerializeField] private string lockedRow = "<color=#6A9955>// ???  not archived yet</color>";
         [SerializeField] private string countFormat = "// {0} of {1} archived";
         [SerializeField] private string metaFormat = "<color=#6A9955>// {0}, {1}</color>";
         [SerializeField] private string bodyFormat =
             "<color=#9CDCFE>archived_from</color> = \"{0}\";\n<color=#9CDCFE>inspired_by</color> = \"{1}\";\n\n" +
+            "<color=#C586C0>ASSIST:</color> {2}\n\n<color=#4EC9B0>4471:</color> {3}";
+        [Tooltip("Fragments (traces real people left in the files): what it is, and what it reminds him of.")]
+        [SerializeField] private string fragmentBodyFormat =
+            "<color=#9CDCFE>archived_from</color> = \"{0}\";\n<color=#9CDCFE>reminds_him_of</color> = \"{1}\";\n\n" +
             "<color=#C586C0>ASSIST:</color> {2}\n\n<color=#4EC9B0>4471:</color> {3}";
         [SerializeField] private string emptyText = "// pick an entry";
 
@@ -147,7 +151,8 @@ namespace Game.UI
                 metaText.text = entry != null ? string.Format(metaFormat, entry.Kind.ToString().ToLowerInvariant(), AreaName(entry.Area)) : "";
             if (bodyText != null)
                 bodyText.text = entry != null
-                    ? string.Format(bodyFormat, entry.ArchivedFrom, entry.InspiredBy, entry.AssistNote, entry.PlayerNote)
+                    ? string.Format(entry.Kind == BestiaryKind.Fragment ? fragmentBodyFormat : bodyFormat,
+                        entry.ArchivedFrom, entry.SecondField, entry.AssistNote, entry.PlayerNote)
                     : emptyText;
         }
     }

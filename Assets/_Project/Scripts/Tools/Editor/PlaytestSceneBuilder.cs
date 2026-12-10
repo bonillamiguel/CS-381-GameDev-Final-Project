@@ -290,6 +290,12 @@ namespace Game.Tools.EditorTools
             // The boss's line when its second phase starts (docs/story.md, `boss-<boss>-phase2`).
             string phase2 = level.Number == 1 ? "boss-adam-phase2" : level.Number == 2 ? "boss-godrick-phase2" : null;
             EditorAssetUtil.Set(story, ("runner", runner), ("bossPhase2", phase2 != null ? StoryImporter.Get(phase2) : null));
+            // His line when he takes a fragment (a trace a real person left in the files; docs/story.md, `fragment-*`).
+            var fragmentLines = story.gameObject.AddComponent<Game.Story.FragmentLines>();
+            var pickupLines = new List<Game.Story.FragmentLines.Entry>();
+            foreach (var (fragment, lineId) in StarterUpgradeBuilder.FragmentPickupLines())
+                pickupLines.Add(new Game.Story.FragmentLines.Entry { fragment = fragment, line = StoryImporter.Get(lineId) });
+            EditorAssetUtil.Set(fragmentLines, ("runner", runner), ("lines", pickupLines));
             // Things to read with E (the prompt, then the dialogue box).
             ReadableBuilder.BuildReader(UiFactory.Theme(), runner);
             // Employee 4472's notes: one per floor, in a random room (docs/story.md, `notes-4472`).

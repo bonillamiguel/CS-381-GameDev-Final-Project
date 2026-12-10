@@ -106,21 +106,69 @@ namespace Game.Upgrades.EditorTools
                 "+25 max HP and +30% knockback.",
                 UpgradeRarity.Epic, Mod(StatType.MaxHealth, ModifierType.Flat, 25f), Mod(StatType.Knockback, ModifierType.PercentAdd, 0.3f)).Stacks(1);
 
+            // Script v2: each fragment is a trace a real person left in the archive's files (its line says what it is).
             yield return Imagination("SpeedrunnersNotes", "Speedrunner's Notes",
-                "You've done this route a hundred times. Go faster.", "+20% move speed.",
+                FragmentTrace[0].now, "+20% move speed.",
                 UpgradeRarity.Rare, 1, Mod(StatType.MoveSpeed, ModifierType.PercentAdd, 0.2f));
             yield return Imagination("GrandpasLuckyDice", "Grandpa's Lucky Dice",
-                "He swore the dice remembered him.", "+5% crit chance, critical hits do +50% more.",
+                FragmentTrace[1].now, "+5% crit chance, critical hits do +50% more.",
                 UpgradeRarity.Epic, 1, Mod(StatType.CritChance, ModifierType.Flat, 0.05f), Mod(StatType.CritMultiplier, ModifierType.Flat, 0.5f));
             yield return Imagination("MomsFridgeDrawing", "Mom's Fridge Drawing",
-                "You drew it in second grade. It's still on the fridge.", "+20 max HP.",
+                FragmentTrace[2].now, "+20 max HP.",
                 UpgradeRarity.Rare, 1, Mod(StatType.MaxHealth, ModifierType.Flat, 20f));
             yield return Imagination("ColdPizzaAt3AM", "Cold Pizza at 3 A.M.",
-                "The best code you ever wrote, you wrote at 3 a.m.", "+15% attack speed and +10% move speed.",
+                FragmentTrace[3].now, "+15% attack speed and +10% move speed.",
                 UpgradeRarity.Rare, 1, Mod(StatType.FireRate, ModifierType.PercentAdd, 0.15f), Mod(StatType.MoveSpeed, ModifierType.PercentAdd, 0.1f));
             yield return Imagination("HandDrawnMap", "Hand-Drawn Map",
-                "Someone drew every room of this place by hand. For fun.", "The minimap shows every room of each floor.",
+                FragmentTrace[4].now, "The minimap shows every room of each floor.",
                 UpgradeRarity.Rare, 1).With(UpgradeEffect.RevealFloor, 1f);
+        }
+
+        /// <summary>
+        /// The fragments' card lines (codeLine): what each trace is in the archive (script v2), and the line it had before,
+        /// which an existing asset still holding it is moved off once (assets are create-only).
+        /// </summary>
+        private static readonly (string file, string old, string now)[] FragmentTrace =
+        {
+            ("SpeedrunnersNotes", "You've done this route a hundred times. Go faster.",
+                "A speedrunner's route file, given away for free."),
+            ("GrandpasLuckyDice", "He swore the dice remembered him.",
+                "A dice-roll mod a player made so their grandpa could play."),
+            ("MomsFridgeDrawing", "You drew it in second grade. It's still on the fridge.",
+                "A six-legged dragon a kid drew of the game. Their mom scanned it in."),
+            ("ColdPizzaAt3AM", "The best code you ever wrote, you wrote at 3 a.m.",
+                "A developer's comment in the code: // 3am. cold pizza. ship it."),
+            ("HandDrawnMap", "Someone drew every room of this place by hand. For fun.",
+                "A player's scanned paper map. Coffee stain on the boss room."),
+        };
+
+        /// <summary>Each fragment's asset and the id of his pickup line (docs/story.md, `fragment-&lt;id&gt;`).</summary>
+        public static List<(UpgradeData fragment, string lineId)> FragmentPickupLines()
+        {
+            string[] ids = { "fragment-speedrunners-notes", "fragment-lucky-dice", "fragment-fridge-drawing", "fragment-cold-pizza", "fragment-hand-drawn-map" };
+            var list = new List<(UpgradeData, string)>();
+            for (int i = 0; i < FragmentTrace.Length; i++)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_{FragmentTrace[i].file}.asset");
+                if (asset != null)
+                    list.Add((asset, ids[i]));
+            }
+            return list;
+        }
+
+        /// <summary>One-time migration: an existing fragment asset still showing its old line gets the script v2 one.</summary>
+        private static void MoveFragmentLines()
+        {
+            foreach (var (file, old, now) in FragmentTrace)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_{file}.asset");
+                if (asset == null || asset.CodeLine != old)
+                    continue;
+                var so = new SerializedObject(asset);
+                so.FindProperty("codeLine").stringValue = now;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(asset);
+            }
         }
 
         private static Spec Tech(string file, string name, string code, string desc, UpgradeRarity rarity, params StatModifier[] mods) =>
@@ -140,6 +188,7 @@ namespace Game.Upgrades.EditorTools
         /// <summary>Builds every starter upgrade and returns them (Tech first).</summary>
         public static List<UpgradeData> BuildAll()
         {
+            MoveFragmentLines();
             var result = new List<UpgradeData>();
             foreach (Spec spec in Specs())
             {

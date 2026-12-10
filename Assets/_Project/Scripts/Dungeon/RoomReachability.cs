@@ -56,6 +56,38 @@ namespace Game.Dungeon
             return problems;
         }
 
+        /// <summary>
+        /// Can a circle of this radius walk from the room's first door entry to this point (something lying there, e.g.
+        /// Employee 4472's note)? Uses the same half-tile flood fill as Check.
+        /// </summary>
+        public static bool Reaches(Room room, Vector2 point, float radius)
+        {
+            if (room == null)
+                return false;
+            Bounds b = room.WorldBounds;
+            if (point.x < b.min.x || point.x > b.max.x || point.y < b.min.y || point.y > b.max.y)
+                return false;
+            int cols = Mathf.CeilToInt(b.size.x / Step), rows = Mathf.CeilToInt(b.size.y / Step);
+            var free = new bool[cols, rows];
+            for (int i = 0; i < cols; i++)
+                for (int j = 0; j < rows; j++)
+                    free[i, j] = IsFree(Node(b, i, j), radius);
+            Vector2Int? target = NearestFree(b, free, point);
+            if (target == null)
+                return false;
+            // From a door the player comes through (a connected one), else any door.
+            for (int pass = 0; pass < 2; pass++)
+                foreach (Door door in room.Doors)
+                {
+                    if (door == null || door.EntryPoint == null || (pass == 0 && !door.IsConnected))
+                        continue;
+                    Vector2Int? start = NearestFree(b, free, door.EntryPoint.position);
+                    if (start != null)
+                        return Flood(free, start.Value)[target.Value.x, target.Value.y];
+                }
+            return false;
+        }
+
         private static Vector2 Node(Bounds b, int i, int j) =>
             new Vector2(b.min.x + (i + 0.5f) * Step, b.min.y + (j + 0.5f) * Step);
 

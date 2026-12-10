@@ -100,6 +100,9 @@ namespace Game.Tools
         {
             if (!System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == Flag))
                 return;
+            // S8 build 2: the player setting is off (a minimized game pauses), but the smoke run must not stop when its
+            // window is minimized or loses focus. Only with -smoketest; normal play keeps pausing in the background.
+            Application.runInBackground = true;
             var go = new GameObject("[PlaytestSmokeTest]");
             DontDestroyOnLoad(go);
             go.AddComponent<PlaytestSmokeTest>();
@@ -169,6 +172,7 @@ namespace Game.Tools
             StorySmokeChecks.StartRecording(); // every line and card as it comes on screen (script v2 checks)
             pauseWatch = new PauseWatchSmokeChecks(Check, Log); // the game is never left paused with nothing on screen
             StartCoroutine(pauseWatch.Run());
+            Check(Application.runInBackground, "the smoke run keeps going when its window is minimized or unfocused (runInBackground)");
             Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
                 $"{LaunchFlags.UnlockAllFlag} is only on when the build was started with it ({LaunchFlags.UnlockAll})");
             yield return new WaitForSecondsRealtime(1f);
@@ -1830,6 +1834,12 @@ namespace Game.Tools
             follow.enabled = false; // hold the camera still (S8: the room snap too)
             if (snap != null)
                 snap.enabled = false;
+            // S8 build 2: the Pixel Perfect Camera's pixel snapping sets the camera's view matrix while it renders, and
+            // ScreenToWorldPoint uses that matrix until the next render. Right after a screenshot peek (LookSmokeChecks
+            // .Peek moves the camera back the same frame) it still pointed at the peeked room, 32 units away, and the
+            // player went off-screen. Let the held camera render first; MinimapView does the same conversion every frame.
+            yield return null;
+            yield return null;
             Vector3 camAt = cam.transform.position;
             Vector3 behind = cam.ScreenToWorldPoint((corners[0] + corners[2]) * 0.5f);
             behind.z = home.z;
@@ -1946,6 +1956,13 @@ namespace Game.Tools
             if (pickup == null)
                 yield break;
             Check(pickup.GetComponentInChildren<Game.Art.GlowBob>() != null, $"{tag} Noonveil pickup glows");
+            // S8 build 2: the pathing checks just put the player back in this frame, and the camera was still over their
+            // last (destroyed) test room: the shot showed only the HUD. Bring the camera home and let it render first.
+            var follow = FindAnyObjectByType<CameraFollow>();
+            if (follow != null)
+                follow.SnapToTarget();
+            yield return null;
+            yield return null;
             yield return Screenshot("level2_pickup");
             GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
@@ -2113,6 +2130,25 @@ namespace Game.Tools
             yield return null;
             yield return null;
             Log($"screenshot {path}");
+        }
+
+        /// <summary>
+        /// A screenshot of the line on screen, fully typed (S8 build 2: the work-day, walk-out and epilogue shots caught
+        /// the box the frame its line started, empty). Holds the dialogue for the shot, then gives it back to auto-advance.
+        /// </summary>
+        public static IEnumerator ScreenshotFullLine(string name)
+        {
+            var runner = FindAnyObjectByType<Game.Story.DialogueRunner>();
+            string held = HoldDialogueId;
+            if (runner != null && runner.IsPlaying && runner.Current != null && !runner.Choosing)
+            {
+                HoldDialogueId = runner.Current.Id;
+                if (runner.IsTyping)
+                    runner.Advance(); // finishes typing the line; doesn't move on
+                yield return null;
+            }
+            yield return Screenshot(name);
+            HoldDialogueId = held;
         }
 
         /// <summary>Off the main path: fragment (Reward) and shop rooms.</summary>

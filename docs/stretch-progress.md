@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (waiting for the S8 build + screenshots) |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S8 build 2 reviewed; waiting for build 3) |
 
 Design decisions (keep to them when resuming):
 
@@ -29,7 +29,7 @@ Design decisions (keep to them when resuming):
   (a game's title card: `NAME | tagline`), `system` (system text in the box, terminal style), `choice` (`A | B`
   buttons; the pick is `DialogueRunner.LastChoice`). Everything else is a speaker label.
 - The story importer deletes `Data/Dialogue/Story` assets whose id is no longer in `docs/story.md`.
-- Never launch Unity. Compile check: `sh <scratchpad>/cc/cc.sh` (copied from the stretch run's scratchpad `cc/`).
+- Never launch Unity. Compile check: `node <scratchpad>/cc/cc.js <repo> <out>` (see S8 build 2 below).
 - Builder-made assets are create-only: changing an existing asset needs a one-time migration that writes the field
   directly when it still holds the old value (see `FloorAssetBuilder.MoveToLanding`).
 - Shared contract changes (Scripts/Core) are additive only and listed in the PR and below.
@@ -139,10 +139,39 @@ and they are committed afterwards on the top branch.
   threshold 1.15, exposure -0.2, softer player light). The generated Look / Dressing / Atmosphere assets were
   deleted (untracked build output) so the next build regenerates them with the new values.
 
-**Next:** the user rebuilds S8 and reruns the smoke; check the minimap diagnostic, re-review the screenshots
-(`ending_dawn`, `epilogue_morning` are new), commit the build-generated assets (dialogue, floors, look, dressing,
-atmosphere, Feel, SpeakerStyles, scenes incl. Workplace/Epilogue, EditorBuildSettings) on the top branch, then the
-final report.
+**S8 build 2 (done):** 2 failed checks, 0 errors, 66 screenshots. The build-generated assets (dialogue, floors,
+upgrades, look, dressing, atmosphere, Feel, SpeakerStyles, scenes incl. Workplace/Epilogue, EditorBuildSettings) are
+committed on `s8-12-scenes-ui`. Findings (fixed on `s8-12-scenes-ui`):
+- *L1 the minimap fades while the player is behind it*: the test, not the game. The Pixel Perfect Camera's pixel
+  snapping sets the camera's view matrix while it renders, and `ScreenToWorldPoint` keeps using it until the next
+  render. The test ran in the frame `LookSmokeChecks.Peek` moved the camera back from the `rooms_L1-1` shot, so the
+  panel's spot was worked out from the peeked room at (32, 0) and the player landed at (19.38, -6.53), off-screen
+  (exactly the logged numbers at orthographic size 8.44). The test now lets the held camera render twice first. In play
+  `MinimapView` does the same conversion every frame, at most one frame behind.
+- *L2-3 note 6 lies in the antechamber, apart from the messages*: the note was there and readable (all 9 found, the
+  empty chair showed), but 1.2 units from Godrick's "you can do this. we all did." by the boss door, whichever was
+  placed first. On a floor with no combat rooms `NoteSpawner` now takes the usual spot only if no readable is within
+  Spacing and the player can walk to it (`RoomReachability.Reaches`, new, additive), else the closest such spot on
+  rings around it. The check names the closest readable, and a new check walks to every note.
+- *The smoke run paused when minimized / unfocused*: `-smoketest` sets `Application.runInBackground` (smoke only;
+  checked at start).
+- *Title screen*: rain crossed the title and menu (drawn behind the letters, but through their column), the skyline
+  ran up behind the buttons and its tile sprites' gaps showed the orange glow as a checkerboard behind the hint text.
+  `TitleSkyline` rebuilt: rain first and kept out of the title / menu column (soft edge), a gradient horizon glow,
+  near-black block silhouettes (stepped tops, antennas) under the lowest button, few small lit windows, a dark band
+  under the hint. Smoke: skyline behind the whole menu and under the lowest button.
+- Screenshot review: `level2_pickup` showed only the HUD (the camera was still over the pathing checks' last test
+  room; now snapped home first); the work-day, `ending_walk` and `epilogue_morning` boxes were empty (shot the frame the
+  line started; now `PlaytestSmokeTest.ScreenshotFullLine`); L3's player light still blew the pale floor out to white
+  (0.5 -> 0.3, radius 5 -> 4); L2's golden tree read as a brown face (scale 9 -> 5.5, y 5 -> 5.5, alpha 0.22 -> 0.12).
+  The last two are one-time migrations of the committed assets (`LevelLookBuilder.Migrate`,
+  `FloorAtmosphereBuilder.MigrateGoldenTree`), only while they still hold the S8 values. Everything else looked right.
+- Compile check without Unity: `node <scratchpad>/cc/cc.js <repo> <out>` (Unity's Roslyn, sources / references /
+  defines from the generated csproj files).
+
+**Next:** the user rebuilds S8 and reruns the smoke with screenshots: expect 0 failed checks; look at `title`,
+`level2_pickup`, the work days, `ending_walk`, `epilogue_morning`, `level3_*`, `landmark_L2-*`. Then merge the S8
+stack in order (#154 -> #165).
 
 ---
 

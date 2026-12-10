@@ -386,11 +386,8 @@ namespace Game.UI.EditorTools
                 UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 280f), new Vector2(1600f, 170f)),
                 $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
                 theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
-            var buildings = new List<Sprite>();
-            foreach (var (col, row) in new[] { (3, 21), (4, 21), (5, 21), (6, 21), (7, 21), (5, 20) })
-                buildings.Add(Game.Art.EditorTools.KenneyPack.Cell(col, row));
-            EditorAssetUtil.Set(skyline, ("buildings", buildings), ("square", PlaceholderSprites.Get(PlaceholderShape.Square)),
-                ("title", titleText.rectTransform));
+            // S8 build 2: plain block silhouettes (the Kenney building cells had holes the horizon glow showed through).
+            EditorAssetUtil.Set(skyline, ("square", PlaceholderSprites.Get(PlaceholderShape.Square)), ("title", titleText.rectTransform));
             UiFactory.Label(
                 UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 170f), new Vector2(1400f, 50f)),
                 $"<color={UiTheme.Hex(theme.stringColor)}>\"In Prompt's world, nothing happens unprompted.\"</color>",

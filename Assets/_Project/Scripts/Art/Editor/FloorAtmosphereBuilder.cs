@@ -113,11 +113,51 @@ namespace Game.Art.EditorTools
                 count = 14, spacing = 3.3f, scale = new Vector2(3f, 4f), y = -5f, parallax = 0.8f, order = -18 },
         };
 
+        private const string GoldenTreeName = "The golden tree";
+        private static readonly Color TreeTint = C(0.6f, 0.46f, 0.18f, 0.12f);
+        private static readonly Vector2 TreeScale = new Vector2(5.5f, 5.5f);
+        private const float TreeY = 5.5f;
+        // What the S8 build made (S8 build 2 migrates it once).
+        private static readonly Color OldTreeTint = C(0.62f, 0.48f, 0.2f, 0.22f);
+        private static readonly Vector2 OldTreeScale = new Vector2(9f, 9f);
+
+        /// <summary>
+        /// Level 2: the golden tree of an existing atmosphere asset gets the new size, height and tint, but only while it
+        /// still has the S8 build's values (a tree tuned in the Inspector is left alone).
+        /// </summary>
+        private static void MigrateGoldenTree(int floor)
+        {
+            var d = AssetDatabase.LoadAssetAtPath<FloorAtmosphereData>(PathFor(2, floor));
+            if (d == null)
+                return;
+            var so = new SerializedObject(d);
+            SerializedProperty list = EditorAssetUtil.Prop(so, "backdrops");
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty b = list.GetArrayElementAtIndex(i);
+                if (b.FindPropertyRelative("name").stringValue != GoldenTreeName)
+                    continue;
+                SerializedProperty tint = b.FindPropertyRelative("tint"), scale = b.FindPropertyRelative("scale");
+                if (!Close(tint.colorValue, OldTreeTint) || scale.vector2Value != OldTreeScale)
+                    continue;
+                tint.colorValue = TreeTint;
+                scale.vector2Value = TreeScale;
+                b.FindPropertyRelative("y").floatValue = TreeY;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(d);
+                Debug.Log($"[FloorAtmosphereBuilder] {d.name}: the golden tree is smaller and fainter now.", d);
+            }
+        }
+
+        private static bool Close(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) < 0.005f && Mathf.Abs(a.g - b.g) < 0.005f && Mathf.Abs(a.b - b.b) < 0.005f && Mathf.Abs(a.a - b.a) < 0.005f;
+
         private static List<Backdrop> GoldenTree(Color tree, Color forest) => new List<Backdrop>
         {
-            // Far away and faint (S8 review: at 14 units and half alpha it was a flat yellow block over the void).
-            new Backdrop { name = "The golden tree", sprites = S((4, 2)), tint = tree, count = 1, spacing = 400f,
-                scale = new Vector2(9f, 9f), y = 5f, parallax = 0.97f, order = -20 },
+            // Far away and faint (S8 review: at 14 units and half alpha it was a flat yellow block over the void; S8 build 2:
+            // at 9 units the tile's gaps read as a brown face over Limpgrave's start room, so smaller and fainter still).
+            new Backdrop { name = GoldenTreeName, sprites = S((4, 2)), tint = tree, count = 1, spacing = 400f,
+                scale = TreeScale, y = TreeY, parallax = 0.97f, order = -20 },
             new Backdrop { name = "Forest line", sprites = S((0, 1), (2, 1), (4, 1), (1, 1)), tint = forest, count = 18, spacing = 2.2f,
                 scale = new Vector2(2.5f, 2.5f), y = -5f, parallax = 0.85f, order = -19 },
         };
@@ -138,10 +178,12 @@ namespace Game.Art.EditorTools
             Make(1, 2, new List<Particles> { Rain(60, 0.25f) }, neon: 0.7f, backdrops: Skyline(skyFar, skyNear, skyLights));
             Make(1, 3, new List<Particles> { Rain(190, 0.45f) }, neon: 0.5f, backdrops: Skyline(skyFar, skyNear, skyLights));
 
-            Color tree = C(0.62f, 0.48f, 0.2f, 0.22f), forest = C(0.13f, 0.15f, 0.11f);
+            Color tree = TreeTint, forest = C(0.13f, 0.15f, 0.11f);
             Make(2, 1, new List<Particles> { Embers(25), Leaves(28) }, backdrops: GoldenTree(tree, forest));
             Make(2, 2, new List<Particles> { Embers(40), Leaves(12) }, backdrops: GoldenTree(tree, forest));
             Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(tree, forest));
+            for (int floor = 1; floor <= 3; floor++)
+                MigrateGoldenTree(floor);
 
             Color frames = C(0.8f, 0.84f, 0.92f, 0.35f);
             Make(3, 1, new List<Particles> { Words(45, C(0.55f, 0.68f, 0.95f)) }, backdrops: WhiteVoid(frames),

@@ -111,6 +111,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   Look for `[Smoke] PASS` / `FAIL` lines in `smoke.log`. Without `-smoketest` the game plays normally.
   To look at the screens it opens, run it with a window and a screenshot folder instead:
   `Builds\Windows\Unprompted.exe -smoketest -smokeshots C:\Temp\shots -logFile smoke.log`.
+  With `-smoketest` the game keeps running when its window is minimized or loses focus (`Application.runInBackground`,
+  smoke run only); normal play still pauses in the background.
 
 ## Builders only create missing assets (tuning is safe)
 

@@ -275,7 +275,7 @@ namespace Game.Tools
                     if (!shot && work != null && work.PlayedLine != null)
                     {
                         shot = true;
-                        yield return Screenshot($"workday_{tag.Replace(' ', '_')}");
+                        yield return PlaytestSmokeTest.ScreenshotFullLine($"workday_{tag.Replace(' ', '_')}");
                     }
                     yield return null;
                 }
@@ -770,7 +770,7 @@ namespace Game.Tools
                 if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))
                 {
                     shots.Add("w");
-                    yield return Screenshot("ending_walk");
+                    yield return PlaytestSmokeTest.ScreenshotFullLine("ending_walk");
                 }
                 if (ending.Current == EndingSequence.Phase.Card && card.Contains("Former") && !shots.Contains("c"))
                 {
@@ -829,7 +829,7 @@ namespace Game.Tools
                 if (epilogue.Current == EpilogueSequence.Phase.Morning && !ShotTaken("m"))
                 {
                     new LookSmokeChecks(check, log).Place("epilogue", "Epilogue"); // S8 item 12
-                    yield return Screenshot("epilogue_morning");
+                    yield return PlaytestSmokeTest.ScreenshotFullLine("epilogue_morning");
                     PlaytestSmokeTest.HoldDialogueId = null;
                 }
                 if (epilogue.Current == EpilogueSequence.Phase.Files && !ShotTaken("f"))

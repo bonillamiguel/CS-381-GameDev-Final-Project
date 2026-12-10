@@ -82,7 +82,7 @@ gaps.
 | Floor | Particles | Other | Backdrop |
 | --- | --- | --- | --- |
 | 1-1 / 1-2 / 1-3 | rain (150 / 60 indoors / 190 on the roof) | the dressing's neon lights cut out now and then | the data-center skyline with amber lights, two layers |
-| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree on the horizon over a forest line |
+| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree, small and faint on the horizon, over a forest line |
 | 3-1 Data Lake | floating letters (nameless words), just over the floor | ripples in the room on screen | the white void (faint frames) |
 | 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
 | 3-3 ASSIST | a few pale letters | | the white void |
@@ -114,8 +114,11 @@ camera components (written by the scene builder) or `SceneFader`'s fields.
   `SpeakerStyleBuilder`): box, side stripe and name colour. Daniel (4471) green, ASSIST violet, system text terminal
   green, 4472's notes and note.txt paper/amber, Cyberjunk voices cyan/pink, Elden voices stone/gold, the players'
   messages ("left by ...") warm orange. Unlisted speakers keep the theme's colours.
-- **Title screen**: `TitleSkyline` (UI) behind the menu: the data-center skyline in two drifting layers, blinking
-  windows, the orange glow along the horizon, rain, and a short glitch on the title every few seconds.
+- **Title screen**: `TitleSkyline` (UI) behind the menu: a low data-center skyline of near-black block silhouettes in
+  two drifting layers (stepped tops, a few antennas), a few small lit windows that blink, a soft orange glow along the
+  horizon, rain, and a short glitch on the title every few seconds. Everything is drawn behind the menu: the buildings
+  stay under the lowest button (smoke-checked), the rain never crosses the title / menu column (**Rain Clear Zone**,
+  faded over **Rain Soft Edge**), and a dark band at the bottom keeps the hint text readable.
 
 ## Readability rules
 

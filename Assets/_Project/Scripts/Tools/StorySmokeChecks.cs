@@ -259,11 +259,29 @@ namespace Game.Tools
             Room room = note != null ? note.GetComponentInParent<Room>() : null;
             bool whereItShould = room != null && (floor.IsBossFloor ? room == generator.StartRoom : room.Type == RoomType.Combat);
             bool apart = note != null && room != null;
+            string closest = "none";
+            float closestDistance = float.MaxValue;
             if (apart)
                 foreach (Readable other in room.GetComponentsInChildren<Readable>())
-                    apart &= other == note || Vector2.Distance(other.transform.position, note.transform.position) >= 2f;
+                {
+                    if (other == note)
+                        continue;
+                    float d = Vector2.Distance(other.transform.position, note.transform.position);
+                    apart &= d >= 2f;
+                    if (d < closestDistance)
+                    {
+                        closestDistance = d;
+                        closest = $"{other.name} {d:0.0} away";
+                    }
+                }
             check(note != null && spawner.PlacedIndex == expected && whereItShould && apart,
-                $"{tag} note {expected + 1} of {spawner.Notes?.Lines.Count} lies in {room?.name} ({(floor.IsBossFloor ? "the antechamber" : "a combat room")}, apart from the messages)");
+                $"{tag} note {expected + 1} of {spawner.Notes?.Lines.Count} lies in {room?.name} ({(floor.IsBossFloor ? "the antechamber" : "a combat room")}, " +
+                $"apart from the messages; closest readable: {closest})");
+            // S8 build 2: every note must be findable (the ending's empty chair needs all 9): the player can walk to it.
+            Physics2D.SyncTransforms();
+            float radius = PlayerRadius();
+            check(note != null && RoomReachability.Reaches(room, note.transform.position, radius),
+                $"{tag} note {expected + 1} can be walked to from the room's door (radius {radius:0.00}, at {(note != null && room != null ? (Vector2)note.transform.position - (Vector2)room.transform.position : Vector2.zero)} from the room's centre)");
             NoteStandsOut(tag, note);
             var reader = UnityEngine.Object.FindAnyObjectByType<ReadableReader>();
             var runner = UnityEngine.Object.FindAnyObjectByType<DialogueRunner>();
@@ -304,6 +322,17 @@ namespace Game.Tools
             check(glowing && sprite != null && sprite.color == beacon.NoteTint && apart,
                 $"{tag} the note stands out: its own colour and a soft glow ({beacon?.GlowDiameter:0.0} wide)" +
                 (message != null ? $", hue {gap:0.00} from the messages' (min {MinHueGap}), its own sprite" : ""));
+        }
+
+        /// <summary>The player's solid collider radius (as CheckRoomsWalkable measures it), 0.45 if there's none.</summary>
+        private static float PlayerRadius()
+        {
+            GameObject player = PlayerLocator.Player;
+            if (player != null)
+                foreach (Collider2D col in player.GetComponentsInChildren<Collider2D>())
+                    if (!col.isTrigger)
+                        return Mathf.Min(col.bounds.extents.x, col.bounds.extents.y);
+            return 0.45f;
         }
 
         /// <summary>How far apart two colours' hues are (0..0.5, around the colour wheel).</summary>

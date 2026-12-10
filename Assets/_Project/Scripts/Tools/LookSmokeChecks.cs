@@ -208,6 +208,18 @@ namespace Game.Tools
                 $"{tag} skyline: {skyline?.Buildings} buildings, {skyline?.Windows} windows, {skyline?.RainDrops} rain drops");
             if (skyline == null)
                 yield break;
+            // S8 build 2: rain and buildings behind the whole menu, and the skyline stays under the lowest button.
+            var rt = (RectTransform)skyline.transform;
+            float lowestButton = float.MaxValue;
+            var corners = new Vector3[4];
+            if (rt.parent != null)
+                foreach (UnityEngine.UI.Button b in rt.parent.GetComponentsInChildren<UnityEngine.UI.Button>(false))
+                {
+                    ((RectTransform)b.transform).GetWorldCorners(corners);
+                    lowestButton = Mathf.Min(lowestButton, rt.InverseTransformPoint(corners[0]).y - rt.rect.yMin);
+                }
+            check(rt.GetSiblingIndex() == 0 && lowestButton < float.MaxValue && skyline.TallestTop < lowestButton,
+                $"{tag} skyline: behind the whole menu (sibling {rt.GetSiblingIndex()}), tallest top {skyline.TallestTop:0} px under the lowest button ({lowestButton:0} px)");
             float before = skyline.FarOffset;
             float end = Time.realtimeSinceStartup + 2.5f;
             while (Time.realtimeSinceStartup < end)

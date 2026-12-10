@@ -39,7 +39,9 @@ namespace Game.Art.EditorTools
                 bloom: (0.8f, 0.9f, C(1f, 0.9f, 0.7f)), vignette: (0.35f, C(0.12f, 0.05f, 0f)),
                 grading: (0f, 8f, 5f, C(1f, 0.97f, 0.9f)));
             // S8 review: the pale floor bloomed everywhere at threshold 0.8; now only real highlights glow, a touch darker.
-            Make("L3", global: (C(0.85f, 0.92f, 1f), 0.72f), player: (C(0.85f, 0.92f, 1f), 0.5f, 5f),
+            // S8 build 2: the player light (0.5, radius 5) still lit the floor around him past the bloom threshold, a white
+            // blot in every Core shot; 0.3 keeps global + player light (1.02) under it.
+            Make("L3", global: (C(0.85f, 0.92f, 1f), 0.72f), player: (C(0.85f, 0.92f, 1f), 0.3f, 4f),
                 accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.35f, 5f, 2, 0f),
                 bloom: (0.35f, 1.15f, Color.white), vignette: (0.4f, C(0f, 0.02f, 0.06f)),
                 grading: (-0.2f, 28f, -25f, C(0.95f, 0.98f, 1f)));
@@ -65,6 +67,26 @@ namespace Game.Art.EditorTools
             Make("Epilogue", global: (C(1f, 0.96f, 0.88f), 0.95f), player: (Color.white, 0.6f, 4f), accents: none,
                 accent: (0f, 1f, 0, 0f), bloom: (0.7f, 0.88f, C(1f, 0.95f, 0.85f)), vignette: (0.25f, C(0.05f, 0.04f, 0.02f)),
                 grading: (0.05f, 6f, 0f, C(1f, 0.98f, 0.94f)));
+
+            // One-time migrations of assets the S8 build made with the old values (left alone once tuned in the Inspector).
+            Migrate("L3", "playerLightIntensity", 0.5f, 0.3f);
+            Migrate("L3", "playerLightRadius", 5f, 4f);
+        }
+
+        /// <summary>Writes a float field of an existing look directly, but only while it still holds the builder's old value.</summary>
+        private static void Migrate(string key, string field, float old, float now)
+        {
+            LevelLookData look = Place(key);
+            if (look == null)
+                return;
+            var so = new SerializedObject(look);
+            SerializedProperty p = EditorAssetUtil.Prop(so, field);
+            if (!Mathf.Approximately(p.floatValue, old))
+                return;
+            p.floatValue = now;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(look);
+            Debug.Log($"[LevelLookBuilder] {look.name}: {field} {old} -> {now}.", look);
         }
 
         private static void Make(string key, (Color color, float intensity) global,

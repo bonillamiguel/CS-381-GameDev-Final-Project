@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+
+namespace Game.LeetGrind
+{
+    /// <summary>
+    /// Problems whose answer is one int: Best Time to Buy and Sell Stock (int maxProfit(int[] prices), input "[7,1,5]")
+    /// and Climbing Stairs (int climbStairs(int n), input "5"). Expected: the number.
+    /// </summary>
+    public class IntAnswerHarness : IProblemHarness
+    {
+        private readonly bool arrayInput;
+        private readonly string call;
+        private readonly string hint;
+
+        private IntAnswerHarness(bool arrayInput, string call, string hint)
+        {
+            this.arrayInput = arrayInput;
+            this.call = call;
+            this.hint = hint;
+        }
+
+        public static IntAnswerHarness MaxProfit() => new IntAnswerHarness(true,
+            "String.valueOf(new Solution().maxProfit(parse(tests[i])))",
+            "Your code needs: class Solution { public int maxProfit(int[] prices) { ... } }");
+
+        public static IntAnswerHarness ClimbStairs() => new IntAnswerHarness(false,
+            "String.valueOf(new Solution().climbStairs(Integer.parseInt(tests[i])))",
+            "Your code needs: class Solution { public int climbStairs(int n) { ... } }");
+
+        public string SignatureHint => hint;
+
+        public bool TryCheckTest(ProblemTest test, out string problem)
+        {
+            problem = null;
+            bool inputOk = test != null && (arrayInput ? HarnessText.ArrayBody(test.input) != null : HarnessText.TryParseInt(test.input, out _));
+            if (!inputOk)
+            {
+                problem = $"input '{test?.input}' isn't {(arrayInput ? "an int array like [7,1,5]" : "an int")}";
+                return false;
+            }
+            if (!HarnessText.TryParseInt(test.expected, out _))
+            {
+                problem = $"expected '{test.expected}' isn't an int";
+                return false;
+            }
+            return true;
+        }
+
+        public string BuildMain(IReadOnlyList<string> inputs, string marker)
+        {
+            var converted = new List<string>();
+            foreach (string input in inputs)
+                converted.Add(arrayInput ? HarnessText.ArrayBody(input) : input.Trim());
+            return JudgeProtocol.Main(marker, HarnessText.TestsDeclaration(converted), call, arrayInput ? HarnessText.JavaParseIntArray : "");
+        }
+
+        public bool Matches(string expected, string actual) =>
+            HarnessText.TryParseInt(expected, out long want) && HarnessText.TryParseInt(actual, out long got) && want == got;
+    }
+}

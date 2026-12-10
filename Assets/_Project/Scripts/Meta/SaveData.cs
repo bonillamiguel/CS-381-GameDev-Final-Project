@@ -71,6 +71,22 @@ namespace Game.Meta
             return true;
         }
 
+        /// <summary>LeetGrind problems solved at the Hub terminal (CodingProblem ids). Each paid its reward once.</summary>
+        public List<string> solvedProblems = new List<string>();
+
+        public bool HasSolvedProblem(string id) => solvedProblems != null && solvedProblems.Contains(id);
+
+        /// <summary>Marks a problem solved. True if it wasn't before (the first solve, which pays).</summary>
+        public bool AddSolvedProblem(string id)
+        {
+            if (solvedProblems == null)
+                solvedProblems = new List<string>();
+            if (string.IsNullOrEmpty(id) || solvedProblems.Contains(id))
+                return false;
+            solvedProblems.Add(id);
+            return true;
+        }
+
         public int LevelOf(string upgradeId)
         {
             foreach (UpgradeLevel u in upgradeLevels)

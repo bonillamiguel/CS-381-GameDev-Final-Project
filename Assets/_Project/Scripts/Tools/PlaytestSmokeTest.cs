@@ -171,6 +171,7 @@ namespace Game.Tools
             if (threeSum != null)
                 problemSnapshot = ProblemSnapshot.Of(threeSum); // compared at the end: nothing may write into the asset
             yield return JavaSmokeChecks.RunThreeSum(threeSum, Check, Log);
+            yield return new LeetGrindSmokeChecks(Check, Log).Catalog(catalog); // stretch #7: every terminal problem
 
             // Meta flow: new game -> every opening branch -> Hub -> a run that dies -> Hub (credits kept) -> shop.
             meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);

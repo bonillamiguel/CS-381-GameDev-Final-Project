@@ -13,9 +13,9 @@ Update this file and commit it with every item.
 | 3 | Employee 4472's notes | `stretch-3-notes-4472` | #145 | done |
 | 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | #146 | done |
 | 5 | Themed enemies per area | `stretch-5-themed-enemies` | #147 | done |
-| 6 | Bestiary (archive.index) | `stretch-6-bestiary` | (see branch) | done |
-| 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | | next |
-| 8 | Python | `stretch-8-python` | | |
+| 6 | Bestiary (archive.index) | `stretch-6-bestiary` | #148 | done |
+| 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | (see branch) | done |
+| 8 | Python | `stretch-8-python` | | next |
 | 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | | |
 | 10 | Controller support | `stretch-10-controller` | | |
 | 11 | C++ | `stretch-11-cpp` | | |
@@ -28,3 +28,7 @@ Update this file and commit it with every item.
 - Drafted story lines go in `docs/story.md`, marked `*(draft, for Harrison to review)*`.
 - Editing files through `ed.py` with a heredoc: keep the old text ASCII (stdin is read in the Windows code page);
   use the Edit tool for lines with `×`, `—` and the like.
+- LeetGrind problems: the source is `Assets/_Project/Data/LeetGrind/Source/<id>.json` (ProblemImporter). Python and
+  C++ starters and references go in `"python"` / `"cpp"` blocks next to `"java"`. To check harness changes without
+  Unity, build a scratch console project from the pure-C# LeetGrind files (harnesses, `JudgeProtocol`, `JavaProgram`)
+  and run each reference against `Assets/StreamingAssets/jdk/bin/java.exe`.

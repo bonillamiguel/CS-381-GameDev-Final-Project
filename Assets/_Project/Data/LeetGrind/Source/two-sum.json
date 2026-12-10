@@ -1,0 +1,125 @@
+{
+  "id": "two-sum",
+  "title": "Two Sum",
+  "harness": "TwoSum",
+  "creditsReward": 15,
+  "terminalOrder": 1,
+  "description": [
+    "Given an integer array nums and an integer target, return the positions of the two numbers that add up to target.",
+    "",
+    "Every input has exactly one answer, and you can't use the same position twice. Return the two positions in any order.",
+    "",
+    "Example 1",
+    "  Input:  nums = [2,7,11,15], target = 9",
+    "  Output: [0,1]   (nums[0] + nums[1] == 9)",
+    "",
+    "Example 2",
+    "  Input:  nums = [3,2,4], target = 6",
+    "  Output: [1,2]",
+    "",
+    "Example 3",
+    "  Input:  nums = [3,3], target = 6",
+    "  Output: [0,1]",
+    "",
+    "Constraints",
+    "  2 <= nums.length <= 10000",
+    "  -1000000000 <= nums[i], target <= 1000000000",
+    "  Exactly one answer exists."
+  ],
+  "examples": [
+    {
+      "name": "example 1",
+      "input": "[2,7,11,15]; 9",
+      "expected": "[0,1]"
+    },
+    {
+      "name": "example 2",
+      "input": "[3,2,4]; 6",
+      "expected": "[1,2]"
+    },
+    {
+      "name": "example 3",
+      "input": "[3,3]; 6",
+      "expected": "[0,1]"
+    }
+  ],
+  "hidden": [
+    {
+      "name": "answer at the end",
+      "input": "[1,2,3,4,5,6,7,8,9,10]; 19",
+      "expected": "[8,9]"
+    },
+    {
+      "name": "negatives",
+      "input": "[-3,4,3,90]; 0",
+      "expected": "[0,2]"
+    },
+    {
+      "name": "target is negative",
+      "input": "[-1,-2,-3,-4,-5]; -8",
+      "expected": "[2,4]"
+    },
+    {
+      "name": "same number twice",
+      "input": "[5,75,25,5]; 10",
+      "expected": "[0,3]"
+    },
+    {
+      "name": "zeros",
+      "input": "[0,4,3,0]; 0",
+      "expected": "[0,3]"
+    },
+    {
+      "name": "big values",
+      "input": "[1000000000,-999999999,7,2]; 1",
+      "expected": "[0,1]"
+    },
+    {
+      "name": "first and last",
+      "input": "[11,2,4,8,-6]; 5",
+      "expected": "[0,4]"
+    },
+    {
+      "name": "20 random",
+      "input": "[438,-88,168,-402,-411,141,369,-348,26,134,248,425,138,-350,-27,-414,194,-212,131,-190]; 807",
+      "expected": "[0,6]"
+    },
+    {
+      "name": "60 random",
+      "input": "[-419,-5,287,-154,-124,194,-341,329,269,1,481,239,-474,96,309,196,-261,5,120,362,261,-173,265,3,69,-480,-105,-197,-419,-442,-156,190,-472,90,-263,342,209,421,-330,-200,145,425,-232,138,-70,-278,-126,199,373,302,350,-77,-197,109,-22,-289,-405,-126,394,295]; 117",
+      "expected": "[5,51]"
+    },
+    {
+      "name": "200 random",
+      "input": "[410,358,287,-455,202,271,488,-49,224,262,-419,418,204,-407,-157,-53,-483,435,430,-165,-155,166,-36,494,120,-134,-9,166,460,46,311,-130,-341,41,366,306,260,455,13,207,-153,484,279,136,-88,-478,-81,-488,-162,374,221,-163,-275,361,308,-228,288,-366,-182,181,-306,265,-371,-368,212,-247,8,-424,-356,-427,-12,-63,249,280,449,-216,317,172,-199,57,80,319,-357,-210,339,-23,-73,443,432,306,-174,9,57,45,58,91,15,227,292,-141,62,103,188,340,356,268,182,-393,-336,-419,168,0,75,97,66,-184,380,-134,-121,-49,484,-142,172,-236,146,-364,476,346,92,333,108,-321,-303,491,-426,-474,-291,199,457,212,30,-372,-473,489,464,7,-260,-83,316,244,80,-384,-237,491,-21,22,108,-265,-446,152,271,-135,-90,-50,-493,0,-8,-51,330,161,-251,-264,-354,-180,459,-7,-94,85,328,8,-382,313,-2,346,-314,194,229,149,-141,261,137,-132,-389,238,-310,-127,454,283,-32,178]; -816",
+      "expected": "[69,192]"
+    }
+  ],
+  "java": {
+    "starter": [
+      "import java.util.*;",
+      "",
+      "class Solution {",
+      "    public int[] twoSum(int[] nums, int target) {",
+      "        // Return the two positions whose numbers add up to target.",
+      "        return new int[0];",
+      "    }",
+      "}"
+    ],
+    "reference": [
+      "import java.util.*;",
+      "",
+      "class Solution {",
+      "    public int[] twoSum(int[] nums, int target) {",
+      "        Map<Integer, Integer> seen = new HashMap<>();",
+      "        for (int i = 0; i < nums.length; i++) {",
+      "            Integer j = seen.get(target - nums[i]);",
+      "            if (j != null) return new int[] { j, i };",
+      "            seen.put(nums[i], i);",
+      "        }",
+      "        return new int[0];",
+      "    }",
+      "}"
+    ]
+  }
+}

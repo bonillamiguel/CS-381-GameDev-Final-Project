@@ -19,7 +19,8 @@ Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
 - Fields: `credits`, `upgradeLevels` (permanent upgrade id -> level), `highestUnlockedLevel`, `runCount`,
   `hubReturns`, flags `openingSeen`, `tutorialDone`, `firstHubReturnSeen`, `gameBeaten`, `firstPurchaseSeen`,
   `notesFound` (Employee 4472's notes read so far, 0-based: level by level, floor by floor), `furthestLevel` (furthest
-  level any run has reached).
+  level any run has reached), `bestiary` (archive.index entries unlocked), `solvedProblems` (LeetGrind problems solved
+  at the Hub terminal; each paid its reward once).
 - Every change is written straight away (`SaveSystem.Save()`), so quitting never loses credits.
 
 ## Credits
@@ -28,6 +29,8 @@ Hub   --desk--> Level 1 --> Level 2 --> Level 3 --> win screen
   `Credits Per Boss` (50) on every `BossDefeated`, into the save immediately, so they are **kept on death**.
 - `GameEvents.CreditsChanged(total, delta)` updates the HUD (`credits = N;`, top-right under the level) and the Hub.
 - Tunables: `Data/Meta/Progression.asset`.
+- The Hub's LeetGrind workstation pays each problem's **Credits Reward** (15 to 40) the first time it is solved
+  (docs/leetgrind.md).
 
 ## Permanent upgrades (Hub terminal)
 
@@ -45,7 +48,8 @@ entry per level. The RunManager applies the owned levels as stat modifiers every
 ## Hub (`Scenes/Hub.unity`)
 
 His apartment, placeholder shapes: hazy brown-gray room, orange glow from the data centers through the window.
-Walk with WASD (`HubWalker`); stand at the **desk** or the **terminal** (upgrade shop) and press **E**.
+Walk with WASD (`HubWalker`); stand at the **desk**, the **terminal** (upgrade shop) or the **LeetGrind workstation**
+(bottom left: coding problems for credits, `LeetGrindTerminalScreen`, docs/leetgrind.md) and press **E**.
 The desk opens its menu (`DeskMenu`, paused): `start_run();` (Level 1, or the level select below) and `notes_4472/`
 (`NotesScreen`: the notes of Employee 4472 found so far, picked from a list and shown on the right; shut until one is
 found). Esc goes back from the notes, then closes the menu. Each floor of a run has one of 4472's notes in a random

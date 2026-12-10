@@ -1,0 +1,95 @@
+{
+  "id": "climbing-stairs",
+  "title": "Climbing Stairs",
+  "harness": "ClimbingStairs",
+  "creditsReward": 15,
+  "terminalOrder": 5,
+  "description": [
+    "A staircase has n steps. Each move climbs 1 or 2 steps. How many different ways are there to reach the top?",
+    "",
+    "Example 1",
+    "  Input:  n = 2",
+    "  Output: 2   (1+1, 2)",
+    "",
+    "Example 2",
+    "  Input:  n = 3",
+    "  Output: 3   (1+1+1, 1+2, 2+1)",
+    "",
+    "Constraints",
+    "  1 <= n <= 45"
+  ],
+  "examples": [
+    {
+      "name": "example 1",
+      "input": "2",
+      "expected": "2"
+    },
+    {
+      "name": "example 2",
+      "input": "3",
+      "expected": "3"
+    }
+  ],
+  "hidden": [
+    {
+      "name": "one step",
+      "input": "1",
+      "expected": "1"
+    },
+    {
+      "name": "four",
+      "input": "4",
+      "expected": "5"
+    },
+    {
+      "name": "five",
+      "input": "5",
+      "expected": "8"
+    },
+    {
+      "name": "ten",
+      "input": "10",
+      "expected": "89"
+    },
+    {
+      "name": "twenty",
+      "input": "20",
+      "expected": "10946"
+    },
+    {
+      "name": "thirty-five",
+      "input": "35",
+      "expected": "14930352"
+    },
+    {
+      "name": "forty-five",
+      "input": "45",
+      "expected": "1836311903"
+    }
+  ],
+  "java": {
+    "starter": [
+      "import java.util.*;",
+      "",
+      "class Solution {",
+      "    public int climbStairs(int n) {",
+      "        // Count the ways to climb n steps, 1 or 2 at a time.",
+      "        return 0;",
+      "    }",
+      "}"
+    ],
+    "reference": [
+      "class Solution {",
+      "    public int climbStairs(int n) {",
+      "        int a = 1, b = 1;",
+      "        for (int i = 0; i < n; i++) {",
+      "            int c = a + b;",
+      "            a = b;",
+      "            b = c;",
+      "        }",
+      "        return a;",
+      "    }",
+      "}"
+    ]
+  }
+}

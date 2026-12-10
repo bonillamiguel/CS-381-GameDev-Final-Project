@@ -1,0 +1,126 @@
+{
+  "id": "valid-parentheses",
+  "title": "Valid Parentheses",
+  "harness": "ValidParentheses",
+  "creditsReward": 20,
+  "terminalOrder": 2,
+  "description": [
+    "Given a string s made only of the characters ( ) [ ] { }, return true if every bracket is closed properly:",
+    "",
+    "  - each opening bracket is closed by the same kind of bracket,",
+    "  - brackets close in the right order (the last one opened is the first one closed),",
+    "  - every closing bracket has an opening bracket before it.",
+    "",
+    "Example 1",
+    "  Input:  s = \"()\"",
+    "  Output: true",
+    "",
+    "Example 2",
+    "  Input:  s = \"()[]{}\"",
+    "  Output: true",
+    "",
+    "Example 3",
+    "  Input:  s = \"(]\"",
+    "  Output: false",
+    "",
+    "Constraints",
+    "  1 <= s.length <= 10000"
+  ],
+  "examples": [
+    {
+      "name": "example 1",
+      "input": "()",
+      "expected": "true"
+    },
+    {
+      "name": "example 2",
+      "input": "()[]{}",
+      "expected": "true"
+    },
+    {
+      "name": "example 3",
+      "input": "(]",
+      "expected": "false"
+    }
+  ],
+  "hidden": [
+    {
+      "name": "nested",
+      "input": "{[()]}",
+      "expected": "true"
+    },
+    {
+      "name": "crossed",
+      "input": "([)]",
+      "expected": "false"
+    },
+    {
+      "name": "only opening",
+      "input": "(((",
+      "expected": "false"
+    },
+    {
+      "name": "only closing",
+      "input": "]",
+      "expected": "false"
+    },
+    {
+      "name": "closes too early",
+      "input": "())(",
+      "expected": "false"
+    },
+    {
+      "name": "one left open",
+      "input": "({}",
+      "expected": "false"
+    },
+    {
+      "name": "one left over",
+      "input": "[]]",
+      "expected": "false"
+    },
+    {
+      "name": "long nesting",
+      "input": "(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "expected": "true"
+    },
+    {
+      "name": "400 random, valid",
+      "input": "{{{}}()}[]([])[]{}[({}([()]{[({[{{}}]}{{}{({[()[{}[]]{[]}{()[[]]}(())]{}()[[(){}]]((({}{})[{}{}(([{}]([])[{}]())){}[{{([[](({})[[()[]({[([[[]{{{}()}{}[]([{}](([]))[])[{}]{()}}()[{}[{[][[{}[]](([]([]{{{}}})()(()[({[[]][[{}]()]})(())][{}]()()[([])()])))[]]}({})[()[][]]]]([[]{}{}[()]])(){([(({()})()){}({{}}({[]}))()])}(())([[]()]){([{}[]]){}(){}}({({}[{[[]]({}[[[]]][])}])})]])]})]])])}}]]))})}})]}))]",
+      "expected": "true"
+    },
+    {
+      "name": "400 random, one wrong",
+      "input": "{{{}}()}[]([])[]{}[({}([()]{[({[{{}}]}{{}{({[()[{}[]]{[]}{()[[]]}(())]{}()[[(){}]]((({}{})[{}{}(([{}]([])[{}]())){}[{{([[](({})[[()[]({[([[[]{{{}()}{}[]([{}](([]))[])[{}]{()}}()[{}[{[][[{}[]](([]([]{{{)}})()(()[({[[]][[{}]()]})(())][{}]()()[([])()])))[]]}({})[()[][]]]]([[]{}{}[()]])(){([(({()})()){}({{}}({[]}))()])}(())([[]()]){([{}[]]){}(){}}({({}[{[[]]({}[[[]]][])}])})]])]})]])])}}]]))})}})]}))]",
+      "expected": "false"
+    }
+  ],
+  "java": {
+    "starter": [
+      "import java.util.*;",
+      "",
+      "class Solution {",
+      "    public boolean isValid(String s) {",
+      "        // Return true if every bracket is closed properly.",
+      "        return false;",
+      "    }",
+      "}"
+    ],
+    "reference": [
+      "import java.util.*;",
+      "",
+      "class Solution {",
+      "    public boolean isValid(String s) {",
+      "        Deque<Character> open = new ArrayDeque<>();",
+      "        for (char c : s.toCharArray()) {",
+      "            if (c == '(' || c == '[' || c == '{') { open.push(c); continue; }",
+      "            if (open.isEmpty()) return false;",
+      "            char o = open.pop();",
+      "            if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{')) return false;",
+      "        }",
+      "        return open.isEmpty();",
+      "    }",
+      "}"
+    ]
+  }
+}

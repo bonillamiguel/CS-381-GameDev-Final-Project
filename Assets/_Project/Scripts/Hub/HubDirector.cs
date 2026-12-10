@@ -9,7 +9,8 @@ using UnityEngine.UI;
 namespace Game.Hub
 {
     /// <summary>
-    /// The Hub scene (#41): his apartment. The desk starts a run, the terminal opens the permanent-upgrade shop.
+    /// The Hub scene (#41): his apartment. The desk starts a run, the terminal opens the permanent-upgrade shop, the
+    /// LeetGrind workstation opens the coding problems.
     /// While he stands at one, the prompt shows and the interact key (Player/Interact, E) uses it.
     /// Coming back from a run, ASSIST says the first-return line once per save, then rotates through Return Lines.
     /// Shows the credits from the save.
@@ -23,6 +24,9 @@ namespace Game.Hub
         [SerializeField] private UpgradeShopScreen shop;
         [Tooltip("What the desk opens: start_run() and Employee 4472's notes. Without it the desk starts a run directly.")]
         [SerializeField] private DeskMenu deskMenu;
+        [Tooltip("The LeetGrind workstation (coding problems for credits) and the list it opens.")]
+        [SerializeField] private HubInteractable leetGrind;
+        [SerializeField] private Game.LeetGrind.LeetGrindTerminalScreen leetGrindScreen;
 
         [Header("Level select (#42)")]
         [Tooltip("Shown at the desk once a boss has been beaten: one button per level, the later ones only when unlocked.")]
@@ -81,6 +85,8 @@ namespace Game.Hub
         public HubInteractable Desk => desk;
         public HubInteractable Terminal => terminal;
         public DeskMenu DeskMenu => deskMenu;
+        public HubInteractable LeetGrind => leetGrind;
+        public Game.LeetGrind.LeetGrindTerminalScreen LeetGrindScreen => leetGrindScreen;
 
         private void Awake()
         {
@@ -171,6 +177,7 @@ namespace Game.Hub
             GameEvents.CreditsChanged += HandleCredits;
             if (desk != null) desk.Used += HandleUsed;
             if (terminal != null) terminal.Used += HandleUsed;
+            if (leetGrind != null) leetGrind.Used += HandleUsed;
             if (deskMenu != null) deskMenu.StartRunChosen += UseDesk;
         }
 
@@ -179,6 +186,7 @@ namespace Game.Hub
             GameEvents.CreditsChanged -= HandleCredits;
             if (desk != null) desk.Used -= HandleUsed;
             if (terminal != null) terminal.Used -= HandleUsed;
+            if (leetGrind != null) leetGrind.Used -= HandleUsed;
             if (deskMenu != null) deskMenu.StartRunChosen -= UseDesk;
         }
 
@@ -239,7 +247,8 @@ namespace Game.Hub
         }
 
         private HubInteractable Nearby() =>
-            desk != null && desk.PlayerInRange ? desk : terminal != null && terminal.PlayerInRange ? terminal : null;
+            desk != null && desk.PlayerInRange ? desk : terminal != null && terminal.PlayerInRange ? terminal
+            : leetGrind != null && leetGrind.PlayerInRange ? leetGrind : null;
 
         private void HandleUsed(HubInteractable used)
         {
@@ -251,6 +260,8 @@ namespace Game.Hub
                 UseDesk();
             else if (used == terminal && shop != null)
                 shop.Open();
+            else if (used == leetGrind && leetGrindScreen != null)
+                leetGrindScreen.Open();
         }
 
         /// <summary>start_run() at the desk: a run at Level 1, or the level select once a boss has been beaten.</summary>

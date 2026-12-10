@@ -53,3 +53,12 @@ scripts, so they're on 11.
 Build size: the player's copy of `StreamingAssets/cpp` is trimmed after the build (`CppBuildTrimmer`,
 `CppToolchainTrim`): 727 MB -> 309 MB. Every C++ reference still passes and every starter still fails against the
 trimmed copy (checked outside Unity with PATH limited to Windows' system folders).
+
+## S2 build and smoke run (Builds/Unprompted-S2)
+
+694 MB (C++ toolchain trimmed 727 -> 309 MB). Smoke `4 failed checks, 0 errors`:
+
+| Fail | Cause | Fixed on |
+| --- | --- | --- |
+| `L1-2/L2-2/L3-2 the second floor starts in the landing` | the S1 migration used `EditorAssetUtil.Set`, which the create-only policy skips on existing assets; `MoveToLanding` now writes the field directly. The three `Floor_L*_2_*` assets change on the next build and get committed on 5. | 1 |
+| `L1 one shop room off the main path (0)` | seed-dependent since #151 (S1 logged the same warning on the unchecked quit-to-Hub run): with two combat rooms, the fragment rooms can take every free door. `FloorGenerator` retries with the next seed (Layout Attempts, 25); the smoke test sweeps 30 seeds of every room floor | 9 |

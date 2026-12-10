@@ -80,3 +80,21 @@ screen and dialogue close at the end.
 
 The three `Floor_L*_2_*` assets (start room -> landing, written by the S3 build) are committed on 5; the three level
 scenes (the floor generator's new `layoutAttempts` field) on 11.
+
+## S4 and the review edits
+
+S4: build 694 MB, `git status` clean, smoke `0 failed checks`, pause watch PASS (106 closes, 0 left paused).
+
+Review edits before playtesting:
+
+| Edit | Change | On |
+| --- | --- | --- |
+| 1 | `ending-4472`: the two reviewed lines | 3 |
+| 2 | Fragment rooms counted per level again (about 1.35 a level, as before the floors; it was about 2.7): `Fragment Rooms` (1) on the level's first room floor, `Extra Fragment Room Chance` (35%) on its last room floor, none on boss floors. Same fields and defaults. The layout retry also covers a fragment room that didn't fit. Smoke: 40-seed sweep per level (average within 0.25 of 1.35, each level 1 or 2). Suspicion tiers stay at 1 / 3 / 5. | 1, 9 |
+| 3 | "Pop-up Ad": every name the game shows already says it; ids and file names keep `popup` (no renames; saved bestiary keys) | none |
+| 4 | Gamepad controls list: "code editor" | 10 |
+| 5 | The "inspired by" lines keep the real games' names | none |
+| 6 | Draft markers removed from every line this stack added (202). The 17 drafted lines that were on main before the stack keep theirs. | 3, 11 |
+
+Expected after the S5 build: `ending-4472.asset` (commit on 3) and `controls-gamepad.asset` (commit on 10) change.
+No scene changes (no new fields).

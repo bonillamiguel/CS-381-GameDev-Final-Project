@@ -88,3 +88,19 @@ were set back to the shipped values, so **Reset Assets to Defaults** no longer c
 
 Build, run `Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log`, then look for the `DIFFICULTY` lines.
 Run it 2-3 times, because rooms and spawns are random.
+
+## Stretch #5: each area's own enemies
+
+Each area now has its own roster (`docs/enemies.md`). To stay close to the numbers above, every new enemy takes the
+numbers of the role it replaces, and the mixes keep the same weights per role:
+
+- **Level 1**: the Booster Gang Punk and Corpo Sec Drone have the Brawler's and Arasucka's numbers. The summoner and
+  exploders (from room 3) are replaced by up to 3 Pop-up Ads from room 2, which have less HP, so the late Level 1 rooms
+  are, if anything, a little easier. Level 1 stays the gentlest.
+- **Level 2**: the Smudged Soldier (55 HP, 20 damage) takes the rusher's and ranged enemy's weight; the Knight keeps
+  130 HP and 24 damage but swings late instead of bashing; Leaky Jar unchanged; the Spirit Jellyfish has the Snail's
+  numbers. Leaky Jars can now come from the first room (up to 2), in place of the archer.
+- **Level 3**: Autocomplete (45 HP, 14 x2), Content Filter (150 HP, 28), Hallucination (60 HP, 26; 25% damage while
+  faded) and the CAPTCHA Turret (70 HP, 12 x3) replace five enemies of about the same totals; +1 enemy per wave kept.
+
+Not measured yet: run the smoke test 2-3 times and compare its `DIFFICULTY` lines with the tables above.

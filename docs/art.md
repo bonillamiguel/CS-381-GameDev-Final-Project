@@ -161,6 +161,22 @@ window glow and haze.
 | `l3.player.wave` | Noonveil's wave on the Core | colour only | 0.12, 0.55, 0.22, a 0.9 |
 | `l3.boss.partition` | ASSIST's partition walls | colour only | 0.3, 0.5, 0.95 |
 
+### Area rosters (stretch #5)
+
+The new enemies of each area (`docs/enemies.md`). The Night-Shift Knight keeps `l2.enemy.tank`; Pop-up Ad, Junk Drone,
+MinTac Officer and Leaky Jar keep their keys.
+
+| Key | Used for | Cell | Tint |
+| --- | --- | --- | --- |
+| `l1.enemy.punk` | Booster Gang Punk: spiky-haired punk, arms up | 27, 2 | 1, 0.38, 0.62 |
+| `l1.enemy.secdrone` | Corpo Sec Drone: camera-eye bot (aims with `l1.enemy.ranged.weapon`) | 47, 0 | 0.88, 0.5, 0.98 |
+| `l2.enemy.soldier` / `.shield` | Smudged Soldier: helmeted foot soldier, pale shield bar | 25, 3 | 0.6, 0.68, 0.85 |
+| `l2.enemy.jellyfish` | Spirit Jellyfish | 25, 8 | 0.7, 0.82, 1 |
+| `l3.enemy.autocomplete` | Autocomplete: mouse cursor | 35, 10 | 0.4, 0.22, 0.66 |
+| `l3.enemy.filter` / `.shield` | Content Filter: shield with a face | 37, 3 | 0.34, 0.14, 0.44 |
+| `l3.enemy.hallucination` | Hallucination: the Cyberjunk punk in Core purple (it flickers) | 27, 2 | 0.62, 0.45, 0.85 |
+| `l3.enemy.captcha` | CAPTCHA Turret: checkbox | 39, 15 | 0.42, 0.2, 0.55 |
+
 ### Hub
 
 | Key | Used for | Cell | Tint |

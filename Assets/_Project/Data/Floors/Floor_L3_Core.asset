@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.FloorData
   displayName: The Core
   levelNumber: 3
+  floorNumber: 0
+  floorName: 
   sceneName: Level3_Core
   levelCardText: ASSIST is typing...
   currencyName: Tokens
@@ -28,20 +30,20 @@ MonoBehaviour:
   - {fileID: 7114224945321811270, guid: 2f5383e37c42c884abe19ee8a56ea2b0, type: 3}
   fragmentRoom: {fileID: 7818293437295174206, guid: 6bec75a63fb25c9479436840a56a4680, type: 3}
   bossRoom: {fileID: 8384658955937989965, guid: 4cfe2343c42188d4a869d8f2ba9f9eb6, type: 3}
+  exitRoom: {fileID: 0}
   minRooms: 5
   maxRooms: 7
+  combatRoomOffset: 0
   enemyPool:
-  - {fileID: 6664780828282767237, guid: 40bbf061432bd9c4ab4e0036b313b9d8, type: 3}
-  - {fileID: 7429277061495331688, guid: f08b85f708276f14b8c4d848ed06552d, type: 3}
-  - {fileID: 8089382939241616753, guid: 789bb4ee914355140a86b4a2c60fe2a7, type: 3}
-  - {fileID: 8236200637799959192, guid: 656d1be6615f5c749aa78a65fdc35af3, type: 3}
-  - {fileID: 2397771359976727393, guid: 66dc75c3a7b00a54ba816997cc7b15b0, type: 3}
+  - {fileID: 3586747744271166750, guid: 4a5233c844d8e884b8eb384d46939fa4, type: 3}
+  - {fileID: 8623157516702477097, guid: 62b42af2d7e13834eb07e2174b121d2d, type: 3}
+  - {fileID: 1876606845331004142, guid: e77728ac7f3d0c64aa962f4bb02b2397, type: 3}
+  - {fileID: 8144217441948795517, guid: e745689add83c6a4fb45eb1cdbd9d996, type: 3}
   eliteEnemyPool:
-  - {fileID: 3812268452248584796, guid: fb897057d4a3d8f4fbaae2d1f8e10408, type: 3}
-  - {fileID: 8324052094021354815, guid: 99405419dc47c1d41aa9897678f9586e, type: 3}
-  - {fileID: 800208958673519189, guid: 5257a231c4da7d34386cd4900320454a, type: 3}
-  - {fileID: 3624682063539159138, guid: c2fdd2e2975b66a42b37cced60f00cbf, type: 3}
-  - {fileID: 834297172128991440, guid: 48ae550d02aec55438bdc2e6da8c7602, type: 3}
+  - {fileID: 3798837374532290950, guid: 79a99b4c8feda7146936884ff0cfc49d, type: 3}
+  - {fileID: 1278885127481640345, guid: ab0a73739e855f448be3ca8514743254, type: 3}
+  - {fileID: 1309137477112153835, guid: 1417b431d99606743a1974c238c3be28, type: 3}
+  - {fileID: 832117171388439626, guid: 2d74f3e3e1c891d4aaa50f69647b7285, type: 3}
   bossPrefab: {fileID: 2587269538560676006, guid: 7b175195fb482e945a970b6694b11478, type: 3}
   techUpgrades:
   - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}
@@ -71,4 +73,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 513085ba7b4ad3842813051a4d678a6b, type: 2}
   music: {fileID: 8300000, guid: c76900b3266d8274f9421e2f2c7b8f28, type: 3}
   bossMusic: {fileID: 0}
+  introDialogue: {fileID: 0}
+  outroDialogue: {fileID: 0}
+  bossIntroDialogue: {fileID: 0}
   nextFloor: {fileID: 0}

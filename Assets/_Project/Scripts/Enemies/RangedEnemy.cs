@@ -10,6 +10,8 @@ namespace Game.Enemies
     /// Attack when in AttackRange with a clear line of sight: a red aim line tracks the player for most of
     /// the telegraph, then locks (that's the moment to dodge), then it fires shotCount bullets along the line.
     /// With MoveSpeed 0 it works as a stationary turret.
+    /// Lead Fraction above 0 (the Core's Autocomplete) aims where the player is about to be: the player's position plus
+    /// their velocity times the bullet's travel time, times Lead Fraction. The aim line shows that point.
     /// </summary>
     public class RangedEnemy : EnemyBase
     {
@@ -25,6 +27,10 @@ namespace Game.Enemies
         [SerializeField, Min(0.01f)] private float aimLineWidth = 0.12f;
         [Tooltip("Sprite turned to face where it aims. Empty = the first child sprite.")]
         [SerializeField] private Transform facingVisual;
+        [Tooltip("0 = aims at the player; 1 = aims where they'll be when the bullet arrives (if they keep moving).")]
+        [SerializeField, Range(0f, 1.5f)] private float leadFraction;
+        [Tooltip("Never leads by more than this many units.")]
+        [SerializeField, Min(0f)] private float maxLead = 4f;
 
         [Header("Movement")]
         [Tooltip("How far from PreferredDistance still counts as 'right distance' (then it strafes).")]
@@ -39,6 +45,33 @@ namespace Game.Enemies
         private float nextShotTime;
         private float strafeSign = 1f;
         private float strafeTimer;
+        private Rigidbody2D targetBody;
+
+        public float LeadFraction => leadFraction;
+
+        /// <summary>Where it aims now: the player, or where the player is about to be (Lead Fraction).</summary>
+        public Vector2 AimPoint
+        {
+            get
+            {
+                if (!HasTarget || leadFraction <= 0f || bulletSpeed <= 0f)
+                    return TargetPosition;
+                if (targetBody == null || targetBody.transform != Target)
+                    targetBody = Target.GetComponent<Rigidbody2D>();
+                Vector2 velocity = targetBody != null ? targetBody.linearVelocity : Vector2.zero;
+                float travel = DistanceToTarget / bulletSpeed;
+                return TargetPosition + Vector2.ClampMagnitude(velocity * travel * leadFraction, maxLead);
+            }
+        }
+
+        private Vector2 AimDirection
+        {
+            get
+            {
+                Vector2 d = AimPoint - Position;
+                return d.sqrMagnitude > 0.0001f ? d.normalized : DirectionToTarget;
+            }
+        }
 
         protected override void Awake()
         {
@@ -89,13 +122,13 @@ namespace Game.Enemies
 
         protected override void OnTelegraphStart()
         {
-            lockedDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : lockedDirection;
+            lockedDirection = AimDirection != Vector2.zero ? AimDirection : lockedDirection;
         }
 
         protected override void OnTelegraphUpdate(float progress)
         {
             if (progress < trackFraction && HasTarget)
-                lockedDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : lockedDirection;
+                lockedDirection = AimDirection != Vector2.zero ? AimDirection : lockedDirection;
             aimLine.Progress = progress;
             aimLine.ShowLine(Position, Position + lockedDirection * data.AttackRange, aimLineWidth);
         }

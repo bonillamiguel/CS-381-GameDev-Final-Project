@@ -129,7 +129,8 @@ namespace Game.Tools.EditorTools
         private static void BuildLevelData()
         {
             FloorAssetBuilder.BuildAllRooms();
-            List<GameObject> cyberjunk = EnemyAssetBuilder.BuildAll();
+            // Each area's own enemies (stretch #5): the Cyberjunk base prefabs first, the rosters are variants of them.
+            List<GameObject> cyberjunk = EnemyVariantBuilder.BuildLevel1(EnemyAssetBuilder.BuildAll());
             List<GameObject> eldenNecklace = EnemyVariantBuilder.BuildLevel2();
             List<GameObject> core = EnemyVariantBuilder.BuildLevel3();
             // Difficulty curve (#35): one enemy mix per level, after the enemies it points at exist.
@@ -142,10 +143,17 @@ namespace Game.Tools.EditorTools
             List<UpgradeData> tech = StarterUpgradeBuilder.Tech(upgrades);
             List<UpgradeData> imagination = StarterUpgradeBuilder.Imagination(upgrades);
 
-            // Elites (#36): only filled in when a floor has none yet.
-            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L1, "eliteEnemyPool", EliteVariantBuilder.Build(cyberjunk));
-            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L2, "eliteEnemyPool", EliteVariantBuilder.Build(eldenNecklace));
-            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L3, "eliteEnemyPool", EliteVariantBuilder.Build(core));
+            // Elites (#36): only filled in when a floor has none yet, or (below) when it has the earlier roster's.
+            List<GameObject> cyberjunkElites = EliteVariantBuilder.Build(cyberjunk);
+            List<GameObject> eldenElites = EliteVariantBuilder.Build(eldenNecklace);
+            List<GameObject> coreElites = EliteVariantBuilder.Build(core);
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L1, "eliteEnemyPool", cyberjunkElites);
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L2, "eliteEnemyPool", eldenElites);
+            FloorAssetBuilder.SetIfEmpty(FloorAssetBuilder.L3, "eliteEnemyPool", coreElites);
+            // A level (or floor) still holding the earlier roster gets the area's own enemies, once.
+            FloorAssetBuilder.ReplaceRetiredRoster(FloorAssetBuilder.L1, cyberjunk, cyberjunkElites);
+            FloorAssetBuilder.ReplaceRetiredRoster(FloorAssetBuilder.L2, eldenNecklace, eldenElites);
+            FloorAssetBuilder.ReplaceRetiredRoster(FloorAssetBuilder.L3, core, coreElites);
             SetLevelData(FloorAssetBuilder.L1, cyberjunk, adam, tech, imagination);
             SetLevelData(FloorAssetBuilder.L2, eldenNecklace, godrick, tech, imagination);
             SetLevelData(FloorAssetBuilder.L3, core, assist, tech, imagination);

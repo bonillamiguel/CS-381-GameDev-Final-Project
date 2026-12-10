@@ -8,58 +8,83 @@ using UnityEngine;
 namespace Game.Enemies.EditorTools
 {
     /// <summary>
-    /// Tools > Playtest > Create Enemy Variants (Levels 2-3). The Elden Necklace and Core enemies are Prefab
-    /// Variants of the Level 1 (Cyberjunk) prefabs: same AI script and hierarchy, with their own EnemyData
-    /// (stats), colour, size and a few AI numbers overridden. Each variant's EnemyData starts as a copy of the
-    /// base enemy's data with the changes below, so stat differences are all data, not code.
+    /// Tools > Playtest > Create Enemy Variants (Levels 1-3). Each area has its own enemies (stretch #5), all Prefab
+    /// Variants of the Cyberjunk base prefabs (same AI scripts: no new behaviour classes, only the options below), with
+    /// their own EnemyData (a copy of the base data with the changes below), a few AI numbers, and their own Kenney
+    /// sprite tinted for the area (ArtApplier, docs/art.md).
     ///
-    ///   Role       Cyberjunk (base)     Elden Necklace (L2)           Core (L3)
-    ///   rusher     Mild-strom Brawler   Rotten Stray                  Autocomplete
-    ///   ranged     Arasucka Security    Lord-Sworn-At Archer          Suggestion Bot
-    ///   tank       MinTac Officer       Crucible Night-Shift Knight   Firewall
-    ///   summoner   Netstroller          Spirit Mailer Snail           Content Farm
-    ///   exploder   Flatbread            Leaky Jar                     Fork Bomb
-    ///   (minions)  Pop-up Ad            Spirit Letter                 Listicle         (melee)
-    ///              Pop-up Banner        Spirit Postcard               Clickbait        (ranged)
+    ///   Area             Enemy                         Built from (role)            What's different
+    ///   Cyberjunk 2177   Junk Drone                    (base, melee)                kept
+    ///                    MinTac Officer                (base, tank)                 kept
+    ///                    Pop-up Ad                     (base, melee minion)         kept, now also spawned on its own
+    ///                    Booster Gang Punk             Mild-strom Brawler (rusher)  new (the Brawler's numbers)
+    ///                    Corpo Sec Drone               Arasucka Security (ranged)   new: keeps further back
+    ///   Elden Necklace   Smudged Soldier               MinTac Officer (tank)        shield rusher: fast, long bash
+    ///                    Crucible Night-Shift Knight   MinTac Officer (tank)        delayed swing (TankEnemy option)
+    ///                    Leaky Jar                     Flatbread (exploder)         kept
+    ///                    Spirit Jellyfish              Netstroller (summoner)       Spirit Letter + Spirit Postcard
+    ///   The Core         Autocomplete                  Arasucka Security (ranged)   aims where you're about to be
+    ///                    Content Filter                MinTac Officer (tank)        blocks every shot from the front
+    ///                    Hallucination                 Booster Gang Punk (L1)       flickers (HallucinationFlicker)
+    ///                    CAPTCHA Turret                Arasucka Security (ranged)   doesn't move, 3-shot bursts
     ///
-    /// Outputs Prefabs/Enemies/Level2|Level3/ and Data/Enemies/Level2|Level3/. Safe to run again; the base
-    /// prefabs are rebuilt first, then every variant is saved again on top of them (GUIDs kept).
+    /// The earlier rosters (Rotten Stray, Archer, Snail, Firewall, Suggestion Bot, ...) are no longer built or used; their
+    /// prefabs stay on disk (Retired). Floors and enemy mixes that still point at them are switched to these rosters once.
+    /// Outputs Prefabs/Enemies/Level1|Level2|Level3/ and Data/Enemies/Level1|Level2|Level3/. Create-only like every builder.
     /// </summary>
     public static class EnemyVariantBuilder
     {
+        public const string Level1Prefabs = EnemyAssetBuilder.PrefabFolder + "/Level1";
         public const string Level2Prefabs = EnemyAssetBuilder.PrefabFolder + "/Level2";
         public const string Level3Prefabs = EnemyAssetBuilder.PrefabFolder + "/Level3";
+        public const string Level1Data = EnemyAssetBuilder.DataFolder + "/Level1";
         public const string Level2Data = EnemyAssetBuilder.DataFolder + "/Level2";
         public const string Level3Data = EnemyAssetBuilder.DataFolder + "/Level3";
 
+        /// <summary>Enemies of the earlier rosters: a floor pool or enemy mix holding one of them gets the new roster.</summary>
+        public static readonly HashSet<string> Retired = new HashSet<string>
+        {
+            "Enemy_MildstromBrawler", "Enemy_ArasuckaSecurity", "Enemy_Netstroller", "Enemy_Flatbread",
+            "Enemy_L2_RottenStray", "Enemy_L2_LordSwornAtArcher", "Enemy_L2_CrucibleNightShiftKnight", "Enemy_L2_SpiritMailerSnail",
+            "Enemy_L3_Autocomplete", "Enemy_L3_SuggestionBot", "Enemy_L3_Firewall", "Enemy_L3_ContentFarm", "Enemy_L3_ForkBomb",
+        };
+
+        /// <summary>True if the prefab (or its elite, Elite_&lt;name&gt;) is from an earlier roster.</summary>
+        public static bool IsRetired(Object prefab) =>
+            prefab != null && (Retired.Contains(prefab.name) ||
+                               (prefab.name.StartsWith("Elite_") && Retired.Contains(prefab.name.Substring(6))));
+
+        // Cyberjunk 2177: neon pinks and magentas (the sprite tint comes from the art library).
+        private static readonly Color PunkColor = new Color(1f, 0.35f, 0.55f);
+        private static readonly Color SecDroneColor = new Color(0.95f, 0.45f, 0.85f);
+
         // Elden Necklace: earthy and spectral colours on gray stone.
-        private static readonly Color StrayColor = new Color(0.62f, 0.33f, 0.25f);
-        private static readonly Color ArcherColor = new Color(0.93f, 0.87f, 0.68f);
+        private static readonly Color SoldierColor = new Color(0.6f, 0.55f, 0.45f);
+        private static readonly Color SoldierShieldColor = new Color(0.8f, 0.75f, 0.6f);
         private static readonly Color KnightColor = new Color(0.78f, 0.55f, 0.25f);
         private static readonly Color KnightShieldColor = new Color(1f, 0.85f, 0.45f);
-        private static readonly Color SnailColor = new Color(0.65f, 0.7f, 1f);
+        private static readonly Color JellyfishColor = new Color(0.65f, 0.75f, 1f);
         private static readonly Color LetterColor = new Color(0.9f, 0.95f, 1f);
         private static readonly Color JarColor = new Color(0.75f, 0.8f, 0.3f);
         private static readonly Color ArrowColor = new Color(0.95f, 0.9f, 0.75f);
 
         // Core: dark, saturated colours that read on the pale floor.
         private static readonly Color AutocompleteColor = new Color(0.2f, 0.35f, 0.8f);
-        private static readonly Color SuggestionColor = new Color(0.85f, 0.2f, 0.65f);
-        private static readonly Color FirewallColor = new Color(0.9f, 0.3f, 0.15f);
-        private static readonly Color FirewallShieldColor = new Color(0.55f, 0.08f, 0.05f);
-        private static readonly Color ContentFarmColor = new Color(0.15f, 0.55f, 0.3f);
-        private static readonly Color ListicleColor = new Color(0.1f, 0.4f, 0.42f);
-        private static readonly Color ForkBombColor = new Color(0.32f, 0.15f, 0.42f);
+        private static readonly Color FilterColor = new Color(0.9f, 0.3f, 0.15f);
+        private static readonly Color FilterShieldColor = new Color(0.55f, 0.08f, 0.05f);
+        private static readonly Color HallucinationColor = new Color(0.55f, 0.3f, 0.75f);
+        private static readonly Color CaptchaColor = new Color(0.3f, 0.6f, 0.55f);
         private static readonly Color SuggestionBulletColor = new Color(0.95f, 0.25f, 0.75f);
 
-        [MenuItem("Tools/Playtest/Create Enemy Variants (Levels 2-3)")]
+        [MenuItem("Tools/Playtest/Create Enemy Variants (Levels 1-3)")]
         private static void BuildMenu()
         {
-            EnemyAssetBuilder.BuildAll();
+            List<GameObject> bases = EnemyAssetBuilder.BuildAll();
+            List<GameObject> l1 = BuildLevel1(bases);
             List<GameObject> l2 = BuildLevel2();
             List<GameObject> l3 = BuildLevel3();
             AssetDatabase.SaveAssets();
-            Debug.Log($"[EnemyVariantBuilder] Built {l2.Count} Elden Necklace and {l3.Count} Core enemy variants.");
+            Debug.Log($"[EnemyVariantBuilder] Built the rosters: {l1.Count} Cyberjunk, {l2.Count} Elden Necklace, {l3.Count} Core enemies.");
         }
 
         private static GameObject Base(string name) =>
@@ -68,9 +93,28 @@ namespace Game.Enemies.EditorTools
         private static EnemyData BaseData(string name) =>
             AssetDatabase.LoadAssetAtPath<EnemyData>($"{EnemyAssetBuilder.DataFolder}/{name}.asset");
 
+        // ---------- Level 1: Cyberjunk 2177 ----------
+
+        /// <summary>The Level 1 roster (needs the base prefabs from EnemyAssetBuilder.BuildAll, passed in).</summary>
+        public static List<GameObject> BuildLevel1(List<GameObject> bases)
+        {
+            GameObject Find(string name) => bases.Find(b => b != null && b.name == name) ?? Base(name);
+            return new List<GameObject>
+            {
+                Find("Enemy_JunkDrone"),
+                Variant("Enemy_MildstromBrawler", Level1Prefabs, Level1Data, "Enemy_L1_BoosterGangPunk", PunkColor, 1f,
+                    // The Brawler's numbers: a like-for-like swap, so Level 1 doesn't get harder.
+                    new[] { F("displayName", "Booster Gang Punk") }),
+                Variant("Enemy_ArasuckaSecurity", Level1Prefabs, Level1Data, "Enemy_L1_CorpoSecDrone", SecDroneColor, 0.9f,
+                    new[] { F("displayName", "Corpo Sec Drone"), F("preferredDistance", 7f) }),
+                Find("Enemy_MinTacOfficer"),
+                Base("Enemy_PopupAd"),
+            };
+        }
+
         // ---------- Level 2: Elden Necklace ----------
 
-        /// <summary>Builds the Level 2 variants (needs the Level 1 prefabs) and returns the Level 2 enemy pool.</summary>
+        /// <summary>The Level 2 roster (needs the Level 1 base prefabs).</summary>
         public static List<GameObject> BuildLevel2()
         {
             Projectile arrow = EnemyAssetBuilder.BulletVariant("Projectile_Arrow", Level2Prefabs, ArrowColor, new Vector3(0.7f, 0.22f, 1f));
@@ -82,25 +126,27 @@ namespace Game.Enemies.EditorTools
 
             var pool = new List<GameObject>
             {
-                Variant("Enemy_MildstromBrawler", Level2Prefabs, Level2Data, "Enemy_L2_RottenStray", StrayColor, 1.05f,
-                    new[] { F("displayName", "Rotten Stray"), F("maxHealth", 50f), F("moveSpeed", 4f), F("attackDamage", 22f),
-                            F("telegraphTime", 0.6f) },
-                    F("lungeDistance", 6f), F("lungeSpeed", 17f)),
-                Variant("Enemy_ArasuckaSecurity", Level2Prefabs, Level2Data, "Enemy_L2_LordSwornAtArcher", ArcherColor, 1f,
-                    new[] { F("displayName", "Lord-Sworn-At Archer"), F("maxHealth", 38f), F("attackDamage", 15f), F("attackRange", 11f),
-                            F("preferredDistance", 7.5f), F("telegraphTime", 0.75f) },
-                    F("bulletPrefab", arrow), F("bulletSpeed", 12f)),
-                Variant("Enemy_MinTacOfficer", Level2Prefabs, Level2Data, "Enemy_L2_CrucibleNightShiftKnight", KnightColor, 1.1f,
-                    new[] { F("displayName", "Crucible Night-Shift Knight"), F("maxHealth", 130f), F("moveSpeed", 1.7f), F("attackDamage", 24f) },
-                    F("frontDamageMultiplier", 0.05f), F("turnSpeed", 85f), F("bashDistance", 3.2f))
+                Variant("Enemy_MinTacOfficer", Level2Prefabs, Level2Data, "Enemy_L2_SmudgedSoldier", SoldierColor, 0.9f,
+                    // A shield rusher: turns fast and charges far behind a narrower shield that breaks sooner.
+                    new[] { F("displayName", "Smudged Soldier"), F("maxHealth", 55f), F("moveSpeed", 3.4f), F("attackDamage", 20f),
+                            F("attackRange", 5f), F("telegraphTime", 0.6f), F("attackCooldown", 1.6f) },
+                    F("shieldArc", 100f), F("frontDamageMultiplier", 0.15f), F("shieldHealthFraction", 2f), F("turnSpeed", 220f),
+                    F("bashDistance", 5f), F("bashSpeed", 16f), F("bashAimTolerance", 25f))
+                    .WithShieldColor(SoldierShieldColor),
+                Variant("Enemy_MinTacOfficer", Level2Prefabs, Level2Data, "Enemy_L2_NightShiftKnight", KnightColor, 1.1f,
+                    // The delayed swing: the red area fills, then it waits before it swings.
+                    new[] { F("displayName", "Crucible Night-Shift Knight"), F("maxHealth", 130f), F("moveSpeed", 1.7f),
+                            F("attackDamage", 24f), F("attackRange", 2.6f) },
+                    F("frontDamageMultiplier", 0.05f), F("turnSpeed", 85f),
+                    F("swingInsteadOfBash", true), F("swingRadius", 1.9f), F("swingDelay", 0.55f))
                     .WithShieldColor(KnightShieldColor),
-                Variant("Enemy_Netstroller", Level2Prefabs, Level2Data, "Enemy_L2_SpiritMailerSnail", SnailColor, 1.15f,
-                    new[] { F("displayName", "Spirit Mailer Snail"), F("maxHealth", 50f), F("moveSpeed", 1.2f), F("attackCooldown", 3.2f) },
-                    F("minionPrefab", letter), F("rangedMinionPrefab", postcard), F("maxMinions", 5)),
                 Variant("Enemy_Flatbread", Level2Prefabs, Level2Data, "Enemy_L2_LeakyJar", JarColor, 1f,
                     new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 3.8f), F("attackDamage", 30f) }, // speed: the shipped value (#128 tried 4.4)
                     // Leaky: it goes off when broken too, at half strength.
                     F("blastRadius", 2.8f), F("explodeWhenKilled", true), F("killedBlastMultiplier", 0.5f)),
+                Variant("Enemy_Netstroller", Level2Prefabs, Level2Data, "Enemy_L2_SpiritJellyfish", JellyfishColor, 1.1f,
+                    new[] { F("displayName", "Spirit Jellyfish"), F("maxHealth", 50f), F("moveSpeed", 1.5f), F("attackCooldown", 3.2f) },
+                    F("minionPrefab", letter), F("rangedMinionPrefab", postcard), F("maxMinions", 5)),
             };
             FillSummonerMinion(pool, postcard);
             return pool;
@@ -116,42 +162,44 @@ namespace Game.Enemies.EditorTools
 
         // ---------- Level 3: Core ----------
 
-        /// <summary>Builds the Level 3 variants (needs the Level 1 prefabs) and returns the Level 3 enemy pool.</summary>
+        /// <summary>The Level 3 roster (needs the Level 1 prefabs, including the Booster Gang Punk).</summary>
         public static List<GameObject> BuildLevel3()
         {
             Projectile suggestion = EnemyAssetBuilder.BulletVariant("Projectile_Suggestion", Level3Prefabs, SuggestionBulletColor, Vector3.one * 0.35f);
-            GameObject listicle = Variant("Enemy_PopupAd", Level3Prefabs, Level3Data, "Enemy_L3_Listicle", ListicleColor, 1f,
-                new[] { F("displayName", "Listicle"), F("maxHealth", 16f), F("moveSpeed", 3.8f), F("attackDamage", 9f) });
-            GameObject clickbait = Variant("Enemy_PopupBanner", Level3Prefabs, Level3Data, "Enemy_L3_Clickbait", ListicleColor, 1f,
-                new[] { F("displayName", "Clickbait"), F("maxHealth", 14f), F("attackDamage", 8f), F("attackCooldown", 1.9f) },
-                F("bulletPrefab", suggestion), F("bulletSpeed", 9f));
-
-            var pool = new List<GameObject>
+            return new List<GameObject>
             {
-                Variant("Enemy_MildstromBrawler", Level3Prefabs, Level3Data, "Enemy_L3_Autocomplete", AutocompleteColor, 1f,
-                    // It finishes your sentence: short wind-up, fast lunge.
-                    new[] { F("displayName", "Autocomplete"), F("maxHealth", 60f), F("moveSpeed", 4.4f), F("attackDamage", 26f),
-                            F("telegraphTime", 0.5f) },
-                    F("lungeDistance", 6.5f), F("lungeSpeed", 19f)),
-                Variant("Enemy_ArasuckaSecurity", Level3Prefabs, Level3Data, "Enemy_L3_SuggestionBot", SuggestionColor, 1f,
-                    // Three suggestions at once.
-                    new[] { F("displayName", "Suggestion Bot"), F("maxHealth", 45f), F("attackDamage", 14f), F("attackRange", 11f),
-                            F("attackCooldown", 2.3f) },
-                    F("bulletPrefab", suggestion), F("bulletSpeed", 10f), F("shotCount", 3), F("shotInterval", 0.12f)),
-                Variant("Enemy_MinTacOfficer", Level3Prefabs, Level3Data, "Enemy_L3_Firewall", FirewallColor, 1.2f,
-                    new[] { F("displayName", "Firewall"), F("maxHealth", 160f), F("moveSpeed", 1.5f), F("attackDamage", 28f) },
-                    F("shieldArc", 150f), F("frontDamageMultiplier", 0.05f), F("turnSpeed", 90f))
-                    .WithShieldColor(FirewallShieldColor),
-                Variant("Enemy_Netstroller", Level3Prefabs, Level3Data, "Enemy_L3_ContentFarm", ContentFarmColor, 1.1f,
-                    new[] { F("displayName", "Content Farm"), F("maxHealth", 60f), F("attackCooldown", 3f) },
-                    F("minionPrefab", listicle), F("rangedMinionPrefab", clickbait), F("minionsPerSummon", 3), F("maxMinions", 6)),
-                Variant("Enemy_Flatbread", Level3Prefabs, Level3Data, "Enemy_L3_ForkBomb", ForkBombColor, 0.95f,
-                    new[] { F("displayName", "Fork Bomb"), F("maxHealth", 30f), F("moveSpeed", 5f), /* the shipped value (#128 tried 5.6) */ F("attackDamage", 34f),
-                            F("telegraphTime", 0.7f) },
-                    F("blastRadius", 2.6f)),
+                Variant("Enemy_ArasuckaSecurity", Level3Prefabs, Level3Data, "Enemy_L3_AutocompleteShooter", AutocompleteColor, 1f,
+                    // It finishes your sentence: aims where you're about to be, then a second shot completes it.
+                    new[] { F("displayName", "Autocomplete"), F("maxHealth", 45f), F("attackDamage", 14f), F("attackRange", 11f),
+                            F("attackCooldown", 2.1f), F("telegraphTime", 0.8f) },
+                    F("bulletPrefab", suggestion), F("bulletSpeed", 11f), F("leadFraction", 1f), F("shotCount", 2), F("shotInterval", 0.15f)),
+                Variant("Enemy_MinTacOfficer", Level3Prefabs, Level3Data, "Enemy_L3_ContentFilter", FilterColor, 1.2f,
+                    // Blocks every shot from the front, and the shield doesn't break: get round it.
+                    new[] { F("displayName", "Content Filter"), F("maxHealth", 150f), F("moveSpeed", 1.5f), F("attackDamage", 28f) },
+                    F("shieldArc", 150f), F("frontDamageMultiplier", 0f), F("frontKnockbackMultiplier", 0f),
+                    F("shieldHealthFraction", 0f), F("turnSpeed", 75f))
+                    .WithShieldColor(FilterShieldColor),
+                Variant("Level1/Enemy_L1_BoosterGangPunk", Level3Prefabs, Level3Data, "Enemy_L3_Hallucination", HallucinationColor, 1f,
+                    // A flickering copy of a Cyberjunk punk with the Core's numbers.
+                    new[] { F("displayName", "Hallucination"), F("maxHealth", 60f), F("moveSpeed", 4.4f), F("attackDamage", 26f),
+                            F("telegraphTime", 0.55f) },
+                    F("lungeDistance", 6.5f), F("lungeSpeed", 19f))
+                    .Customize(go =>
+                    {
+                        if (go.GetComponent<HallucinationFlicker>() == null)
+                            go.AddComponent<HallucinationFlicker>();
+                    }),
+                Variant("Enemy_ArasuckaSecurity", Level3Prefabs, Level3Data, "Enemy_L3_CaptchaTurret", CaptchaColor, 1.1f,
+                    // Prove you're human: it doesn't move, it shoots three at a time.
+                    new[] { F("displayName", "CAPTCHA Turret"), F("maxHealth", 70f), F("moveSpeed", 0f), F("attackDamage", 12f),
+                            F("attackRange", 13f), F("attackCooldown", 1.8f), F("preferredDistance", 0f) },
+                    F("bulletPrefab", suggestion), F("bulletSpeed", 9f), F("shotCount", 3), F("shotInterval", 0.1f))
+                    .Customize(go =>
+                    {
+                        if (go.TryGetComponent(out Rigidbody2D rb))
+                            rb.constraints = RigidbodyConstraints2D.FreezeAll; // a turret: pushes and knockback don't move it
+                    }),
             };
-            FillSummonerMinion(pool, clickbait);
-            return pool;
         }
 
         // ---------- Building blocks ----------
@@ -216,6 +264,25 @@ namespace Game.Enemies.EditorTools
                 Transform shield = contents.transform.Find("Shield");
                 if (shield != null && shield.TryGetComponent(out SpriteRenderer sprite))
                     sprite.color = color;
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>Edits a saved variant once (when it's created, or when resetting), e.g. to add a component.</summary>
+        private static GameObject Customize(this GameObject variant, System.Action<GameObject> edit)
+        {
+            string path = AssetDatabase.GetAssetPath(variant);
+            if (!EditorAssetUtil.MayWrite(path))
+                return variant; // existing variant: keep it as it is
+            GameObject contents = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                edit(contents);
                 PrefabUtility.SaveAsPrefabAsset(contents, path);
             }
             finally

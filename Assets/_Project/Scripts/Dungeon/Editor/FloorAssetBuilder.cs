@@ -320,6 +320,49 @@ namespace Game.Dungeon.EditorTools
         }
 
         /// <summary>
+        /// Stretch #5: if the level asset or one of its floors still holds an enemy of the earlier rosters
+        /// (EnemyVariantBuilder.Retired) in its Enemy Pool or Elite Enemy Pool, both lists get the area's own roster.
+        /// Runs once in effect: afterwards nothing retired is left, so later tuning is kept.
+        /// </summary>
+        public static void ReplaceRetiredRoster(Level level, List<GameObject> pool, List<GameObject> elites)
+        {
+            var targets = new List<FloorData> { LoadOrCreate(level) };
+            foreach (Floor f in level.Floors)
+            {
+                FloorData floor = LoadFloor(f);
+                if (floor != null)
+                    targets.Add(floor);
+            }
+            foreach (FloorData floor in targets)
+            {
+                var so = new SerializedObject(floor);
+                if (!HoldsRetired(EditorAssetUtil.Prop(so, "enemyPool")) && !HoldsRetired(EditorAssetUtil.Prop(so, "eliteEnemyPool")))
+                    continue;
+                WriteList(EditorAssetUtil.Prop(so, "enemyPool"), pool);
+                WriteList(EditorAssetUtil.Prop(so, "eliteEnemyPool"), elites);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(floor);
+                Debug.Log($"[FloorAssetBuilder] {floor.name}: the area's own enemies replace the earlier roster.", floor);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static bool HoldsRetired(SerializedProperty list)
+        {
+            for (int i = 0; i < list.arraySize; i++)
+                if (Game.Enemies.EditorTools.EnemyVariantBuilder.IsRetired(list.GetArrayElementAtIndex(i).objectReferenceValue))
+                    return true;
+            return false;
+        }
+
+        private static void WriteList(SerializedProperty list, List<GameObject> items)
+        {
+            list.arraySize = items.Count;
+            for (int i = 0; i < items.Count; i++)
+                list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+        }
+
+        /// <summary>
         /// Adds the items a list field doesn't have yet. Lets new assets (e.g. a new fragment upgrade) reach floors that
         /// already exist without overwriting anything tuned (the create-only Set does nothing on an existing floor).
         /// </summary>

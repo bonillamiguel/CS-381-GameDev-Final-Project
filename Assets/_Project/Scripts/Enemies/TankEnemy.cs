@@ -17,6 +17,9 @@ namespace Game.Enemies
     /// Attack (shield bash): when the player is in AttackRange and roughly in front, a red bar shows the bash
     /// path for the telegraph time (it keeps turning for the first part, then locks), then it shoves forward
     /// bashDistance and hits the player once for AttackDamage with big knockback.
+    /// Delayed swing (Swing Instead Of Bash, Level 2's Crucible Night-Shift Knight): instead of the bash it raises its
+    /// weapon: a red area in front fills over the telegraph time, then stays full for Swing Delay (it waits, to catch
+    /// an early dodge), then the swing hits everything in that area. It doesn't move during the swing.
     /// </summary>
     public class TankEnemy : EnemyBase
     {
@@ -59,7 +62,17 @@ namespace Game.Enemies
         [Tooltip("Fraction of the telegraph during which it keeps turning before the bash locks.")]
         [SerializeField, Range(0f, 1f)] private float trackFraction = 0.5f;
 
+        [Header("Delayed swing (instead of the bash)")]
+        [SerializeField] private bool swingInsteadOfBash;
+        [Tooltip("Radius of the swing's area; its centre is this far in front of the body, times Swing Reach.")]
+        [SerializeField, Min(0.1f)] private float swingRadius = 1.8f;
+        [SerializeField, Range(0f, 1f)] private float swingReach = 0.6f;
+        [Tooltip("Extra wait with the telegraph full before the swing lands (the delay).")]
+        [SerializeField, Min(0f)] private float swingDelay = 0.55f;
+        [SerializeField, Min(0f)] private float swingKnockback = 8f;
+
         private Telegraph bashLine;
+        private Telegraph swingArea;
         private Vector2 facing = Vector2.down;
         private Vector2 bashStart;
         private float bashEndTime;
@@ -83,6 +96,8 @@ namespace Game.Enemies
         {
             base.Awake();
             bashLine = CreateLineTelegraph("Bash");
+            if (swingInsteadOfBash)
+                swingArea = CreateAreaTelegraph("Swing");
             if (shieldVisual != null)
                 shieldColor = shieldVisual.color;
         }
@@ -210,10 +225,29 @@ namespace Game.Enemies
         protected override bool WantsToAttack(float distance) =>
             distance <= data.AttackRange && Vector2.Angle(facing, DirectionToTarget) <= bashAimTolerance;
 
+        /// <summary>The delayed swing is on (the Knight).</summary>
+        public bool Swings => swingInsteadOfBash;
+        /// <summary>How long the swing's telegraph stays full before it lands.</summary>
+        public float SwingDelay => swingInsteadOfBash ? swingDelay : 0f;
+
+        protected override float TelegraphDuration => data.TelegraphTime + SwingDelay;
+
+        private Vector2 SwingCenter => Position + facing * (swingRadius * swingReach);
+
         protected override void OnTelegraphStart() => telegraphProgress = 0f;
 
         protected override void OnTelegraphUpdate(float progress)
         {
+            if (swingInsteadOfBash)
+            {
+                // Fills over the telegraph time, then stays full for the delay. Turning stops with the track fraction.
+                float total = TelegraphDuration;
+                float filled = total > 0f ? Mathf.Clamp01(progress * total / Mathf.Max(0.01f, data.TelegraphTime)) : 1f;
+                telegraphProgress = filled;
+                swingArea.Progress = filled;
+                swingArea.ShowArea(SwingCenter, swingRadius);
+                return;
+            }
             telegraphProgress = progress;
             bashLine.Progress = progress;
             bashLine.ShowLine(Position, Position + facing * (bashDistance + bashHitRadius), bashWidth);
@@ -223,10 +257,17 @@ namespace Game.Enemies
         {
             telegraphProgress = 0f;
             bashLine.Hide();
+            swingArea?.Hide();
         }
 
         protected override void OnAttackStart()
         {
+            if (swingInsteadOfBash)
+            {
+                DamagePlayerInRadius(SwingCenter, swingRadius, data.AttackDamage, swingKnockback);
+                blocked = true; // no movement: the swing is instant
+                return;
+            }
             bashStart = Position;
             bashHit = false;
             blocked = false;
@@ -237,6 +278,8 @@ namespace Game.Enemies
 
         protected override bool AttackUpdate()
         {
+            if (swingInsteadOfBash)
+                return true;
             if (!bashHit && DamagePlayerInRadius(Position, bashHitRadius, data.AttackDamage, bashKnockback))
                 bashHit = true;
             return blocked || Time.time >= bashEndTime || Vector2.Distance(bashStart, Position) >= bashDistance;

@@ -11,9 +11,9 @@ Update this file and commit it with every item.
 | 1 | Area structure: 3 floors per area | `stretch-1-area-floors` | #143 | done |
 | 2 | Area storylines | `stretch-2-area-stories` | #144 | done |
 | 3 | Employee 4472's notes | `stretch-3-notes-4472` | #145 | done |
-| 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | (see branch) | done |
-| 5 | Themed enemies per area | `stretch-5-themed-enemies` | | next |
-| 6 | Bestiary (archive.index) | `stretch-6-bestiary` | | |
+| 4 | ASSIST escalation on Hub return | `stretch-4-assist-escalation` | #146 | done |
+| 5 | Themed enemies per area | `stretch-5-themed-enemies` | (see branch) | done |
+| 6 | Bestiary (archive.index) | `stretch-6-bestiary` | | next |
 | 7 | LeetGrind terminal in the Hub | `stretch-7-leetgrind-hub` | | |
 | 8 | Python | `stretch-8-python` | | |
 | 9 | Shop rooms, elite rooms, Heat | `stretch-9-shop-elite-heat` | | |
@@ -26,3 +26,5 @@ Update this file and commit it with every item.
   `unity-build-loop` memory) and `dotnet build Assembly-CSharp-Editor.csproj`.
 - Never commit `Assets/StreamingAssets/{jdk,python,cpp}` or `Assets/Settings` build churn.
 - Drafted story lines go in `docs/story.md`, marked `*(draft, for Harrison to review)*`.
+- Editing files through `ed.py` with a heredoc: keep the old text ASCII (stdin is read in the Windows code page);
+  use the Edit tool for lines with `×`, `—` and the like.

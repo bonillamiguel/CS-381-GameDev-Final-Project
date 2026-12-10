@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.FloorData
   displayName: Elden Necklace
   levelNumber: 2
+  floorNumber: 0
+  floorName: 
   sceneName: Level2_EldenNecklace
   levelCardText: Welcome to the Lands Between Meetings
   currencyName: Runes (Expired)
@@ -28,20 +30,20 @@ MonoBehaviour:
   - {fileID: 1705647992322525231, guid: 6d327b8365b09ac4cbe3ff34c88afd8e, type: 3}
   fragmentRoom: {fileID: 352996176329945669, guid: 37a70c5bd6e507e4d8f774db64945275, type: 3}
   bossRoom: {fileID: 6873907322655679900, guid: 3b76be7dc8bd7744890f6f77ac67119d, type: 3}
+  exitRoom: {fileID: 0}
   minRooms: 5
   maxRooms: 6
+  combatRoomOffset: 0
   enemyPool:
-  - {fileID: 53340259119740357, guid: af936af5f7a6bd849a5bd3d55cc99982, type: 3}
-  - {fileID: 6205050202701248259, guid: 20a30e59a9abe9b45a9524632e444510, type: 3}
-  - {fileID: 3815880324794538937, guid: bd53f7798f17e054198b5e9ea904887a, type: 3}
-  - {fileID: 8275004320984328854, guid: 6a9fd03ef9d7796408c093f05785b855, type: 3}
+  - {fileID: 4902071114740054165, guid: 08f3c881854c7d44ab524b407f42a554, type: 3}
+  - {fileID: 3336255839305944491, guid: 0c957bd67a7815744b76a8e0c3f5b559, type: 3}
   - {fileID: 5790357814443447574, guid: 881deec1595fa7240a8681169ecfa59a, type: 3}
+  - {fileID: 5522111413221736818, guid: a324db9f40391e34c8479b4dfddfd9c9, type: 3}
   eliteEnemyPool:
-  - {fileID: 7711978921214980089, guid: ebd24c610dc4da144b220e646514ffdb, type: 3}
-  - {fileID: 6627671742171223145, guid: d7d079789281c9a4791a7bc6334ac61c, type: 3}
-  - {fileID: 2434801153362383420, guid: 80e0e863cb1122f4b851c568009bd6b1, type: 3}
-  - {fileID: 6480829266904909973, guid: c61ddd5aa382ebf42bd1e788cc7bac13, type: 3}
+  - {fileID: 1178291919361527613, guid: 5d34b31f582ad7d4c903468301991cbd, type: 3}
+  - {fileID: 4657141614146400364, guid: 1687e0a33a4fde24bbf30e16f5772dc8, type: 3}
   - {fileID: 2631669141751450765, guid: 6ebc4edf8e7fcca478b4f6b3fcf6b698, type: 3}
+  - {fileID: 4509385688333672472, guid: 4b164d35a6db01a42afd330c0863712f, type: 3}
   bossPrefab: {fileID: 4239628371766279576, guid: 435e1239374848e43854dfdbd7df7f07, type: 3}
   techUpgrades:
   - {fileID: 11400000, guid: 6adcc341021a5ed459bfe8f8994ede11, type: 2}
@@ -71,4 +73,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 513085ba7b4ad3842813051a4d678a6b, type: 2}
   music: {fileID: 8300000, guid: 441c8934c0cba82469a33575d084daf9, type: 3}
   bossMusic: {fileID: 0}
+  introDialogue: {fileID: 0}
+  outroDialogue: {fileID: 0}
+  bossIntroDialogue: {fileID: 0}
   nextFloor: {fileID: 11400000, guid: c268cefdcc6c7f245bb67b1b3aa2507e, type: 2}

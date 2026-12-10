@@ -92,6 +92,8 @@ namespace Game.Art.EditorTools
             yield return D("l1.enemy.minion", 36, 13, Rgb(1f, 0.78f, 0.95f), "Pop-up Ad: \"!\" pop-up");
             yield return D("l1.enemy.minion.ranged", 24, 15, Rgb(1f, 0.7f, 0.9f), "Pop-up Banner (ranged minion): long banner bar");
             yield return D("l1.enemy.exploder", 34, 19, Rgb(0.9f, 0.48f, 0.66f), "Flatbread: flat loaf");
+            yield return D("l1.enemy.punk", 27, 2, Rgb(1f, 0.38f, 0.62f), "Booster Gang Punk: spiky-haired punk, arms up");
+            yield return D("l1.enemy.secdrone", 47, 0, Rgb(0.88f, 0.5f, 0.98f), "Corpo Sec Drone: camera-eye bot");
             yield return D("l1.boss", 24, 9, Rgb(0.88f, 0.32f, 0.72f), "Adam Smashed: hulking hooded heavy");
             yield return D("l1.boss.turret", 28, 9, Rgb(0.8f, 0.42f, 0.86f), "Adam's turret: small sentry robot");
 
@@ -110,6 +112,9 @@ namespace Game.Art.EditorTools
             yield return D("l2.enemy.minion", 27, 8, Rgb(0.82f, 0.9f, 1f), "Spirit Letter: ghost");
             yield return D("l2.enemy.minion.ranged", 32, 15, Rgb(0.78f, 0.86f, 1f), "Spirit Postcard (ranged minion): parchment");
             yield return D("l2.enemy.exploder", 40, 11, Rgb(0.5f, 0.66f, 1f), "Leaky Jar: flask");
+            yield return D("l2.enemy.soldier", 25, 3, Rgb(0.6f, 0.68f, 0.85f), "Smudged Soldier: helmeted foot soldier");
+            yield return C("l2.enemy.soldier.shield", Rgb(0.82f, 0.86f, 0.95f), "Smudged Soldier's shield bar (placeholder bar kept)");
+            yield return D("l2.enemy.jellyfish", 25, 8, Rgb(0.7f, 0.82f, 1f), "Spirit Jellyfish: drifting jellyfish");
             yield return D("l2.arrow", 29, 21, EnemyShot, "Archer's arrows");
             yield return D("l2.boss", 30, 8, Rgb(0.55f, 0.62f, 0.95f), "Godrick the Glued: ogre");
             yield return D("l2.boss.limb.1", 41, 0, Rgb(0.45f, 0.55f, 0.85f), "Godrick's glued-on limb 1: glove");
@@ -135,6 +140,11 @@ namespace Game.Art.EditorTools
             yield return D("l3.enemy.minion", 33, 15, Rgb(0.58f, 0.36f, 0.75f), "Listicle: list");
             yield return D("l3.enemy.minion.ranged", 35, 21, Rgb(0.62f, 0.4f, 0.8f), "Clickbait (ranged minion): warning sign");
             yield return D("l3.enemy.exploder", 45, 9, Rgb(0.28f, 0.12f, 0.34f), "Fork Bomb: bomb");
+            yield return D("l3.enemy.autocomplete", 35, 10, Rgb(0.4f, 0.22f, 0.66f), "Autocomplete: mouse cursor");
+            yield return D("l3.enemy.filter", 37, 3, Rgb(0.34f, 0.14f, 0.44f), "Content Filter: shield with a face");
+            yield return C("l3.enemy.filter.shield", Rgb(0.6f, 0.32f, 0.78f), "Content Filter's shield bar (placeholder bar kept)");
+            yield return D("l3.enemy.hallucination", 27, 2, Rgb(0.62f, 0.45f, 0.85f), "Hallucination: the Cyberjunk punk, in Core purple (it flickers)");
+            yield return D("l3.enemy.captcha", 39, 15, Rgb(0.42f, 0.2f, 0.55f), "CAPTCHA Turret: checkbox");
             yield return D("l3.bullet", 39, 13, EnemyShot, "Suggestion Bot's shots: ring");
             yield return D("l3.boss", 35, 14, Rgb(0.15f, 0.08f, 0.2f),
                 "ASSIST: smiling face (the round face is the silhouette; a filled-frame icon tinted this dark reads as a box)");

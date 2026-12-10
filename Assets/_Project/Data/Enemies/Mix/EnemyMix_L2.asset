@@ -13,26 +13,22 @@ MonoBehaviour:
   m_Name: EnemyMix_L2
   m_EditorClassIdentifier: Assembly-CSharp::Game.Enemies.EnemyMixData
   entries:
-  - enemy: {fileID: 53340259119740357, guid: af936af5f7a6bd849a5bd3d55cc99982, type: 3}
-    weight: 3
+  - enemy: {fileID: 4902071114740054165, guid: 08f3c881854c7d44ab524b407f42a554, type: 3}
+    weight: 3.5
     fromCombatRoom: 1
     maxPerWave: 0
-  - enemy: {fileID: 6205050202701248259, guid: 20a30e59a9abe9b45a9524632e444510, type: 3}
-    weight: 3
-    fromCombatRoom: 1
-    maxPerWave: 0
-  - enemy: {fileID: 3815880324794538937, guid: bd53f7798f17e054198b5e9ea904887a, type: 3}
+  - enemy: {fileID: 3336255839305944491, guid: 0c957bd67a7815744b76a8e0c3f5b559, type: 3}
     weight: 2
     fromCombatRoom: 1
     maxPerWave: 2
-  - enemy: {fileID: 8275004320984328854, guid: 6a9fd03ef9d7796408c093f05785b855, type: 3}
+  - enemy: {fileID: 5790357814443447574, guid: 881deec1595fa7240a8681169ecfa59a, type: 3}
+    weight: 2
+    fromCombatRoom: 1
+    maxPerWave: 2
+  - enemy: {fileID: 5522111413221736818, guid: a324db9f40391e34c8479b4dfddfd9c9, type: 3}
     weight: 1.5
     fromCombatRoom: 2
     maxPerWave: 1
-  - enemy: {fileID: 5790357814443447574, guid: 881deec1595fa7240a8681169ecfa59a, type: 3}
-    weight: 2
-    fromCombatRoom: 2
-    maxPerWave: 2
   extraWaves: 0
   extraEnemiesPerWave: 0
   healthMultiplier: 1

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e3a9d5da93f5044b018ecef43e4731, type: 3}
+  m_Name: Bestiary_elite-night-shift-knight
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.BestiaryEntryData
+  id: elite-night-shift-knight
+  displayName: Elite Crucible Night-Shift Knight
+  kind: 1
+  area: 2
+  unlockKey: Elite Crucible Night-Shift Knight
+  sprite: {fileID: 360191563, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  tint: {r: 0.42, g: 0.52, b: 0.88, a: 1}
+  notes: {fileID: 11400000, guid: caf0fccb8e604954f977f5c07d8fdce4, type: 2}
+  eliteOf: {fileID: 11400000, guid: f88a1d8a31dc6f94ebe594863d6cbf2a, type: 2}

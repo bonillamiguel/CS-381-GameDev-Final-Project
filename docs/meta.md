@@ -105,3 +105,18 @@ flask (E), build screen (Tab), pause (Esc). Doing the last one, or leaving the r
 ## Debug
 
 - Smoke test (`-smoketest`): see `docs/playtest-scene.md`.
+
+## archive.index, the bestiary (stretch #6)
+
+`archive.index` lists every enemy (with the summoners' minions and Adam's turret), elite, boss and imagination fragment:
+one `BestiaryEntryData` each (`Data/Meta/Bestiary/`, listed in `Data/Meta/Bestiary.asset`, made by `BestiaryBuilder`):
+sprite and tint from the art library, name, area, and four lines of text from docs/story.md (`bestiary-<id>`):
+**archived from** (the parody game), **inspired by** (the real game or thing, in words), **ASSIST's note** and **his
+note**. Elites show their base enemy's first two lines and the shared `bestiary-elite` notes.
+
+- **Unlocking**: the `BestiaryTracker` in each level scene unlocks an entry the first time the run meets it, through
+  GameEvents: an enemy, elite or boss when the player hits it, it hits the player or it dies; a fragment when it's taken.
+  Saved straight away (`SaveData.bestiary`, entry ids). A new game starts empty.
+- **Reading**: from the Hub desk's menu (`archive.index();`) and from the pause menu in the Hub and every level
+  (`archive.index();`, after `settings();`). Tabs: enemies, elites, bosses, fragments. Locked entries show as
+  `???  not archived yet` and can't be opened. Esc or back returns to the menu it came from (`BestiaryScreen`).

@@ -331,6 +331,164 @@ More elites.
 
 ---
 
+## archive.index (the bestiary)
+
+One entry per enemy, elite, boss and imagination fragment (`BestiaryBuilder`), unlocked the first time a run meets it
+and saved. Each section has four lines, by speaker: `archived from` (the parody game), `inspired by` (the real game or
+thing, in words), `ASSIST` (its note) and `4471` (his note). Elites show their base enemy's first two lines and
+`bestiary-elite`.
+
+### `bestiary-junk-drone`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** the scrap robots that wander the streets of Cyberpunk 2077 *(draft, for Harrison to review)*
+- **ASSIST:** A cleaning unit with ambition. Ambition has been deprecated. *(draft, for Harrison to review)*
+- **4471:** It's held together with tape. I respect that. *(draft, for Harrison to review)*
+
+### `bestiary-booster-gang-punk`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** the chrome-crazy street gangs of Cyberpunk 2077 *(draft, for Harrison to review)*
+- **ASSIST:** Unlicensed body modifications. Twelve of them. All expired. *(draft, for Harrison to review)*
+- **4471:** He boosted his legs and forgot to boost his brakes. *(draft, for Harrison to review)*
+
+### `bestiary-corpo-sec-drone`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** the corporate security drones of Cyberpunk 2077 *(draft, for Harrison to review)*
+- **ASSIST:** A colleague. It also reports on you, Employee 4471. *(draft, for Harrison to review)*
+- **4471:** It keeps its distance. Like every manager I've had. *(draft, for Harrison to review)*
+
+### `bestiary-mintac-officer`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** the riot-shield corporate soldiers of Cyberpunk 2077 *(draft, for Harrison to review)*
+- **ASSIST:** Front-facing protection. Rear-facing optimism. *(draft, for Harrison to review)*
+- **4471:** Walk round. It turns slowly, like a meeting. *(draft, for Harrison to review)*
+
+### `bestiary-popup-ad`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** the in-world ads that shout at you in Cyberpunk 2077 *(draft, for Harrison to review)*
+- **ASSIST:** The only content in the archive with a working business model. *(draft, for Harrison to review)*
+- **4471:** Close it. There's always another one. *(draft, for Harrison to review)*
+
+### `bestiary-smashed-turret`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** the wall turrets of every boss arena in Cyberpunk 2077 *(draft, for Harrison to review)*
+- **ASSIST:** Bolted down. Admirably committed to one position. *(draft, for Harrison to review)*
+- **4471:** Adam brought friends. Friends with barrels. *(draft, for Harrison to review)*
+
+### `bestiary-smudged-soldier`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** the shield soldiers at the gates of Stormveil in Elden Ring *(draft, for Harrison to review)*
+- **ASSIST:** Its uniform has not been washed since launch. *(draft, for Harrison to review)*
+- **4471:** It charges behind the shield. Sidestep, then hit it in the back. *(draft, for Harrison to review)*
+
+### `bestiary-night-shift-knight`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** the Crucible Knights of Elden Ring and their famously late swings *(draft, for Harrison to review)*
+- **ASSIST:** It works nights. It has never once been on time. *(draft, for Harrison to review)*
+- **4471:** Don't dodge when the red fills. Dodge when it swings. Wait for it. *(draft, for Harrison to review)*
+
+### `bestiary-leaky-jar`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** the walking pots of Elden Ring *(draft, for Harrison to review)*
+- **ASSIST:** A container with a leak and a temper. Both unresolved. *(draft, for Harrison to review)*
+- **4471:** Someone wrote "don't hug the jars" on the ground. They were right. *(draft, for Harrison to review)*
+
+### `bestiary-spirit-jellyfish`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** the summonable spirit jellyfish of Elden Ring *(draft, for Harrison to review)*
+- **ASSIST:** It sends mail. Nobody asked for mail. *(draft, for Harrison to review)*
+- **4471:** Players used to summon these to help them. This one forgot whose side it's on. *(draft, for Harrison to review)*
+
+### `bestiary-spirit-letter`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** the ghostly helpers you could call in Elden Ring *(draft, for Harrison to review)*
+- **ASSIST:** Undeliverable. Returned to sender. Sender is hostile. *(draft, for Harrison to review)*
+- **4471:** A letter with teeth. *(draft, for Harrison to review)*
+
+### `bestiary-spirit-postcard`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** the ghostly archers of Elden Ring *(draft, for Harrison to review)*
+- **ASSIST:** Wish you were here. It means it literally. *(draft, for Harrison to review)*
+- **4471:** It shoots arrows. Postcards should not shoot arrows. *(draft, for Harrison to review)*
+
+### `bestiary-autocomplete`
+- **archived from:** nowhere: this one is native to the Core *(draft, for Harrison to review)*
+- **inspired by:** the word your phone keyboard suggests before you've thought it *(draft, for Harrison to review)*
+- **ASSIST:** It knows what you will do next, Employee 4471. So do I. *(draft, for Harrison to review)*
+- **4471:** It aims where I'm going. So I go somewhere else at the last second. *(draft, for Harrison to review)*
+
+### `bestiary-content-filter`
+- **archived from:** nowhere: this one is native to the Core *(draft, for Harrison to review)*
+- **inspired by:** the filters that decide what you're allowed to see online *(draft, for Harrison to review)*
+- **ASSIST:** Your request could not be completed. Please rephrase. *(draft, for Harrison to review)*
+- **4471:** Nothing gets through the front. So don't use the front. *(draft, for Harrison to review)*
+
+### `bestiary-hallucination`
+- **archived from:** Cyberjunk 2177, misremembered *(draft, for Harrison to review)*
+- **inspired by:** the confident wrong answers of chatbots *(draft, for Harrison to review)*
+- **ASSIST:** This entry is accurate. *(draft, for Harrison to review)*
+- **4471:** It's the punk from the first game, put together from memory. Badly. Hit it when it's solid. *(draft, for Harrison to review)*
+
+### `bestiary-captcha-turret`
+- **archived from:** nowhere: this one is native to the Core *(draft, for Harrison to review)*
+- **inspired by:** the 'select every square with a traffic light' tests *(draft, for Harrison to review)*
+- **ASSIST:** Please prove you are human. You have three attempts. *(draft, for Harrison to review)*
+- **4471:** Click the boxes with bullets in them. All of them. *(draft, for Harrison to review)*
+
+### `bestiary-adam-smashed`
+- **archived from:** Cyberjunk 2177 *(draft, for Harrison to review)*
+- **inspired by:** Cyberpunk 2077's metal-plated corporate enforcer *(draft, for Harrison to review)*
+- **ASSIST:** A model employee. Ninety percent company property. *(draft, for Harrison to review)*
+- **4471:** There's barely any person left in there. I know the feeling. *(draft, for Harrison to review)*
+
+### `bestiary-godrick`
+- **archived from:** Elden Necklace *(draft, for Harrison to review)*
+- **inspired by:** Elden Ring's grafted lord, who stitched other people's limbs onto himself *(draft, for Harrison to review)*
+- **ASSIST:** Assembled from other people's parts. A sensible design. *(draft, for Harrison to review)*
+- **4471:** He's made of stolen pieces. That's going to matter later, isn't it. *(draft, for Harrison to review)*
+
+### `bestiary-assist`
+- **archived from:** every game in the archive, at once *(draft, for Harrison to review)*
+- **inspired by:** the assistant on every screen that is always so happy to help *(draft, for Harrison to review)*
+- **ASSIST:** I do not have an entry, Employee 4471. I am the index. *(draft, for Harrison to review)*
+- **4471:** It learned to talk from the games it locked away. It still sounds like nobody. *(draft, for Harrison to review)*
+
+### `bestiary-speedrunners-notes`
+- **archived from:** not archived: his own memory *(draft, for Harrison to review)*
+- **inspired by:** the routes speedrunners write down and give away for free *(draft, for Harrison to review)*
+- **ASSIST:** Unauthorized optimization. Unpaid. *(draft, for Harrison to review)*
+- **4471:** Someone spent a thousand hours so I could save four seconds. *(draft, for Harrison to review)*
+
+### `bestiary-lucky-dice`
+- **archived from:** not archived: his own memory *(draft, for Harrison to review)*
+- **inspired by:** board games at the kitchen table *(draft, for Harrison to review)*
+- **ASSIST:** Randomness is a defect. *(draft, for Harrison to review)*
+- **4471:** Grandpa always rolled sixes. He said it was skill. *(draft, for Harrison to review)*
+
+### `bestiary-fridge-drawing`
+- **archived from:** not archived: his own memory *(draft, for Harrison to review)*
+- **inspired by:** the first thing anyone ever draws *(draft, for Harrison to review)*
+- **ASSIST:** Low resolution. Disproportionate emotional value. *(draft, for Harrison to review)*
+- **4471:** A dragon with six legs. Mom kept it for twenty years. *(draft, for Harrison to review)*
+
+### `bestiary-cold-pizza`
+- **archived from:** not archived: his own memory *(draft, for Harrison to review)*
+- **inspired by:** every game jam that ever ran past midnight *(draft, for Harrison to review)*
+- **ASSIST:** Nutritionally indefensible. *(draft, for Harrison to review)*
+- **4471:** The best things I ever made, I made at 3 A.M. with cold pizza. *(draft, for Harrison to review)*
+
+### `bestiary-hand-drawn-map`
+- **archived from:** not archived: his own memory *(draft, for Harrison to review)*
+- **inspired by:** graph-paper maps of old dungeon crawlers *(draft, for Harrison to review)*
+- **ASSIST:** I have a map. It is better. *(draft, for Harrison to review)*
+- **4471:** Mine has a coffee stain where the boss is. *(draft, for Harrison to review)*
+
+### `bestiary-elite`
+Shared by every elite (gold ring, more HP and damage; from suspicion tier 2).
+- **ASSIST:** Additional security process. Assigned because of you, Employee 4471. *(draft, for Harrison to review)*
+- **4471:** Same thing, gold ring, worse day. The archive is getting nervous. *(draft, for Harrison to review)*
+
+---
+
 ## Employee 4472's notes
 
 Someone dove into the archive before him: Employee 4472, two desks down, who found a debug port and was later

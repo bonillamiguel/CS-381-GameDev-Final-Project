@@ -16,6 +16,7 @@ namespace Game.UI
     ///   controls()     every key (the `controls` DialogueData, docs/story.md);
     ///   settings()     master, music and sound-effects volume, fullscreen (SettingsPanel, the same as the Title's;
     ///                  GameSettings, saved per machine);
+    ///   archive.index  the bestiary (BestiaryScreen); Esc or back returns here;
     ///   quit_to_hub()  ends the run (Quit) and loads the Hub (credits are already saved);
     ///   quit_to_title() the same, to the Title.
     /// </summary>
@@ -39,6 +40,10 @@ namespace Game.UI
         [SerializeField] private Button quitToTitleButton;
         [SerializeField] private Button controlsBackButton;
         [SerializeField] private Button settingsBackButton;
+        [SerializeField] private Button archiveButton;
+
+        [Header("archive.index")]
+        [SerializeField] private BestiaryScreen bestiary;
 
         [Header("Settings")]
         [SerializeField] private SettingsPanel settings;
@@ -46,6 +51,7 @@ namespace Game.UI
         private bool open;
         private bool pausedLastFrame;
         private bool runOver;
+        private bool archiveOpen;
 
         public bool IsOpen => open;
         public bool ControlsShown => controlsPanel != null && controlsPanel.activeSelf;
@@ -58,6 +64,10 @@ namespace Game.UI
         /// <summary>quit_to_hub() is on this menu (not in the Hub).</summary>
         public bool HasQuitToHub => quitToHubButton != null && quitToHubButton.gameObject.activeInHierarchy;
         public bool HasQuitToTitle => quitToTitleButton != null && quitToTitleButton.gameObject.activeInHierarchy;
+        public bool HasArchive => archiveButton != null && bestiary != null;
+        /// <summary>archive.index is open from this menu.</summary>
+        public bool ArchiveShown => archiveOpen && bestiary != null && bestiary.IsOpen;
+        public BestiaryScreen Bestiary => bestiary;
 
         private void Awake()
         {
@@ -71,6 +81,10 @@ namespace Game.UI
             quitToTitleButton.onClick.AddListener(QuitToTitle);
             controlsBackButton.onClick.AddListener(ShowMain);
             settingsBackButton.onClick.AddListener(ShowMain);
+            if (archiveButton != null)
+                archiveButton.onClick.AddListener(ShowArchive);
+            if (bestiary != null && bestiary.BackButton != null)
+                bestiary.BackButton.onClick.AddListener(() => { if (archiveOpen) ShowMain(); });
             if (controlsText != null)
                 controlsText.text = ControlsFormatter.Format(controls);
             if (root != null)
@@ -107,7 +121,7 @@ namespace Game.UI
             {
                 if (open)
                 {
-                    if (ControlsShown || SettingsShown)
+                    if (ControlsShown || SettingsShown || ArchiveShown)
                         ShowMain();
                     else
                         Close();
@@ -141,6 +155,7 @@ namespace Game.UI
             if (!open)
                 return;
             open = false;
+            CloseArchive();
             root.SetActive(false);
             GamePause.Resume(this);
             if (EventSystem.current != null)
@@ -168,8 +183,29 @@ namespace Game.UI
             Select(back);
         }
 
+        /// <summary>archive.index over the menu (the menu's panel hides until it closes).</summary>
+        public void ShowArchive()
+        {
+            if (bestiary == null)
+                return;
+            mainPanel.SetActive(false);
+            controlsPanel.SetActive(false);
+            settingsPanel.SetActive(false);
+            archiveOpen = true;
+            bestiary.Open();
+        }
+
+        private void CloseArchive()
+        {
+            if (!archiveOpen)
+                return;
+            archiveOpen = false;
+            bestiary?.Close();
+        }
+
         public void ShowMain()
         {
+            CloseArchive();
             mainPanel.SetActive(true);
             controlsPanel.SetActive(false);
             settingsPanel.SetActive(false);

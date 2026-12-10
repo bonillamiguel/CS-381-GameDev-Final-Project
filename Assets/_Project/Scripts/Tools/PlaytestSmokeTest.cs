@@ -238,6 +238,7 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
             Check(dialoguesSeen.Contains("floor-3-3-outro"), "the beat after ASSIST plays before the victory screen");
             CheckProblemAfterRun();
+            new BestiarySmokeChecks(Check, Log).AfterRun();
             yield return CheckDraftsClearOnNewGame();
 
             // Ending: the victory screen continues to it, then the Title.
@@ -283,6 +284,7 @@ namespace Game.Tools
             story.AreaStory(tag, generator.Floor);
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
             yield return story.ReadNote(tag, generator);
+            new BestiarySmokeChecks(Check, Log).LevelCovered(tag, generator.Floor); // stretch #6
             CheckRoomsWalkable(tag, generator);
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);
@@ -393,6 +395,7 @@ namespace Game.Tools
 
             // Floor 1 ends at its exit: the next floor of this level loads.
             bool exited = false;
+            new BestiarySmokeChecks(Check, Log).UnlockedAfterLevel(tag, level);
             yield return floors.TakeExit(tag, generator, MovePlayerInto, result => exited = result);
             done(exited);
         }

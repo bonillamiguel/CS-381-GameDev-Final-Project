@@ -512,6 +512,8 @@ namespace Game.Tools
             check(menu != null && menu.CanOpen, "Hub: Esc can open the menu");
             if (menu == null)
                 yield break;
+            yield return new BestiarySmokeChecks(check, log).Hub(menu, Hub?.DeskMenu); // stretch #6
+            yield return WaitFor(() => menu.CanOpen, 3f);
             check(menu.Open() && menu.IsOpen && Time.timeScale == 0f, "Hub: Esc opens the menu (paused)");
             check(!menu.HasBuild && !menu.HasQuitToHub && menu.HasQuitToTitle,
                 $"Hub menu: no build() or quit_to_hub(), has quit_to_title() (build {menu.HasBuild}, hub {menu.HasQuitToHub})");

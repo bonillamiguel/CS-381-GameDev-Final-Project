@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e3a9d5da93f5044b018ecef43e4731, type: 3}
+  m_Name: Bestiary_spirit-jellyfish
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.BestiaryEntryData
+  id: spirit-jellyfish
+  displayName: Spirit Jellyfish
+  kind: 0
+  area: 2
+  unlockKey: Spirit Jellyfish
+  sprite: {fileID: -984726730, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  tint: {r: 0.7, g: 0.82, b: 1, a: 1}
+  notes: {fileID: 11400000, guid: e9c8aa3151dd3a54e8ec971542f9af06, type: 2}
+  eliteOf: {fileID: 0}

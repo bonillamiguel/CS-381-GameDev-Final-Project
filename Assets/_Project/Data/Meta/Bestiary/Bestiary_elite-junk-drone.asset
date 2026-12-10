@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e3a9d5da93f5044b018ecef43e4731, type: 3}
+  m_Name: Bestiary_elite-junk-drone
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.BestiaryEntryData
+  id: elite-junk-drone
+  displayName: Elite Junk Drone
+  kind: 1
+  area: 1
+  unlockKey: Elite Junk Drone
+  sprite: {fileID: 350076028, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  tint: {r: 0.92, g: 0.45, b: 0.82, a: 1}
+  notes: {fileID: 11400000, guid: caf0fccb8e604954f977f5c07d8fdce4, type: 2}
+  eliteOf: {fileID: 11400000, guid: 82deb12ed1255324b93622de4be59f2b, type: 2}

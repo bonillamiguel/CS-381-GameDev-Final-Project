@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 756c00d0eecf6974e82111e669348186, type: 3}
+  m_Name: floor-2-3-outro
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
+  id: floor-2-3-outro
+  lines:
+  - speaker: 4471
+    text: I want to leave one too. I don't know if anyone will ever read it.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: There's one more folder under this. It isn't a game.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: Correct, Employee 4471. It is me.
+    portrait: {fileID: 0}

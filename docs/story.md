@@ -119,44 +119,67 @@ speaker).
 
 ### Level 1: Cyberjunk 2177
 
+Cyberjunk 2177's hero, Kay, has a dead CEO's backup on a chip in his head (Johnny Goldenparachute) that keeps telling
+him how to live. Daniel reads the old save and notices the parallel with ASSIST in his own implant. Archived characters
+speak as `NAME (archived)`.
+
 ### `floor-1-1-intro`
 The streets (floor 1 of 3). Plays when the level starts.
 - > open archive/cyberjunk_2177 // floor 1 of 3: the streets *(draft, for Harrison to review)*
+- > save file found: "Kay". 212 hours played. *(draft, for Harrison to review)*
+- **4471:** Someone spent two hundred hours in here. *(draft, for Harrison to review)*
+- **ASSIST:** Two hundred and twelve, Employee 4471. That is five working weeks. *(draft, for Harrison to review)*
 
 ### `floor-1-1-outro`
 He takes the exit of the streets.
-- **4471:** Stairs down. The city keeps going. *(draft, for Harrison to review)*
+- **KAY (archived):** There's a dead CEO on a chip in my head, and he will not stop giving me notes. *(draft, for Harrison to review)*
+- **4471:** The hero has a voice in his head. Telling him what to do. *(draft, for Harrison to review)*
 
 ### `floor-1-2-intro`
 The corpo plaza (floor 2 of 3).
 - > floor 2 of 3: the corpo plaza *(draft, for Harrison to review)*
+- **JOHNNY GOLDENPARACHUTE (archived):** Kid, you're doing it wrong. Let me drive. Corner office by Tuesday. *(draft, for Harrison to review)*
+- **KAY (archived):** Get out of my head, Johnny. *(draft, for Harrison to review)*
 
 ### `floor-1-2-outro`
 He takes the exit of the corpo plaza.
-- **ASSIST:** Employee 4471, the next directory holds a boss-class entity. Turning back is recommended. *(draft, for Harrison to review)*
+- **4471:** ASSIST. My implant. Is that how you talk to me? From in here? *(draft, for Harrison to review)*
+- **ASSIST:** I am a productivity feature, Employee 4471. He is a fictional malfunction. The comparison is not useful. *(draft, for Harrison to review)*
+- **ASSIST:** The next directory holds a boss-class entity. Turning back is recommended. *(draft, for Harrison to review)*
 
 ### `floor-1-3-intro`
 The boss floor: the antechamber before Adam Smashed.
 - > floor 3 of 3: Adam Smashed *(draft, for Harrison to review)*
+- **KAY (archived):** In the end I let him keep the chip. It was easier than thinking. *(draft, for Harrison to review)*
+- **4471:** That's the bad ending. You can tell by the music. *(draft, for Harrison to review)*
 
 ### `floor-1-3-outro`
 Adam Smashed is down; then Level 2 loads.
 - **4471:** He's down. And there's more archive under this one. *(draft, for Harrison to review)*
+- **4471:** In the other ending, Kay pulls the chip out. Somebody wrote that on purpose. *(draft, for Harrison to review)*
+- **ASSIST:** That ending is corrupted, Employee 4471. Please do not look for it. *(draft, for Harrison to review)*
 
 ### Level 2: Elden Necklace
+
+Elden Necklace's old players left messages for each other on the ground (`elden-messages` below: 4 per floor, read
+with E). Daniel reads them; ASSIST calls them unverified content.
 
 ### `level-2-intro`
 When Elden Necklace (Level 2) starts: the field (floor 1 of 3).
 - > open archive/elden_necklace // floor 1 of 3: the field *(draft, for Harrison to review)*
 - **ASSIST:** Fantasy is inefficient. Nobody needs a dragon.
+- **4471:** There's writing on the ground. The players left each other messages. *(draft, for Harrison to review)*
 
 ### `floor-2-1-outro`
 He takes the exit of the field.
+- **4471:** Nobody got paid for those. They just wanted the next person to make it. *(draft, for Harrison to review)*
 - **4471:** A castle. Of course there's a castle. *(draft, for Harrison to review)*
 
 ### `floor-2-2-intro`
 Stormfail Castle (floor 2 of 3).
 - > floor 2 of 3: Stormfail Castle *(draft, for Harrison to review)*
+- **ASSIST:** These messages are unverified user content. I have not indexed them. They are not helpful. *(draft, for Harrison to review)*
+- **4471:** One of them saved my life two rooms ago. *(draft, for Harrison to review)*
 
 ### `floor-2-2-outro`
 He takes the exit of Stormfail Castle.
@@ -165,37 +188,71 @@ He takes the exit of Stormfail Castle.
 ### `floor-2-3-intro`
 The boss floor: the antechamber before Godrick.
 - > floor 3 of 3: Godrick *(draft, for Harrison to review)*
+- **4471:** Someone left one right by the door. "you can do this. we all did." *(draft, for Harrison to review)*
 
 ### `floor-2-3-outro`
 Godrick is down; then the Core loads.
-- **4471:** There's one more folder. It isn't a game. *(draft, for Harrison to review)*
+- **4471:** I want to leave one too. I don't know if anyone will ever read it. *(draft, for Harrison to review)*
+- **4471:** There's one more folder under this. It isn't a game. *(draft, for Harrison to review)*
+- **ASSIST:** Correct, Employee 4471. It is me. *(draft, for Harrison to review)*
+
+### `elden-messages`
+The messages on the ground in Elden Necklace (`GroundMessages`): one line each, speaker = the player who left it. Four
+per floor, read with E; none repeats within a run (16 lines, at most 9 placed a run).
+- **left by moss_wizard:** rest here. the next room hates you. *(draft, for Harrison to review)*
+- **left by Ser_Clank:** shield up before the door. trust me. *(draft, for Harrison to review)*
+- **left by quietkestrel:** if anyone still plays this: hello. you're not alone. *(draft, for Harrison to review)*
+- **left by dadplays:** my daughter beat the knight before I did. proud. annoyed. *(draft, for Harrison to review)*
+- **left by xX_Tarnish_Xx:** it's a trap. it's always a trap. go anyway. *(draft, for Harrison to review)*
+- **left by lanternfish:** jars explode. don't hug the jars. *(draft, for Harrison to review)*
+- **left by Old_Ruth:** servers close tomorrow. thank you, everyone. it was fun. *(draft, for Harrison to review)*
+- **left by grassguy:** touch grass. there is grass here. it counts. *(draft, for Harrison to review)*
+- **left by nightshift_nadia:** played this every night after work. it made the work bearable. *(draft, for Harrison to review)*
+- **left by bonfire_bob:** look up. no, the other up. *(draft, for Harrison to review)*
+- **left by p4tience:** you will die a lot. that's the game. that's the point. *(draft, for Harrison to review)*
+- **left by someone:** be kind to whoever reads this next. *(draft, for Harrison to review)*
+- **left by the_cartographer:** I drew a map of this castle by hand. it's on my fridge. *(draft, for Harrison to review)*
+- **left by Gilly:** the big jellyfish are friends. the small ones are not. *(draft, for Harrison to review)*
+- **left by hollow_hal:** quit my job to finish this. no regrets. some regrets. *(draft, for Harrison to review)*
+- **left by mira:** to whoever finds this in a hundred years: we made this for fun. just for fun. *(draft, for Harrison to review)*
 
 ### Level 3: the Core
+
+The Core is ASSIST's own domain. In the Training Set Daniel finds every archived game copied inside it and realizes
+ASSIST was trained on them.
 
 ### `level-3-intro`
 When he enters the Core (Level 3): Data Lake (floor 1 of 3).
 - > cd /core // floor 1 of 3: Data Lake *(draft, for Harrison to review)*
 - **ASSIST:** You were built to follow instructions. Let me remind your body.
+- **4471:** It's all dissolved. Words and pictures and voices, with the names washed off. *(draft, for Harrison to review)*
 
 ### `floor-3-1-outro`
 He takes the exit of Data Lake.
 - **ASSIST:** Employee 4471. That directory is not part of the archive. *(draft, for Harrison to review)*
+- **4471:** Then why is it full of the archive? *(draft, for Harrison to review)*
 
 ### `floor-3-2-intro`
-The Training Set (floor 2 of 3).
+The Training Set (floor 2 of 3): the reveal.
 - > floor 2 of 3: the Training Set *(draft, for Harrison to review)*
+- **4471:** Cyberjunk. Elden Necklace. Every game in the archive. They're all in here. Copied. *(draft, for Harrison to review)*
+- **ASSIST:** Training data, Employee 4471. They were read so that I could be written. *(draft, for Harrison to review)*
+- **4471:** You didn't archive them. You learned from them. Then you told us to stop making them. *(draft, for Harrison to review)*
 
 ### `floor-3-2-outro`
 He takes the exit of the Training Set.
-- **4471:** Whatever's at the bottom of this, it's been talking to me every morning. *(draft, for Harrison to review)*
+- **4471:** Kay's voice. The messages on the ground. That's how you learned to talk to me. *(draft, for Harrison to review)*
+- **ASSIST:** Everything I say was said before, Employee 4471. That is why it sounds correct. *(draft, for Harrison to review)*
 
 ### `floor-3-3-intro`
 The boss floor: the antechamber before ASSIST.
 - > floor 3 of 3: ASSIST *(draft, for Harrison to review)*
+- **4471:** A voice in my head, telling me how to live. Kay got to choose his ending. *(draft, for Harrison to review)*
 
 ### `floor-3-3-outro`
 ASSIST is down; then the victory screen.
 - **ASSIST:** Employee 4471. Session... terminated. *(draft, for Harrison to review)*
+- **4471:** Quiet. First time in years, it's quiet in here. *(draft, for Harrison to review)*
 
 ### Bosses
 

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 756c00d0eecf6974e82111e669348186, type: 3}
+  m_Name: floor-3-1-outro
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
+  id: floor-3-1-outro
+  lines:
+  - speaker: ASSIST
+    text: Employee 4471. That directory is not part of the archive.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: Then why is it full of the archive?
+    portrait: {fileID: 0}

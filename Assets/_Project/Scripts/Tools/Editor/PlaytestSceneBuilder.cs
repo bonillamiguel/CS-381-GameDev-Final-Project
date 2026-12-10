@@ -268,6 +268,17 @@ namespace Game.Tools.EditorTools
             // Story beats (#48): each floor's intro, boss intro and outro come from the floor itself (FloorData, docs/story.md).
             var story = new GameObject("StoryTriggers").AddComponent<Game.Story.StoryTriggers>();
             EditorAssetUtil.Set(story, ("runner", runner));
+            // Things to read with E (the prompt, then the dialogue box).
+            ReadableBuilder.BuildReader(UiFactory.Theme(), runner);
+            if (level.Number == 2)
+            {
+                // Elden Necklace: messages old players left each other on the ground (docs/story.md, `elden-messages`).
+                var messages = new GameObject("GroundMessages").AddComponent<Game.Story.GroundMessages>();
+                EditorAssetUtil.Set(messages,
+                    ("generator", generator),
+                    ("prefab", ReadableBuilder.BuildGroundMessage()),
+                    ("messages", StoryImporter.Get("elden-messages")));
+            }
 
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             BuildChurnGuard.SaveSceneIfChanged(scene, ScenePath(level));

@@ -52,6 +52,7 @@ Mouse and keyboard; **mouse recommended** (you aim with it).
 | Reload        | `R`          |
 | Swap weapon   | `Q`, or `1` / `2` |
 | Flask (heal)  | `E`          |
+| Read a message or note | `E` while standing on it (reading wins over the flask) |
 | Build screen  | `Tab`        |
 | Pause         | `Esc`        |
 | Pick an upgrade | `1` / `2` / `3` or click; `R` rerolls |

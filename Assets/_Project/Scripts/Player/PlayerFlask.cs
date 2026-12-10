@@ -75,7 +75,7 @@ namespace Game.Player
 
         private void Update()
         {
-            if (InputLookup.Pressed(drink))
+            if (InputLookup.Pressed(drink) && !InteractFocus.Taken) // E reads a message or note when one is in range
                 TryDrink();
         }
 

@@ -71,6 +71,8 @@ namespace Game.Art.EditorTools
             yield return D("floor.exit", 2, 6, Rgb(0.45f, 1f, 0.75f), "The way down in a room floor's exit room: stairs, mint (no enemy or reward uses it)");
             yield return C("floor.exit.glow", Rgb(0.45f, 1f, 0.75f, 0.45f), "Pulsing halo of the floor exit");
             yield return D("elite.marker", 39, 13, Rgb(1f, 0.82f, 0.2f, 0.95f), "Gold ring around elite enemies");
+            yield return D("story.message", 33, 15, Rgb(1f, 0.68f, 0.3f), "A message an old player left on the ground (Elden Necklace): scroll, warm orange");
+            yield return C("story.message.glow", Rgb(1f, 0.6f, 0.2f, 0.45f), "Faint glow of a ground message");
             yield return D("fx.blast", 27, 12, Color.white, "Explosion / boss impact flash (colour comes from the attack)");
 
             // ---- Level 1: Cyberjunk 2177 (neon magenta and cyan on near-black). Enemies: magenta/pink, a hue the cyan walls never use ----

@@ -110,6 +110,8 @@ namespace Game.Tools
                 check(dressing.Alarms.Count == combat * 2, $"{tag} maps: alarm lights in every combat room ({dressing.Alarms.Count})");
             }
 
+            yield return Atmosphere(tag, level, floor, generator);
+
             Room landmark = dressing.LandmarkRoom;
             if (landmark != null)
                 yield return Peek(landmark, $"landmark_L{level}-{floor}");
@@ -122,6 +124,40 @@ namespace Game.Tools
                 }
             if (combatRoom != null)
                 yield return Peek(combatRoom, $"rooms_L{level}-{floor}");
+        }
+
+        /// <summary>Item 10: the floor's particles, backdrops (with room backings), ripples, glitches and neon are running.</summary>
+        public IEnumerator Atmosphere(string tag, int level, int floor, FloorGenerator generator)
+        {
+            var atmosphere = UnityEngine.Object.FindAnyObjectByType<Atmosphere>();
+            FloorAtmosphereData data = atmosphere != null ? atmosphere.Current : null;
+            check(data != null && data.level == level && data.floor == floor, $"{tag} atmosphere: L{level}-{floor} playing");
+            if (data == null)
+                yield break;
+            // At least 2 s; up to 6 s for the first ripple / glitch (none while the game is paused).
+            bool wantRipples = data.ripples != null && data.ripples.perSecond > 0f;
+            bool wantGlitch = data.glitch != null && data.glitch.perSecond > 0f;
+            float start = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup < start + 2f ||
+                   (Time.realtimeSinceStartup < start + 6f &&
+                    ((wantRipples && atmosphere.RipplesSpawned == 0) || (wantGlitch && atmosphere.Glitches == 0))))
+                yield return null;
+            int particles = 0, backdrops = 0;
+            foreach (FloorAtmosphereData.Particles p in data.particles)
+                particles += p.sprites.Count > 0 ? p.count : 0;
+            foreach (FloorAtmosphereData.Backdrop b in data.backdrops)
+                backdrops += b.sprites.Count > 0 ? b.count : 0;
+            check(atmosphere.ParticleCount == particles && particles > 0,
+                $"{tag} atmosphere: {atmosphere.ParticleCount} particles ({string.Join(", ", data.particles.ConvertAll(p => p.name))})");
+            check(atmosphere.BackdropCount == backdrops && backdrops > 0,
+                $"{tag} atmosphere: {atmosphere.BackdropCount} backdrop pieces ({string.Join(", ", data.backdrops.ConvertAll(b => b.name))})");
+            check(atmosphere.BackingCount == generator.AllRooms.Count, $"{tag} atmosphere: every room has a backing ({atmosphere.BackingCount})");
+            if (data.ripples != null && data.ripples.perSecond > 0f)
+                check(atmosphere.RipplesSpawned > 0, $"{tag} atmosphere: ripples ({atmosphere.RipplesSpawned})");
+            if (data.glitch != null && data.glitch.perSecond > 0f)
+                check(atmosphere.Glitches > 0, $"{tag} atmosphere: stitched tiles glitch ({atmosphere.Glitches})");
+            if (data.neonFlicker > 0f)
+                check(atmosphere.NeonCount > 0, $"{tag} atmosphere: {atmosphere.NeonCount} neon lights can flicker ({atmosphere.NeonCuts} cuts so far)");
         }
 
         /// <summary>Moves the camera onto a room for a screenshot, then gives it back to the player.</summary>

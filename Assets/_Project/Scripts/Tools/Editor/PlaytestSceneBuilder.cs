@@ -105,6 +105,7 @@ namespace Game.Tools.EditorTools
             ArtApplier.ApplyAll(); // the library's sprites and tints onto tiles, rooms, player, enemies, projectiles
             LevelLookBuilder.Build(); // Data/Art/Look: each level's lights and post-processing (S8)
             FloorDressingBuilder.Build(); // Data/Art/Dressing: each floor's room set and landmark room (S8)
+            FloorAtmosphereBuilder.Build(); // Data/Art/Atmosphere: each floor's weather, motes and backdrops (S8)
             MetaAssetBuilder.Build();
             SoundBankBuilder.Build(); // Kenney sound packs -> Data/Audio/SoundBank, Level 1-2 music (docs/audio.md)
             // The 9 floors (3 per level): last, so they can take everything above from their level asset.
@@ -314,6 +315,10 @@ namespace Game.Tools.EditorTools
             var dressing = new GameObject("RoomDressing").AddComponent<Game.Art.RoomDressing>();
             EditorAssetUtil.Set(dressing, ("generator", generator), ("notes", notes),
                 ("floors", FloorDressingBuilder.LoadLevel(level.Number)));
+            // Weather, motes, ripples, glitches and the parallax backdrops (S8 item 10).
+            var atmosphere = new GameObject("Atmosphere").AddComponent<Game.Art.Atmosphere>();
+            EditorAssetUtil.Set(atmosphere, ("generator", generator), ("dressing", dressing),
+                ("floors", FloorAtmosphereBuilder.LoadLevel(level.Number)));
             if (level.Number == 2)
             {
                 // Elden Necklace: messages old players left each other on the ground (docs/story.md, `elden-messages`).

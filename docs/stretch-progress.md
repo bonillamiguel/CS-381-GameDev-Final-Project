@@ -18,8 +18,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 6 | Forced Core | `s8-6-forced-core` | #159 | done |
 | 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | #160 | done |
 | 8 | Lighting and post-processing | `s8-8-lighting` | #161 | done |
-| 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | in progress |
-| 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | | |
+| 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
+| 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | | in progress |
 | 11 | Game feel | `s8-11-game-feel` | | |
 | 12 | Story scenes and UI look | `s8-12-scenes-ui` | | |
 
@@ -103,6 +103,11 @@ and they are committed afterwards on the top branch.
    with its own System.Random (gameplay randomness untouched), no colliders. Table in docs/art.md. Smoke:
    `LookSmokeChecks.Dressing` on every floor (dressed, no room under the minimum, landmark pieces, no colliders,
    alarms) + screenshots `landmark_L*-*` and `rooms_L*-*` (camera peek via `LookSmokeChecks.Peek`).
+10. **Atmosphere.** `FloorAtmosphereData` (`Data/Art/Atmosphere/Atmosphere_L{l}-{f}`, create-only via
+   `FloorAtmosphereBuilder`): sprite particles (rain, embers, leaves, letters), ripples, neon flicker (the dressing's
+   prop lights), glitch (dressing sprites), parallax backdrops + per-room backings. `Atmosphere` (Art,
+   `[DefaultExecutionOrder(1000)]`) plays it; own System.Random; table in docs/art.md. Smoke:
+   `LookSmokeChecks.Atmosphere` (inside `Dressing`, before the screenshots).
 
 ---
 

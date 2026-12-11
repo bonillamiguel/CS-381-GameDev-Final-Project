@@ -55,8 +55,9 @@ namespace Game.Art.EditorTools
             Make("Workplace", global: (C(0.88f, 0.93f, 1f), 0.92f), player: (Color.white, 0.6f, 4f), accents: none,
                 accent: (0f, 1f, 0, 0f), bloom: (0.6f, 0.9f, C(0.85f, 0.95f, 1f)), vignette: (0.3f, C(0.02f, 0.03f, 0.06f)),
                 grading: (0f, 6f, -15f, C(0.95f, 0.98f, 1f)));
-            // Home: dim, warm, the orange city glow through the window.
-            Make("Hub", global: (C(1f, 0.8f, 0.62f), 0.72f), player: (C(1f, 0.92f, 0.8f), 0.9f, 4.5f), accents: none,
+            // Home: dim, warm, the orange city glow through the window; look pass 2: a little darker, so the lamp and the
+            // lights on the things he can use make warm pools.
+            Make("Hub", global: (C(1f, 0.8f, 0.62f), 0.6f), player: (C(1f, 0.92f, 0.8f), 0.9f, 4.5f), accents: none,
                 accent: (0f, 1f, 0, 0f), bloom: (0.9f, 0.85f, C(1f, 0.85f, 0.7f)), vignette: (0.42f, C(0.08f, 0.03f, 0f)),
                 grading: (0f, 8f, 5f, C(1f, 0.95f, 0.88f)));
             // 6 AM: cold, grey, drained.

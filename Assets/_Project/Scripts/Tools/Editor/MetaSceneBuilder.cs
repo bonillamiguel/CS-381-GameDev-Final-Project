@@ -216,11 +216,17 @@ namespace Game.Tools.EditorTools
             PointLight("DeskScreenLight", new Vector2(-4.8f, 2.9f), new Color(0.45f, 0.75f, 1f), 2.2f, 0.8f);
             PointLight("LeetGrindLight", new Vector2(-5.2f, -2.2f), new Color(0.45f, 0.75f, 1f), 1.8f, 0.6f);
             PointLight("TerminalLight", new Vector2(4.8f, 2.6f), new Color(0.4f, 0.9f, 0.6f), 1.8f, 0.6f);
+            // Look pass 2: a warm lamp by the bed and a small light on every thing he can use, so they read at a glance.
+            PointLight("FloorLampLight", new Vector2(3.4f, -1.6f), new Color(1f, 0.7f, 0.38f), 4.5f, 1.15f);
+            PointLight("DeskLampLight", new Vector2(-3.6f, 3f), new Color(1f, 0.75f, 0.45f), 2.2f, 0.7f);
+            PointLight("LaptopLight", new Vector2(-2.2f, -3f), new Color(0.6f, 0.8f, 1f), 1.5f, 0.7f);
+            PointLight("FridgeLight", new Vector2(6.1f, 1.1f), new Color(0.85f, 0.92f, 1f), 1.6f, 0.6f);
 
             // The apartment: 14 x 8 floor, walls with colliders, a window strip with the data centers glowing orange.
             // Sprites and tints come from the art library (docs/art.md); the floor and walls are tiled, not stretched.
             var size = new Vector2(14f, 8f);
-            Tiled("Floor", "hub.floor", Vector2.zero, size, -10);
+            Floorboards(size);
+            Rug(new Vector2(0f, -0.9f), new Vector2(4.6f, 2.8f));
             Wall("WallTop", new Vector2(0f, size.y / 2f + 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallBottom", new Vector2(0f, -size.y / 2f - 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallLeft", new Vector2(-size.x / 2f - 0.5f, 0f), new Vector2(1f, size.y));
@@ -231,6 +237,8 @@ namespace Game.Tools.EditorTools
             Tiled("Window", "hub.window", new Vector2(0f, 4.5f), new Vector2(8f, 1f), SortingOrders.Walls + 6);
             Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, ArtApplier.TintOf("hub.haze"), 30); // orange haze over everything
             Prop("Bed", "hub.bed", new Vector2(5.2f, -2.4f), 2f, -5);
+            Cell("FloorLamp", 12, 13, new Vector2(3.4f, -2.3f), Vector2.one * 1.1f, new Color(1f, 0.85f, 0.55f), -4); // no collider
+            Cell("FloorLampShade", 8, 5, new Vector2(3.4f, -1.75f), new Vector2(0.55f, 0.18f), new Color(1f, 0.78f, 0.45f), -3);
 
             HubInteractable desk = Interactable("Desk", "hub.desk", new Vector2(-4.8f, 2.4f), 2f, "[E] desk.open();");
             Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
@@ -777,6 +785,54 @@ namespace Game.Tools.EditorTools
             Game.Art.FloorAtmosphereData motes = FloorAtmosphereBuilder.Place(key);
             if (motes != null)
                 EditorAssetUtil.Set(new GameObject("Atmosphere").AddComponent<Game.Art.Atmosphere>(), ("place", (object)motes));
+        }
+
+        /// <summary>
+        /// Look pass 2: the apartment's floor without a repeating tile: one warm plain colour, plank seams every unit with
+        /// staggered joints, a few faint knots (all Kenney cells, seeded, so the scene builds the same every time).
+        /// </summary>
+        private static void Floorboards(Vector2 size)
+        {
+            Color plank = new Color(0.2f, 0.135f, 0.09f), seam = new Color(0.13f, 0.085f, 0.055f), knot = new Color(0.26f, 0.18f, 0.12f);
+            Cell("Floor", 8, 5, Vector2.zero, size, plank, -10);
+            var random = new System.Random(14);
+            for (int row = 0; row < (int)size.y; row++)
+            {
+                float y = -size.y / 2f + row;
+                if (row > 0)
+                    Cell($"Seam{row}", 8, 5, new Vector2(0f, y), new Vector2(size.x, 0.0625f), seam, -9);
+                float x = -size.x / 2f + 1.5f + (float)random.NextDouble() * 2.5f;
+                for (int j = 0; x < size.x / 2f - 0.5f; j++)
+                {
+                    Cell($"Joint{row}-{j}", 8, 5, new Vector2(x, y + 0.5f), new Vector2(0.0625f, 1f), seam, -9);
+                    x += 3f + (float)random.NextDouble() * 2.5f;
+                }
+                if (random.NextDouble() < 0.6)
+                    Cell($"Knot{row}", 46, 17, new Vector2(-size.x / 2f + 0.5f + (float)random.NextDouble() * (size.x - 1f), y + 0.5f),
+                        Vector2.one * 0.7f, knot, -9);
+            }
+        }
+
+        /// <summary>Look pass 2: a rug in the middle of the room (border, body, a trim line).</summary>
+        private static void Rug(Vector2 at, Vector2 size)
+        {
+            Cell("RugBorder", 8, 5, at, size, new Color(0.42f, 0.27f, 0.12f), -8);
+            Cell("Rug", 8, 5, at, size - Vector2.one * 0.3f, new Color(0.16f, 0.24f, 0.27f), -7);
+            Cell("RugTrim", 8, 5, at, size - Vector2.one * 0.7f, new Color(0.62f, 0.45f, 0.22f), -6);
+            Cell("RugCentre", 8, 5, at, size - Vector2.one * 0.8f, new Color(0.16f, 0.24f, 0.27f), -5);
+        }
+
+        /// <summary>A Kenney 1-bit cell as a sprite (16 px = 1 unit at scale 1), tinted.</summary>
+        private static GameObject Cell(string name, int col, int row, Vector2 position, Vector2 scale, Color tint, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            go.transform.localScale = new Vector3(scale.x, scale.y, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = KenneyPack.Cell(col, row);
+            sr.color = tint;
+            sr.sortingOrder = order;
+            return go;
         }
 
         /// <summary>The shared night skyline (look pass 2 item F), bottom-centre at position, built at runtime by WorldSkyline.</summary>

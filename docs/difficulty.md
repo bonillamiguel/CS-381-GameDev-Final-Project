@@ -337,3 +337,10 @@ away instead: 9.0-10.1 / 5.8-7.0 / 4.3-5.0 s). Cyberjunk was ~4 s with the S14 m
 smoke logs each enemy's hits and touches, so the next pass can be exact.
 
 The Junk Drone is also in Adam Smashed's room pools, so those drones hit softer too.
+
+## Fix 2: no single enemy is the spike
+
+New smoke check: in the one-at-a-time reference test, **no enemy deals more than 1.5x its level's median** (each enemy is
+its own check). S13: Content Filter 244 in the Core (others 72-148), and Booster Gang Punk / Corpo Sec Drone 112 vs Junk
+Drone 56 in Cyberjunk (by the median those two weren't over 1.5x, and they were inflated by the elite room; fix 1 evens
+them out anyway). Model after fix 1, worst vs median: Cyberjunk x1.04, Elden Necklace x1.09, the Core x1.20.

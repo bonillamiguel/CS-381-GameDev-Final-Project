@@ -1150,6 +1150,8 @@ namespace Game.Tools
         private static readonly float[] DeathSecondsMin = { 8f, 5f, 4f };
         private static readonly float[] DeathSecondsMax = { float.PositiveInfinity, 7f, 6f };
         private static readonly float[] DeathSecondsTarget = { 8f, 6f, 5f };
+        /// <summary>S14: in the one-at-a-time test, no enemy deals more than this times its level's median.</summary>
+        private const float OutlierMedianRatio = 1.5f;
 
         /// <summary>
         /// S13: after combat room 1 is cleared, each enemy the level's mix can put in a first wave is spawned on its own
@@ -1176,6 +1178,7 @@ namespace Game.Tools
             float totalWeight = entries.Sum(e => e.Weight);
             float perEnemy = 0f;
             var parts = new List<string>();
+            var alone = new List<(string name, float damage)>();
             foreach (EnemyMixData.Entry entry in entries)
             {
                 PlacePlayer(playerAt);
@@ -1195,12 +1198,31 @@ namespace Game.Tools
                 yield return null;
                 perEnemy += stood.Damage * entry.Weight / totalWeight;
                 parts.Add($"{name} {stood.Damage:0} ({stood.Hits} hits, {stood.ContactHits} touches)");
+                alone.Add((name, stood.Damage));
             }
             PlacePlayer(playerWas);
             float waveSize = ReferenceWaveSize * mix.EnemyCountMultiplier;
             standingStill[level] = perEnemy * waveSize;
             Log($"DIFFICULTY {tag} standing still {PressureSeconds:0} s vs the reference first wave ({waveSize:0.##} enemies by mix weight, " +
                 $"damage x{mix.DamageMultiplier:0.##}, each from {ReferenceSpawnDistance:0} units): {standingStill[level]:0} damage; one at a time: {string.Join(", ", parts)}");
+            CheckOutliers(tag, alone);
+        }
+
+        /// <summary>
+        /// S14: no enemy of a level's first waves deals more than OutlierMedianRatio x the level's median in the
+        /// one-at-a-time test (S13: Content Filter 244 in the Core, the others 72-148), so no single enemy is the spike.
+        /// </summary>
+        private void CheckOutliers(string tag, List<(string name, float damage)> alone)
+        {
+            if (alone.Count < 2)
+                return;
+            List<float> sorted = alone.Select(a => a.damage).OrderBy(d => d).ToList();
+            int mid = sorted.Count / 2;
+            float median = sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5f;
+            foreach ((string name, float damage) in alone)
+                Check(median > 0f ? damage <= median * OutlierMedianRatio : damage <= 0f,
+                    $"{tag} standing still: {name} deals {damage:0} alone, at most {OutlierMedianRatio:0.#}x the level's median " +
+                    $"({median:0}; x{(median > 0f ? damage / median : 0f):0.00})");
         }
 
         private static void PlacePlayer(Vector2 at)

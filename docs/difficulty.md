@@ -229,8 +229,8 @@ homing as accuracy), with engagement factors calibrated so the S11 build reprodu
 melee 0.33, special 0.46, bleed 0.6, 75% accuracy, +0.3 per homing). The boss HP is the live boss's (ASSIST scaled to
 each build by `AssistBoss.ScaleFor`), plus the phase-2 transition. Each build is run with no Heat and with all five.
 
-It logs `BALANCE <boss> <tier> heat=<off|max> upgrades=N dps=D ttk=T s (target A-B s)` and a `BALANCE summary` table
-at the end. It **fails** if a mid build without Heat kills any boss in under 30 s, and (with the phase-gate checks of
+It logs `BALANCE <floor> <boss> <tier>: N upgrades, D dps, H HP -> T s (all Heat T s)` (the mid row with its
+`[target A-B s]`) and repeats every row as `BALANCE summary` at the end. It **fails** if a mid build without Heat kills any boss in under 30 s, and (with the phase-gate checks of
 fix 1) if a phase-2 line can be skipped. It warns if the full-Heat mid build outlasts the ASSIST vitals timer.
 
 Model prediction (no Heat / full Heat, mid build): Adam ~49 / 67 s, Godrick ~64 / 90 s, ASSIST ~109 / 152 s.

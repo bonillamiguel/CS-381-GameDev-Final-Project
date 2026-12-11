@@ -275,7 +275,7 @@ S12 smoke, standing still 8 s in combat room 1's first wave: Cyberjunk 48, Elden
 **45** (the Jar's blast, 30 x1.5) + **11 x 12** (the Soldier's *contact* damage, 8 x1.5, every 0.8 s). The Soldier is
 a fast shield rusher (speed 3.4) built on the slow MinTac Officer and kept its contact damage; against a player who
 stands still it just leans on him and never uses its telegraphed bash. **Smudged Soldier contact damage 8 -> 3**
-(`EnemyVariantBuilder.MigrateBalance`, once): that wave would now do ~95 (~2x Cyberjunk's 48). **The Core's enemies hit
+(`EnemyVariantBuilder.MigrateBalance`, once; its elite 10.8 -> 4.05): that wave would now do ~95 (~2x Cyberjunk's 48). **The Core's enemies hit
 x2.0** (was x1.75; `EnemyMixBuilder` balance version 2): its S12 wave was two shooters (Autocomplete, CAPTCHA Turret),
 the mildest the Core can roll.
 

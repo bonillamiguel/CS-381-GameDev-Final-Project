@@ -122,11 +122,17 @@ namespace Game.Enemies.EditorTools
         /// </summary>
         private const float SoldierContactDamage = 3f, SoldierContactDamageBefore = 8f;
 
-        /// <summary>S13: moves the shipped Smudged Soldier's contact damage once (only while it still holds the old value).</summary>
+        /// <summary>
+        /// S13: moves the shipped Smudged Soldier's contact damage once (only while it still holds the old value), and its
+        /// elite's (made as a copy x EliteVariantBuilder.DamageMultiplier, so it doesn't follow by itself).
+        /// </summary>
         public static void MigrateBalance()
         {
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<EnemyData>($"{Level2Data}/Enemy_L2_SmudgedSoldier.asset"),
                 ("contactDamage", SoldierContactDamageBefore, SoldierContactDamage));
+            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<EnemyData>($"{EliteVariantBuilder.DataFolder}/Elite_Enemy_L2_SmudgedSoldier.asset"),
+                ("contactDamage", SoldierContactDamageBefore * EliteVariantBuilder.DamageMultiplier,
+                    SoldierContactDamage * EliteVariantBuilder.DamageMultiplier));
         }
 
         /// <summary>The Level 2 roster (needs the Level 1 base prefabs).</summary>

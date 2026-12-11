@@ -2,6 +2,11 @@
 
 This document records third-party and custom assets selected for the project.
 
+## World sprites
+
+- 1-Bit Pack by Kenney (CC0), used for the shipped world sprites and tiles.
+- Source: https://kenney.nl/assets/1-bit-pack
+
 ## Cyberjunk 2177
 
 ### Neo Zero — Cyberpunk City Tileset
@@ -66,6 +71,12 @@ This document records third-party and custom assets selected for the project.
 
 Original font license files must be retained.
 
+### Liberation Sans
+
+- Authors: Google and Red Hat
+- License: SIL Open Font License 1.1, included in `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`
+- Use: TextMesh Pro in the code editor
+
 ## Sound Effects
 
 Used in the game (see [audio.md](audio.md) for which clip plays when).
@@ -76,9 +87,16 @@ Used in the game (see [audio.md](audio.md) for which clip plays when).
 - License: CC0
 - Source: https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/interface-sounds,
   https://kenney.nl/assets/sci-fi-sounds
-- Use: Shots, hits, deaths, upgrades, doors, UI clicks and dialogue (`Assets/ThirdParty/kenney_*-sounds`)
+- Use: Shots, hits, deaths, dash, upgrades, doors, UI clicks and dialogue (`Assets/ThirdParty/kenney_*-sounds`)
 
-Sounds with no clip (melee swing, dash) and the Title music loop are generated in code (`SynthClips`). Level 3 has no music: its hum is `spaceEngineLow_002` (Sci-Fi Sounds) and the final fight's heartbeat is `impactSoft_heavy` (Impact Sounds).
+### RPG Audio
+
+- Author: Kenney Vleugels
+- License: CC0, with the original license in `Assets/ThirdParty/kenney_rpg_audio/License.txt`
+- Source: https://kenney.nl/assets/rpg-audio
+- Use: Melee swing variants `knifeSlice.ogg` and `knifeSlice2.ogg`
+
+Level 3 uses `spaceEngineLow_002` (Sci-Fi Sounds) for its server hum and `impactSoft_heavy` (Impact Sounds) for the final fight's heartbeat.
 
 ## Music
 
@@ -89,7 +107,7 @@ Both licenses were checked on the OpenGameArt pages on 2026-12-08. Both are in t
 - Artist: Ruskerdax
 - License: CC0 (the page's License(s) field)
 - Attribution: not required; the author requests credit when the track is used, so he's credited in the roll
-- Use: Cyberjunk 2177 background music (Level 1), `Assets/ThirdParty/Cyberjunk/Music/ruskerdax_-_cybershaman.flac`
+- Use: Title and Cyberjunk 2177 background music, `Assets/ThirdParty/Cyberjunk/Music/ruskerdax_-_cybershaman.flac`
 - Source: https://opengameart.org/content/cybershaman
 
 ### Whispers in the Fog

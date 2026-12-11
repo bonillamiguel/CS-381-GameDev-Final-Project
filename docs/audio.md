@@ -1,8 +1,8 @@
 # Audio
 
-Sound effects come from three Kenney CC0 packs, and Levels 1 and 2 have their own CC0 music tracks (#24). Level 3
-has no music on purpose: a server hum, and a heartbeat during ASSIST's vitals timer (why: `docs/story.md`, "Sound in
-the Core"). The remaining sounds are generated placeholders. Credits: [CREDITS.md](CREDITS.md) and the README.
+Sound effects come from four Kenney CC0 packs, and Levels 1 and 2 have their own CC0 music tracks (#24, #53). Level 3
+has a server hum and a heartbeat during ASSIST's vitals timer (see `docs/story.md`, "Sound in the Core").
+Empty cue slots fall back to generated sounds. See [asset credits](CREDITS.md) and the README.
 
 ## How it works
 
@@ -12,12 +12,12 @@ what the **SoundBank** asset (`Data/Audio/SoundBank.asset`) says:
 | Event | Sound | Clip (Kenney pack) | Volume |
 | --- | --- | --- | --- |
 | `PlayerAttacked` (ranged weapon) | Shoot | `laserSmall_000`–`003` (Sci-Fi) | 1.0 |
-| `PlayerAttacked` (melee weapon) | Swing | generated placeholder (no whoosh in the packs) | 0.7 |
-| `PlayerDashed` | Dash | generated placeholder (same) | 0.7 |
+| `PlayerAttacked` (melee weapon) | Swing | `knifeSlice`, `knifeSlice2` (RPG Audio) | 0.7 |
+| `PlayerDashed` | Dash | `doorOpen_000` (Sci-Fi) | 0.7 |
 | `PlayerDamaged` | Player Hurt | `impactPunch_heavy_000`–`004` (Impact) | 0.8 |
 | `PlayerDied` | Player Death (the music drops to 35%) | `lowFrequency_explosion_000` (Sci-Fi) | 0.8 |
-| `EnemyDamaged` | Enemy Hit | `impactGeneric_light_000`–`004` (Impact) | 0.6 |
-| `EnemyKilled` | Enemy Death | `explosionCrunch_000` (Sci-Fi) | 0.35 |
+| `EnemyDamaged` | Enemy Hit | `impactMetal_004` (Sci-Fi) | 0.945 |
+| `EnemyKilled` | Enemy Death | `explosionCrunch_000` (Sci-Fi) | 0.8925 |
 | `BossDefeated` | Boss Defeated | `lowFrequency_explosion_001` (Sci-Fi) | 0.7 |
 | `UpgradePicked` | Upgrade Picked | `confirmation_001` (Interface) | 0.5 |
 | `FragmentCollected` | Fragment Collected | `maximize_006` (Interface) | 0.55 |
@@ -37,7 +37,7 @@ quiet (no music), but their buttons click and their dialogue blips.
 
 | Level | Track | Volume |
 | --- | --- | --- |
-| Title | generated 8-second chiptune loop (`SynthClips.MusicLoop`) | 1.0 |
+| Title | *Cybershaman* by Ruskerdax (CC0) | 0.4, with a Title-only base volume of 0.25 |
 | Level 1 Cyberjunk 2177 | *Cybershaman* by Ruskerdax (CC0), `Assets/ThirdParty/Cyberjunk/Music` | 0.4 |
 | Level 2 Elden Necklace | *Whispers in the Fog* by Ruhinre (CC0), `Assets/ThirdParty/EldenNecklace/Music` | 1.6 |
 | Level 3 the Core | **no music**: a low server hum, `spaceEngineLow_002` (Kenney Sci-Fi, a 5-second loop) | 0.45 |
@@ -63,16 +63,14 @@ track is mastered loud and the other quiet.
 
 ## How the volumes were chosen
 
-Each clip's loudness was measured (RMS over its loudest 100 ms, after Unity's import normalisation) and compared with
-the placeholder it replaces, so the mix keeps the balance of the placeholder pass (#92): frequent sounds (shots, hits)
-quiet, rare ones (death, boss, upgrade) louder. The AudioManager's SFX volume went from 0.55 to 0.8 so the shot could
-stay at the placeholder's level without going over 1.
+For the initial SoundBank pass, clip loudness (RMS over the loudest 100 ms after Unity import normalisation) was
+compared with the generated placeholder. The AudioManager's SFX base is 0.8. The final enemy hit and death cues use
+the previously approved one-shot volumes of 0.756 and 0.714 at full SFX volume. Dividing those by 0.8 gives the
+bank gains of 0.945 and 0.8925. Swing and dash start at 0.7 and should be auditioned against combat and music.
 
 | Sound | Placeholder loudness × 0.55 | Kenney clip loudness | Volume |
 | --- | --- | --- | --- |
 | Shoot | 0.169 × 0.55 = 0.093 | 0.115 | 1.0 |
-| Enemy Hit | 0.083 × 0.55 = 0.046 | 0.110 | 0.6 (a little above: it's the main hit feedback) |
-| Enemy Death | 0.131 × 0.55 = 0.072 | 0.314 | 0.35 |
 | Player Hurt | 0.354 × 0.55 = 0.195 | 0.306 | 0.8 |
 | Player Death | 0.459 × 0.55 = 0.25 | 0.388 | 0.8 |
 | Upgrade | 0.296 × 0.55 = 0.163 | 0.407 | 0.5 |
@@ -98,6 +96,11 @@ only sets a floor's music when it's empty: tuned values are never overwritten. S
 (the heartbeat, the Level 3 hum's volume) are filled in while they're still empty. `Tools > Playtest > Reset Assets to
 Defaults` rewrites the bank from the builder.
 
+For #53, run **Tools > Audio > Apply Final Combat Mix** once to update the four cues in the existing bank. It changes
+swing, dash, enemy hit and enemy death only. Then run **Tools > Playtest > Build Playable Scenes** to regenerate
+Title with Cybershaman and import the revised credits. Audition the music, both melee variants, dash, hit and kill
+in Play mode, followed by the Core hum, final-fight heartbeat and UI clicks.
+
 Mix settings on the AudioManager component: SFX volume, music volume, music on the death screen, pitch variation,
 same-clip cooldown (so 5 enemies hit at once don't play 5 hits), number of voices. Untick **Generate Placeholders** to
 make sounds with no clips silent instead. The player's `settings()` (Title and pause menu) scale this mix: master volume scales everything (`AudioListener`),
@@ -109,5 +112,5 @@ one-shot (including UI clicks and the heartbeat). They're `GameSettings`, saved 
 Each level checks that the AudioManager plays from the bank, that the right music is playing (the floor's track in
 Levels 1–2, the hum in Level 3, never the generated loop), that UI buttons have the click, and that the shoot, enemy
 hit, enemy death, room cleared, upgrade, boss defeated and dialogue sounds actually played a Kenney clip (plus
-fragment collected in Level 1). In the ASSIST fight it checks that the heartbeat beats with a Kenney clip, follows the
+fragment collected, melee swing and dash in Level 1). In the ASSIST fight it checks that the heartbeat beats with a Kenney clip, follows the
 timer and speeds up as it runs down, and stops when ASSIST dies; Levels 1–2 must play no heartbeat.

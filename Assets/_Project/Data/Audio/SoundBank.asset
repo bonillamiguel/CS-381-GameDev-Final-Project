@@ -20,10 +20,13 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 42d0aae39efef0e4088c0f1a4e9a5895, type: 3}
     volume: 1
   swing:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 8a956ff51cbadb145ac467d35aa76531, type: 3}
+    - {fileID: 8300000, guid: 0751cffbad19e5d479a15b93f2dbe861, type: 3}
     volume: 0.7
   dash:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 50fa5267fd8e4cd4aa47dbdccc7b091c, type: 3}
     volume: 0.7
   playerHurt:
     clips:
@@ -39,16 +42,12 @@ MonoBehaviour:
     volume: 0.8
   enemyHit:
     clips:
-    - {fileID: 8300000, guid: aecdf6a1ce4e70a408c2fd315a437a76, type: 3}
-    - {fileID: 8300000, guid: eab9cd59c346aa543a3d6fa496010320, type: 3}
-    - {fileID: 8300000, guid: 2e367010e9c216148b01efa8db94241e, type: 3}
-    - {fileID: 8300000, guid: 2fa857a283a79944fbb1c79144e9eb5c, type: 3}
-    - {fileID: 8300000, guid: 278d2e8f86c6b0a4b907a62f657aefd9, type: 3}
-    volume: 0.6
+    - {fileID: 8300000, guid: d30b92065d0a2bb4587b0b0798752c9b, type: 3}
+    volume: 0.945
   enemyDeath:
     clips:
     - {fileID: 8300000, guid: 38c7b85d11cc509409f445ed7582bcf6, type: 3}
-    volume: 0.35
+    volume: 0.8925
   bossDefeated:
     clips:
     - {fileID: 8300000, guid: 0784fd202dde3664d8564407a64e544f, type: 3}

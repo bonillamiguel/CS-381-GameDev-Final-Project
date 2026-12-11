@@ -23,7 +23,7 @@ MonoBehaviour:
   - speaker: Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo
     text: Qizhang
     portrait: {fileID: 0}
-  - speaker: Level 1 and 2 music picks, playtest mode removal
+  - speaker: Level 1 and 2 music picks, playtest mode removal, final audio mix and credits
     text: Santiago
     portrait: {fileID: 0}
   - speaker: Bundled Java runtime
@@ -39,9 +39,12 @@ MonoBehaviour:
     text: 1-Bit Pack by Kenney (kenney.nl, CC0)
     portrait: {fileID: 0}
   - speaker: Sound effects
-    text: Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
+    text: Impact, Interface, Sci-Fi Sounds and RPG Audio by Kenney (kenney.nl, CC0)
     portrait: {fileID: 0}
-  - speaker: Level 1 music
+  - speaker: Code editor font
+    text: Liberation Sans (Google and Red Hat, SIL Open Font License 1.1)
+    portrait: {fileID: 0}
+  - speaker: Title and Level 1 music
     text: Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
     portrait: {fileID: 0}
   - speaker: Level 2 music

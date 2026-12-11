@@ -539,13 +539,14 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **Built with Claude Code (code, story, temporary art and audio setup):** Harrison
 - **Core contracts, player movement, dash, first weapon system:** Miguel
 - **Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo:** Qizhang
-- **Level 1 and 2 music picks, playtest mode removal:** Santiago
+- **Level 1 and 2 music picks, playtest mode removal, final audio mix and credits:** Santiago
 - **Bundled Java runtime:** Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)
 - **Bundled Python:** CPython, Windows embeddable package (Python Software Foundation, PSF License)
 - **Bundled C++ compiler:** w64devkit by Christopher Wellons: GCC and GNU Binutils (GNU Project, GPLv3), Mingw-w64
 - **Sprites:** 1-Bit Pack by Kenney (kenney.nl, CC0)
-- **Sound effects:** Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)
-- **Level 1 music:** Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
+- **Sound effects:** Impact, Interface, Sci-Fi Sounds and RPG Audio by Kenney (kenney.nl, CC0)
+- **Code editor font:** Liberation Sans (Google and Red Hat, SIL Open Font License 1.1)
+- **Title and Level 1 music:** Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
 - **Level 2 music:** Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)
 - **Thanks for playing:** Unprompted
 

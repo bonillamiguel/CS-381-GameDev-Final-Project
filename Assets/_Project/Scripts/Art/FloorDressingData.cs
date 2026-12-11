@@ -133,6 +133,8 @@ namespace Game.Art
         [Header("Alarm lights")]
         [Tooltip("Pulsing lights in every combat room (Konbini Plaza after the heist goes wrong). Clear = none.")]
         public Color alarmColor = Color.clear;
+        [Tooltip("Drawn where each alarm light is, pulsing with it (so the alarm reads as a lamp, not just red light).")]
+        public Sprite alarmSprite;
         [Min(0f)] public float alarmPulseSpeed = 2.5f;
     }
 }

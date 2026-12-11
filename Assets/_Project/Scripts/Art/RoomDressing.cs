@@ -44,6 +44,7 @@ namespace Game.Art
         [SerializeField, Min(0f)] private float propLightIntensity = 0.7f;
         [SerializeField, Min(0.1f)] private float alarmRadius = 7f;
         [SerializeField, Min(0f)] private float alarmIntensity = 1f;
+        [SerializeField, Min(0.1f)] private float alarmLampScale = 0.7f;
 
         [Header("Calm floor")]
         [Tooltip("The solid underlay under the redrawn floor tiles (under the floor tilemap, over the void backing).")]
@@ -51,6 +52,7 @@ namespace Game.Art
 
         private readonly Dictionary<Room, int> counts = new Dictionary<Room, int>();
         private readonly List<Light2D> alarms = new List<Light2D>();
+        private readonly List<SpriteRenderer> alarmLamps = new List<SpriteRenderer>();
         private readonly Dictionary<(Sprite, Color), Tile> tileCache = new Dictionary<(Sprite, Color), Tile>();
         private readonly Dictionary<Room, GameObject> underlays = new Dictionary<Room, GameObject>();
         private Coroutine pending;
@@ -114,6 +116,7 @@ namespace Game.Art
         {
             counts.Clear();
             alarms.Clear();
+            alarmLamps.Clear();
             FloorTiles = VariantTiles = GroupsPlaced = 0;
             LandmarkRoom = null;
             LandmarkPieces = 0;
@@ -246,8 +249,13 @@ namespace Game.Art
             if (Current.alarmColor.a > 0f && room.Type == RoomType.Combat)
             {
                 Vector2 half = room.Size * 0.5f - Vector2.one * 1.5f;
-                alarms.Add(Light(root, Current.alarmColor, alarmRadius, alarmIntensity, new Vector2(-half.x, half.y)));
-                alarms.Add(Light(root, Current.alarmColor, alarmRadius, alarmIntensity, new Vector2(half.x, -half.y)));
+                foreach (Vector2 at in new[] { new Vector2(-half.x, half.y), new Vector2(half.x, -half.y) })
+                {
+                    alarms.Add(Light(root, Current.alarmColor, alarmRadius, alarmIntensity, at));
+                    if (Current.alarmSprite != null)
+                        alarmLamps.Add(Sprite(root, "Alarm lamp", Current.alarmSprite, Current.alarmColor, at,
+                            Vector2.one * alarmLampScale, propOrder + 1, false));
+                }
             }
             counts[room] = placed;
 
@@ -572,6 +580,9 @@ namespace Game.Art
             foreach (Light2D light in alarms)
                 if (light != null)
                     light.intensity = alarmIntensity * pulse;
+            foreach (SpriteRenderer lamp in alarmLamps)
+                if (lamp != null)
+                    lamp.color = new Color(Current.alarmColor.r, Current.alarmColor.g, Current.alarmColor.b, 0.3f + 0.7f * pulse);
         }
     }
 }

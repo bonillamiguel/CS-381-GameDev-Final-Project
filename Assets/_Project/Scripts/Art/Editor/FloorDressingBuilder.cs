@@ -109,7 +109,7 @@ namespace Game.Art.EditorTools
                 ("wallPropsPer100", wallPer100), ("floorPropsPer100", openPer100), ("decalsPer100", decalsPer100),
                 ("coverShare", coverShare), ("minPerRoom", minPerRoom), ("floorTint", Color.white), ("wallTint", wallTint),
                 ("landmarkRoom", where), ("landmarkName", landmarkName), ("landmark", landmark), ("landmarkOnly", landmarkOnly),
-                ("alarmColor", alarm ?? Color.clear),
+                ("alarmColor", alarm ?? Color.clear), ("alarmSprite", alarm != null ? KenneyPack.Cell(27, 20) : null),
                 ("floorBase", KenneyPack.Cell(8, 5)), ("floorColor", calm.color), ("floorVariants", calm.variants),
                 ("variantShare", calm.share), ("checkerColor", calm.checker), ("stitchColor", calm.stitch),
                 ("seamSprite", calm.seam), ("seamColor", calm.seamColor), ("builderVersion", Version),
@@ -120,8 +120,44 @@ namespace Game.Art.EditorTools
 
         private static readonly Color Neon = C(0.35f, 0.95f, 1f);
         private static readonly Color NeonYellow = C(1f, 0.88f, 0.3f);
+        private static readonly Color NeonWhite = C(0.8f, 0.9f, 1f);
         private static readonly Color Steel = C(0.42f, 0.48f, 0.56f);
         private static readonly Color DarkSteel = C(0.26f, 0.3f, 0.38f);
+
+        // Look pass 2: the street furniture comes in groups, so a street reads as a street (signs, machines, stalls, cars).
+
+        /// <summary>A neon sign on the wall: a dark panel, the word in small neon letters, a small light.</summary>
+        private static Group NeonSign(string word, Color tint, int weight = 1)
+        {
+            var pieces = new List<Piece> { K("Sign panel", 8, 5, C(0.05f, 0.05f, 0.08f), 0f, 0f, word.Length * 0.42f + 0.5f, 0.75f) };
+            pieces.AddRange(Title(word, tint, 0f, 0f, 0.42f, flat: false, order: 1));
+            pieces.Add(K("Sign light", 8, 5, new Color(tint.r, tint.g, tint.b, 0f), 0f, 0.5f, 0.1f, 0.1f, flat: true, light: true));
+            return G($"Neon sign {word}", weight, true, pieces.ToArray());
+        }
+
+        private static Group VendingRow(int weight = 1) => G("Vending machines", weight, true,
+            K("Vending machine", 23, 10, NeonYellow, -1f, 0f, light: true),
+            K("Vending machine", 23, 10, Neon, 0f, 0f),
+            K("Vending machine", 23, 10, NeonWhite, 1f, 0f),
+            K("Bin", 12, 14, Steel, 2f, 0f, 0.8f, 0.8f));
+
+        private static Group FoodStall(int weight = 1) => G("Food stall", weight, true,
+            K("Awning", 5, 11, C(0.3f, 0.75f, 0.8f), -0.5f, 0f),
+            K("Awning", 7, 11, C(0.3f, 0.75f, 0.8f), 0.5f, 0f),
+            K("Lanterns", 22, 10, NeonYellow, 0f, 0.6f, 1.6f, 0.8f, light: true, order: 1),
+            K("Stool", 1, 8, Steel, -0.6f, 1.2f, 0.6f, 0.6f),
+            K("Stool", 1, 8, Steel, 0.6f, 1.2f, 0.6f, 0.6f));
+
+        private static Group ParkedCars(int weight = 1) => G("Parked cars", weight, true,
+            K("Parked car", 11, 19, C(0.3f, 0.55f, 0.65f), -0.9f, 0f, 1.4f, 1.4f),
+            K("Parked car", 11, 19, C(0.5f, 0.52f, 0.6f), 0.9f, 0f, 1.4f, 1.4f));
+
+        /// <summary>A puddle: a darker patch with a streak of neon reflected in it (flat).</summary>
+        private static Group Puddle(Color reflection, int weight = 1) => G("Puddle", weight, false,
+            K("Puddle", 8, 5, C(0.065f, 0.07f, 0.11f, 0.85f), 0f, 0f, 2f, 1f, flat: true),
+            K("Reflection", 13, 14, new Color(reflection.r, reflection.g, reflection.b, 0.16f), 0.15f, 0f, 1.3f, 0.35f, flat: true, order: 1));
+
+        private static readonly Color CarBacking = C(0.08f, 0.08f, 0.12f);
 
         private static void Streets()
         {
@@ -142,47 +178,46 @@ namespace Game.Art.EditorTools
             landmark.Add(K("Booth table", 6, 7, C(0.3f, 0.32f, 0.42f), 4.5f, -2.5f));
             landmark.Add(K("Booth seat", 10, 21, C(0.25f, 0.6f, 0.7f), 3.5f, -2.5f));
             landmark.Add(K("Booth seat", 10, 21, C(0.25f, 0.6f, 0.7f), 5.5f, -2.5f));
-            landmark.Add(K("Jukebox", 23, 11, NeonYellow, -5.5f, -3.5f, light: true));
+            landmark.Add(K("Jukebox", 9, 20, NeonYellow, -5.5f, -3.5f, light: true));
             landmark.Add(K("String lights", 22, 10, NeonYellow, 4.5f, 3.6f, 2f, 1f, light: true));
-            landmark.Add(K("Rug", 24, 14, C(0.3f, 0.75f, 0.85f, 0.35f), 0f, -2.5f, 3f, 2f, flat: true));
+            landmark.Add(K("Rug", 8, 5, C(0.12f, 0.2f, 0.26f), 0f, -2.5f, 3f, 2f, flat: true));
             Make(1, 1, "Night City's streets", wall: new List<Prop>
                 {
-                    P("Vending machine", 23, 10, NeonYellow, 3, light: true),
-                    P("Arcade", 23, 11, Neon, 2, light: true),
-                    P("Food stall", 5, 11, C(0.3f, 0.75f, 0.8f), 2),
-                    P("Food stall", 7, 11, C(0.3f, 0.75f, 0.8f), 1),
-                    P("Grill", 10, 13, C(0.85f, 0.8f, 0.4f), 1),
+                    P("Vending machine", 23, 10, NeonYellow, 2, light: true),
+                    P("Shrine with a sign", 23, 11, Neon, 1, light: true),
                     P("Holo-ad", 21, 10, Neon, 2, light: true),
-                    P("Holo-ad", 36, 13, NeonYellow, 1, light: true),
                     P("Street gate", 21, 11, C(0.3f, 0.8f, 0.9f), 1),
                     P("Bin", 12, 14, Steel, 2),
                     P("Hydrant", 13, 12, NeonYellow, 1, scale: 0.8f),
-                    P("Phone booth", 10, 20, Steel, 1),
+                    P("Arcade cabinet", 10, 20, Steel, 1),
                 },
                 open: new List<Prop>
                 {
                     P("Trash bag", 10, 15, DarkSteel, 2, scale: 0.7f),
                     P("Tire", 15, 12, DarkSteel, 1, scale: 0.7f),
-                    P("Bottle", 14, 13, Steel, 1, scale: 0.6f),
                     P("Warning sign", 35, 21, NeonYellow, 1, scale: 0.7f),
                 },
                 decals: new List<Prop>
                 {
-                    P("Puddle", 14, 5, C(0.3f, 0.55f, 0.9f, 0.16f), 2), // faint: a full disc read as a blue dot (S8 review)
-                    P("Manhole", 24, 14, Steel, 1),
-                    P("Grate", 13, 14, Steel, 1),
-                    P("Cable", 11, 14, DarkSteel, 1),
+                    P("Manhole", 24, 14, DarkSteel, 1),
+                    P("Drain grate", 13, 14, DarkSteel, 1, scale: 0.8f),
                 },
                 cover: new List<Prop>
                 {
-                    P("Parked car", 9, 20, C(0.3f, 0.55f, 0.65f), 3, flip: false),
-                    P("Parked car", 10, 20, C(0.45f, 0.5f, 0.6f), 2, flip: false),
+                    P("Parked car", 14, 20, C(0.3f, 0.55f, 0.65f), 3, flip: false),
+                    P("Van", 8, 19, C(0.45f, 0.5f, 0.6f), 2, flip: false),
                     P("Crate", 7, 5, Steel, 1),
                     P("Food cart", 15, 13, C(0.75f, 0.7f, 0.35f), 1),
                 },
                 Where.StartRoom, "The neon bar where Kay and Jackie plan the job", landmark,
-                calm: Floor(C(0.11f, 0.105f, 0.15f), 0.1f, P("Grit", 5, 0, C(0.15f, 0.145f, 0.2f), 3), P("Paving joint", 13, 1, C(0.14f, 0.135f, 0.19f), 1)),
-                wallTint: Color.white, wallPer100: 6f, decalsPer100: 7f);
+                calm: Floor(C(0.11f, 0.105f, 0.15f), 0.1f, P("Grit", 5, 0, C(0.15f, 0.145f, 0.2f), 3), P("Paving joint", 13, 1, C(0.14f, 0.135f, 0.19f), 1),
+                    P("Wet tile", 8, 5, C(0.085f, 0.085f, 0.125f), 2)),
+                wallTint: Color.white, wallPer100: 3f, decalsPer100: 1.5f, coverShare: 1f, coverBacking: CarBacking,
+                groups: new List<Group>
+                {
+                    NeonSign("RAMEN", Neon, 2), NeonSign("HOTEL", NeonYellow), NeonSign("OPEN", NeonWhite), NeonSign("24H", Neon),
+                    VendingRow(2), FoodStall(2), ParkedCars(2), Puddle(Neon, 2), Puddle(NeonYellow, 1),
+                }, groupsPerRoom: 2.5f);
         }
 
         private static void KonbiniPlaza()
@@ -203,17 +238,13 @@ namespace Game.Art.EditorTools
                 K("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 5.5f, 3.5f),
                 K("Window", 26, 15, C(0.4f, 0.6f, 0.8f, 0.8f), -5.5f, 0.5f),
                 K("Window", 26, 15, C(0.4f, 0.6f, 0.8f, 0.8f), -5.5f, -1.5f),
-                K("Rug corner", 35, 12, C(0.8f, 0.75f, 0.5f, 0.6f), -2f, 1.5f, flat: true),
-                K("Rug corner", 38, 12, C(0.8f, 0.75f, 0.5f, 0.6f), 2f, -1.5f, flat: true),
+                K("Rug", 8, 5, C(0.3f, 0.27f, 0.2f), 0f, -1.5f, 3f, 2f, flat: true),
             };
             Make(1, 2, "The Konpeki Plaza heist", wall: new List<Prop>
                 {
-                    P("Elevator", 6, 16, marble, 2, flip: false),
-                    P("Front desk", 2, 7, wood, 2),
                     P("Sofa", 15, 9, C(0.45f, 0.55f, 0.75f), 2),
                     P("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 2),
-                    P("Server rack", 15, 15, Neon, 2, light: true),
-                    P("Server rack", 14, 15, Neon, 1),
+                    P("Server rack", 15, 15, Neon, 1, light: true),
                     P("Painting", 16, 8, C(0.85f, 0.75f, 0.45f), 1),
                     P("Lamp", 12, 13, NeonYellow, 1, light: true),
                 },
@@ -223,12 +254,7 @@ namespace Game.Art.EditorTools
                     P("Luggage cart", 15, 13, marble, 1, scale: 0.8f),
                     P("Vase", 4, 14, marble, 1, scale: 0.7f),
                 },
-                decals: new List<Prop>
-                {
-                    P("Marble slab", 19, 16, C(0.78f, 0.8f, 0.88f, 0.14f), 3, flip: false), // faint (S8 review)
-                    P("Inlay", 25, 15, C(0.8f, 0.75f, 0.5f), 1, flip: false),
-                    P("Cable", 11, 14, DarkSteel, 1),
-                },
+                decals: new List<Prop>(),
                 cover: new List<Prop>
                 {
                     P("Counter", 2, 8, wood, 2),
@@ -238,8 +264,23 @@ namespace Game.Art.EditorTools
                 Where.EndRoom, "The penthouse suite with the chip case", landmark,
                 calm: new Calm { color = C(0.17f, 0.17f, 0.21f), checker = C(0.195f, 0.195f, 0.235f), share = 0.05f,
                     variants = new List<Prop> { P("Marble vein", 12, 12, C(0.23f, 0.23f, 0.28f)) } },
-                wallTint: C(0.92f, 0.95f, 1f),
-                alarm: C(1f, 0.3f, 0.22f));
+                wallTint: C(0.92f, 0.95f, 1f), wallPer100: 3f, decalsPer100: 0f, coverShare: 1f, coverBacking: C(0.12f, 0.12f, 0.15f),
+                alarm: C(1f, 0.3f, 0.22f),
+                groups: new List<Group>
+                {
+                    // The hotel lobby: the front desk, a bank of elevators (a floor number over them).
+                    G("Front desk", 2, true,
+                        K("Desk", 3, 8, wood, -1f, 0f), K("Desk", 4, 8, wood, 0f, 0f), K("Desk", 2, 8, wood, 1f, 0f),
+                        K("Desk lamp", 12, 13, NeonYellow, 0f, 0.2f, 0.6f, 0.6f, light: true, order: 1),
+                        K("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 2f, 0f)),
+                    G("Elevators", 2, true,
+                        K("Elevator", 6, 16, marble, -1f, 0f), K("Elevator", 6, 16, marble, 1f, 0f),
+                        K("Floor display", 8, 5, C(0.05f, 0.05f, 0.08f), 0f, 0f, 0.9f, 0.6f),
+                        K("Floor 4", 39, 17, NeonYellow, -0.18f, 0f, 0.36f, 0.36f, order: 1), K("Floor 2", 37, 17, NeonYellow, 0.18f, 0f, 0.36f, 0.36f, order: 1)),
+                    G("Lounge", 1, true,
+                        K("Sofa", 15, 9, C(0.45f, 0.55f, 0.75f), -0.8f, 0f), K("Sofa", 15, 9, C(0.45f, 0.55f, 0.75f), 0.8f, 0f),
+                        K("Lamp", 12, 13, NeonYellow, 0f, 0f, 0.8f, 0.8f, light: true)),
+                }, groupsPerRoom: 1.6f);
         }
 
         private static void ArasnackaTower()
@@ -273,7 +314,6 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Polished tile", 19, 16, C(0.55f, 0.65f, 0.8f, 0.16f), 2, flip: false), // faint (S8 review)
                     P("Stripe", 11, 13, NeonYellow, 1),
                 },
                 cover: new List<Prop>
@@ -284,8 +324,14 @@ namespace Game.Art.EditorTools
                 },
                 Where.EndRoom, "The rooftop helipad", landmark,
                 calm: Floor(C(0.12f, 0.13f, 0.17f), 0.08f, P("Panel seam", 13, 1, C(0.16f, 0.17f, 0.22f), 2), P("Grit", 46, 17, C(0.2f, 0.21f, 0.26f), 1)),
-                wallTint: Color.white,
-                landmarkOnly: false, wallPer100: 4f);
+                wallTint: Color.white, landmarkOnly: false, wallPer100: 3f, decalsPer100: 1f, coverShare: 1f, coverBacking: C(0.1f, 0.1f, 0.14f),
+                groups: new List<Group>
+                {
+                    NeonSign("ARASNACKA", NeonWhite, 2), VendingRow(1),
+                    G("Security desk", 1, true,
+                        K("Desk", 3, 8, DarkSteel, -0.5f, 0f), K("Desk", 2, 8, DarkSteel, 0.5f, 0f),
+                        K("Monitor", 14, 8, Neon, 0f, 0.3f, 0.6f, 0.6f, light: true, order: 1)),
+                }, groupsPerRoom: 1.2f);
         }
 
         // ---------- Level 2: Elden Necklace (enemies spectral blue: props gold, stone, moss, wood) ----------

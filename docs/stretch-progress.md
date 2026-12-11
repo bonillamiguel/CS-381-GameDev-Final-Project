@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S8 build 2 reviewed; look pass 2 done; waiting for the S9 build) |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3 done; waiting for the S10 build) |
 
 Design decisions (keep to them when resuming):
 
@@ -198,10 +198,33 @@ a picked group that doesn't fit falls back to the floor's other groups; the Trai
 dressing assets once. New smoke check: every group fits in some room (dry run, `RoomDressing.GroupFits`).
 `landmark_L3-2` and `rooms_L3-2` otherwise looked right.
 
+**Look pass 3 (done, on `s8-12-scenes-ui`, one commit per item):** after the user's review of screens-S9. Same rules:
+decoration only, no new collisions, Kenney 1-bit only, player / bullets / telegraphs brightest, redesign what looks bad.
+1. *Golden tree*: far back and partly behind a line of hills, dark trunk and branches, crowns with a lit edge; the
+   Limpgrave "brown patch" was the camp's firelight disc: camps are now tents, a pack, a fire with logs and a flame,
+   stumps, against a wall.
+2. *Data Lake*: no single letters; whole words drift (some near his path); dotted-circle ripples replaced by soft
+   rings that spread and fade (`IdleMotion` Ripple).
+3. *Solid props against walls*: cars, stalls, desks, statues... only along walls or in corners in every room set;
+   only flat pieces in the open (`RoomDressing.SolidInOpen`, smoke wants 0).
+4. *Godrick's hall*: faces the entrance; throne on a wide dais, four braziers with light pools, twenty big glued
+   statues along both walls, carpet and floor rings (`landmarkFacesEntrance`, `landmarkFocus`, piece `lift`).
+5. *Characters*: `CharacterLook` + `WalkFrames` (walk cycle, breath, facing, shadow, enemy spawn-in).
+6. *Bosses*: `BossPresence` (Adam bigger with glow and phase-2 implant, Godrick's glued dragon head, ASSIST's pulse,
+   aura and HP-driven glitches); `level{n}_boss_phase2` screenshots.
+7. *Motion*: `IdleMotion` Flame / Neon / Pulse / Glow / Sway on fires, neon letters, the Site of Lace, messages,
+   notes and the apartment's things.
+8. *Rewards*: `PopIn` (fragments, the Noonveil pickup, upgrade cards), `RewardEffects` (coins and "+N" for credits,
+   sparkles for upgrades and fragments), a credits chime (`SoundBank.creditsEarned`).
+- The next build rebuilds the Dressing assets once (`FloorDressingBuilder.Version` 4) and the Atmosphere assets once
+  (`FloorAtmosphereBuilder.Version` 3), re-applies the art library to the prefabs (characters, bosses, notes,
+  messages, pickups, fragments) and adds the credits chime to the sound bank. Scripts/Core untouched.
+
 **Next (S10):** the user builds `Builds/Unprompted-S10` and runs the smoke with screenshots to `Builds/screens-S10`
-(`smoke-S10.log`): expect 0 failed checks; review `landmark_L3-2`, `rooms_L3-2`, `rooms_L1-*` (neon signs and food
-stalls now place too), then the rest of the look pass 2 shots. Then commit the build-generated assets here and merge
-the S8 stack in order (#154 -> #165).
+(`smoke-S10.log`): expect 0 failed checks; review the landmark shots (`landmark_L2-1`, `landmark_L2-3`,
+`landmark_L3-1`), `level1_boss_phase2`, `level2_boss_phase2`, `level3_boss_phase2`, `level1_combat`,
+`level1_credits` and the rest. Then commit the build-generated assets here and merge the S8 stack in order
+(#154 -> #165).
 
 ---
 

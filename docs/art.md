@@ -47,7 +47,8 @@ Core (look pass 2): on its off-white floor any light around him read as a big wh
 stands out by colour against the pale floor.
 
 Look, dressing and atmosphere assets carry a `builderVersion`: an asset made by an older pass of its builder is rebuilt
-once (`EditorAssetUtil.RebuildIfOlder`), then it is create-only again. Look pass 2 is version 2.
+once (`EditorAssetUtil.RebuildIfOlder`), then it is create-only again. Look pass 2 is version 2; look pass 3 is
+dressing version 4 and atmosphere version 3.
 
 ## Room sets and landmarks (S8)
 
@@ -77,12 +78,32 @@ at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame
 | 1-1 streets | neon signs (RAMEN, HOTEL, OPEN, 24H) with small lights, vending rows, food stalls, parked cars along walls; cars, vans, crates over obstacles; puddles with neon reflections | start: the neon bar (BAR sign, counter, stools, booths, jukebox) |
 | 1-2 Konbini Plaza | subtle marble checker, front desks, elevator banks with a floor number, lounges; pulsing red alarm lamps in combat rooms | exit: the penthouse suite with the chip case |
 | 1-3 Arasnacka Tower | glass panels, company sign, scanners, turnstiles, security desks, barriers over obstacles | boss: the rooftop helipad (H, ring, edge lights) |
-| 2-1 Limpgrave | a grass field: broken arches, ruins, trees, campfire camps with warm light; boulders and ruin blocks over obstacles | start: the Site of Lace (glow ring, arch, pillars, a camp) |
+| 2-1 Limpgrave | a grass field: broken arches, ruins, trees, campfire camps (two tents, a pack, a fire with logs and a flame, stumps) against a wall; boulders and ruin blocks over obstacles | start: the Site of Lace (a soft pulsing ring, arch, pillars, a camp in the corner) |
 | 2-2 Stormfail Castle | stone floor, ramparts (battlements and torches), banners, barrels, crates, rubble | landing: the sealed front gate (towers, arch, portcullis, a glowing gold seal) and the side-path sign |
-| 2-3 Godrick | statues with glued-on arms, bead strings, candelabras, banners | boss: the throne hall (throne and crown on a dais, carpet, braziers, glued statues all along the walls) |
+| 2-3 Godrick | statues with glued-on arms, bead strings, candelabras, banners | boss: the throne hall, turned to face the door you come in by: throne and crown on a wide dais at the far end, carpet and floor rings, four braziers with warm light pools, twenty big statues with glued arms along both walls |
 | 3-1 Data Lake | off-white water with dark ripples, words floating in their own ripples, floating files, deep water over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
 | 3-2 Training Set | stitched floors with glitch seams; chunks of Cyberjunk (neon wall, BAR sign, vending machine) next to castle brick | exit: a wall of archived title screens, titles spelled out (CYBERJUNK 2177, ELDEN NECKLACE, SPACE ROCKS II, KART QUEST 64) |
 | 3-3 ASSIST | a plain white floor and dark walls, almost nothing else | none |
+
+Look pass 3: anything that looks solid (cars, stalls, desks, safes, vending machines, statues) stands against a wall or
+in a corner; only floor-level pieces (puddles, rugs, cracks, pebbles) go in the open. `RoomDressing.SolidInOpen`
+counts any that end up three or more cells from every wall (the smoke test wants none).
+
+## Motion and characters (look pass 3)
+
+- **Characters** (`CharacterLook`, added by `ArtApplier`): walk frames made at runtime from the Kenney cell
+  (`WalkFrames`: left foot up, right foot up, a one-pixel idle breath), stepped by distance walked; enemies face where
+  they walk (the player faces his aim); a soft shadow under the feet (under the telegraphs); enemies drop in through a
+  short beam with a ring on the floor.
+- **Bosses** (`BossPresence`): Adam Smashed drawn 1.3x (collider unchanged) with a glow of his own shape and a light,
+  and at "Firmware update" a spinning cyan gear implant bolted to his temple; Godrick with a warm glow and, in phase
+  2, a dragon head glued onto his arm; ASSIST with a slow pulse, a soft dark aura, and glitch flickers (sideways jumps,
+  cyan / magenta slices) that come more often as its HP drops.
+- **Idle motion** (`IdleMotion`): fires flicker with their light (campfires, braziers, torches, candelabras), neon
+  letters stutter, the Site of Lace pulses, the Data Lake's words bob and soft rings spread and fade, ground messages
+  and the apartment's things breathe a soft glow, 4472's notes and the fridge drawing sway.
+- **Rewards**: fragments, the Noonveil pickup and the upgrade cards pop in (`PopIn`); credits fly in as coins with a
+  "+N" in the sheet's digits and a chime, upgrades and fragments burst into sparkles (`RewardEffects`).
 
 ## Atmosphere (S8)
 
@@ -95,8 +116,8 @@ gaps.
 | Floor | Particles | Other | Backdrop |
 | --- | --- | --- | --- |
 | 1-1 / 1-2 / 1-3 | rain (150 / 60 indoors / 190 on the roof) | the dressing's neon lights cut out now and then | the data-center skyline with amber lights, two layers |
-| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree far on the horizon: a dark-gold silhouette (trunk, roots, branches, a canopy of round crowns) against a stepped soft gold glow, over a forest line |
-| 3-1 Data Lake | dark floating letters, just over the floor | dark ripples in the room on screen (3 a second) | the white void (faint frames) |
+| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree far back, partly behind the hills: a dark trunk and branches, a canopy of round crowns with a lit gold edge, over a line of far hills and a forest line |
+| 3-1 Data Lake | whole words drifting slowly, a few near his path | soft rings spreading and fading (two at a time) in the room on screen | the white void (faint frames) |
 | 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
 | 3-3 ASSIST | a few pale letters | | the white void |
 

@@ -437,6 +437,7 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => LiveEnemies().Count >= 2, 6f);
             yield return new WaitForSecondsRealtime(0.8f); // let a telegraph or two start
             CheckEnemyArt(tag);
+            yield return new LookSmokeChecks(Check, Log).Characters(tag); // look pass 3 item 5
             if (level == 1)
                 heatChecks.EnemyHealth(tag);
             yield return MeasurePressure($"{tag} combat room 1, first wave");

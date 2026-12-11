@@ -468,6 +468,50 @@ namespace Game.Tools
             if (follow != null) follow.enabled = followOn;
             if (snap != null) snap.enabled = snapOn;
         }
+        /// <summary>
+        /// Look pass 3 item 5: the player walks with a cycle (walked a few steps here) and casts a shadow; every live enemy
+        /// has its own walk/breath, shadow and spawn-in.
+        /// </summary>
+        public IEnumerator Characters(string tag)
+        {
+            GameObject player = PlayerLocator.Player;
+            CharacterLook look = player != null ? player.GetComponent<CharacterLook>() : null;
+            check(look != null && look.FrameCount >= 5,
+                $"{tag} characters: the player has walk frames ({(look != null ? look.FrameCount : 0)})");
+            check(look != null && look.Shadow != null && look.Shadow.enabled && look.Shadow.transform.position.y < player.transform.position.y,
+                $"{tag} characters: the player has a shadow under his feet");
+            if (look != null)
+            {
+                // A few small steps left and right, the way he walks (a jump of a room or more isn't a walk).
+                var body = player.GetComponent<Rigidbody2D>();
+                Vector2 start = body != null ? body.position : (Vector2)player.transform.position;
+                float end = Time.realtimeSinceStartup + 0.9f;
+                for (int i = 0; Time.realtimeSinceStartup < end; i++)
+                {
+                    Place(player, body, start + Vector2.right * (0.6f * Mathf.Sin(i * 0.12f)));
+                    yield return null;
+                }
+                Place(player, body, start);
+                check(look.FramesShown >= 4, $"{tag} characters: the player's walk cycle shows its frames ({look.FramesShown})");
+            }
+
+            int enemies = 0, looked = 0, shadows = 0;
+            foreach (Game.Enemies.EnemyBase enemy in UnityEngine.Object.FindObjectsByType<Game.Enemies.EnemyBase>())
+            {
+                if (enemy is Game.Bosses.IPhasedBoss)
+                    continue;
+                enemies++;
+                if (!enemy.TryGetComponent(out CharacterLook e) || e.FrameCount < 5)
+                    continue;
+                looked++;
+                if (e.Shadow != null)
+                    shadows++;
+            }
+            check(enemies > 0 && looked == enemies && shadows == enemies,
+                $"{tag} characters: {enemies} enemies, {looked} animated, {shadows} with shadows");
+            check(CharacterLook.SpawnIns >= enemies, $"{tag} characters: enemies spawned in ({CharacterLook.SpawnIns} spawn-ins)");
+        }
+
         private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;
 
         private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot, Vector2 focus)

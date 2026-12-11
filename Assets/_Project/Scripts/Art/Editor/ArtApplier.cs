@@ -187,6 +187,24 @@ namespace Game.Art.EditorTools
             return Field(outline, "color", TintOf("outline")) | changed;
         }
 
+        /// <summary>
+        /// Look pass 3: a walk cycle with an idle breath and a shadow; enemies also face where they walk and drop in through
+        /// a beam when they spawn (the player faces his aim already).
+        /// </summary>
+        private static bool Look(GameObject root, SpriteRenderer body, bool enemy)
+        {
+            bool changed = !root.TryGetComponent(out CharacterLook look);
+            if (changed)
+                look = root.AddComponent<CharacterLook>();
+            changed |= Field(look, "body", body);
+            changed |= Field(look, "faceMovement", enemy);
+            changed |= Field(look, "spawnIn", enemy);
+            changed |= Field(look, "shadowSprite", KenneyPack.Cell(11, 1));
+            changed |= Field(look, "ringSprite", enemy ? KenneyPack.Cell(39, 13) : null);
+            changed |= Field(look, "beamSprite", enemy ? KenneyPack.Cell(8, 5) : null);
+            return changed;
+        }
+
         /// <summary>Adds (or updates) the pulsing halo (and bob) of a pickup or fragment.</summary>
         public static bool Glow(SpriteRenderer renderer, string glowKey, bool bob)
         {
@@ -224,6 +242,8 @@ namespace Game.Art.EditorTools
             {
                 changed |= Paint(sprite, key);
                 changed |= Outline(sprite);
+                if (root.GetComponent<IPhasedBoss>() == null) // bosses get their own presence (BossPresence)
+                    changed |= Look(root, sprite, enemy: true);
             }
             if (root.TryGetComponent(out EnemyBase enemy))
                 changed |= Field(enemy, "telegraphColor", TintOf("telegraph"));
@@ -367,6 +387,7 @@ namespace Game.Art.EditorTools
             {
                 changed |= Paint(body, "player.body");
                 changed |= Outline(body);
+                changed |= Look(root, body, enemy: false);
             }
             Transform gun = root.transform.Find("AimPivot/Square");
             if (gun != null && gun.TryGetComponent(out SpriteRenderer gunSprite))

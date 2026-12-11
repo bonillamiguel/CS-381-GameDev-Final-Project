@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S8 build 2 reviewed; waiting for build 3) |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S8 build 2 reviewed; look pass 2 done; waiting for the S9 build) |
 
 Design decisions (keep to them when resuming):
 
@@ -31,7 +31,10 @@ Design decisions (keep to them when resuming):
 - The story importer deletes `Data/Dialogue/Story` assets whose id is no longer in `docs/story.md`.
 - Never launch Unity. Compile check: `node <scratchpad>/cc/cc.js <repo> <out>` (see S8 build 2 below).
 - Builder-made assets are create-only: changing an existing asset needs a one-time migration that writes the field
-  directly when it still holds the old value (see `FloorAssetBuilder.MoveToLanding`).
+  directly when it still holds the old value (see `FloorAssetBuilder.MoveToLanding`). Look, dressing and atmosphere
+  assets instead carry a `builderVersion`: raise the builder's `Version` and the next build rebuilds them once
+  (`EditorAssetUtil.RebuildIfOlder`).
+- Push after every commit.
 - Shared contract changes (Scripts/Core) are additive only and listed in the PR and below.
 
 Shared contract changes so far: none.
@@ -169,9 +172,27 @@ committed on `s8-12-scenes-ui`. Findings (fixed on `s8-12-scenes-ui`):
 - Compile check without Unity: `node <scratchpad>/cc/cc.js <repo> <out>` (Unity's Roslyn, sources / references /
   defines from the generated csproj files).
 
-**Next:** the user rebuilds S8 and reruns the smoke with screenshots: expect 0 failed checks; look at `title`,
-`level2_pickup`, the work days, `ending_walk`, `epilogue_morning`, `level3_*`, `landmark_L2-*`. Then merge the S8
-stack in order (#154 -> #165).
+**Look pass 2 (done, on `s8-12-scenes-ui`, one commit per item):** after the user's review of every S8 shot. Rule:
+when something looks bad, replace or redesign it, never just make it smaller or fainter.
+- *A floors*: `RoomDressing` redraws every floor tilemap with one plain tile in the floor's colour (about a third of the
+  walls' brightness), ~10% sparse variants over a solid underlay, optional checker / stitched floor. Walls untouched.
+- *B Elden Necklace*: Limpgrave grass, arches, ruins, campfire camps; Stormfail ramparts and a sealed gate you can't
+  miss; Godrick's throne hall with glued statues along the walls. The golden tree is rebuilt as a silhouette (trunk,
+  branches, crowns) with a stepped gold glow (`Backdrop.x` puts the pieces together). New: dressing groups, cover
+  backing, landmark pieces kept off doorways.
+- *C the Core*: no player light (the halo), bloom 0.1 at 1.5, dark blue-grey line art on off-white; Data Lake ripples
+  and floating words; Training Set chunks with glitch seams and title screens spelled out; ASSIST's arena near-empty.
+- *D Cyberjunk*: no hollow squares or "S" cables; puddles with neon reflections; neon signs, vending rows, food stalls,
+  parked cars; Konbini desk, elevators, visible alarm lamps.
+- *F one skyline* (`SkylineData` / `SkylineLayout` / `WorldSkyline`) for the title, opening, walk-out and apartment
+  window; *E the apartment*: plank floor, rug, warm lamps, lit interactables.
+- *G screenshots*: every shot finishes the dialogue line first; landmark shots include the player.
+- The S8 Look / Dressing / Atmosphere assets are rebuilt once by the next build (`builderVersion` 2), so values tuned
+  on them since S8 build 2 would be replaced (none were). New contracts: none (Scripts/Core untouched).
+
+**Next:** the user builds `Builds/Unprompted-S9` and runs the smoke with screenshots to `Builds/screens-S9`
+(`smoke-S9.log`): expect 0 failed checks; review `landmark_L*`, `rooms_L*`, `level3_*`, `hub`, `title`, `ending_walk`,
+`dialogue`. Then commit the build-generated assets here and merge the S8 stack in order (#154 -> #165).
 
 ---
 

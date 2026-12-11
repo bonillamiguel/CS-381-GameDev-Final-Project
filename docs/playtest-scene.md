@@ -113,6 +113,8 @@ after changing a builder, a data asset or the UI theme. (`Scripts/Tools/Editor/P
   `Builds\Windows\Unprompted.exe -smoketest -smokeshots C:\Temp\shots -logFile smoke.log`.
   With `-smoketest` the game keeps running when its window is minimized or loses focus (`Application.runInBackground`,
   smoke run only); normal play still pauses in the background.
+  Screenshots never catch a dialogue line mid-typing: the line is finished and held for the shot. Landmark shots
+  (`landmark_L*`) put the player in the room for scale, colliders off, then put him back.
 
 ## Builders only create missing assets (tuning is safe)
 

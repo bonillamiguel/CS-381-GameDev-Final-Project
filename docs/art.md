@@ -39,10 +39,15 @@ vignette, colour adjustments) is built from the look. The level camera renders p
 | --- | --- | --- | --- |
 | 1 Cyberjunk | cold blue, 0.75 | magenta / cyan, flickering | bloom 1.2, purple-black vignette, +contrast, +saturation |
 | 2 Elden Necklace | warm gold, 0.8 | gold / ember | bloom 0.8, brown vignette, warm filter |
-| 3 the Core | pale blue-white, 0.85 | pale blue | bloom 1.0, strong vignette, desaturated (-25), high contrast |
+| 3 the Core | pale blue-white, 0.95; no player light | pale blue, faint | bloom 0.1 at threshold 1.5 (nothing on the floor blooms), desaturated (-30), contrast from dark line art |
 
 Readability: the player's sprites and every telegraph use URP's `Sprite-Unlit-Default` material (lights never darken
-them; `Telegraph.DefaultMaterial` is set by the lighting), and the player carries the strongest light.
+them; `Telegraph.DefaultMaterial` is set by the lighting), and the player carries the strongest light, except in the
+Core (look pass 2): on its off-white floor any light around him read as a big white halo, so he has none there and
+stands out by colour against the pale floor.
+
+Look, dressing and atmosphere assets carry a `builderVersion`: an asset made by an older pass of its builder is rebuilt
+once (`EditorAssetUtil.RebuildIfOlder`), then it is create-only again. Look pass 2 is version 2.
 
 ## Room sets and landmarks (S8)
 
@@ -51,6 +56,14 @@ by `FloorDressingBuilder` from Kenney cells: tune it in the Inspector), followin
 landmarks". The room layouts stay the level's (docs/rooms.md); the dressing is what fills them on that floor, placed
 at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame after the floor is generated:
 
+- **Calm floor** (look pass 2): every floor cell is redrawn at runtime with one plain solid tile in the floor's colour
+  (about a third of the walls' brightness, so props, notes, pickups and enemies stand out; the Core is off-white under
+  dark blue-grey line art instead), with ~10% sparse variants (grit, grass, pebbles, wet tiles) over a solid underlay,
+  optionally a subtle checker (Konbini marble, Godrick flagstones) or, in the Training Set, a stitched second floor with
+  a glitch seam. Only the floor tilemap changes; the walls (which carry the collider) are never touched.
+- **Groups** (look pass 2): pieces placed together, in the open or as a row along the north / south wall: campfire
+  camps, neon signs, vending rows, food stalls, parked cars, ramparts, glued statues, floating words. Obstacle blocks
+  get a solid backing under their cover sprite, so they read as one thing.
 - **Wall props** on the tiles along the outer walls, **open props** (small, so they never read as cover) on the
   open floor, **decals** snapped to tiles (translucent: cracks, puddles, other tiles), **cover** sprites drawn over the
   obstacle blocks (which already block movement and shots), and per-floor floor / wall tile tints.
@@ -61,15 +74,15 @@ at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame
 
 | Floor | Room set | Landmark room |
 | --- | --- | --- |
-| 1-1 streets | vending machines, arcades, food stalls, holo-ads, parked cars over obstacles, puddles | start: the neon bar (BAR sign, counter, stools, booths, jukebox) |
-| 1-2 Konbini Plaza | elevators, front desks, sofas, server racks, marble slabs; pulsing red alarm lights in combat rooms | exit: the penthouse suite with the chip case |
-| 1-3 Arasnacka Tower | glass panels, company logo, scanners, turnstiles, barriers over obstacles | boss: the rooftop helipad (H, ring, edge lights) |
-| 2-1 Limpgrave | trees, broken arches, ruined walls, camps, campfires, grass, bushes over obstacles | start: the Site of Lace (glow ring, arch, pillars) |
-| 2-2 Stormfail Castle | banners, torches, barrels, crates, rubble, bones | landing: the sealed front gate and the side-path sign |
-| 2-3 Godrick | glued-on statue arms, statues, bead strings, candelabras | boss: the courtyard under the broken tower |
-| 3-1 Data Lake | water tiles and ripples, floating files, pools over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
-| 3-2 Training Set | Cyberjunk and Elden tiles, walls and props stitched together | exit: a wall of every archived game's title screen |
-| 3-3 ASSIST | faint circuit traces only (the arena stays white and empty) | none |
+| 1-1 streets | neon signs (RAMEN, HOTEL, OPEN, 24H) with small lights, vending rows, food stalls, parked cars along walls; cars, vans, crates over obstacles; puddles with neon reflections | start: the neon bar (BAR sign, counter, stools, booths, jukebox) |
+| 1-2 Konbini Plaza | subtle marble checker, front desks, elevator banks with a floor number, lounges; pulsing red alarm lamps in combat rooms | exit: the penthouse suite with the chip case |
+| 1-3 Arasnacka Tower | glass panels, company sign, scanners, turnstiles, security desks, barriers over obstacles | boss: the rooftop helipad (H, ring, edge lights) |
+| 2-1 Limpgrave | a grass field: broken arches, ruins, trees, campfire camps with warm light; boulders and ruin blocks over obstacles | start: the Site of Lace (glow ring, arch, pillars, a camp) |
+| 2-2 Stormfail Castle | stone floor, ramparts (battlements and torches), banners, barrels, crates, rubble | landing: the sealed front gate (towers, arch, portcullis, a glowing gold seal) and the side-path sign |
+| 2-3 Godrick | statues with glued-on arms, bead strings, candelabras, banners | boss: the throne hall (throne and crown on a dais, carpet, braziers, glued statues all along the walls) |
+| 3-1 Data Lake | off-white water with dark ripples, words floating in their own ripples, floating files, deep water over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
+| 3-2 Training Set | stitched floors with glitch seams; chunks of Cyberjunk (neon wall, BAR sign, vending machine) next to castle brick | exit: a wall of archived title screens, titles spelled out (CYBERJUNK 2177, ELDEN NECKLACE, SPACE ROCKS II, KART QUEST 64) |
+| 3-3 ASSIST | a plain white floor and dark walls, almost nothing else | none |
 
 ## Atmosphere (S8)
 
@@ -82,8 +95,8 @@ gaps.
 | Floor | Particles | Other | Backdrop |
 | --- | --- | --- | --- |
 | 1-1 / 1-2 / 1-3 | rain (150 / 60 indoors / 190 on the roof) | the dressing's neon lights cut out now and then | the data-center skyline with amber lights, two layers |
-| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree, small and faint on the horizon, over a forest line |
-| 3-1 Data Lake | floating letters (nameless words), just over the floor | ripples in the room on screen | the white void (faint frames) |
+| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree far on the horizon: a dark-gold silhouette (trunk, roots, branches, a canopy of round crowns) against a stepped soft gold glow, over a forest line |
+| 3-1 Data Lake | dark floating letters, just over the floor | dark ripples in the room on screen (3 a second) | the white void (faint frames) |
 | 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
 | 3-3 ASSIST | a few pale letters | | the white void |
 
@@ -114,6 +127,13 @@ camera components (written by the scene builder) or `SceneFader`'s fields.
   `SpeakerStyleBuilder`): box, side stripe and name colour. Daniel (4471) green, ASSIST violet, system text terminal
   green, 4472's notes and note.txt paper/amber, Cyberjunk voices cyan/pink, Elden voices stone/gold, the players'
   messages ("left by ...") warm orange. Unlisted speakers keep the theme's colours.
+- **One skyline** (look pass 2): `Data/Art/Skyline.asset` (`SkylineData`, made by `SkylineBuilder`) is the city for the
+  title, the opening's window, the ending's walk-out and the apartment window: varied building widths and heights,
+  near-black silhouettes, sparse lit windows that blink, a soft orange gradient glow behind them. `SkylineLayout` lays
+  it out; `TitleSkyline` draws it in the UI, `WorldSkyline` in the world (scaled from reference pixels, clipped to its
+  window, unlit).
+- **Apartment** (look pass 2): one warm plank colour with seams and staggered joints instead of a repeating tile, a rug,
+  a floor lamp with a warm light by the bed, a desk lamp, a small light on every thing he can use.
 - **Title screen**: `TitleSkyline` (UI) behind the menu: a low data-center skyline of near-black block silhouettes in
   two drifting layers (stepped tops, a few antennas), a few small lit windows that blink, a soft orange glow along the
   horizon, rain, and a short glitch on the title every few seconds. Everything is drawn behind the menu: the buildings

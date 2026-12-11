@@ -1983,15 +1983,37 @@ namespace Game.Tools
             if (pickup == null)
                 yield break;
             Check(pickup.GetComponentInChildren<Game.Art.GlowBob>() != null, $"{tag} Noonveil pickup glows");
-            // S8 build 2: the pathing checks just put the player back in this frame, and the camera was still over their
-            // last (destroyed) test room: the shot showed only the HUD. Bring the camera home and let it render first.
+            // S10: the pathing checks put the player back where he stood before them, and earlier checks had left him
+            // outside every room, so the camera (snapped to him) showed only the backdrop. Stand him in the pickup's room,
+            // a few steps from it towards the room's middle, then bring the camera to him and let it render.
+            GameObject player = PlayerLocator.Player;
+            Room pickupRoom = pickup.GetComponentInParent<Room>();
+            if (pickupRoom == null)
+                foreach (Room r in FindAnyObjectByType<FloorGenerator>().AllRooms)
+                    if (r != null && r.WorldBounds.Contains(new Vector3(pickup.transform.position.x, pickup.transform.position.y, r.transform.position.z)))
+                        pickupRoom = r;
+            Vector2 at = pickup.transform.position;
+            Vector2 toMiddle = pickupRoom != null ? (Vector2)pickupRoom.transform.position - at : Vector2.zero;
+            Vector2 stand = at + (toMiddle.magnitude > 1f ? toMiddle.normalized * Mathf.Min(2.5f, toMiddle.magnitude) : new Vector2(-2.5f, 0f));
+            Teleport(player, stand);
+            Physics2D.SyncTransforms();
             var follow = FindAnyObjectByType<CameraFollow>();
             if (follow != null)
                 follow.SnapToTarget();
             yield return null;
+            yield return new WaitForSecondsRealtime(0.2f); // the room's entry trigger, then the camera snap
+            if (follow != null)
+                follow.SnapToTarget();
             yield return null;
+            Camera cam = Camera.main;
+            bool InView(Vector3 p)
+            {
+                Vector3 v = cam != null ? cam.WorldToViewportPoint(p) : new Vector3(-1f, -1f, 0f);
+                return v.x > 0.05f && v.x < 0.95f && v.y > 0.05f && v.y < 0.95f;
+            }
+            Check(pickupRoom != null && InView(player.transform.position) && InView(pickup.transform.position),
+                $"{tag} pickup shot: the camera shows him and the Noonveil pickup in {(pickupRoom != null ? pickupRoom.name : "no room")}");
             yield return Screenshot("level2_pickup");
-            GameObject player = PlayerLocator.Player;
             if (player.TryGetComponent(out Rigidbody2D body))
                 body.position = pickup.transform.position;
             player.transform.position = pickup.transform.position;

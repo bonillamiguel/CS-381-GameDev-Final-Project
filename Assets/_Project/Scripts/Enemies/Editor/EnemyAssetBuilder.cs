@@ -215,10 +215,10 @@ namespace Game.Enemies.EditorTools
                 ("maxHealth", 45f),
                 ("moveSpeed", 2.2f), // the shipped asset's value (#128 tried 4.6; kept at 2.2, docs/difficulty.md)
                 ("knockbackResistance", 0.2f),
-                ("contactDamage", 8f),
-                ("attackDamage", 15f),
+                ("contactDamage", 2f),  // S14 (was 8): see EnemyVariantBuilder.S14Retune
+                ("attackDamage", 10f),  // S14 (was 15)
                 ("attackRange", 1.8f),
-                ("attackCooldown", 1.6f),
+                ("attackCooldown", 2f), // S14 (was 1.6)
                 ("telegraphTime", 0.6f),
                 ("preferredDistance", 0f));
             return EnemyPrefab<MeleeEnemy>("Enemy_JunkDrone", data, PlaceholderShape.Square, JunkDroneColor, 1f, null);

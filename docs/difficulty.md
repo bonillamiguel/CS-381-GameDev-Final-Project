@@ -286,3 +286,54 @@ away, the player stands still 8 s, and it's removed. The level's number is those
 one at a time: <enemy> <damage> (<hits>)`, and at the end `DIFFICULTY standing still 8 s by level` with each level's
 ratio to Cyberjunk's, the targets (x2, x2.5) and the damage multiplier that would hit them. **Fails** if it doesn't
 rise level by level; the live first waves (now with their enemies named) only warn, being one random wave each.
+
+# S14 balance pass (Dec 11, after the S13 smoke)
+
+ASSIST is kept as S13 left it (S13 smoke, no Heat: low build 28 s of vitals left, mid 41 s).
+
+## Fix 1: the curve is time to die standing still
+
+S13 compared each level's standing-still damage to Cyberjunk's (x2, x2.5), which ignored the player's max HP growing.
+The smoke now checks **the seconds a mid build takes to die standing still** against each level's reference first
+wave, using the max HP a mid build is expected to have when the level starts, with no Heat
+(`BalanceSim.ExpectedMaxHealth`: the mid tier's number of picks, each card of an offer equally likely; the damage
+builds never take max HP and real players sometimes do; 100 HP in Cyberjunk). Targets: **Cyberjunk 8+ s, Elden
+Necklace ~6 s (5-7), the Core ~5 s (4-6)**; each level fails on its own. Out of range, it logs how much that level's
+hits would have to change on average; the fix is per enemy.
+
+The S13 numbers were partly measuring the test:
+
+- **Cyberjunk's reference ran while the elite room was live.** The player had stepped into room 2 (elite) after the
+  clear, so its enemies hit him during the Booster Gang Punk and Corpo Sec Drone tests (14 hits each, every i-frame
+  window: 112 each). Only the tested enemy's hits count now, and the player stands near room 1's centre with the enemy
+  exactly 6 units away on a clear line (the same spot every enemy; he's put back afterwards).
+- **Touches were counted every 0.6 s** (the i-frames) instead of every 0.8 s (`contactInterval`): no hit lands in the
+  test, so the enemy retried every frame. The test now keeps each enemy's contact rhythm (`EnemyBase.IsContactHit`).
+- **Touches swallowed the telegraphed attacks**, in the game too: a rusher's body touches the player one physics step
+  before its lunge checks for a hit, and the touch's i-frames eat the lunge (S13: Smudged Soldier 9 touches and no
+  bash, Hallucination 8 touches and 1 lunge). **Enemies (bosses too) no longer deal contact damage while winding up or
+  striking** (Telegraph, Attack): the telegraphed hit is the threat. Every boss attack already deals its own damage.
+
+Per-enemy retune (damage before the level's mix: x1 / x1.5 / x2; elites keep x1.35 of it; `EnemyVariantBuilder.S14Retune`
+moves the shipped assets once):
+
+| Level | Enemy | Attack | Touch | Attack cooldown | Standing still 8 s (model) |
+| --- | --- | --- | --- | --- | --- |
+| Cyberjunk | Junk Drone | 15 -> **10** | 8 -> **2** | 1.6 -> **2.0** | 28 |
+| | Booster Gang Punk | 18 -> **9** | 6 -> **1.5** | 1.8 -> **2.4** | 27 |
+| | Corpo Sec Drone | 12 -> **8** | 5 | 2.0 | 24 |
+| Elden Necklace | Smudged Soldier | 20 -> **11** | 3 -> **2** | 1.6 | 68 |
+| | Crucible Night-Shift Knight | 24 -> **20** | 8 -> **3** | 2.2 | 74 |
+| | Leaky Jar | 30 -> **34** | 0 | | 51 |
+| The Core | Hallucination | 26 -> **14** | 6 -> **2** | 1.8 -> **2.2** | 108 |
+| | Autocomplete | 14 -> **15** | 5 | 2.1 | 60 |
+| | Content Filter | 28 -> **22** | 8 -> **3** | 2.2 -> **2.6** | 112 |
+| | CAPTCHA Turret | 12 -> **13** | 5 | 1.8 | 78 |
+
+The model (a timeline of each AI's chase, wind-up, strike, recover and cooldown against 0.6 s i-frames and 0.8 s
+touches; it matched the clean S13 enemies within ~30%, the shooters and the Jar exactly) gives reference waves of
+~79 / 146 / 187 damage in 8 s: **~10 s / ~5.9 s / ~4.9 s** to die with 100 / ~107 / ~115 HP (spawned 4.5-7.5 units
+away instead: 9.0-10.1 / 5.8-7.0 / 4.3-5.0 s). Cyberjunk was ~4 s with the S14 measuring and the S13 numbers. The S14
+smoke logs each enemy's hits and touches, so the next pass can be exact.
+
+The Junk Drone is also in Adam Smashed's room pools, so those drones hit softer too.

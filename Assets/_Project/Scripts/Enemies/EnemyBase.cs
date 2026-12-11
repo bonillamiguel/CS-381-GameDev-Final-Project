@@ -15,7 +15,8 @@ namespace Game.Enemies
     /// Stats come from EnemyData (max HP, speed, damage, range, knockback resistance).
     /// Getting hit knocks the enemy back (DamageInfo.Knockback x knockbackScale x (1 - resistance)) and
     /// raises GameEvents.EnemyDamaged; dying raises GameEvents.EnemyKilled and destroys the object.
-    /// Touching the player deals EnemyData.ContactDamage.
+    /// Touching the player deals EnemyData.ContactDamage, except while winding up or striking (Telegraph, Attack; S14):
+    /// the telegraphed hit is the threat, and a touch just before it would give the player i-frames that swallow it.
     ///
     /// Pathing (ChaseDirection): enemies follow the active room's flow field (EnemyNavigator, tuned in
     /// EnemyNavigationData): straight at the player with a clear line of sight, else toward the neighbouring node
@@ -89,6 +90,14 @@ namespace Game.Enemies
         /// enemy mix (later levels: fewer, more dangerous enemies); 1 = its EnemyData numbers.
         /// </summary>
         public float DamageMultiplier { get; private set; } = 1f;
+        /// <summary>S14: one touch's damage (EnemyData.ContactDamage x DamageMultiplier) and the seconds between touches.</summary>
+        public float ContactHitDamage => data != null ? data.ContactDamage * DamageMultiplier : 0f;
+        public float ContactInterval => contactInterval;
+
+        /// <summary>S14: is this hit one of this enemy's touches (its contact damage and knockback)?</summary>
+        public bool IsContactHit(DamageInfo info) =>
+            info.Source == gameObject && Mathf.Abs(info.Amount - ContactHitDamage) < 0.001f &&
+            Mathf.Abs(info.Knockback - contactKnockback) < 0.001f;
 
         private float stateTimer;
         private float cooldownTimer;
@@ -341,6 +350,8 @@ namespace Game.Enemies
         {
             if (Health.IsDead || data == null || data.ContactDamage <= 0f || Time.time < nextContactTime)
                 return;
+            if (CurrentState == State.Telegraph || CurrentState == State.Attack)
+                return; // S14: its telegraphed hit is the threat now
             var target = collision.collider.GetComponentInParent<IDamageable>();
             if (target == null || target.IsDead || target.Team != Team.Player)
                 return;

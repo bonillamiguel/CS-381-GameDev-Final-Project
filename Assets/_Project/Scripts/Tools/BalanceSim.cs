@@ -89,12 +89,35 @@ namespace Game.Tools
             return (tech, input.FragmentsPerLevel * input.Level);
         }
 
-        public Result Run(Tier tier)
+        private (int tech, int fragments) PickCounts(Tier tier)
         {
             (float tech, float frags) = ExpectedPicks();
             float pickShare = tier == Tier.Low ? 0.6f : tier == Tier.High ? 1.35f : 1f;
-            int techPicks = Mathf.RoundToInt(tech * pickShare);
-            int fragPicks = Mathf.RoundToInt(frags * (tier == Tier.Low ? 0.5f : 1f));
+            return (Mathf.RoundToInt(tech * pickShare), Mathf.RoundToInt(frags * (tier == Tier.Low ? 0.5f : 1f)));
+        }
+
+        /// <summary>
+        /// S14: the max HP a tier's build is expected to have by now (RoomFloors / Level: the floors and levels already
+        /// played). Its number of picks, but each card of an offer equally likely: the Run builds take the card that adds
+        /// the most damage, which never takes max HP, and a real player sometimes does. No floors yet: the base max HP.
+        /// </summary>
+        public float ExpectedMaxHealth(Tier tier)
+        {
+            if (input.RoomFloors == null || input.RoomFloors.Count == 0)
+                return StatsOf(new List<UpgradeData>()).Get(StatType.MaxHealth);
+            (int techPicks, int fragPicks) = PickCounts(tier);
+            float sum = 0f;
+            for (int seed = 0; seed < Seeds; seed++)
+            {
+                var rng = new System.Random(seed * 7919 + (int)tier * 31 + input.Level);
+                sum += StatsOf(Build(tier, techPicks, fragPicks, rng, randomCards: true)).Get(StatType.MaxHealth);
+            }
+            return sum / Seeds;
+        }
+
+        public Result Run(Tier tier)
+        {
+            (int techPicks, int fragPicks) = PickCounts(tier);
 
             float uptime = PlayerUptime(tier);
             float sumDps = 0f, sumHealth = 0f, sumUpgrades = 0f, sumHeal = 0f;
@@ -128,7 +151,7 @@ namespace Game.Tools
 
         // ---------- Builds ----------
 
-        private List<UpgradeData> Build(Tier tier, int techPicks, int fragPicks, System.Random rng)
+        private List<UpgradeData> Build(Tier tier, int techPicks, int fragPicks, System.Random rng, bool randomCards = false)
         {
             var build = new List<UpgradeData>();
             float total = input.RoomFloors.Sum(f => (f.MinRooms + f.MaxRooms) * 0.5f + input.ElitePicksPerFloor + ShopBuysPerRoomFloor);
@@ -140,7 +163,7 @@ namespace Game.Tools
                 int picks = i == input.RoomFloors.Count - 1 ? techPicks - given : Mathf.RoundToInt(techPicks * share);
                 for (int p = 0; p < picks; p++)
                 {
-                    UpgradeData pick = Pick(floor.TechUpgrades, build, tier, rng);
+                    UpgradeData pick = Pick(floor.TechUpgrades, build, tier, rng, randomCards);
                     if (pick != null)
                         build.Add(pick);
                 }
@@ -156,7 +179,7 @@ namespace Game.Tools
             return build;
         }
 
-        private UpgradeData Pick(IReadOnlyList<UpgradeData> pool, List<UpgradeData> build, Tier tier, System.Random rng)
+        private UpgradeData Pick(IReadOnlyList<UpgradeData> pool, List<UpgradeData> build, Tier tier, System.Random rng, bool randomCard = false)
         {
             System.Func<UpgradeData, float> weight = u => build.Count(b => b == u) >= u.MaxStacks ? 0f : input.Weights.For(u.Rarity);
             List<UpgradeData> offer = UpgradeRoller.Roll(pool, 3, input.Weights, rng, weight);
@@ -164,7 +187,7 @@ namespace Game.Tools
                 offer.AddRange(UpgradeRoller.Roll(pool, 3, input.Weights, rng, u => offer.Contains(u) ? 0f : weight(u)));
             if (offer.Count == 0)
                 return null;
-            if (tier == Tier.Low)
+            if (tier == Tier.Low || randomCard)
                 return offer[rng.Next(offer.Count)];
             UpgradeData best = null;
             float bestDps = float.MinValue;

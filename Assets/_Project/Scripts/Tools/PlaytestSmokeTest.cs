@@ -790,33 +790,27 @@ namespace Game.Tools
         /// (BalanceSim). Fails if a mid build kills it in under 30 s. (Skipping the phase-2 line fails in PhaseGateChecks.)
         /// The S12 targets for a mid build with no Heat are logged next to each result.
         /// </summary>
-        private void RunBalanceSim(string tag, int level, EnemyBase boss)
+        /// <summary>
+        /// The balance sim's inputs about the player and the run (no boss): the room floors played (levels up to
+        /// lastLevel), the player's base stats and weapons, the generator's elite picks and fragment rooms. False if the
+        /// player, loadout, generator or upgrade manager is missing.
+        /// </summary>
+        private bool PlayerSimInputs(int lastLevel, out BalanceSim.Inputs inputs)
         {
+            inputs = default;
             GameObject player = PlayerLocator.Player;
             var holder = player != null ? player.GetComponent<PlayerStatsHolder>() : null;
             var loadout = player != null ? player.GetComponent<PlayerLoadout>() : null;
             var generator = FindAnyObjectByType<FloorGenerator>();
             var upgrades = FindAnyObjectByType<UpgradeManager>();
-            var spawner = FindAnyObjectByType<WaveSpawner>();
-            var roomFloors = balanceFloors.Where(f => f.LevelNumber <= level).ToList();
-            if (holder == null || loadout == null || generator == null || upgrades == null || boss.Data == null || roomFloors.Count == 0)
-            {
-                Check(false, $"{tag} balance sim: has the player, loadout, generator, upgrades and {roomFloors.Count} room floors");
-                return;
-            }
+            if (holder == null || loadout == null || generator == null || upgrades == null)
+                return false;
             var baseStats = new PlayerStats();
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(holder.Stats), baseStats);
-            float fullHeat = 1f;
-            if (spawner != null && spawner.Heat != null)
-                foreach (HeatModifierData m in spawner.Heat.Modifiers)
-                    if (m != null && m.Effect == HeatEffect.EnemyHealth)
-                        fullHeat *= 1f + m.Value;
-            var phased = boss as IPhasedBoss;
-            var assist = boss as AssistBoss;
-            var sim = new BalanceSim(new BalanceSim.Inputs
+            inputs = new BalanceSim.Inputs
             {
-                RoomFloors = roomFloors,
-                Level = level,
+                RoomFloors = balanceFloors.Where(f => f.LevelNumber <= lastLevel).ToList(),
+                Level = lastLevel,
                 BaseStats = baseStats,
                 Weapons = loadout.Weapons.Where(w => w != null).ToList(),
                 FinisherMultiplier = player.TryGetComponent(out PlayerMelee melee) ? melee.FinisherDamageMultiplier : 1.75f,
@@ -824,14 +818,37 @@ namespace Game.Tools
                 Weights = upgrades.Weights,
                 ElitePicksPerFloor = generator.EliteRoomCount * generator.EliteBonusPicks,
                 FragmentsPerLevel = generator.FragmentRooms + generator.ExtraFragmentRoomChance,
-                BossHealth = boss.Data.MaxHealth,
-                TransitionSeconds = phased != null ? phased.PhaseTransitionSeconds : 0f,
-                FullHeatHealth = fullHeat,
-                HealthScale = assist != null ? (s, n) => assist.ScaleFor(s, n).health : (System.Func<PlayerStats, int, float>)null,
-                PhaseHeal = assist != null
-                    ? (b, hp, rng) => assist.CopyHeal(assist.CopiesFor(b, () => (float)rng.NextDouble()), hp)
-                    : (System.Func<List<UpgradeData>, float, System.Random, float>)null,
-            });
+                FullHeatHealth = 1f,
+            };
+            return true;
+        }
+
+        private void RunBalanceSim(string tag, int level, EnemyBase boss)
+        {
+            var loadout = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerLoadout>() : null;
+            var spawner = FindAnyObjectByType<WaveSpawner>();
+            bool hasInputs = PlayerSimInputs(level, out BalanceSim.Inputs inputs);
+            int floorCount = hasInputs ? inputs.RoomFloors.Count : 0;
+            if (!hasInputs || loadout == null || boss.Data == null || floorCount == 0)
+            {
+                Check(false, $"{tag} balance sim: has the player, loadout, generator, upgrades and {floorCount} room floors");
+                return;
+            }
+            float fullHeat = 1f;
+            if (spawner != null && spawner.Heat != null)
+                foreach (HeatModifierData m in spawner.Heat.Modifiers)
+                    if (m != null && m.Effect == HeatEffect.EnemyHealth)
+                        fullHeat *= 1f + m.Value;
+            var phased = boss as IPhasedBoss;
+            var assist = boss as AssistBoss;
+            inputs.BossHealth = boss.Data.MaxHealth;
+            inputs.TransitionSeconds = phased != null ? phased.PhaseTransitionSeconds : 0f;
+            inputs.FullHeatHealth = fullHeat;
+            inputs.HealthScale = assist != null ? (s, n) => assist.ScaleFor(s, n).health : (System.Func<PlayerStats, int, float>)null;
+            inputs.PhaseHeal = assist != null
+                ? (b, hp, rng) => assist.CopyHeal(assist.CopiesFor(b, () => (float)rng.NextDouble()), hp)
+                : (System.Func<List<UpgradeData>, float, System.Random, float>)null;
+            var sim = new BalanceSim(inputs);
             (float tech, float frags) = sim.ExpectedPicks();
             string target = level == 1 ? "45-60" : level == 2 ? "60-75" : "90-120";
             var vitals = boss.GetComponentInChildren<VitalsTimer>();
@@ -1048,36 +1065,58 @@ namespace Game.Tools
             foreach (EnemyBase e in live)
                 if (e.TryGetComponent(out Health h))
                     liveHp += h.Max;
-            float damage = 0f;
-            int hits = 0;
-            yield return StandStill((d, n) => { damage = d; hits = n; });
-            measured?.Invoke(damage);
+            Stood stood = default;
+            yield return StandStill(s => stood = s);
+            measured?.Invoke(stood.Damage);
             Log($"DIFFICULTY {what}: {live.Count} enemies ({liveHp:0} HP: {string.Join(", ", live.Select(e => e.Data != null ? e.Data.DisplayName : e.name))}); " +
-                $"standing still for {PressureSeconds:0} s: {damage:0} damage in {hits} hits (player max HP {health.Max:0})");
+                $"standing still for {PressureSeconds:0} s: {stood.Damage:0} damage in {stood.Hits} hits, {stood.ContactHits} of them touches (player max HP {health.Max:0})");
+        }
+
+        /// <summary>What standing still cost: damage, hits, and how many of the hits were touches (contact damage).</summary>
+        private struct Stood
+        {
+            public float Damage;
+            public int Hits;
+            public int ContactHits;
         }
 
         /// <summary>
         /// The player stands still for PressureSeconds of game time; the damage the enemies would deal is added up with his
         /// own after-hit i-frames, and none of it lands (the invincibility lock is swapped for a recording filter).
+        /// S14: a touch only counts once the enemy's contact interval has passed since its last counted touch, as in the
+        /// game (a touch that lands starts that wait; here nothing lands, so the enemy would otherwise retry every frame,
+        /// and the S13 numbers counted touches every 0.6 s of i-frames instead of every 0.8 s). With only set, only hits
+        /// that enemy dealt are counted (S13's Cyberjunk reference also counted the elite room's enemies).
         /// </summary>
-        private IEnumerator StandStill(System.Action<float, int> done)
+        private IEnumerator StandStill(System.Action<Stood> done, GameObject only = null)
         {
             Health health = PlayerLocator.PlayerHealth;
             if (health == null)
             {
-                done(0f, 0);
+                done(default);
                 yield break;
             }
             float iFrames = AfterHitIFrames != null ? (float)AfterHitIFrames.GetValue(health) : 0f;
-            float damage = 0f, nextHit = 0f;
-            int hits = 0;
+            float nextHit = 0f;
+            var stood = new Stood();
+            var lastTouch = new Dictionary<EnemyBase, float>();
             System.Func<DamageInfo, DamageInfo> previous = health.IncomingDamageFilter;
             health.IncomingDamageFilter = info =>
             {
-                if (Time.time >= nextHit)
+                bool counts = only == null || info.Source == only;
+                EnemyBase enemy = info.Source != null ? info.Source.GetComponent<EnemyBase>() : null;
+                bool touch = enemy != null && enemy.IsContactHit(info);
+                if (counts && touch && lastTouch.TryGetValue(enemy, out float last) && Time.time < last + enemy.ContactInterval)
+                    counts = false;
+                if (counts && Time.time >= nextHit)
                 {
-                    damage += info.Amount;
-                    hits++;
+                    stood.Damage += info.Amount;
+                    stood.Hits++;
+                    if (touch)
+                    {
+                        stood.ContactHits++;
+                        lastTouch[enemy] = Time.time;
+                    }
                     nextHit = Time.time + iFrames;
                 }
                 info.Amount = 0f;
@@ -1087,28 +1126,37 @@ namespace Game.Tools
             yield return new WaitForSeconds(PressureSeconds);
             health.AddInvincibilityLock();
             health.IncomingDamageFilter = previous;
-            done(damage, hits);
+            done(stood);
         }
 
         // S13: standing still, level by level, against the same kind of wave (the S12 numbers were one random first wave
-        // each: 3 unknown enemies in Cyberjunk, a Smudged Soldier and a Leaky Jar in Elden Necklace, two shooters in the Core).
+        // each). S14: checked as the time a mid build takes to die standing still (its max HP grows level by level).
 
         /// <summary>Damage standing still for 8 s against the level's reference first wave (ReferencePressure), and the live one.</summary>
         private readonly Dictionary<int, float> standingStill = new Dictionary<int, float>();
         private readonly Dictionary<int, float> liveStandingStill = new Dictionary<int, float>();
-        private readonly Dictionary<int, float> mixDamage = new Dictionary<int, float>();
+        /// <summary>S14: a mid build's expected max HP (no Heat) when the level starts (BalanceSim.ExpectedMaxHealth).</summary>
+        private readonly Dictionary<int, float> midMaxHealth = new Dictionary<int, float>();
         /// <summary>Enemies in the reference first wave before the mix's count multiplier (Cyberjunk's first waves have 3).</summary>
         private const float ReferenceWaveSize = 3f;
-        /// <summary>Reference enemies start this far from the player (the spawn point closest to it).</summary>
+        /// <summary>Reference enemies start this far from the player, on a clear line inside room 1.</summary>
         private const float ReferenceSpawnDistance = 6f;
-        /// <summary>Standing still vs Cyberjunk's, the S13 targets: Elden Necklace ~x2, the Core ~x2.5.</summary>
-        private static readonly float[] StandingStillTarget = { 1f, 2f, 2.5f };
+        /// <summary>Reference spots keep this far inside the room's walls.</summary>
+        private const float ReferenceWallMargin = 1.5f;
+        /// <summary>
+        /// S14 targets, seconds a mid build (no Heat) takes to die standing still against the level's reference first wave:
+        /// Cyberjunk 8+, Elden Necklace ~6, the Core ~5 (a second either way).
+        /// </summary>
+        private static readonly float[] DeathSecondsMin = { 8f, 5f, 4f };
+        private static readonly float[] DeathSecondsMax = { float.PositiveInfinity, 7f, 6f };
+        private static readonly float[] DeathSecondsTarget = { 8f, 6f, 5f };
 
         /// <summary>
         /// S13: after combat room 1 is cleared, each enemy the level's mix can put in a first wave is spawned on its own
-        /// (with the mix's HP and damage), at the spawn point closest to ReferenceSpawnDistance from the player, and the
-        /// player stands still for PressureSeconds; then it's removed. The level's number is those damages by mix weight,
-        /// times a first wave of ReferenceWaveSize x the mix's enemy count multiplier. Same enemies, same terms every run.
+        /// (with the mix's HP and damage), and the player stands still for PressureSeconds; then it's removed. The level's
+        /// number is those damages by mix weight, times a first wave of ReferenceWaveSize x the mix's enemy count multiplier.
+        /// S14: same spot every time (the player near room 1's centre, the enemy ReferenceSpawnDistance away on a clear
+        /// line, ReferenceSpots), only that enemy's hits count, and the player goes back where he was afterwards.
         /// </summary>
         private IEnumerator ReferencePressure(string tag, int level, Room room)
         {
@@ -1116,17 +1164,21 @@ namespace Game.Tools
             EnemyMixData mix = spawner != null ? spawner.Mix : null;
             Transform player = PlayerLocator.PlayerTransform;
             var entries = mix != null ? mix.Entries.Where(e => e != null && e.Enemy != null && e.FromCombatRoom <= 1).ToList() : new List<EnemyMixData.Entry>();
-            Check(mix != null && room != null && player != null && entries.Count > 0 && room.EnemySpawnPoints.Count > 0,
-                $"{tag} standing still: the level's mix has first-wave enemies ({entries.Count}) and room 1 has spawn points");
-            if (mix == null || room == null || player == null || entries.Count == 0 || room.EnemySpawnPoints.Count == 0)
+            Vector2 playerAt = default, at = default;
+            bool spots = room != null && player != null && ReferenceSpots(room, player, out playerAt, out at);
+            Check(mix != null && entries.Count > 0 && spots,
+                $"{tag} standing still: the level's mix has first-wave enemies ({entries.Count}) and room 1 has a clear spot {ReferenceSpawnDistance:0} units from the player");
+            if (mix == null || entries.Count == 0 || !spots)
                 yield break;
-            Vector2 at = room.EnemySpawnPoints.Where(t => t != null)
-                .OrderBy(t => Mathf.Abs(Vector2.Distance(t.position, player.position) - ReferenceSpawnDistance)).First().position;
+            if (PlayerSimInputs(level - 1, out BalanceSim.Inputs inputs))
+                midMaxHealth[level] = new BalanceSim(inputs).ExpectedMaxHealth(BalanceSim.Tier.Mid);
+            Vector2 playerWas = player.position;
             float totalWeight = entries.Sum(e => e.Weight);
             float perEnemy = 0f;
             var parts = new List<string>();
             foreach (EnemyMixData.Entry entry in entries)
             {
+                PlacePlayer(playerAt);
                 GameObject enemy = Instantiate(entry.Enemy, at, Quaternion.identity, room.transform);
                 string name = enemy.TryGetComponent(out EnemyBase ai) && ai.Data != null ? ai.Data.DisplayName : entry.Enemy.name;
                 if (ai != null)
@@ -1136,55 +1188,110 @@ namespace Game.Tools
                 }
                 if (enemy.TryGetComponent(out Health health))
                     health.SetMaxHealth(health.Max * mix.HealthMultiplier);
-                float damage = 0f;
-                int hits = 0;
-                yield return StandStill((d, n) => { damage = d; hits = n; });
+                Stood stood = default;
+                yield return StandStill(s => stood = s, enemy);
                 if (enemy != null)
                     Destroy(enemy); // quietly: no kill, no credits
                 yield return null;
-                perEnemy += damage * entry.Weight / totalWeight;
-                parts.Add($"{name} {damage:0} ({hits} hits)");
+                perEnemy += stood.Damage * entry.Weight / totalWeight;
+                parts.Add($"{name} {stood.Damage:0} ({stood.Hits} hits, {stood.ContactHits} touches)");
             }
+            PlacePlayer(playerWas);
             float waveSize = ReferenceWaveSize * mix.EnemyCountMultiplier;
             standingStill[level] = perEnemy * waveSize;
-            mixDamage[level] = mix.DamageMultiplier;
             Log($"DIFFICULTY {tag} standing still {PressureSeconds:0} s vs the reference first wave ({waveSize:0.##} enemies by mix weight, " +
-                $"damage x{mix.DamageMultiplier:0.##}): {standingStill[level]:0} damage; one at a time: {string.Join(", ", parts)}");
+                $"damage x{mix.DamageMultiplier:0.##}, each from {ReferenceSpawnDistance:0} units): {standingStill[level]:0} damage; one at a time: {string.Join(", ", parts)}");
+        }
+
+        private static void PlacePlayer(Vector2 at)
+        {
+            GameObject player = PlayerLocator.Player;
+            if (player == null)
+                return;
+            if (player.TryGetComponent(out Rigidbody2D body))
+            {
+                body.position = at;
+                body.linearVelocity = Vector2.zero;
+            }
+            player.transform.position = at;
         }
 
         /// <summary>
-        /// S13: standing still hurts more level by level (the reference wave; fails if not), with the S13 targets (x2, x2.5
-        /// of Cyberjunk's) and the damage multiplier that would hit them logged. The live random first waves are logged too.
+        /// S14: a free spot for the player as near room 1's centre as there is, and one ReferenceSpawnDistance away for the
+        /// enemy, both inside the room (ReferenceWallMargin from its edge), with nothing solid between them for a body.
+        /// </summary>
+        private static bool ReferenceSpots(Room room, Transform player, out Vector2 playerAt, out Vector2 enemyAt)
+        {
+            playerAt = enemyAt = default;
+            Bounds bounds = room.WorldBounds;
+            Vector2 centre = bounds.center;
+            float hx = bounds.extents.x - ReferenceWallMargin, hy = bounds.extents.y - ReferenceWallMargin;
+            var spots = new List<Vector2>();
+            for (float x = -Mathf.Floor(hx); x <= hx; x += 1f)
+                for (float y = -Mathf.Floor(hy); y <= hy; y += 1f)
+                    spots.Add(centre + new Vector2(x, y));
+            foreach (Vector2 p in spots.OrderBy(s => (s - centre).sqrMagnitude))
+            {
+                if (!FreeAt(p, 0.7f, player))
+                    continue;
+                for (int i = 0; i < 16; i++)
+                {
+                    float angle = i * Mathf.PI / 8f;
+                    var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    Vector2 q = p + direction * ReferenceSpawnDistance;
+                    if (Mathf.Abs(q.x - centre.x) > hx || Mathf.Abs(q.y - centre.y) > hy || !FreeAt(q, 0.9f, player))
+                        continue;
+                    bool clear = true;
+                    foreach (RaycastHit2D hit in Physics2D.CircleCastAll(p, 0.6f, direction, ReferenceSpawnDistance))
+                        if (hit.collider != null && !hit.collider.transform.IsChildOf(player) && LineOfSight.IsWall(hit.collider))
+                            clear = false;
+                    if (!clear)
+                        continue;
+                    playerAt = p;
+                    enemyAt = q;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Nothing solid (but the player) within radius of the point.</summary>
+        private static bool FreeAt(Vector2 point, float radius, Transform player)
+        {
+            foreach (Collider2D col in Physics2D.OverlapCircleAll(point, radius))
+                if (col != null && !col.isTrigger && !col.transform.IsChildOf(player))
+                    return false;
+            return true;
+        }
+
+        /// <summary>
+        /// S14: standing still against the reference first wave, as the seconds a mid build (its expected max HP when the
+        /// level starts, no Heat) takes to die: fails outside DeathSecondsMin-Max (Cyberjunk 8+ s, Elden Necklace ~6,
+        /// the Core ~5). Out of range, it logs how much the level's enemies' hits would have to change on average; the fix
+        /// is per enemy (their damage, contact damage, attack cooldown), not the mix's multiplier. Replaces S13's ratio to
+        /// Cyberjunk, which ignored the player's max HP growing.
         /// </summary>
         private void CheckStandingStill()
         {
-            bool rising = true;
             var rows = new List<string>();
-            float first = standingStill.TryGetValue(1, out float l1) ? l1 : 0f;
-            float previous = -1f;
             for (int level = 1; level <= LevelCount; level++)
             {
-                if (!standingStill.TryGetValue(level, out float damage))
+                int i = Mathf.Clamp(level - 1, 0, DeathSecondsMin.Length - 1);
+                string band = float.IsPositiveInfinity(DeathSecondsMax[i]) ? $"{DeathSecondsMin[i]:0}+ s" : $"{DeathSecondsMin[i]:0}-{DeathSecondsMax[i]:0} s";
+                if (!standingStill.TryGetValue(level, out float damage) || !midMaxHealth.TryGetValue(level, out float hp))
                 {
-                    rising = false;
-                    rows.Add($"L{level} not measured");
+                    Check(false, $"difficulty curve: L{level} standing still measured against the reference first wave");
                     continue;
                 }
-                rising &= damage > previous;
-                previous = damage;
-                float ratio = first > 0f ? damage / first : 0f;
-                float target = StandingStillTarget[Mathf.Clamp(level - 1, 0, StandingStillTarget.Length - 1)];
-                string suggest = level > 1 && ratio > 0f && mixDamage.TryGetValue(level, out float mult)
-                    ? $", damage x{mult * target / ratio:0.##} would make it x{target:0.#}" : "";
-                string live = liveStandingStill.TryGetValue(level, out float l) ? $"; live first wave {l:0}" : "";
-                rows.Add($"L{level} {damage:0} (x{ratio:0.00}, target x{target:0.#}{suggest}){live}");
+                float seconds = damage > 0f ? hp * PressureSeconds / damage : float.PositiveInfinity;
+                bool inBand = seconds >= DeathSecondsMin[i] && seconds <= DeathSecondsMax[i];
+                string change = inBand || float.IsPositiveInfinity(seconds) ? "" : $"; its enemies' hits would need x{seconds / DeathSecondsTarget[i]:0.##} on average for ~{DeathSecondsTarget[i]:0} s";
+                string live = liveStandingStill.TryGetValue(level, out float l) && l > 0f ? $"; live first wave {l:0} ({hp * PressureSeconds / l:0.0} s)" : "";
+                string row = $"L{level} {damage:0} damage in {PressureSeconds:0} s vs {hp:0} HP -> dies in {seconds:0.0} s (target {band}){change}";
+                rows.Add(row + live);
+                Check(inBand, $"difficulty curve: standing still against L{level}'s reference first wave, a mid build ({hp:0} HP, no Heat) dies in {seconds:0.0} s (target {band})");
             }
-            Log($"DIFFICULTY standing still 8 s by level: {string.Join(" | ", rows)}");
-            Check(rising, $"difficulty curve: standing still hurts more each level ({string.Join(" | ", rows.Select(r => r.Split(';')[0]))})");
-            bool liveRising = liveStandingStill.Count == LevelCount &&
-                              liveStandingStill.OrderBy(kv => kv.Key).Select(kv => kv.Value).Zip(liveStandingStill.OrderBy(kv => kv.Key).Select(kv => kv.Value).Skip(1), (a, b) => b > a).All(x => x);
-            if (!liveRising)
-                Log("DIFFICULTY WARN the live first waves (one random wave each) don't rise level by level; the reference waves are what's checked");
+            Log($"DIFFICULTY time to die standing still by level (a mid build's max HP, no Heat): {string.Join(" | ", rows)}");
         }
 
         /// <summary>

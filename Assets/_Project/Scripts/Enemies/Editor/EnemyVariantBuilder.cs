@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Combat;
 using Game.Core;
 using Game.Tools.EditorTools;
@@ -104,9 +105,10 @@ namespace Game.Enemies.EditorTools
                 Find("Enemy_JunkDrone"),
                 Variant("Enemy_MildstromBrawler", Level1Prefabs, Level1Data, "Enemy_L1_BoosterGangPunk", PunkColor, 1f,
                     // The Brawler's numbers: a like-for-like swap, so Level 1 doesn't get harder.
-                    new[] { F("displayName", "Booster Gang Punk") }),
+                    // S14: hits softer and lunges less often (S14Retune).
+                    new[] { F("displayName", "Booster Gang Punk"), F("attackDamage", 9f), F("contactDamage", 1.5f), F("attackCooldown", 2.4f) }),
                 Variant("Enemy_ArasuckaSecurity", Level1Prefabs, Level1Data, "Enemy_L1_CorpoSecDrone", SecDroneColor, 0.9f,
-                    new[] { F("displayName", "Corpo Sec Drone"), F("preferredDistance", 7f) }),
+                    new[] { F("displayName", "Corpo Sec Drone"), F("preferredDistance", 7f), F("attackDamage", 8f) }),
                 Find("Enemy_MinTacOfficer"),
                 Base("Enemy_PopupAd"),
             };
@@ -120,7 +122,7 @@ namespace Game.Enemies.EditorTools
         /// 0.8 s, 132 of the 177 damage in 8 s, without one bash). Its threat is the telegraphed bash; touching it barely
         /// hurts.
         /// </summary>
-        private const float SoldierContactDamage = 3f, SoldierContactDamageBefore = 8f;
+        private const float SoldierContactDamage = 2f, SoldierContactDamageBefore = 8f; // S14: 3 -> 2 (S14Retune)
 
         /// <summary>
         /// S13: moves the shipped Smudged Soldier's contact damage once (only while it still holds the old value), and its
@@ -133,7 +135,39 @@ namespace Game.Enemies.EditorTools
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<EnemyData>($"{EliteVariantBuilder.DataFolder}/Elite_Enemy_L2_SmudgedSoldier.asset"),
                 ("contactDamage", SoldierContactDamageBefore * EliteVariantBuilder.DamageMultiplier,
                     SoldierContactDamage * EliteVariantBuilder.DamageMultiplier));
+            foreach ((string asset, (string field, float before, float now)[] changes) in S14Retune)
+            {
+                EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<EnemyData>($"{EnemyAssetBuilder.DataFolder}/{asset}.asset"),
+                    changes.Select(c => (c.field, (object)c.before, (object)c.now)).ToArray());
+                // The elite is a copy made once (damage x EliteVariantBuilder.DamageMultiplier), so it's moved too.
+                string elite = $"{EliteVariantBuilder.DataFolder}/Elite_{System.IO.Path.GetFileName(asset)}.asset";
+                EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<EnemyData>(elite),
+                    changes.Select(c => c.field == "attackCooldown"
+                        ? (c.field, (object)c.before, (object)c.now)
+                        : (c.field, (object)(c.before * EliteVariantBuilder.DamageMultiplier), (object)(c.now * EliteVariantBuilder.DamageMultiplier))).ToArray());
+            }
         }
+
+        /// <summary>
+        /// S14 (S13 smoke): each level's first-wave enemies, retuned one by one so that standing still against a level's
+        /// reference first wave kills a mid build (its max HP then, no Heat) in 8+ s in Cyberjunk, ~6 s in Elden Necklace
+        /// and ~5 s in the Core, with no enemy dealing over 1.5x its level's median (docs/difficulty.md, S14). Touches are
+        /// chip damage now; the telegraphed attack is the threat. Damage is before the level's mix multiplier (x1 / x1.5 /
+        /// x2). Each field moves once, only while it holds its value before S14; the builders above create the new values.
+        /// </summary>
+        private static readonly (string asset, (string field, float before, float now)[] changes)[] S14Retune =
+        {
+            ("Enemy_JunkDrone", new[] { ("attackDamage", 15f, 10f), ("contactDamage", 8f, 2f), ("attackCooldown", 1.6f, 2f) }),
+            ("Level1/Enemy_L1_BoosterGangPunk", new[] { ("attackDamage", 18f, 9f), ("contactDamage", 6f, 1.5f), ("attackCooldown", 1.8f, 2.4f) }),
+            ("Level1/Enemy_L1_CorpoSecDrone", new[] { ("attackDamage", 12f, 8f) }),
+            ("Level2/Enemy_L2_SmudgedSoldier", new[] { ("attackDamage", 20f, 11f), ("contactDamage", 3f, SoldierContactDamage) }),
+            ("Level2/Enemy_L2_NightShiftKnight", new[] { ("attackDamage", 24f, 20f), ("contactDamage", 8f, 3f) }),
+            ("Level2/Enemy_L2_LeakyJar", new[] { ("attackDamage", 30f, 34f) }),
+            ("Level3/Enemy_L3_Hallucination", new[] { ("attackDamage", 26f, 14f), ("contactDamage", 6f, 2f), ("attackCooldown", 1.8f, 2.2f) }),
+            ("Level3/Enemy_L3_AutocompleteShooter", new[] { ("attackDamage", 14f, 15f) }),
+            ("Level3/Enemy_L3_ContentFilter", new[] { ("attackDamage", 28f, 22f), ("contactDamage", 8f, 3f), ("attackCooldown", 2.2f, 2.6f) }),
+            ("Level3/Enemy_L3_CaptchaTurret", new[] { ("attackDamage", 12f, 13f) }),
+        };
 
         /// <summary>The Level 2 roster (needs the Level 1 base prefabs).</summary>
         public static List<GameObject> BuildLevel2()
@@ -150,7 +184,7 @@ namespace Game.Enemies.EditorTools
             {
                 Variant("Enemy_MinTacOfficer", Level2Prefabs, Level2Data, "Enemy_L2_SmudgedSoldier", SoldierColor, 0.9f,
                     // A shield rusher: turns fast and charges far behind a narrower shield that breaks sooner.
-                    new[] { F("displayName", "Smudged Soldier"), F("maxHealth", 55f), F("moveSpeed", 3.4f), F("attackDamage", 20f),
+                    new[] { F("displayName", "Smudged Soldier"), F("maxHealth", 55f), F("moveSpeed", 3.4f), F("attackDamage", 11f),
                             F("attackRange", 5f), F("telegraphTime", 0.6f), F("attackCooldown", 1.6f),
                             F("contactDamage", SoldierContactDamage) },
                     F("shieldArc", 100f), F("frontDamageMultiplier", 0.15f), F("shieldHealthFraction", 2f), F("turnSpeed", 220f),
@@ -159,12 +193,12 @@ namespace Game.Enemies.EditorTools
                 Variant("Enemy_MinTacOfficer", Level2Prefabs, Level2Data, "Enemy_L2_NightShiftKnight", KnightColor, 1.1f,
                     // The delayed swing: the red area fills, then it waits before it swings.
                     new[] { F("displayName", "Crucible Night-Shift Knight"), F("maxHealth", 130f), F("moveSpeed", 1.7f),
-                            F("attackDamage", 24f), F("attackRange", 2.6f) },
+                            F("attackDamage", 20f), F("attackRange", 2.6f), F("contactDamage", 3f) },
                     F("frontDamageMultiplier", 0.05f), F("turnSpeed", 85f),
                     F("swingInsteadOfBash", true), F("swingRadius", 1.9f), F("swingDelay", 0.55f))
                     .WithShieldColor(KnightShieldColor),
                 Variant("Enemy_Flatbread", Level2Prefabs, Level2Data, "Enemy_L2_LeakyJar", JarColor, 1f,
-                    new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 3.8f), F("attackDamage", 30f) }, // speed: the shipped value (#128 tried 4.4)
+                    new[] { F("displayName", "Leaky Jar"), F("maxHealth", 26f), F("moveSpeed", 3.8f), F("attackDamage", 34f) }, // speed: the shipped value (#128 tried 4.4)
                     // Leaky: it goes off when broken too, at half strength.
                     F("blastRadius", 2.8f), F("explodeWhenKilled", true), F("killedBlastMultiplier", 0.5f)),
                 Variant("Enemy_Netstroller", Level2Prefabs, Level2Data, "Enemy_L2_SpiritJellyfish", JellyfishColor, 1.1f,
@@ -193,19 +227,20 @@ namespace Game.Enemies.EditorTools
             {
                 Variant("Enemy_ArasuckaSecurity", Level3Prefabs, Level3Data, "Enemy_L3_AutocompleteShooter", AutocompleteColor, 1f,
                     // It finishes your sentence: aims where you're about to be, then a second shot completes it.
-                    new[] { F("displayName", "Autocomplete"), F("maxHealth", 45f), F("attackDamage", 14f), F("attackRange", 11f),
+                    new[] { F("displayName", "Autocomplete"), F("maxHealth", 45f), F("attackDamage", 15f), F("attackRange", 11f),
                             F("attackCooldown", 2.1f), F("telegraphTime", 0.8f) },
                     F("bulletPrefab", suggestion), F("bulletSpeed", 11f), F("leadFraction", 1f), F("shotCount", 2), F("shotInterval", 0.15f)),
                 Variant("Enemy_MinTacOfficer", Level3Prefabs, Level3Data, "Enemy_L3_ContentFilter", FilterColor, 1.2f,
                     // Blocks every shot from the front, and the shield doesn't break: get round it.
-                    new[] { F("displayName", "Content Filter"), F("maxHealth", 150f), F("moveSpeed", 1.5f), F("attackDamage", 28f) },
+                    new[] { F("displayName", "Content Filter"), F("maxHealth", 150f), F("moveSpeed", 1.5f), F("attackDamage", 22f),
+                            F("contactDamage", 3f), F("attackCooldown", 2.6f) },
                     F("shieldArc", 150f), F("frontDamageMultiplier", 0f), F("frontKnockbackMultiplier", 0f),
                     F("shieldHealthFraction", 0f), F("turnSpeed", 75f))
                     .WithShieldColor(FilterShieldColor),
                 Variant("Level1/Enemy_L1_BoosterGangPunk", Level3Prefabs, Level3Data, "Enemy_L3_Hallucination", HallucinationColor, 1f,
                     // A flickering copy of a Cyberjunk punk with the Core's numbers.
-                    new[] { F("displayName", "Hallucination"), F("maxHealth", 60f), F("moveSpeed", 4.4f), F("attackDamage", 26f),
-                            F("telegraphTime", 0.55f) },
+                    new[] { F("displayName", "Hallucination"), F("maxHealth", 60f), F("moveSpeed", 4.4f), F("attackDamage", 14f),
+                            F("telegraphTime", 0.55f), F("contactDamage", 2f), F("attackCooldown", 2.2f) },
                     F("lungeDistance", 6.5f), F("lungeSpeed", 19f))
                     .Customize(go =>
                     {
@@ -214,7 +249,7 @@ namespace Game.Enemies.EditorTools
                     }),
                 Variant("Enemy_ArasuckaSecurity", Level3Prefabs, Level3Data, "Enemy_L3_CaptchaTurret", CaptchaColor, 1.1f,
                     // Prove you're human: it doesn't move, it shoots three at a time.
-                    new[] { F("displayName", "CAPTCHA Turret"), F("maxHealth", 70f), F("moveSpeed", 0f), F("attackDamage", 12f),
+                    new[] { F("displayName", "CAPTCHA Turret"), F("maxHealth", 70f), F("moveSpeed", 0f), F("attackDamage", 13f),
                             F("attackRange", 13f), F("attackCooldown", 1.8f), F("preferredDistance", 0f) },
                     F("bulletPrefab", suggestion), F("bulletSpeed", 9f), F("shotCount", 3), F("shotInterval", 0.1f))
                     .Customize(go =>

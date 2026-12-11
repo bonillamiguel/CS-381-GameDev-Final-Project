@@ -1572,11 +1572,10 @@ namespace Game.Tools
             yield return null;
             Check(runner.IsTyping && runner.VisibleCharacters < data.Lines[0].text.Length && runner.ShownSpeaker == data.Lines[0].speaker,
                 $"{tag} line 1 types out ({runner.VisibleCharacters}/{data.Lines[0].text.Length} chars) with its speaker '{runner.ShownSpeaker}'");
-            yield return Screenshot("dialogue");
-
             runner.Advance();
             Check(runner.LineIndex == 0 && !runner.IsTyping && runner.ShownText == data.Lines[0].text,
                 $"{tag} first press finishes the line without moving on");
+            yield return Screenshot("dialogue"); // look pass 2: the line fully typed, not mid-typing
             runner.Advance();
             Check(runner.LineIndex == 1 && runner.ShownSpeaker == data.Lines[1].speaker, $"{tag} next press goes to line 2");
 
@@ -2113,31 +2112,14 @@ namespace Game.Tools
         private static void Log(string message) => Debug.Log($"[Smoke] {message}");
 
         /// <summary>Saves a screenshot to the -smokeshots folder (only when that flag is given and there is a screen).</summary>
+        /// <summary>
+        /// A screenshot (only with -smokeshots). Look pass 2: when a dialogue line is on screen it is finished typing and held
+        /// for the shot first (S8 shots caught boxes mid-typing or empty), then given back to auto-advance.
+        /// </summary>
         public static IEnumerator Screenshot(string name)
         {
-            string[] args = System.Environment.GetCommandLineArgs();
-            int i = System.Array.IndexOf(args, ShotsFlag);
-            if (i < 0 || i + 1 >= args.Length || Application.isBatchMode)
+            if (ShotsDirectory() == null)
                 yield break;
-            System.IO.Directory.CreateDirectory(args[i + 1]);
-            // S8: never mid fade-in (SceneFader); a fade-out is left alone (its scene change is coming).
-            float until = Time.realtimeSinceStartup + 1f;
-            while (SceneFader.Instance != null && SceneFader.Instance.Fading && !SceneFader.Instance.Pending && Time.realtimeSinceStartup < until)
-                yield return null;
-            yield return new WaitForEndOfFrame();
-            string path = System.IO.Path.Combine(args[i + 1], name + ".png");
-            ScreenCapture.CaptureScreenshot(path);
-            yield return null;
-            yield return null;
-            Log($"screenshot {path}");
-        }
-
-        /// <summary>
-        /// A screenshot of the line on screen, fully typed (S8 build 2: the work-day, walk-out and epilogue shots caught
-        /// the box the frame its line started, empty). Holds the dialogue for the shot, then gives it back to auto-advance.
-        /// </summary>
-        public static IEnumerator ScreenshotFullLine(string name)
-        {
             var runner = FindAnyObjectByType<Game.Story.DialogueRunner>();
             string held = HoldDialogueId;
             if (runner != null && runner.IsPlaying && runner.Current != null && !runner.Choosing)
@@ -2147,9 +2129,38 @@ namespace Game.Tools
                     runner.Advance(); // finishes typing the line; doesn't move on
                 yield return null;
             }
-            yield return Screenshot(name);
+            yield return Capture(name);
             HoldDialogueId = held;
         }
+
+        /// <summary>The -smokeshots folder, or null when shots are off (or in batch mode, which can't capture).</summary>
+        private static string ShotsDirectory()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, ShotsFlag);
+            return i < 0 || i + 1 >= args.Length || Application.isBatchMode ? null : args[i + 1];
+        }
+
+        private static IEnumerator Capture(string name)
+        {
+            string directory = ShotsDirectory();
+            if (directory == null)
+                yield break;
+            System.IO.Directory.CreateDirectory(directory);
+            // S8: never mid fade-in (SceneFader); a fade-out is left alone (its scene change is coming).
+            float until = Time.realtimeSinceStartup + 1f;
+            while (SceneFader.Instance != null && SceneFader.Instance.Fading && !SceneFader.Instance.Pending && Time.realtimeSinceStartup < until)
+                yield return null;
+            yield return new WaitForEndOfFrame();
+            string path = System.IO.Path.Combine(directory, name + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            yield return null;
+            yield return null;
+            Log($"screenshot {path}");
+        }
+
+        /// <summary>A screenshot of the line on screen, fully typed (every Screenshot does this since look pass 2).</summary>
+        public static IEnumerator ScreenshotFullLine(string name) => Screenshot(name);
 
         /// <summary>Off the main path: fragment (Reward) and shop rooms.</summary>
         private static bool IsSideRoom(Room room) => room.Type == RoomType.Reward || room.Type == RoomType.Shop;

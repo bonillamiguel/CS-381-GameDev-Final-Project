@@ -122,7 +122,7 @@ namespace Game.Tools
 
             Room landmark = dressing.LandmarkRoom;
             if (landmark != null)
-                yield return Peek(landmark, $"landmark_L{level}-{floor}");
+                yield return Peek(landmark, $"landmark_L{level}-{floor}", withPlayer: true); // look pass 2: him in it, for scale
             Room combatRoom = null;
             foreach (Room room in generator.Rooms)
                 if (room != null && room.Type == RoomType.Combat && room != landmark)
@@ -316,12 +316,21 @@ namespace Game.Tools
         private static bool Same(Color a, Color b) =>
             Mathf.Abs(a.r - b.r) < 0.01f && Mathf.Abs(a.g - b.g) < 0.01f && Mathf.Abs(a.b - b.b) < 0.01f && Mathf.Abs(a.a - b.a) < 0.01f;
 
-        /// <summary>Moves the camera onto a room for a screenshot, then gives it back to the player.</summary>
-        public static IEnumerator Peek(Room room, string shot)
+        /// <summary>
+        /// Moves the camera onto a room for a screenshot, then gives it back to the player. With withPlayer (look pass 2:
+        /// landmark shots), the player stands in the room for the shot: his colliders are off meanwhile, so no room is
+        /// entered, nothing locks and the minimap doesn't change; then he's put back where he was.
+        /// </summary>
+        public static IEnumerator Peek(Room room, string shot, bool withPlayer = false)
         {
             Camera camera = Camera.main;
             if (camera == null || room == null)
                 yield break;
+            if (withPlayer && ShotsOn && PlayerLocator.Player != null)
+            {
+                yield return PeekWithPlayer(camera, room, shot);
+                yield break;
+            }
             var follow = camera.GetComponent<Game.Player.CameraFollow>();
             var snap = camera.GetComponent<Game.Player.CameraRoomSnap>();
             bool followOn = follow != null && follow.enabled, snapOn = snap != null && snap.enabled;
@@ -336,6 +345,65 @@ namespace Game.Tools
             camera.transform.position = before;
             if (follow != null) follow.enabled = followOn;
             if (snap != null) snap.enabled = snapOn;
+        }
+        private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;
+
+        private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot)
+        {
+            GameObject player = PlayerLocator.Player;
+            var body = player.GetComponent<Rigidbody2D>();
+            var colliders = new System.Collections.Generic.List<Collider2D>();
+            foreach (Collider2D c in player.GetComponentsInChildren<Collider2D>())
+                if (c.enabled)
+                {
+                    c.enabled = false;
+                    colliders.Add(c);
+                }
+            var follow = camera.GetComponent<Game.Player.CameraFollow>();
+            var snap = camera.GetComponent<Game.Player.CameraRoomSnap>();
+            bool followOn = follow != null && follow.enabled, snapOn = snap != null && snap.enabled;
+            if (follow != null) follow.enabled = false;
+            if (snap != null) snap.enabled = false;
+            Vector3 cameraHome = camera.transform.position;
+            Vector3 home = player.transform.position;
+
+            Vector2 centre = room.transform.position;
+            Vector2 spot = centre;
+            foreach (Vector2 offset in new[] { new Vector2(0f, -2f), new Vector2(1.5f, -2f), new Vector2(-1.5f, -2f), new Vector2(0f, -1f),
+                         Vector2.zero, new Vector2(2f, 0f), new Vector2(-2f, 0f), new Vector2(0f, 2f) })
+                if (RoomReachability.Reaches(room, centre + offset, 0.45f))
+                {
+                    spot = centre + offset;
+                    break;
+                }
+            Place(player, body, spot);
+            camera.transform.position = new Vector3(centre.x, centre.y, cameraHome.z);
+            if (Time.timeScale > 0f)
+                yield return new WaitForFixedUpdate(); // never while paused (it would wait forever)
+            yield return null;
+            yield return null;
+            yield return PlaytestSmokeTest.Screenshot(shot);
+
+            Place(player, body, home);
+            camera.transform.position = cameraHome;
+            if (Time.timeScale > 0f)
+                yield return new WaitForFixedUpdate(); // never while paused (it would wait forever)
+            foreach (Collider2D c in colliders)
+                if (c != null)
+                    c.enabled = true;
+            if (follow != null) follow.enabled = followOn;
+            if (snap != null) snap.enabled = snapOn;
+        }
+
+        private static void Place(GameObject player, Rigidbody2D body, Vector2 at)
+        {
+            if (body != null)
+            {
+                body.linearVelocity = Vector2.zero;
+                body.position = at;
+            }
+            player.transform.position = new Vector3(at.x, at.y, player.transform.position.z);
+            Physics2D.SyncTransforms();
         }
     }
 }

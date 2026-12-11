@@ -153,3 +153,27 @@ every build reports the real numbers.
 
 - Fragments still fail for it, as scripted: it never copies an Imagination upgrade; with one held, it tries one
   (`FailedFragment`, a red flash) and the `boss-assist-phase2-fragment` line plays.
+
+## Fix 3: the curve (fewer, more dangerous enemies)
+
+Elden Necklace floors took ~4.5 min (Cyberjunk ~2.5): its rooms had 2-3 waves of 2-4 enemies, more per room cleared.
+Relative to the upgrades a player has by then, later rooms were longer but not more dangerous (the 8-second
+standing-still damage stayed flat from Level 1 to 3 while the player's max HP grew). Now each later enemy hits much
+harder and there are fewer of them (`EnemyMixData`, new S12 fields; the wave spawner applies them):
+
+| Level | Max Room Waves | Enemy Count Multiplier | Health Multiplier | Damage Multiplier | Extra Enemies Per Wave |
+| --- | --- | --- | --- | --- | --- |
+| 1 Cyberjunk | no cap | 1 | 1 | 1 | 0 |
+| 2 Elden Necklace | **2** (rooms have 2-3) | **0.75** | **1.35** | **1.5** | 0 |
+| 3 the Core | **2** | **0.7** | **1.5** | **1.75** | **0** (was 1) |
+
+- Max Room Waves caps the room's own waves (`RoomWaves`); Extra Waves, elite rooms and Heat's Extra Epoch still add.
+- Damage Multiplier is `EnemyBase.DamageMultiplier`: contact hits, area hits and projectiles; summoned minions inherit it.
+- Model estimate: a Level 2 room has ~15% less enemy HP in total (~7 enemies instead of ~10), Level 3 ~25% less
+  (~7 instead of ~14), and one fewer wave of spawn warnings and pauses. Each hit is 1.5x / 1.75x. Target 2.5-3.5 min
+  per floor; measure it in the next playtest.
+- Level 1 is unchanged (Cyberjunk 1-1 was already the hardest part for a new run).
+- The two mix assets are moved once (`EnemyMixBuilder.MigrateBalance`, `balanceVersion` 1): only fields still holding
+  the pre-S12 values.
+- Smoke: combat room 1 of each level checks the cap and that every enemy has the mix's damage multiplier
+  (`DIFFICULTY ... mix:` lines), and after the run that each level's enemies hit harder than the last.

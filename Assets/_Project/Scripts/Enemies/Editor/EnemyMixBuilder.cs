@@ -46,7 +46,10 @@ namespace Game.Enemies.EditorTools
             string path = PathFor(level);
             var mix = EditorAssetUtil.LoadOrCreate<EnemyMixData>(path);
             if (!EditorAssetUtil.MayWrite(mix) && !HasRetired(mix))
+            {
+                MigrateBalance(mix, level);
                 return mix; // tuned values are kept
+            }
 
             switch (level)
             {
@@ -73,8 +76,42 @@ namespace Game.Enemies.EditorTools
                         E("Level3/Enemy_L3_CaptchaTurret", 1.5f, max: 2));
                     break;
             }
+            MigrateBalance(mix, level);
             return mix;
         }
+
+        /// <summary>
+        /// S12 fix 3: later levels have fewer, more dangerous enemies (docs/difficulty.md, S12). Fields that still hold the
+        /// pre-S12 values are moved once (balanceVersion), so Inspector tuning is kept. Level 1 is unchanged.
+        /// </summary>
+        public const int BalanceVersion = 1;
+
+        private static readonly (int level, int maxWaves, float count, float health, float damage, int extraEnemiesBefore, int extraEnemies)[] Balance =
+        {
+            (2, 2, 0.75f, 1.35f, 1.5f, 0, 0),
+            (3, 2, 0.7f, 1.5f, 1.75f, 1, 0),
+        };
+
+        public static void MigrateBalance(EnemyMixData mix, int level)
+        {
+            var so = new SerializedObject(mix);
+            SerializedProperty version = EditorAssetUtil.Prop(so, "balanceVersion");
+            if (version.intValue >= BalanceVersion)
+                return;
+            foreach (var b in Balance)
+                if (b.level == level)
+                    EditorAssetUtil.Migrate(mix,
+                        ("maxRoomWaves", 0, b.maxWaves),
+                        ("enemyCountMultiplier", 1f, b.count),
+                        ("healthMultiplier", 1f, b.health),
+                        ("damageMultiplier", 1f, b.damage),
+                        ("extraEnemiesPerWave", b.extraEnemiesBefore, b.extraEnemies));
+            so.Update();
+            EditorAssetUtil.Prop(so, "balanceVersion").intValue = BalanceVersion;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(mix);
+        }
+
 
         /// <summary>The mix still points at an enemy of the earlier rosters.</summary>
         private static bool HasRetired(EnemyMixData mix)

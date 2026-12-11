@@ -275,6 +275,7 @@ namespace Game.Tools
             Check(RunStats.Current.DamageDealt > 0f && winStats.Contains("damage_dealt") && winStats.Contains("credits_earned") &&
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
+            CheckDifficultyCurve();
             Check(RunStats.Current.FloorsCleared == LevelCount * 2,
                 $"{LevelCount * 2} room floors left through their exit ({RunStats.Current.FloorsCleared})");
             yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
@@ -443,6 +444,7 @@ namespace Game.Tools
             if (level == 1)
                 heatChecks.EnemyHealth(tag);
             yield return MeasurePressure($"{tag} combat room 1, first wave");
+            CheckMixApplied(tag, level);
             yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
             float deadline = Time.realtimeSinceStartup + 40f;
@@ -727,7 +729,61 @@ namespace Game.Tools
             Check(assist.SideShots > sides, $"{tag} ASSIST fires side bullets after copying attack speed ({assist.SideShots - sides})");
         }
 
+        // S12 fix 3: each level's enemy mix (danger per enemy) as the run met it.
+        private readonly Dictionary<int, EnemyMixData> mixesSeen = new Dictionary<int, EnemyMixData>();
+
+        /// <summary>
+        /// S12 fix 3: combat room 1's first wave uses the level's mix: its wave cap, and every enemy hits with the mix's
+        /// damage multiplier.
+        /// </summary>
+        private void CheckMixApplied(string tag, int level)
+        {
+            var spawner = FindAnyObjectByType<WaveSpawner>();
+            EnemyMixData mix = spawner != null ? spawner.Mix : null;
+            if (mix == null)
+            {
+                Check(false, $"{tag} the level has an enemy mix");
+                return;
+            }
+            mixesSeen[level] = mix;
+            int live = 0, matching = 0;
+            foreach (EnemyBase enemy in LiveEnemies())
+            {
+                live++;
+                if (Mathf.Approximately(enemy.DamageMultiplier, mix.DamageMultiplier))
+                    matching++;
+            }
+            Check(live > 0 && matching == live && Mathf.Approximately(spawner.LastDamageMultiplier, mix.DamageMultiplier),
+                $"{tag} enemies hit with the level's damage multiplier x{mix.DamageMultiplier:0.##} ({matching}/{live})");
+            Check(mix.MaxRoomWaves <= 0 || spawner.LastRoomWaves <= mix.MaxRoomWaves,
+                $"{tag} the room's own waves are capped ({spawner.LastRoomWaves}, cap {mix.MaxRoomWaves}; {spawner.LastWaves} in all)");
+            Log($"DIFFICULTY {tag} mix: waves cap {mix.MaxRoomWaves}, enemies x{mix.EnemyCountMultiplier:0.##}, " +
+                $"HP x{mix.HealthMultiplier:0.##}, damage x{mix.DamageMultiplier:0.##}");
+        }
+
+        /// <summary>S12 fix 3: each enemy is more dangerous level by level (HP and damage), and later levels don't add waves.</summary>
+        private void CheckDifficultyCurve()
+        {
+            bool rising = true;
+            string curve = "";
+            EnemyMixData previous = null;
+            for (int level = 1; level <= LevelCount; level++)
+            {
+                if (!mixesSeen.TryGetValue(level, out EnemyMixData mix))
+                {
+                    rising = false;
+                    continue;
+                }
+                curve += $" L{level} HP x{mix.HealthMultiplier:0.##} damage x{mix.DamageMultiplier:0.##};";
+                if (previous != null && (mix.DamageMultiplier <= previous.DamageMultiplier || mix.HealthMultiplier < previous.HealthMultiplier))
+                    rising = false;
+                previous = mix;
+            }
+            Check(rising, $"difficulty curve: each level's enemies hit harder than the last ({curve.Trim()})");
+        }
+
         /// <summary>#24: the level's AudioManager plays from the SoundBank, with the floor's music at its own volume.</summary>
+
         private void StartAudioChecks(string tag, FloorGenerator generator)
         {
             clipsPlayed.Clear();

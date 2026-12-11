@@ -84,6 +84,11 @@ namespace Game.Enemies
         public State CurrentState { get; private set; } = State.Idle;
         /// <summary>The room that spawned this enemy (set by the wave spawner). Can be null.</summary>
         public GameObject HomeRoom { get; private set; }
+        /// <summary>
+        /// S12: multiplies every hit this enemy deals (contact, area, projectiles). The wave spawner sets it from the level's
+        /// enemy mix (later levels: fewer, more dangerous enemies); 1 = its EnemyData numbers.
+        /// </summary>
+        public float DamageMultiplier { get; private set; } = 1f;
 
         private float stateTimer;
         private float cooldownTimer;
@@ -340,7 +345,7 @@ namespace Game.Enemies
             if (target == null || target.IsDead || target.Team != Team.Player)
                 return;
             Vector2 dir = ((Vector2)collision.collider.transform.position - Body.position).normalized;
-            if (target.TakeDamage(new DamageInfo(data.ContactDamage, Team.Enemy, gameObject, dir, contactKnockback)))
+            if (target.TakeDamage(new DamageInfo(data.ContactDamage * DamageMultiplier, Team.Enemy, gameObject, dir, contactKnockback)))
                 nextContactTime = Time.time + contactInterval;
         }
 
@@ -412,6 +417,9 @@ namespace Game.Enemies
         // ---------- Helpers for subclasses ----------
 
         public void SetHomeRoom(GameObject room) => HomeRoom = room;
+
+        /// <summary>S12: see DamageMultiplier.</summary>
+        public void SetDamageMultiplier(float multiplier) => DamageMultiplier = Mathf.Max(0f, multiplier);
 
         protected bool HasTarget => Target != null;
         protected Vector2 Position => Body != null ? Body.position : (Vector2)transform.position;
@@ -534,7 +542,7 @@ namespace Game.Enemies
             if (target == null)
                 return false;
             Vector2 dir = (TargetPosition - center).sqrMagnitude > 0.0001f ? (TargetPosition - center).normalized : DirectionToTarget;
-            return target.TakeDamage(new DamageInfo(damage, Team.Enemy, gameObject, dir, knockback));
+            return target.TakeDamage(new DamageInfo(damage * DamageMultiplier, Team.Enemy, gameObject, dir, knockback));
         }
 
         /// <summary>Fires a pooled projectile of this enemy's team. Returns it (null without a prefab), e.g. to make it home.</summary>
@@ -546,8 +554,9 @@ namespace Game.Enemies
             Projectile shot = ProjectilePool.Spawn(prefab, from);
             if (shot == null)
                 return null;
-            var hit = new DamageInfo(damage, Team.Enemy, gameObject, direction, knockback);
+            var hit = new DamageInfo(damage * DamageMultiplier, Team.Enemy, gameObject, direction, knockback);
             shot.Launch(hit, direction.normalized * speed, lifetime);
+
             return shot;
         }
 

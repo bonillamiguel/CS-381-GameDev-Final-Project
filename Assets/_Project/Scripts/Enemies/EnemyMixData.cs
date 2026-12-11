@@ -11,6 +11,8 @@ namespace Game.Enemies
     ///   Waves:    Extra Waves / Extra Enemies Per Wave are added on top of the room's own wave numbers (RoomWaves).
     ///   Stats:    Health Multiplier scales every enemy the spawner places (not bosses, not summoned minions);
     ///             per-enemy stats stay on each EnemyData asset.
+    ///   S12:      Max Room Waves caps the room's own waves, Enemy Count Multiplier scales each wave, Damage
+    ///             Multiplier scales every hit (minions too): later levels have fewer, more dangerous enemies.
     /// Entries should be enemies from the floor's Enemy Pool, so elites (#36) can still swap in by pool index.
     /// </summary>
     [CreateAssetMenu(fileName = "EnemyMix", menuName = "Unprompted/Enemy Mix")]
@@ -54,14 +56,33 @@ namespace Game.Enemies
         [SerializeField, Min(0)] private int extraWaves;
         [SerializeField, Min(0)] private int extraEnemiesPerWave;
 
+        [Header("S12: fewer, more dangerous enemies")]
+        [Tooltip("At most this many waves from the room's own numbers (0 = no cap). Extra Waves, elite rooms and Heat still add.")]
+        [SerializeField, Min(0)] private int maxRoomWaves;
+        [Tooltip("Multiplies the enemies in each wave (rounded, at least 1).")]
+        [SerializeField, Range(0.25f, 2f)] private float enemyCountMultiplier = 1f;
+
         [Header("Stats")]
         [Tooltip("Multiplies the max HP of every enemy the spawner places on this level.")]
         [SerializeField, Min(0.1f)] private float healthMultiplier = 1f;
+        [Tooltip("S12: multiplies every hit those enemies (and their summoned minions) deal.")]
+        [SerializeField, Min(0.1f)] private float damageMultiplier = 1f;
+        [Tooltip("Builder pass that last wrote the S12 balance fields (EnemyMixBuilder moves older assets once).")]
+        [SerializeField, HideInInspector] private int balanceVersion;
 
         public IReadOnlyList<Entry> Entries => entries;
         public int ExtraWaves => extraWaves;
         public int ExtraEnemiesPerWave => extraEnemiesPerWave;
         public float HealthMultiplier => healthMultiplier;
+        public int MaxRoomWaves => maxRoomWaves;
+        public float EnemyCountMultiplier => enemyCountMultiplier;
+        public float DamageMultiplier => damageMultiplier;
+
+        /// <summary>The room's own wave count after the cap.</summary>
+        public int CapWaves(int roomWaves) => maxRoomWaves > 0 ? Mathf.Min(roomWaves, maxRoomWaves) : roomWaves;
+
+        /// <summary>Enemies in a wave after the count multiplier (at least 1).</summary>
+        public int ScaleCount(int count) => Mathf.Max(1, Mathf.RoundToInt(count * enemyCountMultiplier));
 
         /// <summary>
         /// A weighted random enemy for this combat room, respecting From Combat Room and Max Per Wave.

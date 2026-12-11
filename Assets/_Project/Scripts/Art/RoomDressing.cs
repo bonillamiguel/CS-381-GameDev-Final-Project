@@ -56,6 +56,7 @@ namespace Game.Art
         private readonly Dictionary<(Sprite, Color), Tile> tileCache = new Dictionary<(Sprite, Color), Tile>();
         private readonly Dictionary<Room, GameObject> underlays = new Dictionary<Room, GameObject>();
         private readonly List<string> solidInOpen = new List<string>();
+        private readonly List<string> landmarkSkipped = new List<string>();
         private Coroutine pending;
 
         public FloorDressingData Current { get; private set; }
@@ -74,6 +75,12 @@ namespace Game.Art
         public IReadOnlyList<string> SolidInOpenNames => solidInOpen;
         public Room LandmarkRoom { get; private set; }
         public int LandmarkPieces { get; private set; }
+        /// <summary>Landmark pieces left out (in a wall or a doorway in use), by name (smoke: the throne is never one).</summary>
+        public IReadOnlyList<string> LandmarkSkipped => landmarkSkipped;
+        /// <summary>Room-local point the landmark screenshot centres on (mirrored with the landmark).</summary>
+        public Vector2 LandmarkFocus { get; private set; }
+        /// <summary>The landmark was mirrored to face a way in from the south.</summary>
+        public bool LandmarkMirrored { get; private set; }
         public bool Dressed { get; private set; }
         public IReadOnlyList<Light2D> Alarms => alarms;
         public IReadOnlyList<FloorDressingData> Floors => floors;
@@ -130,6 +137,9 @@ namespace Game.Art
             solidInOpen.Clear();
             LandmarkRoom = null;
             LandmarkPieces = 0;
+            landmarkSkipped.Clear();
+            LandmarkFocus = Vector2.zero;
+            LandmarkMirrored = false;
             Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
             if (Current == null)
                 return;
@@ -191,16 +201,22 @@ namespace Game.Art
                 Vector2 origin = Current.landmarkRoom == FloorDressingData.Where.NoteRoom && notes != null && notes.Placed != null
                     ? (Vector2)notes.Placed.transform.localPosition
                     : Vector2.zero;
+                // Look pass 3: a hall laid out for a way in from the north is mirrored when the way in is from the south.
+                LandmarkMirrored = Current.landmarkFacesEntrance && EntranceFrom(room, DoorDirection.South);
+                float my = LandmarkMirrored ? -1f : 1f;
+                LandmarkFocus = origin + new Vector2(Current.landmarkFocus.x, Current.landmarkFocus.y * my);
                 foreach (FloorDressingData.Piece piece in Current.landmark)
                 {
                     if (piece == null || piece.sprite == null)
                         continue;
-                    Vector2 at = origin + piece.position;
-                    if (Mathf.Abs(at.x) > room.Size.x * 0.5f - 1f || Mathf.Abs(at.y) > room.Size.y * 0.5f - 1f)
+                    Vector2 at = origin + new Vector2(piece.position.x, piece.position.y * my);
+                    bool outside = Mathf.Abs(at.x) > room.Size.x * 0.5f - 1f || Mathf.Abs(at.y) > room.Size.y * 0.5f - 1f;
+                    if (outside || (!piece.flat && (grid.Wall(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y)) || nearDoor(at))))
+                    {
+                        landmarkSkipped.Add(piece.name);
                         continue;
-                    if (!piece.flat && (grid.Wall(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y)) || nearDoor(at)))
-                        continue;
-                    SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at, piece.scale,
+                    }
+                    SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at + Vector2.up * piece.lift, piece.scale,
                         (piece.flat ? decalOrder : propOrder) + piece.order, false);
                     if (piece.light)
                         Light(sr.transform, piece.tint, LightRadius(piece), propLightIntensity);
@@ -479,7 +495,7 @@ namespace Game.Art
                     if (piece == null || piece.sprite == null)
                         continue;
                     Vector2 at = centre + new Vector2(piece.position.x, piece.position.y * flipY);
-                    SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at, piece.scale,
+                    SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at + Vector2.up * piece.lift, piece.scale,
                         (piece.flat ? decalOrder : propOrder) + piece.order, false);
                     if (piece.light && lights < maxPropLightsPerRoom + 1)
                     {
@@ -532,6 +548,14 @@ namespace Game.Art
         /// The doorways in use (look pass 3: a sealed doorway is just wall, so a throne or a camp may stand in front of it;
         /// the clearances only keep the ways in and out free).
         /// </summary>
+        private static bool EntranceFrom(Room room, DoorDirection side)
+        {
+            foreach (Door door in room.Doors)
+                if (door != null && door.IsConnected && door.Direction == side)
+                    return true;
+            return false;
+        }
+
         private static List<Vector2> OpenDoors(Room room)
         {
             var doors = new List<Vector2>();

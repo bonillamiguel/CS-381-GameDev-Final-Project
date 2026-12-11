@@ -42,9 +42,11 @@ namespace Game.Art.EditorTools
                 motion = motion };
 
         private static Piece K(string name, int col, int row, Color tint, float x, float y, float sx = 1f, float sy = 1f,
-            bool flat = false, bool light = false, int order = 0, float lightRadius = 0f, IdleMotion.Kind motion = IdleMotion.Kind.None) =>
+            bool flat = false, bool light = false, int order = 0, float lightRadius = 0f, IdleMotion.Kind motion = IdleMotion.Kind.None,
+            float lift = 0f) =>
             new Piece { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, position = new Vector2(x, y),
-                scale = new Vector2(sx, sy), flat = flat, light = light, order = order, lightRadius = lightRadius, motion = motion };
+                scale = new Vector2(sx, sy), flat = flat, light = light, order = order, lightRadius = lightRadius, motion = motion,
+                lift = lift };
 
         private static Group G(string name, int weight, bool alongWall, params Piece[] pieces) =>
             new Group { name = name, weight = weight, alongWall = alongWall, pieces = new List<Piece>(pieces) };
@@ -101,7 +103,7 @@ namespace Game.Art.EditorTools
             List<Prop> cover, Where where, string landmarkName, List<Piece> landmark, Calm calm, Color wallTint,
             float wallPer100 = 5f, float openPer100 = 2f, float decalsPer100 = 6f, float coverShare = 0.7f, int minPerRoom = 6,
             bool landmarkOnly = true, Color? alarm = null, List<Group> groups = null, float groupsPerRoom = 0f,
-            Color? coverBacking = null)
+            Color? coverBacking = null, bool facesEntrance = false, Vector2? focus = null)
         {
             string path = PathFor(level, floor);
             EditorAssetUtil.RebuildIfOlder(path, "builderVersion", Version);
@@ -115,7 +117,8 @@ namespace Game.Art.EditorTools
                 ("floorBase", KenneyPack.Cell(8, 5)), ("floorColor", calm.color), ("floorVariants", calm.variants),
                 ("variantShare", calm.share), ("checkerColor", calm.checker), ("stitchColor", calm.stitch),
                 ("seamSprite", calm.seam), ("seamColor", calm.seamColor), ("builderVersion", Version),
-                ("groups", groups ?? new List<Group>()), ("groupsPerRoom", groupsPerRoom), ("coverBacking", coverBacking ?? Color.clear));
+                ("groups", groups ?? new List<Group>()), ("groupsPerRoom", groupsPerRoom), ("coverBacking", coverBacking ?? Color.clear),
+                ("landmarkFacesEntrance", facesEntrance), ("landmarkFocus", focus ?? Vector2.zero));
         }
 
         // ---------- Level 1: Cyberjunk 2177 (enemies magenta: props cyan, yellow, steel) ----------
@@ -347,16 +350,16 @@ namespace Game.Art.EditorTools
         /// A camp against a wall. Look pass 3: the pass-2 camp was a big brown "firelight" disc that read as a stain on the
         /// grass. Now: two tents on the wall row with a pack between them, and one row out a fire you can see (flames over
         /// their logs with a pale hot core, and a warm light pool instead of a painted one) between two stumps to sit on.
-        /// (x, y) is the middle of the tents' row; dy (+1 or -1) points away from the wall. In a group the core sits at the
-        /// fire's own height (groups flip their rows on the north wall; a fine offset would flip with them).
+        /// (x, y) is the middle of the tents' row; dy (+1 or -1) points away from the wall. The core is lifted onto the
+        /// flames (a lift is never flipped with a group's rows).
         /// </summary>
-        private static IEnumerable<Piece> Camp(float x, float y, float dy, bool inGroup)
+        private static IEnumerable<Piece> Camp(float x, float y, float dy)
         {
             yield return K("Tent", 6, 20, Canvas, x - 1.2f, y);
             yield return K("Tent", 7, 20, Canvas, x + 1.2f, y);
             yield return K("Pack", 47, 5, Wood, x, y, 0.6f, 0.6f);
             yield return K("Campfire", 14, 10, Gold, x, y + 1.15f * dy, light: true, lightRadius: 4.2f);
-            yield return K("Fire core", 15, 10, FireCore, x, y + 1.15f * dy + (inGroup ? 0f : 0.12f), 0.38f, 0.38f, order: 1);
+            yield return K("Fire core", 15, 10, FireCore, x, y + 1.15f * dy, 0.38f, 0.38f, order: 1, lift: 0.12f);
             yield return K("Seat stump", 18, 6, Wood, x - 1.1f, y + 1.35f * dy, 0.55f, 0.55f);
             yield return K("Seat stump", 18, 6, Wood, x + 1.1f, y + 1.35f * dy, 0.55f, 0.55f);
         }
@@ -380,7 +383,7 @@ namespace Game.Art.EditorTools
                 K("Flowers", 16, 6, Gold, -3.5f, -3.5f, 0.7f, 0.7f),
             };
             // The camp in the south-east corner, clear of every doorway.
-            landmark.AddRange(Camp(4.1f, -3.5f, 1f, inGroup: false));
+            landmark.AddRange(Camp(4.1f, -3.5f, 1f));
             Make(2, 1, "Limgrave", wall: new List<Prop>
                 {
                     P("Broken arch", 12, 11, Stone, 3),
@@ -413,7 +416,7 @@ namespace Game.Art.EditorTools
                 groups: new List<Group>
                 {
                     // Campfire camps against a wall: tents, a fire you can see, stumps to sit on.
-                    G("Campfire camp", 3, true, new List<Piece>(Camp(0f, 0f, 1f, inGroup: true)).ToArray()),
+                    G("Campfire camp", 3, true, new List<Piece>(Camp(0f, 0f, 1f)).ToArray()),
                     // Ruins against a wall: a broken arch with fallen blocks (look pass 3: it stood in the open).
                     G("Broken arch ruin", 2, true,
                         K("Broken arch", 12, 11, Stone, 0f, 0f, 1.4f, 1.4f),
@@ -486,45 +489,62 @@ namespace Game.Art.EditorTools
                 }, groupsPerRoom: 1f);
         }
 
+        /// <summary>A brazier: a stone bowl on legs with a fire lifted onto it and a warm light pool around it.</summary>
+        private static IEnumerable<Piece> Brazier(float x, float y, float radius)
+        {
+            yield return K("Brazier", 5, 14, C(0.5f, 0.48f, 0.44f), x, y);
+            yield return K("Brazier fire", 15, 10, Gold, x, y, 0.75f, 0.75f, light: true, order: 1, lightRadius: radius, lift: 0.5f);
+        }
+
         private static void GodrickFloor()
         {
             Color statue = C(0.62f, 0.6f, 0.55f);
-            Color throne = C(0.5f, 0.38f, 0.16f);
+            Color throne = C(0.58f, 0.44f, 0.18f);
             var landmark = new List<Piece>();
-            // The throne hall (boss room, 30 x 20): a throne with a crown at the north wall on a dais, a carpet down the
-            // middle, braziers, and statues with glued-on arms all along the walls, bead strings hung between them.
-            landmark.Add(K("Dais", 8, 5, C(0.26f, 0.22f, 0.15f), 0f, 7.6f, 5f, 2f, flat: true));
-            // The carpet runs up to the dais (no overlap: flat pieces share one order).
-            landmark.Add(K("Royal carpet", 8, 5, C(0.3f, 0.22f, 0.12f), 0f, 0.8f, 2.4f, 11.6f, flat: true));
-            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), -1.3f, 0.8f, 0.15f, 11.6f, flat: true));
-            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), 1.3f, 0.8f, 0.15f, 11.6f, flat: true));
-            landmark.Add(K("Throne back", 8, 5, throne, 0f, 8.3f, 1.6f, 1.6f));
-            landmark.Add(K("Throne seat", 8, 5, C(0.42f, 0.32f, 0.14f), 0f, 7.4f, 1.9f, 0.6f, order: 1));
-            landmark.Add(K("Throne arm", 8, 5, throne, -1.05f, 7.7f, 0.3f, 1f));
-            landmark.Add(K("Throne arm", 8, 5, throne, 1.05f, 7.7f, 0.3f, 1f));
-            landmark.Add(K("Crown", 44, 2, Gold, 0f, 8.4f, 0.9f, 0.9f, light: true, order: 1));
-            landmark.Add(K("Brazier", 4, 15, Gold, -3f, 8f, light: true));
-            landmark.Add(K("Brazier", 4, 15, Gold, 3f, 8f, light: true));
-            // Statues with glued arms: north and south walls, then east and west.
+            // The throne hall (boss room, 30 x 20). Look pass 3: the S9 throne stood in front of the north doorway, so the
+            // door clearance dropped everything but the flat dais. It is laid out for a way in from the north and mirrored
+            // for one from the south (landmarkFacesEntrance): the carpet runs from the way in to a two-step dais at the far
+            // wall, the throne on it with the crown above and a brazier on each side; big statues with glued arms line the
+            // walls, wall braziers between them; a gold ring inlaid in the floor and a warm light pool fill the middle.
+            const float far = -8.2f; // the far wall's row
+            landmark.Add(K("Dais", 8, 5, C(0.3f, 0.25f, 0.17f), 0f, -7.4f, 7.5f, 2.6f, flat: true));
+            landmark.Add(K("Dais step", 8, 5, C(0.4f, 0.33f, 0.21f), 0f, -7.9f, 5f, 1.6f, flat: true, order: 1));
+            // Carpet (order 1) from the way in to the dais; the ring inlay under it (order 0): no flat overlaps at one order.
+            landmark.Add(K("Royal carpet", 8, 5, C(0.34f, 0.2f, 0.11f), 0f, 1.2f, 2.6f, 14.6f, flat: true, order: 1));
+            landmark.Add(K("Carpet trim", 8, 5, C(0.8f, 0.64f, 0.27f, 0.7f), -1.375f, 1.2f, 0.15f, 14.6f, flat: true, order: 1));
+            landmark.Add(K("Carpet trim", 8, 5, C(0.8f, 0.64f, 0.27f, 0.7f), 1.375f, 1.2f, 0.15f, 14.6f, flat: true, order: 1));
+            landmark.Add(K("Floor ring", 39, 13, C(1f, 0.82f, 0.38f, 0.22f), 0f, 1f, 8.5f, 8.5f, flat: true));
+            landmark.Add(K("Floor ring", 39, 13, C(1f, 0.82f, 0.38f, 0.16f), 0f, 1f, 5.5f, 5.5f, flat: true));
+            landmark.Add(K("Hall light", 8, 5, C(1f, 0.72f, 0.38f, 0f), 0f, 1f, 0.1f, 0.1f, flat: true, light: true, lightRadius: 8f));
+            // The throne: a tall gold back, the seat and arms lifted down onto it, the crown lifted above (lifts never mirror).
+            landmark.Add(K("Throne back", 10, 9, throne, 0f, -7.9f, 1.9f, 2.3f));
+            landmark.Add(K("Throne seat", 8, 5, C(0.42f, 0.3f, 0.13f), 0f, -7.9f, 1.5f, 0.45f, order: 1, lift: -0.55f));
+            landmark.Add(K("Throne arm", 8, 5, throne, -0.85f, -7.9f, 0.25f, 0.9f, order: 1, lift: -0.35f));
+            landmark.Add(K("Throne arm", 8, 5, throne, 0.85f, -7.9f, 0.25f, 0.9f, order: 1, lift: -0.35f));
+            landmark.Add(K("Crown", 44, 2, Gold, 0f, -7.9f, 0.9f, 0.9f, light: true, order: 1, lift: 1.4f));
+            landmark.AddRange(Brazier(-3.4f, -7.6f, 6f));
+            landmark.AddRange(Brazier(3.4f, -7.6f, 6f));
+            foreach (float x in new[] { -13.2f, 13.2f })
+                foreach (float y in new[] { -4.3f, 4.3f })
+                    landmark.AddRange(Brazier(x, y, 5f));
+            // Big statues with glued-on arms: along the near and far walls, then down both side walls.
             var spots = new List<(float x, float y)>();
-            foreach (float x in new[] { -12.5f, -8.5f, -4.5f, 4.5f, 8.5f, 12.5f })
+            foreach (float x in new[] { -12.2f, -8.9f, -5.6f, 5.6f, 8.9f, 12.2f })
             {
-                spots.Add((x, 8.5f));
-                spots.Add((x, -8.5f));
+                spots.Add((x, 8.2f));
+                spots.Add((x, far));
             }
-            foreach (float y in new[] { -4.5f, 0f, 4.5f })
+            foreach (float y in new[] { -6f, -2.6f, 2.6f, 6f })
             {
-                spots.Add((-13.5f, y));
-                spots.Add((13.5f, y));
+                spots.Add((-13.2f, y));
+                spots.Add((13.2f, y));
             }
             for (int i = 0; i < spots.Count; i++)
             {
                 var (x, y) = spots[i];
-                landmark.Add(K("Statue", 24, 0, statue, x, y));
-                landmark.Add(K("Glued arm", i % 2 == 0 ? 41 : 42, i % 2 == 0 ? 0 : 1, statue, x - 0.6f, y + 0.15f, 0.7f, 0.7f, order: 1));
-                landmark.Add(K("Glued arm", 40, 1, statue, x + 0.6f, y - 0.1f, 0.7f, 0.7f, order: 1));
-                if (Mathf.Abs(y) > 8f && Mathf.Abs(x) < 12f)
-                    landmark.Add(K("Bead string", 43, 7, Gold, x + (x < 0f ? 2f : -2f), y, 0.8f, 0.8f));
+                landmark.Add(K("Statue", 24, 0, statue, x, y, 1.6f, 1.6f));
+                landmark.Add(K("Glued arm", i % 2 == 0 ? 41 : 42, i % 2 == 0 ? 0 : 1, statue, x - 0.95f, y, 1.1f, 1.1f, order: 1, lift: 0.25f));
+                landmark.Add(K("Glued arm", 40, 1, statue, x + 0.95f, y, 1.1f, 1.1f, order: 1, lift: -0.15f));
             }
             Make(2, 3, "Godrick's boss fight", wall: new List<Prop>
                 {
@@ -551,7 +571,7 @@ namespace Game.Art.EditorTools
                 calm: new Calm { color = C(0.18f, 0.16f, 0.13f), checker = C(0.165f, 0.148f, 0.12f), share = 0.06f,
                     variants = new List<Prop> { P("Pebble", 9, 3, C(0.23f, 0.21f, 0.17f), 1), P("Grit", 5, 0, C(0.22f, 0.2f, 0.16f), 1) } },
                 wallTint: C(1f, 0.97f, 0.9f), landmarkOnly: true, wallPer100: 4f, decalsPer100: 1.5f, coverShare: 1f,
-                coverBacking: C(0.25f, 0.23f, 0.19f),
+                coverBacking: C(0.25f, 0.23f, 0.19f), facesEntrance: true, focus: new Vector2(0f, -3.2f),
                 groups: new List<Group>
                 {
                     // A statue with arms glued on, along a wall.

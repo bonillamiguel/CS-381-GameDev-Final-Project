@@ -134,6 +134,8 @@ namespace Game.Tools
             if (data.landmarkRoom != FloorDressingData.Where.None)
                 check(dressing.LandmarkRoom != null && dressing.LandmarkPieces >= Mathf.Min(3, data.landmark.Count),
                     $"{tag} maps: landmark \"{data.landmarkName}\" in {dressing.LandmarkRoom?.name} ({dressing.LandmarkPieces} pieces)");
+            if (data.landmarkFacesEntrance && dressing.LandmarkRoom != null)
+                ThroneHall(tag, data, dressing);
             if (data.alarmColor.a > 0f)
             {
                 int combat = 0;
@@ -163,7 +165,7 @@ namespace Game.Tools
 
             Room landmark = dressing.LandmarkRoom;
             if (landmark != null)
-                yield return Peek(landmark, $"landmark_L{level}-{floor}", withPlayer: true); // look pass 2: him in it, for scale
+                yield return Peek(landmark, $"landmark_L{level}-{floor}", withPlayer: true, focus: dressing.LandmarkFocus); // him in it, for scale
             Room combatRoom = null;
             foreach (Room room in generator.Rooms)
                 if (room != null && room.Type == RoomType.Combat && room != landmark)
@@ -248,6 +250,32 @@ namespace Game.Tools
                 check(atmosphere.Glitches > 0, $"{tag} atmosphere: stitched tiles glitch ({atmosphere.Glitches})");
             if (data.neonFlicker > 0f)
                 check(atmosphere.NeonCount > 0, $"{tag} atmosphere: {atmosphere.NeonCount} neon lights can flicker ({atmosphere.NeonCuts} cuts so far)");
+        }
+
+        /// <summary>
+        /// Look pass 3 item 4: Godrick's throne, its dais and braziers all stand (S9: the throne was in front of the doorway
+        /// and only the flat dais was left), the big glued statues line the walls, and warm light pools fill the hall.
+        /// </summary>
+        private void ThroneHall(string tag, FloorDressingData data, RoomDressing dressing)
+        {
+            var lost = new System.Collections.Generic.List<string>();
+            int skippedStatues = 0;
+            foreach (string name in dressing.LandmarkSkipped)
+            {
+                if (name.StartsWith("Throne") || name.StartsWith("Dais") || name.StartsWith("Brazier") || name == "Crown")
+                    lost.Add(name);
+                if (name == "Statue")
+                    skippedStatues++;
+            }
+            int bigStatues = data.landmark.FindAll(p => p.name == "Statue" && p.scale.x >= 1.5f).Count;
+            int pools = 0;
+            foreach (Light2D l in dressing.LandmarkRoom.GetComponentsInChildren<Light2D>())
+                if (l.pointLightOuterRadius >= 5f)
+                    pools++;
+            check(lost.Count == 0 && bigStatues - skippedStatues >= 16 && pools >= 6,
+                $"{tag} maps: the throne, its dais and braziers stand ({(lost.Count == 0 ? "all" : "missing: " + string.Join(", ", lost))}), " +
+                $"{bigStatues - skippedStatues} big glued statues along the walls, {pools} warm light pools; facing a way in from the " +
+                $"{(dressing.LandmarkMirrored ? "south (mirrored)" : "north")}");
         }
 
         /// <summary>The dotted-circle cells (S9: on the Data Lake they read as targeting icons).</summary>
@@ -415,14 +443,14 @@ namespace Game.Tools
         /// landmark shots), the player stands in the room for the shot: his colliders are off meanwhile, so no room is
         /// entered, nothing locks and the minimap doesn't change; then he's put back where he was.
         /// </summary>
-        public static IEnumerator Peek(Room room, string shot, bool withPlayer = false)
+        public static IEnumerator Peek(Room room, string shot, bool withPlayer = false, Vector2 focus = default)
         {
             Camera camera = Camera.main;
             if (camera == null || room == null)
                 yield break;
             if (withPlayer && ShotsOn && PlayerLocator.Player != null)
             {
-                yield return PeekWithPlayer(camera, room, shot);
+                yield return PeekWithPlayer(camera, room, shot, focus);
                 yield break;
             }
             var follow = camera.GetComponent<Game.Player.CameraFollow>();
@@ -431,7 +459,7 @@ namespace Game.Tools
             if (follow != null) follow.enabled = false;
             if (snap != null) snap.enabled = false;
             Vector3 before = camera.transform.position;
-            Vector3 at = room.transform.position;
+            Vector3 at = room.transform.TransformPoint(focus);
             camera.transform.position = new Vector3(at.x, at.y, before.z);
             yield return null;
             yield return null;
@@ -442,7 +470,7 @@ namespace Game.Tools
         }
         private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;
 
-        private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot)
+        private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot, Vector2 focus)
         {
             GameObject player = PlayerLocator.Player;
             var body = player.GetComponent<Rigidbody2D>();
@@ -461,7 +489,7 @@ namespace Game.Tools
             Vector3 cameraHome = camera.transform.position;
             Vector3 home = player.transform.position;
 
-            Vector2 centre = room.transform.position;
+            Vector2 centre = room.transform.TransformPoint(focus); // look pass 3: a landmark's focus (Godrick's throne end)
             Vector2 spot = centre;
             foreach (Vector2 offset in new[] { new Vector2(0f, -2f), new Vector2(1.5f, -2f), new Vector2(-1.5f, -2f), new Vector2(0f, -1f),
                          Vector2.zero, new Vector2(2f, 0f), new Vector2(-2f, 0f), new Vector2(0f, 2f) })

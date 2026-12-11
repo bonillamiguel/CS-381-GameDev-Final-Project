@@ -54,6 +54,9 @@ namespace Game.Art
             [Tooltip("Flat on the floor (under props), like a decal.")]
             public bool flat;
             public bool light;
+            [Tooltip("Look pass 3: drawn this much higher on screen, never mirrored or flipped with the rows (a crown on a throne, " +
+                     "a flame on a brazier stay on top when a group stands on the north wall or a hall is mirrored).")]
+            public float lift;
             [Tooltip("Radius of its light (0 = the default): a fire's or a brazier's warm pool is bigger (look pass 3).")]
             [Min(0f)] public float lightRadius;
             [Tooltip("Drawn over pieces with a lower number (an icon inside a frame).")]
@@ -135,6 +138,12 @@ namespace Game.Art
         public List<Piece> landmark = new List<Piece>();
         [Tooltip("The landmark room gets no random props, only its pieces (and decals).")]
         public bool landmarkOnly = true;
+        [Tooltip("Look pass 3: the landmark is laid out for a way in from the north (Godrick's throne at the far, south end); " +
+                 "when the room's way in is from the south it is mirrored, so the throne always faces whoever walks in.")]
+        public bool landmarkFacesEntrance;
+        [Tooltip("Room-local point the landmark screenshot centres on (mirrored with the landmark): the throne and its dais " +
+                 "in a hall too big for one screen.")]
+        public Vector2 landmarkFocus;
 
         [Header("Alarm lights")]
         [Tooltip("Pulsing lights in every combat room (Konbini Plaza after the heist goes wrong). Clear = none.")]

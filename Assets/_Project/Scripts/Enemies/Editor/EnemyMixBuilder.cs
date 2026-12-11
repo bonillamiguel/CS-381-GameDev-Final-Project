@@ -83,13 +83,15 @@ namespace Game.Enemies.EditorTools
         /// <summary>
         /// S12 fix 3: later levels have fewer, more dangerous enemies (docs/difficulty.md, S12). Fields that still hold the
         /// pre-S12 values are moved once (balanceVersion), so Inspector tuning is kept. Level 1 is unchanged.
+        /// 2 (S13): the Core's enemies hit x2.0 (was x1.75): standing still there must hurt more than in Elden Necklace.
         /// </summary>
-        public const int BalanceVersion = 1;
+        public const int BalanceVersion = 2;
+        private const float CoreDamageS12 = 1.75f, CoreDamage = 2f;
 
         private static readonly (int level, int maxWaves, float count, float health, float damage, int extraEnemiesBefore, int extraEnemies)[] Balance =
         {
             (2, 2, 0.75f, 1.35f, 1.5f, 0, 0),
-            (3, 2, 0.7f, 1.5f, 1.75f, 1, 0),
+            (3, 2, 0.7f, 1.5f, CoreDamageS12, 1, 0), // version 1; version 2 then moves the damage to CoreDamage
         };
 
         public static void MigrateBalance(EnemyMixData mix, int level)
@@ -98,14 +100,17 @@ namespace Game.Enemies.EditorTools
             SerializedProperty version = EditorAssetUtil.Prop(so, "balanceVersion");
             if (version.intValue >= BalanceVersion)
                 return;
-            foreach (var b in Balance)
-                if (b.level == level)
-                    EditorAssetUtil.Migrate(mix,
-                        ("maxRoomWaves", 0, b.maxWaves),
-                        ("enemyCountMultiplier", 1f, b.count),
-                        ("healthMultiplier", 1f, b.health),
-                        ("damageMultiplier", 1f, b.damage),
-                        ("extraEnemiesPerWave", b.extraEnemiesBefore, b.extraEnemies));
+            if (version.intValue < 1)
+                foreach (var b in Balance)
+                    if (b.level == level)
+                        EditorAssetUtil.Migrate(mix,
+                            ("maxRoomWaves", 0, b.maxWaves),
+                            ("enemyCountMultiplier", 1f, b.count),
+                            ("healthMultiplier", 1f, b.health),
+                            ("damageMultiplier", 1f, b.damage),
+                            ("extraEnemiesPerWave", b.extraEnemiesBefore, b.extraEnemies));
+            if (version.intValue < 2 && level == 3)
+                EditorAssetUtil.Migrate(mix, ("damageMultiplier", CoreDamageS12, CoreDamage));
             so.Update();
             EditorAssetUtil.Prop(so, "balanceVersion").intValue = BalanceVersion;
             so.ApplyModifiedPropertiesWithoutUndo();

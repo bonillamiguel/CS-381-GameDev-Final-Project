@@ -114,9 +114,25 @@ namespace Game.Enemies.EditorTools
 
         // ---------- Level 2: Elden Necklace ----------
 
+        /// <summary>
+        /// S13 (S12 smoke): the Elden Necklace damage spike was the Smudged Soldier leaning on a player who stands still:
+        /// a fast shield rusher that kept the slow MinTac Officer's contact damage (8, x1.5 in Elden Necklace = 12 every
+        /// 0.8 s, 132 of the 177 damage in 8 s, without one bash). Its threat is the telegraphed bash; touching it barely
+        /// hurts.
+        /// </summary>
+        private const float SoldierContactDamage = 3f, SoldierContactDamageBefore = 8f;
+
+        /// <summary>S13: moves the shipped Smudged Soldier's contact damage once (only while it still holds the old value).</summary>
+        public static void MigrateBalance()
+        {
+            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<EnemyData>($"{Level2Data}/Enemy_L2_SmudgedSoldier.asset"),
+                ("contactDamage", SoldierContactDamageBefore, SoldierContactDamage));
+        }
+
         /// <summary>The Level 2 roster (needs the Level 1 base prefabs).</summary>
         public static List<GameObject> BuildLevel2()
         {
+            MigrateBalance();
             Projectile arrow = EnemyAssetBuilder.BulletVariant("Projectile_Arrow", Level2Prefabs, ArrowColor, new Vector3(0.7f, 0.22f, 1f));
             GameObject letter = Variant("Enemy_PopupAd", Level2Prefabs, Level2Data, "Enemy_L2_SpiritLetter", LetterColor, 1f,
                 new[] { F("displayName", "Spirit Letter"), F("maxHealth", 14f), F("moveSpeed", 3f), F("attackDamage", 8f) });
@@ -129,7 +145,8 @@ namespace Game.Enemies.EditorTools
                 Variant("Enemy_MinTacOfficer", Level2Prefabs, Level2Data, "Enemy_L2_SmudgedSoldier", SoldierColor, 0.9f,
                     // A shield rusher: turns fast and charges far behind a narrower shield that breaks sooner.
                     new[] { F("displayName", "Smudged Soldier"), F("maxHealth", 55f), F("moveSpeed", 3.4f), F("attackDamage", 20f),
-                            F("attackRange", 5f), F("telegraphTime", 0.6f), F("attackCooldown", 1.6f) },
+                            F("attackRange", 5f), F("telegraphTime", 0.6f), F("attackCooldown", 1.6f),
+                            F("contactDamage", SoldierContactDamage) },
                     F("shieldArc", 100f), F("frontDamageMultiplier", 0.15f), F("shieldHealthFraction", 2f), F("turnSpeed", 220f),
                     F("bashDistance", 5f), F("bashSpeed", 16f), F("bashAimTolerance", 25f))
                     .WithShieldColor(SoldierShieldColor),

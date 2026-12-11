@@ -282,6 +282,7 @@ namespace Game.Tools
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
             CheckDifficultyCurve();
+            CheckStandingStill();
             CheckStackLimits();
             foreach (string row in balanceRows)
                 Log($"BALANCE summary {row}");
@@ -452,7 +453,7 @@ namespace Game.Tools
             yield return new LookSmokeChecks(Check, Log).Characters(tag); // look pass 3 item 5
             if (level == 1)
                 heatChecks.EnemyHealth(tag);
-            yield return MeasurePressure($"{tag} combat room 1, first wave");
+            yield return MeasurePressure($"{tag} combat room 1, first wave", damage => liveStandingStill[level] = damage);
             CheckMixApplied(tag, level);
             yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
@@ -513,6 +514,7 @@ namespace Game.Tools
                 screen.Pick(0);
             Check(upgradePicked, $"{tag} upgrade picked");
             Check(Time.timeScale == 1f, $"{tag} game resumed");
+            yield return ReferencePressure(tag, level, generator.Rooms[1]); // S13: room 1 is clear now
             if (level == 1)
             {
                 yield return CheckBuildScreen(tag);
@@ -1036,7 +1038,7 @@ namespace Game.Tools
         /// after-hit i-frames. Meanwhile the invincibility lock is swapped for a damage filter that records each hit and
         /// lets none through (so no hit-stop either). Puts every level's enemies on the same terms: docs/difficulty.md.
         /// </summary>
-        private IEnumerator MeasurePressure(string what)
+        private IEnumerator MeasurePressure(string what, System.Action<float> measured = null)
         {
             Health health = PlayerLocator.PlayerHealth;
             if (health == null)
@@ -1046,6 +1048,26 @@ namespace Game.Tools
             foreach (EnemyBase e in live)
                 if (e.TryGetComponent(out Health h))
                     liveHp += h.Max;
+            float damage = 0f;
+            int hits = 0;
+            yield return StandStill((d, n) => { damage = d; hits = n; });
+            measured?.Invoke(damage);
+            Log($"DIFFICULTY {what}: {live.Count} enemies ({liveHp:0} HP: {string.Join(", ", live.Select(e => e.Data != null ? e.Data.DisplayName : e.name))}); " +
+                $"standing still for {PressureSeconds:0} s: {damage:0} damage in {hits} hits (player max HP {health.Max:0})");
+        }
+
+        /// <summary>
+        /// The player stands still for PressureSeconds of game time; the damage the enemies would deal is added up with his
+        /// own after-hit i-frames, and none of it lands (the invincibility lock is swapped for a recording filter).
+        /// </summary>
+        private IEnumerator StandStill(System.Action<float, int> done)
+        {
+            Health health = PlayerLocator.PlayerHealth;
+            if (health == null)
+            {
+                done(0f, 0);
+                yield break;
+            }
             float iFrames = AfterHitIFrames != null ? (float)AfterHitIFrames.GetValue(health) : 0f;
             float damage = 0f, nextHit = 0f;
             int hits = 0;
@@ -1065,8 +1087,104 @@ namespace Game.Tools
             yield return new WaitForSeconds(PressureSeconds);
             health.AddInvincibilityLock();
             health.IncomingDamageFilter = previous;
-            Log($"DIFFICULTY {what}: {live.Count} enemies ({liveHp:0} HP); standing still for {PressureSeconds:0} s: " +
-                $"{damage:0} damage in {hits} hits (player max HP {health.Max:0})");
+            done(damage, hits);
+        }
+
+        // S13: standing still, level by level, against the same kind of wave (the S12 numbers were one random first wave
+        // each: 3 unknown enemies in Cyberjunk, a Smudged Soldier and a Leaky Jar in Elden Necklace, two shooters in the Core).
+
+        /// <summary>Damage standing still for 8 s against the level's reference first wave (ReferencePressure), and the live one.</summary>
+        private readonly Dictionary<int, float> standingStill = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> liveStandingStill = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> mixDamage = new Dictionary<int, float>();
+        /// <summary>Enemies in the reference first wave before the mix's count multiplier (Cyberjunk's first waves have 3).</summary>
+        private const float ReferenceWaveSize = 3f;
+        /// <summary>Reference enemies start this far from the player (the spawn point closest to it).</summary>
+        private const float ReferenceSpawnDistance = 6f;
+        /// <summary>Standing still vs Cyberjunk's, the S13 targets: Elden Necklace ~x2, the Core ~x2.5.</summary>
+        private static readonly float[] StandingStillTarget = { 1f, 2f, 2.5f };
+
+        /// <summary>
+        /// S13: after combat room 1 is cleared, each enemy the level's mix can put in a first wave is spawned on its own
+        /// (with the mix's HP and damage), at the spawn point closest to ReferenceSpawnDistance from the player, and the
+        /// player stands still for PressureSeconds; then it's removed. The level's number is those damages by mix weight,
+        /// times a first wave of ReferenceWaveSize x the mix's enemy count multiplier. Same enemies, same terms every run.
+        /// </summary>
+        private IEnumerator ReferencePressure(string tag, int level, Room room)
+        {
+            var spawner = FindAnyObjectByType<WaveSpawner>();
+            EnemyMixData mix = spawner != null ? spawner.Mix : null;
+            Transform player = PlayerLocator.PlayerTransform;
+            var entries = mix != null ? mix.Entries.Where(e => e != null && e.Enemy != null && e.FromCombatRoom <= 1).ToList() : new List<EnemyMixData.Entry>();
+            Check(mix != null && room != null && player != null && entries.Count > 0 && room.EnemySpawnPoints.Count > 0,
+                $"{tag} standing still: the level's mix has first-wave enemies ({entries.Count}) and room 1 has spawn points");
+            if (mix == null || room == null || player == null || entries.Count == 0 || room.EnemySpawnPoints.Count == 0)
+                yield break;
+            Vector2 at = room.EnemySpawnPoints.Where(t => t != null)
+                .OrderBy(t => Mathf.Abs(Vector2.Distance(t.position, player.position) - ReferenceSpawnDistance)).First().position;
+            float totalWeight = entries.Sum(e => e.Weight);
+            float perEnemy = 0f;
+            var parts = new List<string>();
+            foreach (EnemyMixData.Entry entry in entries)
+            {
+                GameObject enemy = Instantiate(entry.Enemy, at, Quaternion.identity, room.transform);
+                string name = enemy.TryGetComponent(out EnemyBase ai) && ai.Data != null ? ai.Data.DisplayName : entry.Enemy.name;
+                if (ai != null)
+                {
+                    ai.SetHomeRoom(room.gameObject);
+                    ai.SetDamageMultiplier(mix.DamageMultiplier);
+                }
+                if (enemy.TryGetComponent(out Health health))
+                    health.SetMaxHealth(health.Max * mix.HealthMultiplier);
+                float damage = 0f;
+                int hits = 0;
+                yield return StandStill((d, n) => { damage = d; hits = n; });
+                if (enemy != null)
+                    Destroy(enemy); // quietly: no kill, no credits
+                yield return null;
+                perEnemy += damage * entry.Weight / totalWeight;
+                parts.Add($"{name} {damage:0} ({hits} hits)");
+            }
+            float waveSize = ReferenceWaveSize * mix.EnemyCountMultiplier;
+            standingStill[level] = perEnemy * waveSize;
+            mixDamage[level] = mix.DamageMultiplier;
+            Log($"DIFFICULTY {tag} standing still {PressureSeconds:0} s vs the reference first wave ({waveSize:0.##} enemies by mix weight, " +
+                $"damage x{mix.DamageMultiplier:0.##}): {standingStill[level]:0} damage; one at a time: {string.Join(", ", parts)}");
+        }
+
+        /// <summary>
+        /// S13: standing still hurts more level by level (the reference wave; fails if not), with the S13 targets (x2, x2.5
+        /// of Cyberjunk's) and the damage multiplier that would hit them logged. The live random first waves are logged too.
+        /// </summary>
+        private void CheckStandingStill()
+        {
+            bool rising = true;
+            var rows = new List<string>();
+            float first = standingStill.TryGetValue(1, out float l1) ? l1 : 0f;
+            float previous = -1f;
+            for (int level = 1; level <= LevelCount; level++)
+            {
+                if (!standingStill.TryGetValue(level, out float damage))
+                {
+                    rising = false;
+                    rows.Add($"L{level} not measured");
+                    continue;
+                }
+                rising &= damage > previous;
+                previous = damage;
+                float ratio = first > 0f ? damage / first : 0f;
+                float target = StandingStillTarget[Mathf.Clamp(level - 1, 0, StandingStillTarget.Length - 1)];
+                string suggest = level > 1 && ratio > 0f && mixDamage.TryGetValue(level, out float mult)
+                    ? $", damage x{mult * target / ratio:0.##} would make it x{target:0.#}" : "";
+                string live = liveStandingStill.TryGetValue(level, out float l) ? $"; live first wave {l:0}" : "";
+                rows.Add($"L{level} {damage:0} (x{ratio:0.00}, target x{target:0.#}{suggest}){live}");
+            }
+            Log($"DIFFICULTY standing still 8 s by level: {string.Join(" | ", rows)}");
+            Check(rising, $"difficulty curve: standing still hurts more each level ({string.Join(" | ", rows.Select(r => r.Split(';')[0]))})");
+            bool liveRising = liveStandingStill.Count == LevelCount &&
+                              liveStandingStill.OrderBy(kv => kv.Key).Select(kv => kv.Value).Zip(liveStandingStill.OrderBy(kv => kv.Key).Select(kv => kv.Value).Skip(1), (a, b) => b > a).All(x => x);
+            if (!liveRising)
+                Log("DIFFICULTY WARN the live first waves (one random wave each) don't rise level by level; the reference waves are what's checked");
         }
 
         /// <summary>

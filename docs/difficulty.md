@@ -267,3 +267,22 @@ new defaults, the prefab doesn't override them), on a base of **1500** (was 5600
 New smoke checks: a low build at no Heat beats ASSIST within the vitals (fails otherwise; a warning under 20 s left);
 a warning when a high build with all Heat runs out of vitals. Each BALANCE row now shows the uptime, the copied heal
 and the vitals left. Existing boss assets move from the S11 or S12 values once (`BossAssetBuilder.MigrateBalance`).
+
+## Fix 4: the Elden Necklace spike, and standing still level by level
+
+S12 smoke, standing still 8 s in combat room 1's first wave: Cyberjunk 48, Elden Necklace **177 of 180 HP**, the Core
+74. The Elden Necklace wave was a Smudged Soldier and a Leaky Jar (55 + 26 base HP x1.35 = the logged 109): 177 =
+**45** (the Jar's blast, 30 x1.5) + **11 x 12** (the Soldier's *contact* damage, 8 x1.5, every 0.8 s). The Soldier is
+a fast shield rusher (speed 3.4) built on the slow MinTac Officer and kept its contact damage; against a player who
+stands still it just leans on him and never uses its telegraphed bash. **Smudged Soldier contact damage 8 -> 3**
+(`EnemyVariantBuilder.MigrateBalance`, once): that wave would now do ~95 (~2x Cyberjunk's 48). **The Core's enemies hit
+x2.0** (was x1.75; `EnemyMixBuilder` balance version 2): its S12 wave was two shooters (Autocomplete, CAPTCHA Turret),
+the mildest the Core can roll.
+
+Each number was one random first wave, so the smoke now also measures a **reference wave** per level: after room 1 is
+cleared, each enemy the level's mix can put in a first wave is spawned alone (with the mix's HP and damage) about 6 units
+away, the player stands still 8 s, and it's removed. The level's number is those by mix weight, times a first wave of
+3 x the mix's enemy count multiplier. Logged: `DIFFICULTY <level> standing still 8 s vs the reference first wave ...;
+one at a time: <enemy> <damage> (<hits>)`, and at the end `DIFFICULTY standing still 8 s by level` with each level's
+ratio to Cyberjunk's, the targets (x2, x2.5) and the damage multiplier that would hit them. **Fails** if it doesn't
+rise level by level; the live first waves (now with their enemies named) only warn, being one random wave each.

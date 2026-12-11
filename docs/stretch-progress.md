@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3, S10-S11 fixes and the S12 balance pass done; waiting for the S12 build) |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3, S10-S11 fixes, the S12 balance pass and the S13 fixes done; waiting for the S13 build) |
 
 Design decisions (keep to them when resuming):
 
@@ -253,6 +253,33 @@ tier lines or Core-death line ever played. Details and numbers: `docs/difficulty
 `Builds/screens-S12` (`smoke-S12.log`): expect 0 failed checks; read the `BALANCE` / `DIFFICULTY` lines (mid builds
 ~49 / 64 / 109 s by the model) and look at `level3_*` shots for the words and outlined bullets. Then commit the
 build-generated assets here and playtest a no-Heat first run.
+
+**S12 smoke:** 2 failed checks, 0 errors (L3-1 no Data Lake ripples; ASSIST's phase gate). Generated assets committed
+in `a6627a3` (Assets/Settings left out).
+
+**S13: fixes after the S12 smoke (done, on `s8-12-scenes-ui`, one commit per fix).** No Heat is now tuned for an
+average player; full Heat is the skilled player's challenge. Numbers: `docs/difficulty.md` "S13 balance pass".
+
+| # | Fix | Commit |
+| --- | --- | --- |
+| 1 | Data Lake ripples: the first ripple spawns at once; the ripple room falls back from the camera's room to the player's, then the most visible one; a camera jump re-scatters the outside words (the L3-1 shot showed words mid-room). Check waits 6 s of game time and logs why when it sees none | `8a653a9` |
+| 2 | Phase gate: it held (7422); phase 2's copied flask (+10% max HP a charge) and max-HP upgrade healed ASSIST to 8966. The check now subtracts heals during the burst (`Health.Healed`). `AssistBoss.CopiesFor` / `CopyHeal` shared with the sim; `healPerCharge` serialized | `9226f74`, `4e4df2a` |
+| 3 | Sim plays low/mid/high players at 55/70/85% uptime and counts the copied heal; ASSIST HP 1500 x offense^1.4 (cap x10); Adam 2200, Godrick 4400; fails if a low build at no Heat can't beat ASSIST within the vitals | `bb8e7ed` |
+| 4 | Elden Necklace spike: the Smudged Soldier's contact damage (8 -> 3; elite 10.8 -> 4.05); the Core hits x2.0; smoke measures a reference first wave per level and fails if standing still doesn't rise level by level | `29db3c7`, `a00a310` |
+
+- Shared contracts (Scripts/Core): untouched (`Health.Healed` is only subscribed to). Other API changes, additive:
+  `AssistBoss.CopiesFor`, `AssistBoss.CopyHeal`, `AssistBoss.hpPowerExponent`; `BalanceSim` inputs gain `PhaseHeal`
+  and results `PhaseHeal` / `Uptime`; `EliteVariantBuilder.DamageMultiplier` is public. Changed (editor/smoke only):
+  `PlaytestSmokeTest.MeasurePressure` takes a callback.
+- `9226f74` doesn't compile on its own (fixed by `4e4df2a`).
+- The next build migrates once: the three bosses' HP (from the S11 or S12 values), `Enemy_L2_SmudgedSoldier` and its
+  elite's contact damage, the Core mix's damage x1.75 -> x2.0. ASSIST's new scaling is code defaults (no prefab
+  override). Expect those assets and the scenes to change.
+
+**Next (S13 build):** the user builds `Builds/Unprompted-S13` and runs the smoke with screenshots to
+`Builds/screens-S13` (`smoke-S13.log`): expect 0 failed checks; read the `BALANCE` rows (ASSIST no Heat: low ~28 s and
+mid ~45 s of vitals left by the model) and `DIFFICULTY standing still 8 s by level` (target x1 / x2 / x2.5, with the
+suggested multipliers). Then commit the build-generated assets here.
 
 ---
 

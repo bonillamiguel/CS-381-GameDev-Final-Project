@@ -15,8 +15,9 @@ namespace Game.Bosses
     ///            every finalChargeShotInterval.
     ///   Turret:  red circle on the floor, then a turret (a RangedEnemy that can't move) appears there.
     ///   Radial:  phase 2 only. A red circle grows around the boss, then a ring of bullets in every direction.
-    /// Phase 2 starts at phase2Threshold (50%) HP: short invincibility, red tint, faster telegraphs and cooldowns,
-    /// and Radial joins the rotation.
+    /// Phase 2 starts at phase2Threshold (50%) HP: red tint, faster telegraphs and cooldowns, and Radial joins the
+    /// rotation. It can't be skipped (S12, PhaseGate): hits stop at the threshold, and he is invulnerable while his
+    /// phase-2 line plays and for phaseChangeInvincibility seconds after.
     /// On death: removes its turrets, raises GameEvents.BossDefeated and RoomCleared for its room.
     /// </summary>
     public class AdamSmashedBoss : EnemyBase, IPhasedBoss
@@ -71,7 +72,10 @@ namespace Game.Bosses
         [SerializeField, Range(0f, 1f)] private float phase2Threshold = 0.5f;
         [SerializeField, Range(0.1f, 1f)] private float phase2TelegraphMultiplier = 0.75f;
         [SerializeField, Range(0.1f, 1f)] private float phase2CooldownMultiplier = 0.7f;
+        [Tooltip("S12: after the phase-2 line ends, still invulnerable this many seconds (the transition).")]
         [SerializeField, Min(0f)] private float phaseChangeInvincibility = 1.2f;
+        [Tooltip("S12: real seconds to wait for the phase-2 line to start (invulnerable meanwhile) before the transition.")]
+        [SerializeField, Min(0f)] private float phaseLineWait = 1f;
         [SerializeField] private Color phase2Tint = new Color(1f, 0.45f, 0.35f);
         [SerializeField, Min(0f)] private float phaseChangeShake = 0.45f;
 
@@ -105,6 +109,10 @@ namespace Game.Bosses
 
         public bool InPhase2 => phase2;
         public float Phase2Threshold => phase2Threshold;
+        /// <summary>S12: invulnerable through the phase-2 line and transition; hits before phase 2 stop at the threshold.</summary>
+        public PhaseGate Gate => gate;
+        public float PhaseTransitionSeconds => phaseChangeInvincibility;
+        private PhaseGate gate;
 
         protected override void Awake()
         {
@@ -114,6 +122,7 @@ namespace Game.Bosses
             chargeLine = CreateLineTelegraph("Charge");
             area = CreateAreaTelegraph("Area");
             bodySprite = GetComponentInChildren<SpriteRenderer>();
+            gate = new PhaseGate(Health, () => phase2, () => phase2Threshold);
         }
 
         protected override void OnEnable()
@@ -126,6 +135,7 @@ namespace Game.Bosses
         {
             base.OnDisable();
             Health.Changed -= HandleHealthChanged;
+            gate?.Release();
         }
 
         // ---------- Choosing ----------
@@ -346,11 +356,11 @@ namespace Game.Bosses
 
         private void HandleHealthChanged(float currentHp, float maxHp)
         {
-            if (phase2 || Health.IsDead || maxHp <= 0f || currentHp / maxHp > phase2Threshold)
+            if (phase2 || Health.IsDead || maxHp <= 0f || currentHp <= 0f || !gate.AtThreshold(currentHp, maxHp))
                 return;
             phase2 = true;
             Interrupt();
-            Health.SetInvincibleFor(phaseChangeInvincibility);
+            StartCoroutine(gate.Begin(phaseLineWait, phaseChangeInvincibility));
             if (bodySprite != null)
                 bodySprite.color = phase2Tint;
             ScreenShake.Shake(phaseChangeShake, 0.4f);

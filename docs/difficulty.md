@@ -104,3 +104,32 @@ numbers of the role it replaces, and the mixes keep the same weights per role:
   faded) and the CAPTCHA Turret (70 HP, 12 x3) replace five enemies of about the same totals; +1 enemy per wave kept.
 
 Not measured yet: run the smoke test 2-3 times and compare its `DIFFICULTY` lines with the tables above.
+
+# S12 balance pass (Dec 11, after the S11 playthrough)
+
+The S11 playthrough (new save, all 5 Heat options on) beat the whole game first try in ~22 min with no deaths: 31
+upgrades, 4 fragments, 375 kills, 38,043 damage dealt, 711 taken. Boss kills: Adam ~20 s, Godrick ~10-15 s, ASSIST
+~10 s (vitals 3:00 -> 2:54, no hit taken). Elden Necklace floors took ~4.5 min each, Cyberjunk ~2.5. Cyberjunk 1-1 was
+the hardest part. Because nobody died, the work days, ASSIST's tier lines and the Core-death line never showed.
+
+How the numbers were chosen: a model of the game's own damage formulas (PlayerWeapon / PlayerMelee / PlayerSpecial,
+bleed, crits) with an "engagement" factor (how much of the fight you are actually hitting) calibrated so the S11 build
+reproduces the S11 kill times. The same model runs in the smoke test (`BalanceSim`, fix 6) on the real assets, so
+every build reports the real numbers.
+
+## Fix 1: bosses
+
+| Boss | Max Health (was) | Mid build, no Heat (model) |
+| --- | --- | --- |
+| Adam Smashed | **2600** (650) | ~50 s |
+| Godrick the Glued | **5400** (950) | ~65 s |
+| ASSIST | **5600** base (1100), scaled by the build (fix 2) | ~105 s |
+
+- Vitals timer (`Data/Bosses/Vitals_Assist`): **165 s** (was 180). A skilled mid build has ~1 min to spare; a weaker
+  build, a slower player or full Heat is racing it.
+- Phase 2 can't be skipped (`PhaseGate`, every boss): no hit takes a boss past its 50% threshold before phase 2 (the hit
+  is cut to land exactly on it), and the boss is invulnerable from that moment while the phase-2 line plays, then
+  **Phase Change Invincibility** (1.2 s) more. If no line starts within **Phase Line Wait** (1 s real time), just the
+  transition.
+- The shipped assets are moved once by `BossAssetBuilder.MigrateBalance` (`EditorAssetUtil.Migrate`): a field is
+  written only while it still holds the old shipped value, so Inspector tuning is kept.

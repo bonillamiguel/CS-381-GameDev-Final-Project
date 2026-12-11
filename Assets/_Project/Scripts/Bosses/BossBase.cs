@@ -11,8 +11,10 @@ namespace Game.Bosses
     /// What the Level 2 and 3 bosses share (Adam Smashed predates it and has its own copy):
     ///   - always busy: WantsToAttack is true whenever the attack cooldown is over; it walks toward the player
     ///     but stops at keepDistance.
-    ///   - phase 2 at phase2Threshold of max HP: interrupts the current attack, short invincibility, body tint,
-    ///     screen shake, faster telegraphs and cooldowns, then OnPhase2Started() for the boss's own changes.
+    ///   - phase 2 at phase2Threshold of max HP: interrupts the current attack, body tint, screen shake, faster
+    ///     telegraphs and cooldowns, then OnPhase2Started() for the boss's own changes. It can't be skipped (S12,
+    ///     PhaseGate): no hit takes the boss past the threshold before phase 2, and it is invulnerable while its
+    ///     phase-2 line plays and for phaseChangeInvincibility seconds after.
     ///   - on death: OnBossDeath() (clean up summons, walls...), then GameEvents.BossDefeated and RoomCleared
     ///     for its room (the RunManager then moves on to the next level or ends the run).
     ///   - helpers: room bounds, free-spot checks, a flash effect.
@@ -24,7 +26,10 @@ namespace Game.Bosses
         [SerializeField, Range(0f, 1f)] private float phase2Threshold = 0.5f;
         [SerializeField, Range(0.1f, 1f)] private float phase2TelegraphMultiplier = 0.8f;
         [SerializeField, Range(0.1f, 1f)] private float phase2CooldownMultiplier = 0.75f;
+        [Tooltip("S12: after the phase-2 line ends, still invulnerable this many seconds (the transition).")]
         [SerializeField, Min(0f)] private float phaseChangeInvincibility = 1.2f;
+        [Tooltip("S12: real seconds to wait for the phase-2 line to start (invulnerable meanwhile) before the transition.")]
+        [SerializeField, Min(0f)] private float phaseLineWait = 1f;
         [SerializeField] private Color phase2Tint = new Color(1f, 0.5f, 0.4f);
         [SerializeField, Min(0f)] private float phaseChangeShake = 0.45f;
 
@@ -38,16 +43,21 @@ namespace Game.Bosses
         [SerializeField] private int effectSortingOrder = 20;
 
         private bool phase2;
+        private PhaseGate gate;
         protected SpriteRenderer BodySprite { get; private set; }
 
         public bool InPhase2 => phase2;
         public float Phase2Threshold => phase2Threshold;
+        /// <summary>S12: invulnerable through the phase-2 line and transition; hits before phase 2 stop at the threshold.</summary>
+        public PhaseGate Gate => gate;
+        public float PhaseTransitionSeconds => phaseChangeInvincibility;
 
         protected override void Awake()
         {
             base.Awake();
             Transform body = transform.Find("Body");
             BodySprite = body != null ? body.GetComponent<SpriteRenderer>() : GetComponentInChildren<SpriteRenderer>();
+            gate = new PhaseGate(Health, () => phase2, () => phase2Threshold);
         }
 
         protected override void OnEnable()
@@ -60,6 +70,7 @@ namespace Game.Bosses
         {
             base.OnDisable();
             Health.Changed -= HandleHealthChanged;
+            gate?.Release();
         }
 
         protected override bool WantsToAttack(float distance) => true;
@@ -84,12 +95,12 @@ namespace Game.Bosses
 
         private void HandleHealthChanged(float currentHp, float maxHp)
         {
-            // currentHp <= 0: a killing blow; don't start phase 2 (its effects could otherwise heal the boss back up).
-            if (phase2 || Health.IsDead || maxHp <= 0f || currentHp <= 0f || currentHp / maxHp > phase2Threshold)
+            // currentHp <= 0: a killing blow (only Kill() gets past the gate); don't start phase 2 then.
+            if (phase2 || Health.IsDead || maxHp <= 0f || currentHp <= 0f || !gate.AtThreshold(currentHp, maxHp))
                 return;
             phase2 = true;
             Interrupt();
-            Health.SetInvincibleFor(phaseChangeInvincibility);
+            StartCoroutine(gate.Begin(phaseLineWait, phaseChangeInvincibility));
             if (BodySprite != null)
                 BodySprite.color = phase2Tint;
             ScreenShake.Shake(phaseChangeShake, 0.4f);

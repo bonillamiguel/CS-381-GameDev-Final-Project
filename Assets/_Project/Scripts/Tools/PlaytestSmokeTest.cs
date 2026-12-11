@@ -581,18 +581,10 @@ namespace Game.Tools
 
             var health = boss.GetComponent<Health>();
             var phased = boss as IPhasedBoss;
-            float threshold = phased != null ? phased.Phase2Threshold : 0.5f;
-            health.TakeDamage(new DamageInfo(health.Max * (1f - threshold + 0.05f), Team.Player));
-            yield return new WaitForSecondsRealtime(0.5f);
-            Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
             // The Core: a fragment was taken in Level 1, so ASSIST's copy of it won't run.
             string phase2Line = level == 1 ? "boss-adam-phase2" : level == 2 ? "boss-godrick-phase2" :
                 RunStats.Current.FragmentsCollected > 0 ? "boss-assist-phase2-fragment" : "boss-assist-phase2";
-            if (phase2Line != null)
-            {
-                yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(phase2Line), 3f);
-                Check(dialoguesSeen.Contains(phase2Line), $"{tag} the boss's phase-2 line `{phase2Line}` plays when phase 2 starts");
-            }
+            yield return PhaseGateChecks(tag, health, phased, phase2Line);
             if (boss is AssistBoss assistBoss)
                 Check(SuspicionTracker.CurrentTier >= 1 && assistBoss.ExtraPatterns == SuspicionTracker.CurrentTier,
                     $"{tag} ASSIST has one extra attack pattern per suspicion tier ({assistBoss.ExtraPatterns} at tier {SuspicionTracker.CurrentTier})");
@@ -627,6 +619,44 @@ namespace Game.Tools
                 Check(dialoguesSeen.Contains(outro), $"{tag} the beat after the boss (`{outro}`) plays before the next level");
             }
             done(true);
+        }
+
+        /// <summary>
+        /// S12 fix 1: phase 2 can't be skipped. One burst of 150% of max HP stops exactly at the threshold; phase 2 starts,
+        /// its line plays, the boss takes no damage until the line and the transition are over, then it does again.
+        /// </summary>
+        private IEnumerator PhaseGateChecks(string tag, Health health, IPhasedBoss phased, string phase2Line)
+        {
+            if (phased == null || phased.Gate == null)
+            {
+                Check(false, $"{tag} the boss has a phase gate (IPhasedBoss.Gate)");
+                yield break;
+            }
+            float threshold = phased.Phase2Threshold;
+            float floorHp = health.Max * threshold;
+            health.TakeDamage(new DamageInfo(health.Max * 1.5f, Team.Player));
+            Check(!health.IsDead && Mathf.Abs(health.Current - floorHp) < 1f && phased.Gate.Clamped >= 1,
+                $"{tag} a burst of 150% max HP stops at the {threshold:P0} threshold ({health.Current:0}/{health.Max:0} HP, floor {floorHp:0})");
+            Check(phased.InPhase2, $"{tag} boss phase 2 at {threshold:P0} HP");
+            bool lockedAtOnce = phased.Gate.Locked;
+            float before = health.Current;
+            bool hitDuring = health.TakeDamage(new DamageInfo(500f, Team.Player));
+            Check(lockedAtOnce && !hitDuring && Mathf.Approximately(health.Current, before),
+                $"{tag} invulnerable as phase 2 starts (locked {lockedAtOnce}, a 500 hit landed {hitDuring})");
+
+            yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(phase2Line), 3f);
+            Check(dialoguesSeen.Contains(phase2Line), $"{tag} the boss's phase-2 line `{phase2Line}` plays when phase 2 starts");
+            bool stillLocked = phased.Gate.Locked && !health.TakeDamage(new DamageInfo(500f, Team.Player));
+            Check(stillLocked, $"{tag} still invulnerable once the phase-2 line has played (the transition)");
+
+            float started = Time.realtimeSinceStartup;
+            yield return MetaSmokeFlow.WaitFor(() => !phased.Gate.Locked, 8f);
+            float waited = Time.realtimeSinceStartup - started;
+            before = health.Current;
+            bool hitAfter = health.TakeDamage(new DamageInfo(1f, Team.Player));
+            Check(!phased.Gate.Locked && hitAfter && health.Current < before,
+                $"{tag} takes damage again after the transition ({waited:0.0} s, transition {phased.PhaseTransitionSeconds:0.0} s)");
+            Log($"BALANCE {tag} phase gate: clamped at {floorHp:0} HP, invulnerable {waited:0.0} s after the line played");
         }
 
         /// <summary>#24: the level's AudioManager plays from the SoundBank, with the floor's music at its own volume.</summary>

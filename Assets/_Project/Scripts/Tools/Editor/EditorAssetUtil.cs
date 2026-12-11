@@ -77,6 +77,49 @@ namespace Game.Tools.EditorTools
         }
 
         /// <summary>
+        /// S12 balance pass: a one-time migration of an existing asset. Each field is written only while it still holds
+        /// the value it was shipped with (old), so a value someone tuned in the Inspector since is kept, and running it
+        /// again changes nothing. Values: float (compared approximately), int, bool, string, Enum. Returns how many fields
+        /// changed (and logs them). Does nothing to a missing asset.
+        /// </summary>
+        public static int Migrate(Object asset, params (string field, object old, object now)[] changes)
+        {
+            if (asset == null)
+                return 0;
+            var so = new SerializedObject(asset);
+            var changed = new List<string>();
+            foreach (var (field, old, now) in changes)
+            {
+                SerializedProperty p = Prop(so, field);
+                if (!Holds(p, old) || Holds(p, now))
+                    continue;
+                SetValue(p, now);
+                changed.Add($"{field} {old} -> {now}");
+            }
+            if (changed.Count == 0)
+                return 0;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            Debug.Log($"[EditorAssetUtil] {asset.name}: {string.Join(", ", changed)} (S12 balance).", asset);
+            return changed.Count;
+        }
+
+        /// <summary>Does the property hold this value? (Floats approximately; enums by their number.)</summary>
+        private static bool Holds(SerializedProperty p, object value)
+        {
+            switch (value)
+            {
+                case float f: return p.propertyType == SerializedPropertyType.Float ? Mathf.Abs(p.floatValue - f) < 0.0001f : p.intValue == Mathf.RoundToInt(f);
+                case int i when p.propertyType == SerializedPropertyType.Float: return Mathf.Abs(p.floatValue - i) < 0.0001f;
+                case int i: return p.intValue == i;
+                case bool b: return p.boolValue == b;
+                case string s: return p.stringValue == s;
+                case System.Enum e: return p.intValue == System.Convert.ToInt32(e);
+                default: throw new System.ArgumentException($"Migrate can't compare {value?.GetType().Name ?? "null"} ({p.name}).");
+            }
+        }
+
+        /// <summary>
         /// Runs a build that overwrites existing assets with the builders' default values (asks first in the Editor).
         /// Returns false if cancelled.
         /// </summary>

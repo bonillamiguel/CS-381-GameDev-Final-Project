@@ -113,55 +113,42 @@ namespace Game.Art.EditorTools
                 count = 14, spacing = 3.3f, scale = new Vector2(3f, 4f), y = -5f, parallax = 0.8f, order = -18 },
         };
 
-        private const string GoldenTreeName = "The golden tree";
-        private static readonly Color TreeTint = C(0.6f, 0.46f, 0.18f, 0.12f);
-        private static readonly Vector2 TreeScale = new Vector2(5.5f, 5.5f);
-        private const float TreeY = 5.5f;
-        // What the S8 build made (S8 build 2 migrates it once).
-        private static readonly Color OldTreeTint = C(0.62f, 0.48f, 0.2f, 0.22f);
-        private static readonly Vector2 OldTreeScale = new Vector2(9f, 9f);
+        /// <summary>
+        /// Look pass 2: atmosphere assets made by an older pass (the S8 builds) are rebuilt once. Raise it when a redesign
+        /// has to reach assets a build already made.
+        /// </summary>
+        public const int Version = 2;
+
+        private const float TreeParallax = 0.97f;
+
+        private static Backdrop TreePart(string name, (int col, int row) cell, Color tint, float x, float y, float sx, float sy, int order) =>
+            new Backdrop { name = name, sprites = S(cell), tint = tint, count = 1, spacing = 400f, scale = new Vector2(sx, sy),
+                x = x, y = y, parallax = TreeParallax, order = order };
 
         /// <summary>
-        /// Level 2: the golden tree of an existing atmosphere asset gets the new size, height and tint, but only while it
-        /// still has the S8 build's values (a tree tuned in the Inspector is left alone).
+        /// The golden tree on the horizon (look pass 2: the S8 single scaled tile read as a blob or a face, so it is built
+        /// as a real silhouette): a soft gold glow in steps behind it, a trunk that forks into branches, and a canopy of
+        /// overlapping round crowns. All pieces share one parallax, so it moves as one picture far behind the rooms.
         /// </summary>
-        private static void MigrateGoldenTree(int floor)
+        private static List<Backdrop> GoldenTree(Color canopy, Color trunk, Color glow, Color forest)
         {
-            var d = AssetDatabase.LoadAssetAtPath<FloorAtmosphereData>(PathFor(2, floor));
-            if (d == null)
-                return;
-            var so = new SerializedObject(d);
-            SerializedProperty list = EditorAssetUtil.Prop(so, "backdrops");
-            for (int i = 0; i < list.arraySize; i++)
+            var disc = (11, 1);
+            var list = new List<Backdrop>
             {
-                SerializedProperty b = list.GetArrayElementAtIndex(i);
-                if (b.FindPropertyRelative("name").stringValue != GoldenTreeName)
-                    continue;
-                SerializedProperty tint = b.FindPropertyRelative("tint"), scale = b.FindPropertyRelative("scale");
-                if (!Close(tint.colorValue, OldTreeTint) || scale.vector2Value != OldTreeScale)
-                    continue;
-                tint.colorValue = TreeTint;
-                scale.vector2Value = TreeScale;
-                b.FindPropertyRelative("y").floatValue = TreeY;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(d);
-                Debug.Log($"[FloorAtmosphereBuilder] {d.name}: the golden tree is smaller and fainter now.", d);
-            }
+                TreePart("Golden tree glow (outer)", disc, new Color(glow.r, glow.g, glow.b, glow.a * 0.45f), 0f, 4.4f, 17f, 15f, -24),
+                TreePart("Golden tree glow (middle)", disc, new Color(glow.r, glow.g, glow.b, glow.a * 0.7f), 0f, 4.6f, 12.5f, 11f, -24),
+                TreePart("Golden tree glow (inner)", disc, glow, 0f, 4.8f, 8.5f, 7.5f, -24),
+                TreePart("Golden tree trunk", (8, 5), trunk, 0f, 0.6f, 0.9f, 5f, -23),
+                TreePart("Golden tree roots", (8, 5), trunk, 0f, -1.7f, 2f, 0.5f, -23),
+                TreePart("Golden tree branches", (6, 2), trunk, 0f, 3.6f, 4.2f, 3.2f, -23),
+            };
+            foreach (var (x, y, s) in new[] { (0f, 5.2f, 5.4f), (-2.7f, 4.3f, 3.8f), (2.7f, 4.3f, 3.8f), (-1.5f, 6.5f, 3.4f), (1.6f, 6.6f, 3.2f),
+                         (-3.9f, 5.3f, 2.4f), (3.9f, 5.4f, 2.3f) })
+                list.Add(TreePart("Golden tree crown", disc, canopy, x, y, s, s * 0.85f, -22));
+            list.Add(new Backdrop { name = "Forest line", sprites = S((0, 1), (2, 1), (4, 1), (1, 1)), tint = forest, count = 18, spacing = 2.2f,
+                scale = new Vector2(2.5f, 2.5f), y = -5f, parallax = 0.85f, order = -19 });
+            return list;
         }
-
-        private static bool Close(Color a, Color b) =>
-            Mathf.Abs(a.r - b.r) < 0.005f && Mathf.Abs(a.g - b.g) < 0.005f && Mathf.Abs(a.b - b.b) < 0.005f && Mathf.Abs(a.a - b.a) < 0.005f;
-
-        private static List<Backdrop> GoldenTree(Color tree, Color forest) => new List<Backdrop>
-        {
-            // Far away and faint (S8 review: at 14 units and half alpha it was a flat yellow block over the void; S8 build 2:
-            // at 9 units the tile's gaps read as a brown face over Limpgrave's start room, so smaller and fainter still).
-            new Backdrop { name = GoldenTreeName, sprites = S((4, 2)), tint = tree, count = 1, spacing = 400f,
-                scale = TreeScale, y = TreeY, parallax = 0.97f, order = -20 },
-            new Backdrop { name = "Forest line", sprites = S((0, 1), (2, 1), (4, 1), (1, 1)), tint = forest, count = 18, spacing = 2.2f,
-                scale = new Vector2(2.5f, 2.5f), y = -5f, parallax = 0.85f, order = -19 },
-        };
-
         private static List<Backdrop> WhiteVoid(Color frames) => new List<Backdrop>
         {
             new Backdrop { name = "Void frames (high)", sprites = S((19, 16), (25, 15)), tint = frames, count = 10, spacing = 6f,
@@ -178,19 +165,19 @@ namespace Game.Art.EditorTools
             Make(1, 2, new List<Particles> { Rain(60, 0.25f) }, neon: 0.7f, backdrops: Skyline(skyFar, skyNear, skyLights));
             Make(1, 3, new List<Particles> { Rain(190, 0.45f) }, neon: 0.5f, backdrops: Skyline(skyFar, skyNear, skyLights));
 
-            Color tree = TreeTint, forest = C(0.13f, 0.15f, 0.11f);
-            Make(2, 1, new List<Particles> { Embers(25), Leaves(28) }, backdrops: GoldenTree(tree, forest));
-            Make(2, 2, new List<Particles> { Embers(40), Leaves(12) }, backdrops: GoldenTree(tree, forest));
-            Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(tree, forest));
-            for (int floor = 1; floor <= 3; floor++)
-                MigrateGoldenTree(floor);
+            // A dark-gold silhouette against its own soft glow, far behind the rooms.
+            Color canopy = C(0.36f, 0.27f, 0.09f), trunk = C(0.26f, 0.19f, 0.07f), glow = C(1f, 0.78f, 0.3f, 0.1f);
+            Color forest = C(0.13f, 0.15f, 0.11f);
+            Make(2, 1, new List<Particles> { Embers(25), Leaves(28) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
+            Make(2, 2, new List<Particles> { Embers(40), Leaves(12) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
+            Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
 
             Color frames = C(0.8f, 0.84f, 0.92f, 0.35f);
             Make(3, 1, new List<Particles> { Words(45, C(0.55f, 0.68f, 0.95f)) }, backdrops: WhiteVoid(frames),
                 ripples: new FloorAtmosphereData.Ripples { sprite = KenneyPack.Cell(24, 14), tint = C(0.55f, 0.7f, 0.95f, 0.7f),
                     perSecond = 1.5f, lifetime = 1.8f, startScale = 0.4f, endScale = 2.4f });
             var copiedSky = Skyline(C(0.72f, 0.75f, 0.82f, 0.6f), C(0.78f, 0.8f, 0.86f, 0.6f), C(0.6f, 0.65f, 0.75f, 0.4f));
-            copiedSky.AddRange(GoldenTree(C(0.85f, 0.8f, 0.6f, 0.18f), C(0.75f, 0.77f, 0.8f, 0.4f)));
+            copiedSky.AddRange(GoldenTree(C(0.8f, 0.77f, 0.66f), C(0.7f, 0.68f, 0.6f), C(1f, 0.85f, 0.45f, 0.08f), C(0.75f, 0.77f, 0.8f, 0.4f)));
             Make(3, 2, new List<Particles> { Rain(35, 0.2f), Embers(12), Words(15, C(0.55f, 0.6f, 0.75f)) }, backdrops: copiedSky,
                 glitch: new FloorAtmosphereData.Glitch { perSecond = 6f, duration = 0.15f, offset = 0.35f,
                     colorA = C(0.3f, 1f, 1f), colorB = C(1f, 0.85f, 0.35f) });
@@ -201,9 +188,10 @@ namespace Game.Art.EditorTools
         private static void Make(int level, int floor, List<Particles> particles, List<Backdrop> backdrops, float neon = 0f,
             FloorAtmosphereData.Ripples ripples = null, FloorAtmosphereData.Glitch glitch = null)
         {
+            EditorAssetUtil.RebuildIfOlder(PathFor(level, floor), "builderVersion", Version);
             var d = EditorAssetUtil.LoadOrCreate<FloorAtmosphereData>(PathFor(level, floor));
             EditorAssetUtil.Set(d, ("level", level), ("floor", floor), ("particles", particles), ("backdrops", backdrops),
-                ("neonFlicker", neon));
+                ("neonFlicker", neon), ("builderVersion", Version));
             if (ripples != null)
                 SetNested(d, "ripples", ripples);
             if (glitch != null)

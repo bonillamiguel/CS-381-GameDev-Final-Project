@@ -56,6 +56,18 @@ namespace Game.Art
             [Range(0, 1)] public int order;
         }
 
+        /// <summary>Look pass 2: a few pieces placed together (a campfire camp, a food stall, a row of parked cars).</summary>
+        [Serializable]
+        public class Group
+        {
+            public string name;
+            [Min(1)] public int weight = 1;
+            [Tooltip("Against the north or south wall (a row of pieces along it; y offsets point away from the wall) instead of in the open.")]
+            public bool alongWall;
+            [Tooltip("Positions from the group's centre.")]
+            public List<Piece> pieces = new List<Piece>();
+        }
+
         [Header("Which floor")]
         [Min(1)] public int level = 1;
         [Min(1)] public int floor = 1;
@@ -78,6 +90,12 @@ namespace Game.Art
         [Range(0f, 1f)] public float coverShare = 0.6f;
         [Tooltip("No room ends up with fewer pieces than this (props + decals + cover).")]
         [Min(0)] public int minPerRoom = 6;
+        [Tooltip("A solid square in this colour under each cover sprite, so the obstacle reads as one thing (not the wall tile's pattern through the sprite's gaps). Clear = none.")]
+        public Color coverBacking = Color.clear;
+        [Tooltip("Groups placed together (look pass 2).")]
+        public List<Group> groups = new List<Group>();
+        [Tooltip("Groups per room on average (the fraction is a chance of one more).")]
+        [Min(0f)] public float groupsPerRoom;
 
         [Header("Tiles")]
         [Tooltip("Multiplies the floor tiles' colour on this floor (only when there is no Floor Base below).")]

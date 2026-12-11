@@ -244,7 +244,7 @@ namespace Game.Art
             foreach (var (tr, b, i) in backdrop)
             {
                 float span = b.count * b.spacing;
-                float x = (i - (b.count - 1) * 0.5f) * b.spacing - centre.x * (1f - b.parallax);
+                float x = (i - (b.count - 1) * 0.5f) * b.spacing + b.x - centre.x * (1f - b.parallax);
                 x = Mathf.Repeat(x + span * 0.5f, span) - span * 0.5f;
                 float y = b.y - centre.y * (1f - b.parallax) * 0.25f;
                 tr.position = new Vector3(centre.x + x, centre.y + y, 0f);

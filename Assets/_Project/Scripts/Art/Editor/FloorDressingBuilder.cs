@@ -5,6 +5,7 @@ using UnityEngine;
 using Prop = Game.Art.FloorDressingData.Prop;
 using Piece = Game.Art.FloorDressingData.Piece;
 using Where = Game.Art.FloorDressingData.Where;
+using Group = Game.Art.FloorDressingData.Group;
 
 namespace Game.Art.EditorTools
 {
@@ -43,6 +44,9 @@ namespace Game.Art.EditorTools
             bool flat = false, bool light = false, int order = 0) =>
             new Piece { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, position = new Vector2(x, y),
                 scale = new Vector2(sx, sy), flat = flat, light = light, order = order };
+
+        private static Group G(string name, int weight, bool alongWall, params Piece[] pieces) =>
+            new Group { name = name, weight = weight, alongWall = alongWall, pieces = new List<Piece>(pieces) };
 
         /// <summary>A word in sheet letters (A-Z), left to right from x.</summary>
         private static IEnumerable<Piece> Word(string word, Color tint, float x, float y, bool light = false)
@@ -94,7 +98,8 @@ namespace Game.Art.EditorTools
         private static void Make(int level, int floor, string place, List<Prop> wall, List<Prop> open, List<Prop> decals,
             List<Prop> cover, Where where, string landmarkName, List<Piece> landmark, Calm calm, Color wallTint,
             float wallPer100 = 5f, float openPer100 = 2f, float decalsPer100 = 6f, float coverShare = 0.7f, int minPerRoom = 6,
-            bool landmarkOnly = true, Color? alarm = null)
+            bool landmarkOnly = true, Color? alarm = null, List<Group> groups = null, float groupsPerRoom = 0f,
+            Color? coverBacking = null)
         {
             string path = PathFor(level, floor);
             EditorAssetUtil.RebuildIfOlder(path, "builderVersion", Version);
@@ -107,7 +112,8 @@ namespace Game.Art.EditorTools
                 ("alarmColor", alarm ?? Color.clear),
                 ("floorBase", KenneyPack.Cell(8, 5)), ("floorColor", calm.color), ("floorVariants", calm.variants),
                 ("variantShare", calm.share), ("checkerColor", calm.checker), ("stitchColor", calm.stitch),
-                ("seamSprite", calm.seam), ("seamColor", calm.seamColor), ("builderVersion", Version));
+                ("seamSprite", calm.seam), ("seamColor", calm.seamColor), ("builderVersion", Version),
+                ("groups", groups ?? new List<Group>()), ("groupsPerRoom", groupsPerRoom), ("coverBacking", coverBacking ?? Color.clear));
         }
 
         // ---------- Level 1: Cyberjunk 2177 (enemies magenta: props cyan, yellow, steel) ----------
@@ -292,82 +298,104 @@ namespace Game.Art.EditorTools
 
         private static void Limpgrave()
         {
+            Color warm = C(1f, 0.72f, 0.32f, 0.16f);
             var landmark = new List<Piece>
             {
-                // The Site of Lace (start room; the site itself is at (-3.5, 2), placed by MelindaGuide).
+                // The Site of Lace (start room; the site itself is at (-3.5, 2), placed by MelindaGuide): a ruined
+                // shrine in the grass, a camp next to it.
                 K("Glow ring", 24, 14, C(1f, 0.85f, 0.45f, 0.45f), -3.5f, 2f, 2.5f, 2.5f, flat: true),
                 K("Broken arch", 12, 11, Stone, -3.5f, 3.6f, 1.5f, 1f),
                 K("Pillar", 8, 15, Stone, -5.5f, 2f),
                 K("Pillar stump", 0, 13, DarkStone, -1.5f, 2f, 0.8f, 0.8f),
                 K("Golden leaves", 30, 12, Gold, -4.5f, 0.5f, 0.6f, 0.6f, light: true),
-                K("Tree", 4, 1, Moss, 5.5f, 3.5f),
-                K("Tree", 2, 1, Moss, 4.5f, 3.5f),
-                K("Tree", 0, 1, Moss, 5.5f, -3.5f),
-                K("Grass", 6, 0, Moss, -5.5f, -3.5f, flat: true),
-                K("Grass", 7, 0, Moss, -4.5f, -2.5f, flat: true),
+                K("Tree", 4, 2, Moss, 5.5f, 3.5f),
+                K("Tree", 0, 1, Moss, 4.5f, 3.5f),
+                K("Tree", 4, 1, Moss, 5.5f, -3.5f),
+                K("Ruin block", 19, 11, Stone, -5.5f, -3.5f, 0.9f, 0.9f),
+                K("Ruin block", 20, 11, DarkStone, -4.5f, -3.5f, 0.8f, 0.8f),
                 K("Flowers", 16, 6, Gold, 3.5f, -3.5f, 0.7f, 0.7f),
+                K("Firelight", 11, 1, warm, 4f, -1.5f, 2.6f, 2.6f, flat: true),
                 K("Campfire", 14, 10, Gold, 4.5f, -1.5f, light: true),
                 K("Log", 10, 15, Wood, 3.5f, -1.5f, 0.7f, 0.7f),
+                K("Tent", 8, 20, Wood, 2.5f, -0.5f),
             };
             Make(2, 1, "Limgrave", wall: new List<Prop>
                 {
-                    P("Tree", 0, 1, Moss, 3), P("Tree", 2, 1, Moss, 2), P("Tree", 4, 1, Moss, 2),
-                    P("Broken arch", 12, 11, Stone, 1),
-                    P("Ruined wall", 0, 3, Stone, 2),
-                    P("Camp tent", 18, 10, Wood, 1),
+                    P("Broken arch", 12, 11, Stone, 3),
+                    P("Ruined wall", 0, 3, Stone, 3),
+                    P("Ruin block", 18, 11, Stone, 1), P("Ruin block", 20, 11, Stone, 1),
+                    P("Tree", 4, 2, Moss, 2), P("Tree", 0, 1, Moss, 1), P("Tree", 4, 1, Moss, 1),
                     P("Gravestone", 0, 14, DarkStone, 1),
                 },
                 open: new List<Prop>
                 {
-                    P("Campfire", 14, 10, Gold, 1, light: true),
                     P("Rocks", 16, 12, DarkStone, 2, scale: 0.8f),
                     P("Flowers", 16, 6, Gold, 2, scale: 0.7f),
-                    P("Shrub", 14, 6, Moss, 2, scale: 0.8f),
+                    P("Shrub", 14, 6, Moss, 1, scale: 0.8f),
                 },
                 decals: new List<Prop>
                 {
-                    P("Grass", 5, 0, Moss, 3), P("Grass", 6, 0, Moss, 3), P("Grass", 7, 0, Moss, 2),
-                    P("Dirt", 1, 0, Wood, 2),
+                    P("Fallen leaves", 29, 11, C(0.75f, 0.58f, 0.25f), 2, scale: 0.7f),
+                    P("Stones", 9, 3, DarkStone, 1),
                 },
                 cover: new List<Prop>
                 {
-                    P("Bush", 18, 11, Moss, 3), P("Bush", 19, 11, Moss, 2), P("Bush", 20, 11, Moss, 2),
-                    P("Boulder", 17, 12, Stone, 1),
+                    P("Boulder", 17, 12, Stone, 2), P("Ruin block", 19, 11, Stone, 2), P("Ruin block", 18, 11, Stone, 1),
+                    P("Ruin block", 20, 11, Stone, 1),
                 },
                 Where.StartRoom, "The Site of Lace", landmark,
                 calm: Floor(C(0.12f, 0.16f, 0.09f), 0.12f, P("Grass", 5, 0, C(0.16f, 0.21f, 0.11f), 3), P("Grass", 1, 0, C(0.15f, 0.2f, 0.11f), 2),
                     P("Flower", 46, 17, C(0.42f, 0.36f, 0.16f), 1)),
-                wallTint: Color.white,
-                decalsPer100: 9f);
+                wallTint: Color.white, decalsPer100: 2.5f, coverShare: 1f, coverBacking: C(0.2f, 0.19f, 0.17f),
+                groups: new List<Group>
+                {
+                    // Campfire camps: a warm patch of light in the grass.
+                    G("Campfire camp", 3, false,
+                        K("Firelight", 11, 1, warm, 0f, 0f, 2.6f, 2.6f, flat: true),
+                        K("Campfire", 14, 10, Gold, 0f, 0f, light: true),
+                        K("Log", 10, 15, Wood, -1f, 0f, 0.7f, 0.7f),
+                        K("Tent", 8, 20, Wood, 1f, 1f),
+                        K("Pack", 47, 5, Wood, 1f, -0.8f, 0.6f, 0.6f)),
+                    // Ruins: a broken arch with fallen blocks.
+                    G("Broken arch ruin", 2, false,
+                        K("Broken arch", 12, 11, Stone, 0f, 0.5f, 1.4f, 1.4f),
+                        K("Fallen block", 19, 11, DarkStone, -1.2f, -0.5f, 0.7f, 0.7f),
+                        K("Rubble", 16, 12, DarkStone, 1.1f, -0.6f, 0.7f, 0.7f)),
+                }, groupsPerRoom: 1.3f);
         }
 
         private static void StormfailCastle()
         {
+            Color seal = C(1f, 0.8f, 0.35f, 0.14f);
             var landmark = new List<Piece>
             {
-                // The landing room (14 x 10): the sealed front gate on the north wall, the side path off east.
-                K("Sealed gate", 16, 5, DarkStone, -4f, 3.5f, 3f, 1f),
-                K("Gate arch", 12, 11, Stone, -4f, 3.6f, 3.2f, 1.2f, order: 1),
-                K("Rubble", 16, 12, Stone, -5.5f, 2.5f),
-                K("Rubble", 17, 12, Stone, -3f, 2.5f),
-                K("Rubble", 16, 12, DarkStone, -4.5f, 1.8f, 0.8f, 0.8f),
-                K("Banner", 17, 7, Gold, -1.8f, 3.5f),
-                K("Torch", 4, 15, Gold, 2.5f, 3.5f, light: true),
+                // The landing room (14 x 10): the sealed front gate in the north wall (towers, arch, portcullis, a glowing
+                // golden seal), the side path off east.
+                K("Gate tower", 5, 19, Stone, -6f, 3f, 1.4f, 2.2f),
+                K("Gate tower", 5, 19, Stone, -2f, 3f, 1.4f, 2.2f),
+                K("Gate arch", 12, 11, Stone, -4f, 3.1f, 2.8f, 2.4f),
+                K("Portcullis", 5, 3, C(0.42f, 0.4f, 0.36f), -4f, 2.9f, 2.2f, 1.8f, order: 1),
+                K("Seal glow", 11, 1, seal, -4f, 2.6f, 3.2f, 2.6f, flat: true),
+                K("Golden seal", 43, 6, Gold, -4f, 2.7f, 1.1f, 1.1f, light: true, order: 1),
+                K("Rubble", 16, 12, Stone, -5.5f, 1.2f, 0.8f, 0.8f),
+                K("Rubble", 17, 12, DarkStone, -2.6f, 1.3f, 0.8f, 0.8f),
+                K("Banner", 17, 7, Gold, -0.5f, 3.5f),
+                K("Torch", 4, 15, Gold, 1f, 3.5f, light: true),
                 K("Side path sign", 48, 5, Wood, 4.5f, 1.5f),
                 K("Arrow", 29, 20, Gold, 5.5f, 2.5f, 0.8f, 0.8f),
-                K("Path stones", 19, 16, Stone, 5.5f, -1.5f, flat: true),
-                K("Path stones", 19, 16, Stone, 4.5f, -1.5f, flat: true),
+                K("Path stones", 9, 3, Stone, 5.5f, -1.5f, flat: true),
+                K("Path stones", 9, 3, Stone, 4.5f, -1.5f, flat: true),
                 K("Crates", 7, 5, Wood, 5.5f, -3.5f),
                 K("Barrel", 13, 13, Wood, 4.5f, -3.5f),
             };
             Make(2, 2, "Stormveil Castle", wall: new List<Prop>
                 {
+                    P("Battlement", 0, 3, Stone, 3, flip: false),
                     P("Banner", 17, 7, Gold, 2, flip: false),
                     P("Torch", 4, 15, Gold, 2, light: true),
-                    P("Barrel", 13, 13, Wood, 2),
-                    P("Crates", 7, 5, Wood, 2),
-                    P("Weapon rack", 1, 3, Wood, 1),
-                    P("Battlement", 5, 3, Stone, 1),
+                    P("Portcullis", 5, 3, DarkStone, 1, flip: false),
+                    P("Barrel", 13, 13, Wood, 1),
+                    P("Crates", 7, 5, Wood, 1),
                 },
                 open: new List<Prop>
                 {
@@ -377,44 +405,75 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Cobbles", 2, 0, DarkStone, 3), P("Cobbles", 3, 0, DarkStone, 2),
-                    P("Crack", 11, 14, DarkStone, 1),
-                    P("Moss", 6, 0, Moss, 1),
+                    P("Rubble", 18, 3, DarkStone, 2),
+                    P("Moss", 5, 0, Moss, 1),
                 },
                 cover: new List<Prop>
                 {
                     P("Crates", 7, 5, Wood, 2), P("Barrel", 13, 13, Wood, 1),
-                    P("Rubble", 17, 12, Stone, 1), P("Wall chunk", 0, 3, Stone, 1),
+                    P("Rubble", 17, 12, Stone, 1), P("Wall chunk", 0, 3, Stone, 2),
                 },
                 Where.StartRoom, "The side path next to the sealed front gate", landmark,
                 calm: Floor(C(0.165f, 0.16f, 0.15f), 0.1f, P("Pebble", 9, 3, C(0.21f, 0.2f, 0.19f), 2), P("Rubble", 18, 3, C(0.2f, 0.19f, 0.18f), 1),
                     P("Grit", 5, 0, C(0.2f, 0.195f, 0.185f), 2)),
-                wallTint: C(0.95f, 0.95f, 0.92f));
+                wallTint: C(0.95f, 0.95f, 0.92f), decalsPer100: 2.5f, coverShare: 1f, coverBacking: C(0.24f, 0.23f, 0.21f),
+                groups: new List<Group>
+                {
+                    // Ramparts: crenellations along the wall, a torch at the end.
+                    G("Rampart", 3, true,
+                        K("Battlement", 0, 3, Stone, -1f, 0f), K("Battlement", 0, 3, Stone, 0f, 0f), K("Battlement", 0, 3, Stone, 1f, 0f),
+                        K("Torch", 4, 15, Gold, 2f, 0f, light: true)),
+                    G("Supply corner", 1, false,
+                        K("Crates", 7, 5, Wood, 0f, 0f), K("Barrel", 13, 13, Wood, 1f, 0f), K("Barrel", 13, 13, Wood, 0.5f, -0.9f, 0.8f, 0.8f)),
+                }, groupsPerRoom: 1f);
         }
 
         private static void GodrickFloor()
         {
             Color statue = C(0.62f, 0.6f, 0.55f);
+            Color throne = C(0.5f, 0.38f, 0.16f);
             var landmark = new List<Piece>();
-            // The courtyard under the broken tower (boss room, 30 x 20): broken pillars, rubble, flagstones.
-            foreach (var (x, y) in new[] { (-13.5f, 8.5f), (-6.5f, 8.5f), (6.5f, 8.5f), (13.5f, 8.5f), (-13.5f, -8.5f), (13.5f, -8.5f) })
-                landmark.Add(K("Broken pillar", 8, 15, Stone, x, y));
-            landmark.Add(K("Tower rubble", 16, 12, Stone, -3.5f, 8.5f, 1.5f, 1.5f));
-            landmark.Add(K("Tower rubble", 17, 12, Stone, 3.5f, 8.5f, 1.5f, 1.5f));
-            landmark.Add(K("Fallen stones", 16, 12, DarkStone, -10.5f, -8.5f));
-            landmark.Add(K("Fallen stones", 17, 12, DarkStone, 10.5f, -8.5f));
-            landmark.Add(K("Flagstones", 24, 14, C(0.55f, 0.53f, 0.47f, 0.5f), 0f, 0f, 9f, 9f, flat: true));
-            landmark.Add(K("Glued arm", 41, 0, statue, -13.5f, 3.5f));
-            landmark.Add(K("Glued arm", 42, 0, statue, 13.5f, -3.5f));
-            landmark.Add(K("Brazier", 4, 15, Gold, -13.5f, -5.5f, light: true));
-            landmark.Add(K("Brazier", 4, 15, Gold, 13.5f, 5.5f, light: true));
+            // The throne hall (boss room, 30 x 20): a throne with a crown at the north wall on a dais, a carpet down the
+            // middle, braziers, and statues with glued-on arms all along the walls, bead strings hung between them.
+            landmark.Add(K("Dais", 8, 5, C(0.26f, 0.22f, 0.15f), 0f, 7.6f, 5f, 2f, flat: true));
+            landmark.Add(K("Royal carpet", 8, 5, C(0.3f, 0.22f, 0.12f), 0f, 1f, 2.4f, 12f, flat: true));
+            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), -1.3f, 1f, 0.15f, 12f, flat: true));
+            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), 1.3f, 1f, 0.15f, 12f, flat: true));
+            landmark.Add(K("Throne back", 8, 5, throne, 0f, 8.3f, 1.6f, 1.6f));
+            landmark.Add(K("Throne seat", 8, 5, C(0.42f, 0.32f, 0.14f), 0f, 7.4f, 1.9f, 0.6f, order: 1));
+            landmark.Add(K("Throne arm", 8, 5, throne, -1f, 7.7f, 0.3f, 1f, order: 1));
+            landmark.Add(K("Throne arm", 8, 5, throne, 1f, 7.7f, 0.3f, 1f, order: 1));
+            landmark.Add(K("Crown", 44, 2, Gold, 0f, 8.4f, 0.9f, 0.9f, light: true, order: 1));
+            landmark.Add(K("Brazier", 4, 15, Gold, -3f, 8f, light: true));
+            landmark.Add(K("Brazier", 4, 15, Gold, 3f, 8f, light: true));
+            // Statues with glued arms: north and south walls, then east and west.
+            var spots = new List<(float x, float y)>();
+            foreach (float x in new[] { -12.5f, -8.5f, -4.5f, 4.5f, 8.5f, 12.5f })
+            {
+                spots.Add((x, 8.5f));
+                spots.Add((x, -8.5f));
+            }
+            foreach (float y in new[] { -4.5f, 0f, 4.5f })
+            {
+                spots.Add((-13.5f, y));
+                spots.Add((13.5f, y));
+            }
+            for (int i = 0; i < spots.Count; i++)
+            {
+                var (x, y) = spots[i];
+                landmark.Add(K("Statue", 24, 0, statue, x, y));
+                landmark.Add(K("Glued arm", i % 2 == 0 ? 41 : 42, i % 2 == 0 ? 0 : 1, statue, x - 0.6f, y + 0.15f, 0.7f, 0.7f, order: 1));
+                landmark.Add(K("Glued arm", 40, 1, statue, x + 0.6f, y - 0.1f, 0.7f, 0.7f, order: 1));
+                if (Mathf.Abs(y) > 8f && Mathf.Abs(x) < 12f)
+                    landmark.Add(K("Bead string", 43, 7, Gold, x + (x < 0f ? 2f : -2f), y, 0.8f, 0.8f));
+            }
             Make(2, 3, "Godrick's boss fight", wall: new List<Prop>
                 {
-                    P("Glued arm", 41, 0, statue, 3), P("Glued arm", 42, 0, statue, 2), P("Glued legs", 39, 0, statue, 1),
                     P("Statue", 24, 0, statue, 2, flip: false),
-                    P("Bead strings", 43, 7, Gold, 2),
+                    P("Glued arm", 41, 0, statue, 2), P("Glued arm", 42, 1, statue, 1),
+                    P("Bead string", 43, 7, Gold, 2),
                     P("Candelabra", 5, 15, Gold, 2, light: true),
-                    P("Throne", 11, 9, Gold, 1, flip: false),
+                    P("Banner", 17, 7, Gold, 1, flip: false),
                 },
                 open: new List<Prop>
                 {
@@ -423,17 +482,26 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Royal carpet", 13, 14, C(0.55f, 0.45f, 0.25f), 2, flip: false),
-                    P("Flagstone", 19, 16, DarkStone, 2, flip: false),
+                    P("Rubble", 18, 3, DarkStone, 1),
                 },
                 cover: new List<Prop>
                 {
-                    P("Statue base", 8, 15, Stone, 2), P("Glued arm", 41, 0, statue, 1),
+                    P("Statue base", 8, 15, Stone, 2), P("Fallen statue", 24, 0, DarkStone, 1, flip: false),
                 },
-                Where.EndRoom, "The stone courtyard under the broken tower", landmark,
+                Where.EndRoom, "The throne hall with the glued statues", landmark,
                 calm: new Calm { color = C(0.18f, 0.16f, 0.13f), checker = C(0.165f, 0.148f, 0.12f), share = 0.06f,
                     variants = new List<Prop> { P("Pebble", 9, 3, C(0.23f, 0.21f, 0.17f), 1), P("Grit", 5, 0, C(0.22f, 0.2f, 0.16f), 1) } },
-                wallTint: C(1f, 0.97f, 0.9f), landmarkOnly: false, wallPer100: 4f);
+                wallTint: C(1f, 0.97f, 0.9f), landmarkOnly: true, wallPer100: 4f, decalsPer100: 1.5f, coverShare: 1f,
+                coverBacking: C(0.25f, 0.23f, 0.19f),
+                groups: new List<Group>
+                {
+                    // A statue with arms glued on, along a wall.
+                    G("Glued statue", 1, true,
+                        K("Statue", 24, 0, statue, 0f, 0f),
+                        K("Glued arm", 41, 0, statue, -0.6f, 0.15f, 0.7f, 0.7f, order: 1),
+                        K("Glued arm", 40, 1, statue, 0.6f, -0.1f, 0.7f, 0.7f, order: 1),
+                        K("Bead string", 43, 7, Gold, 1.6f, 0f, 0.8f, 0.8f)),
+                }, groupsPerRoom: 1f);
         }
 
         // ---------- Level 3: the Core (enemies dark violet: props pale gray, white, cold blue) ----------

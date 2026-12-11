@@ -74,6 +74,8 @@ namespace Game.Art
             public Vector2 scale = Vector2.one * 3f;
             [Tooltip("Screen height of the row (0 = middle of the view).")]
             public float y;
+            [Tooltip("Sideways offset of the row: pieces of one picture (the golden tree's trunk, canopy and glow) share a parallax and differ in x and y.")]
+            public float x;
             [Tooltip("1 = stays on screen like the sky, 0 = moves like the rooms.")]
             [Range(0f, 1f)] public float parallax = 0.9f;
             public int order = -20;
@@ -91,5 +93,7 @@ namespace Game.Art
         public List<Backdrop> backdrops = new List<Backdrop>();
         [Tooltip("Under each room so the backdrops don't show through the floor tiles' gaps (alpha 0 = the camera's background colour).")]
         public Color roomBacking = new Color(0f, 0f, 0f, 0f);
+        [Tooltip("Which FloorAtmosphereBuilder pass made this asset (an older one is rebuilt once).")]
+        public int builderVersion;
     }
 }

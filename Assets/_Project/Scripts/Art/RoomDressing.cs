@@ -59,6 +59,8 @@ namespace Game.Art
         /// <summary>Floor cells redrawn on this floor, and how many of them got a variant (smoke: the floor stays calm).</summary>
         public int FloorTiles { get; private set; }
         public int VariantTiles { get; private set; }
+        /// <summary>Groups (camps, stalls, ramparts) placed on this floor.</summary>
+        public int GroupsPlaced { get; private set; }
         public Room LandmarkRoom { get; private set; }
         public int LandmarkPieces { get; private set; }
         public bool Dressed { get; private set; }
@@ -112,7 +114,7 @@ namespace Game.Art
         {
             counts.Clear();
             alarms.Clear();
-            FloorTiles = VariantTiles = 0;
+            FloorTiles = VariantTiles = GroupsPlaced = 0;
             LandmarkRoom = null;
             LandmarkPieces = 0;
             Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
@@ -168,6 +170,7 @@ namespace Game.Art
 
             var taken = new List<Vector2>();
             var blocked = Blocked(room);
+            var nearDoor = NearDoor(room);
             int placed = 0, lights = 0;
             bool landmark = room == LandmarkRoom;
             if (landmark)
@@ -182,7 +185,7 @@ namespace Game.Art
                     Vector2 at = origin + piece.position;
                     if (Mathf.Abs(at.x) > room.Size.x * 0.5f - 1f || Mathf.Abs(at.y) > room.Size.y * 0.5f - 1f)
                         continue;
-                    if (!piece.flat && grid.Wall(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y)))
+                    if (!piece.flat && (grid.Wall(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y)) || nearDoor(at)))
                         continue;
                     SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at, piece.scale,
                         (piece.flat ? decalOrder : propOrder) + piece.order, false);
@@ -196,16 +199,26 @@ namespace Game.Art
 
             float area = room.Size.x * room.Size.y / 100f;
             bool props = !(landmark && Current.landmarkOnly);
-            // Cover over the obstacles.
-            if (props)
+            // Cover over the obstacles (in landmark rooms too: it only covers blocks that are already there).
                 for (int x = grid.MinX + 1; x < grid.MaxX; x++)
                     for (int y = grid.MinY + 1; y < grid.MaxY; y++)
                         if (grid.Wall(x, y) && Current.cover.Count > 0 && random.NextDouble() < Current.coverShare)
                         {
                             FloorDressingData.Prop p = Pick(Current.cover, random);
-                            Place(root, p, new Vector2(x + 0.5f, y + 0.5f), propOrder, random, ref lights);
+                            var cell = new Vector2(x + 0.5f, y + 0.5f);
+                            bool backed = Current.coverBacking.a > 0f && Current.floorBase != null;
+                            if (backed) // one solid block, the sprite over it (look pass 2)
+                                Sprite(root, "Cover backing", Current.floorBase, Current.coverBacking, cell, Vector2.one, propOrder, false);
+                            Place(root, p, cell, backed ? propOrder + 1 : propOrder, random, ref lights);
                             placed++;
                         }
+            // Groups (camps, stalls, rows of parked cars).
+            if (props && Current.groups.Count > 0 && Current.groupsPerRoom > 0f)
+            {
+                int want = Mathf.FloorToInt(Current.groupsPerRoom) + (random.NextDouble() < Current.groupsPerRoom % 1f ? 1 : 0);
+                for (int g = 0; g < want; g++)
+                    placed += PlaceGroup(room, root, grid, Pick(Current.groups, random), blocked, taken, random, ref lights);
+            }
             // Decals on the tiles.
             placed += Scatter(root, grid, Current.decals, Mathf.RoundToInt(area * Current.decalsPer100), decalSpacing,
                 c => true, blocked, taken, random, decalOrder, ref lights, decal: true);
@@ -356,6 +369,92 @@ namespace Game.Art
                 if (t != null)
                     Destroy(t);
             tileCache.Clear();
+        }
+
+        // ---------- Groups (look pass 2) ----------
+
+        /// <summary>
+        /// Places one group: in the open, or as a row along the north or south wall (y offsets point away from it). Every
+        /// non-flat piece has to land on an open cell away from doors, spawns and what's already there; else another spot
+        /// is tried. Returns the pieces placed.
+        /// </summary>
+        private int PlaceGroup(Room room, Transform root, Grid grid, FloorDressingData.Group group, System.Func<Vector2, bool> blocked,
+            List<Vector2> taken, System.Random random, ref int lights)
+        {
+            if (group == null || group.pieces.Count == 0)
+                return 0;
+            for (int attempt = 0; attempt < 30; attempt++)
+            {
+                bool south = random.Next(2) == 0;
+                float flipY = group.alongWall && south ? -1f : 1f;
+                Vector2 centre = group.alongWall
+                    ? new Vector2(random.Next(grid.MinX + 2, grid.MaxX - 1) + 0.5f, (south ? grid.MinY + 1 : grid.MaxY - 1) + 0.5f)
+                    : new Vector2(random.Next(grid.MinX + 3, grid.MaxX - 2) + 0.5f, random.Next(grid.MinY + 3, grid.MaxY - 2) + 0.5f);
+                bool fits = !TooClose(taken, centre, 2.5f);
+                for (int i = 0; fits && i < group.pieces.Count; i++)
+                {
+                    FloorDressingData.Piece piece = group.pieces[i];
+                    if (piece == null || piece.sprite == null || piece.flat)
+                        continue;
+                    Vector2 at = centre + new Vector2(piece.position.x, piece.position.y * flipY);
+                    int cx = Mathf.FloorToInt(at.x), cy = Mathf.FloorToInt(at.y);
+                    fits = cx > grid.MinX && cx < grid.MaxX && cy > grid.MinY && cy < grid.MaxY && !grid.Wall(cx, cy) &&
+                           !blocked(at) && !TooClose(taken, at, 1f);
+                }
+                if (!fits)
+                    continue;
+                int n = 0;
+                foreach (FloorDressingData.Piece piece in group.pieces)
+                {
+                    if (piece == null || piece.sprite == null)
+                        continue;
+                    Vector2 at = centre + new Vector2(piece.position.x, piece.position.y * flipY);
+                    SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at, piece.scale,
+                        (piece.flat ? decalOrder : propOrder) + piece.order, false);
+                    if (piece.light && lights < maxPropLightsPerRoom + 1)
+                    {
+                        Light(sr.transform, piece.tint, propLightRadius * 1.3f, propLightIntensity);
+                        lights++;
+                    }
+                    taken.Add(at);
+                    n++;
+                }
+                GroupsPlaced++;
+                return n;
+            }
+            return 0;
+        }
+
+        private static FloorDressingData.Group Pick(List<FloorDressingData.Group> pool, System.Random random)
+        {
+            int total = 0;
+            foreach (FloorDressingData.Group g in pool)
+                total += g != null ? Mathf.Max(1, g.weight) : 0;
+            int roll = random.Next(Mathf.Max(1, total));
+            foreach (FloorDressingData.Group g in pool)
+            {
+                if (g == null)
+                    continue;
+                roll -= Mathf.Max(1, g.weight);
+                if (roll < 0)
+                    return g;
+            }
+            return pool[0];
+        }
+
+        private System.Func<Vector2, bool> NearDoor(Room room)
+        {
+            var doors = new List<Vector2>();
+            foreach (Door door in room.Doors)
+                if (door != null)
+                    doors.Add(door.transform.localPosition);
+            return at =>
+            {
+                foreach (Vector2 d in doors)
+                    if ((d - at).sqrMagnitude < doorClearance * doorClearance)
+                        return true;
+                return false;
+            };
         }
 
         private static bool NextToOuterWall(Grid g, Vector2Int c) =>

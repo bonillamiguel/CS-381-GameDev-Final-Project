@@ -100,6 +100,8 @@ namespace Game.Tools
 
             if (data.floorBase != null)
                 CalmFloor(tag, data, dressing, generator);
+            if (data.groups.Count > 0 && data.groupsPerRoom > 0f)
+                check(dressing.GroupsPlaced > 0, $"{tag} maps: {dressing.GroupsPlaced} groups placed ({string.Join(", ", data.groups.ConvertAll(g => g.name))})");
 
             if (data.landmarkRoom != FloorDressingData.Where.None)
                 check(dressing.LandmarkRoom != null && dressing.LandmarkPieces >= Mathf.Min(3, data.landmark.Count),

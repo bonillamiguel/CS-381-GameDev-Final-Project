@@ -35,4 +35,4 @@ MonoBehaviour:
   enemyCountMultiplier: 0.75
   healthMultiplier: 1.35
   damageMultiplier: 1.5
-  balanceVersion: 1
+  balanceVersion: 2

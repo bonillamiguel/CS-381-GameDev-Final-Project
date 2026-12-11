@@ -18,7 +18,7 @@ MonoBehaviour:
   maxHealth: 55
   moveSpeed: 3.4
   knockbackResistance: 0.6
-  contactDamage: 8
+  contactDamage: 3
   attackDamage: 20
   attackRange: 5
   attackCooldown: 1.6

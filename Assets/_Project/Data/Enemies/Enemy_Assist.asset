@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: ASSIST
   role: 5
   eliteTrait: 0
-  maxHealth: 5600
+  maxHealth: 1500
   moveSpeed: 2
   knockbackResistance: 1
   contactDamage: 12

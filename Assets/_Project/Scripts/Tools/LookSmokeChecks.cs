@@ -232,14 +232,16 @@ namespace Game.Tools
             check(data != null && data.level == level && data.floor == floor, $"{tag} atmosphere: L{level}-{floor} playing");
             if (data == null)
                 yield break;
-            // At least 2 s; up to 6 s for the first ripple / glitch (none while the game is paused).
+            // At least 2 s; up to 6 s of game time (S13: counted in game time, so a pause can't eat it; 15 s real at most)
+            // for the first ripple / glitch.
             bool wantRipples = data.ripples != null && data.ripples.perSecond > 0f;
             bool wantGlitch = data.glitch != null && data.glitch.perSecond > 0f;
-            float start = Time.realtimeSinceStartup;
+            float start = Time.realtimeSinceStartup, gameStart = Time.time;
             while (Time.realtimeSinceStartup < start + 2f ||
-                   (Time.realtimeSinceStartup < start + 6f &&
+                   (Time.time < gameStart + 6f && Time.realtimeSinceStartup < start + 15f &&
                     ((wantRipples && atmosphere.RipplesSpawned == 0) || (wantGlitch && atmosphere.Glitches == 0))))
                 yield return null;
+            float gameSeconds = Time.time - gameStart;
             int particles = 0, backdrops = 0;
             foreach (FloorAtmosphereData.Particles p in data.particles)
                 particles += p.sprites.Count > 0 ? p.count : 0;
@@ -253,7 +255,10 @@ namespace Game.Tools
             GoldenTree(tag, data);
             FloatingWords(tag, data, atmosphere);
             if (data.ripples != null && data.ripples.perSecond > 0f)
-                check(atmosphere.RipplesSpawned > 0, $"{tag} atmosphere: ripples ({atmosphere.RipplesSpawned})");
+                check(atmosphere.RipplesSpawned > 0,
+                    $"{tag} atmosphere: ripples ({atmosphere.RipplesSpawned} in {gameSeconds:0.0} s of game time; last in {atmosphere.LastRippleRoom}; " +
+                    $"{atmosphere.RippleRoomMisses} due with no room in view; time scale {Time.timeScale:0.##}, camera at " +
+                    $"{(Camera.main != null ? (Vector2)Camera.main.transform.position : Vector2.zero)})");
             if (data.glitch != null && data.glitch.perSecond > 0f)
                 check(atmosphere.Glitches > 0, $"{tag} atmosphere: stitched tiles glitch ({atmosphere.Glitches})");
             if (data.neonFlicker > 0f)

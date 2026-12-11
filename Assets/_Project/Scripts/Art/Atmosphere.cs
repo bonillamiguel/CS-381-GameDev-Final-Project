@@ -75,6 +75,8 @@ namespace Game.Art
         private Transform root;
         private Camera cam;
         private float rippleDebt, glitchDebt;
+        /// <summary>The camera's centre last frame (S13: a jump re-scatters the words kept outside the rooms).</summary>
+        private Vector2 lastCentre;
         private bool dressingTaken;
         private static Sprite white;
 
@@ -95,6 +97,10 @@ namespace Game.Art
         /// not fading out), and how many of the word sightings per frame were outside the rooms or along their walls.
         /// </summary>
         public int MostWordsInRoom { get; private set; }
+        /// <summary>S13 (smoke): ripples due while no room was on screen to put them in (should stay 0 in a room).</summary>
+        public int RippleRoomMisses { get; private set; }
+        /// <summary>S13 (smoke): the room the last ripple went into, and how it was found (camera / player / in view).</summary>
+        public string LastRippleRoom { get; private set; } = "";
         public int WordSightings { get; private set; }
         public int WordSightingsOutside { get; private set; }
 
@@ -142,7 +148,9 @@ namespace Game.Art
                 Destroy(root.gameObject);
             bits.Clear(); rings.Clear(); glitched.Clear(); neon.Clear(); glitchable.Clear(); backdrop.Clear(); backings.Clear();
             RipplesSpawned = Glitches = NeonCuts = WordParticles = 0;
-            MostWordsInRoom = WordSightings = WordSightingsOutside = 0;
+            MostWordsInRoom = WordSightings = WordSightingsOutside = RippleRoomMisses = 0;
+            LastRippleRoom = "";
+            rippleDebt = 1f; // S13: the first ripple as soon as a room is on screen
             ShortestWord = int.MaxValue;
             roomRects.Clear();
             if (generator != null)
@@ -160,6 +168,7 @@ namespace Game.Art
                 return;
             random = new System.Random(seed);
             root = new GameObject("Atmosphere").transform;
+            lastCentre = cam.transform.position;
 
             Color backingColour = Current.roomBacking.a > 0f ? Current.roomBacking : cam.backgroundColor;
             if (Current.backdrops.Count > 0 && generator != null)
@@ -366,6 +375,11 @@ namespace Game.Art
             if (player != null && player.TryGetComponent(out Rigidbody2D playerBody))
                 playerVelocity = playerBody.linearVelocity;
             System.Array.Clear(wordsInRoom, 0, wordsInRoom.Length);
+            // S13: the camera jumped (a cut, a teleport, a screenshot of another room): the words kept outside the rooms
+            // are placed afresh around the new view, already visible, instead of wrapping into the room's middle and
+            // fading out there for a moment.
+            bool jumped = (centre - lastCentre).sqrMagnitude > half.x * half.x;
+            lastCentre = centre;
             foreach (Bit b in bits)
             {
                 b.Pos += b.Vel * dt;
@@ -383,6 +397,12 @@ namespace Game.Art
                     if (d.y < -half.y) b.Pos.y += half.y * 2f; else if (d.y > half.y) b.Pos.y -= half.y * 2f;
                 }
                 bool outside = KeptOutside(b);
+                if (outside && jumped)
+                {
+                    PlaceOutside(b, centre, half);
+                    b.Age = NearFade;
+                    b.Leave = -1f;
+                }
                 if (outside)
                 {
                     // S12: drifted (or wrapped) into a room's middle: fade out, come back in the void or along a wall.
@@ -447,7 +467,11 @@ namespace Game.Art
                 rippleDebt -= 1f;
                 Room room = RoomOnScreen();
                 if (room == null)
+                {
+                    RippleRoomMisses++;
+                    rippleDebt = Mathf.Min(rippleDebt, 1f); // try again next frame, don't pile up a burst
                     break;
+                }
                 Vector2 h = room.Size * 0.5f - Vector2.one * 1.5f;
                 Vector2 at = (Vector2)room.transform.position + new Vector2(Range(-h.x, h.x), Range(-h.y, h.y));
                 // Look pass 3: a few soft rings one after the other, each fainter (not one dotted circle like a target).
@@ -482,15 +506,44 @@ namespace Game.Art
             }
         }
 
+        /// <summary>
+        /// The room the ripples go into: the one under the camera's centre; else (S13) the one the player stands in; else
+        /// the one that fills most of the view. Null only when no room is in view at all.
+        /// </summary>
         private Room RoomOnScreen()
         {
             if (generator == null)
                 return null;
             Vector2 c = cam.transform.position;
+            Transform player = Game.Combat.PlayerLocator.PlayerTransform;
+            Vector2 half = new Vector2(cam.orthographicSize * cam.aspect, cam.orthographicSize);
+            var view = new Rect(c - half, half * 2f);
+            Room underPlayer = null, mostInView = null;
+            float bestOverlap = 0f;
             foreach (Room room in generator.AllRooms)
-                if (room != null && room.WorldBounds.Contains(new Vector3(c.x, c.y, room.transform.position.z)))
+            {
+                if (room == null)
+                    continue;
+                Bounds b = room.WorldBounds;
+                if (b.Contains(new Vector3(c.x, c.y, b.center.z)))
+                {
+                    LastRippleRoom = $"{room.name} (camera)";
                     return room;
-            return null;
+                }
+                if (player != null && b.Contains(new Vector3(player.position.x, player.position.y, b.center.z)))
+                    underPlayer = room;
+                float w = Mathf.Min(view.xMax, b.max.x) - Mathf.Max(view.xMin, b.min.x);
+                float h = Mathf.Min(view.yMax, b.max.y) - Mathf.Max(view.yMin, b.min.y);
+                if (w > 0f && h > 0f && w * h > bestOverlap)
+                {
+                    bestOverlap = w * h;
+                    mostInView = room;
+                }
+            }
+            Room chosen = underPlayer != null ? underPlayer : mostInView;
+            if (chosen != null)
+                LastRippleRoom = $"{chosen.name} ({(underPlayer != null ? "player" : "in view")})";
+            return chosen;
         }
 
         private void UpdateNeon(float t)

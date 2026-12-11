@@ -23,6 +23,7 @@ MonoBehaviour:
     weight: 2
     light: 1
     flip: 1
+    motion: 0
   - name: Copied holo-ad
     sprite: {fileID: -1691398886, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.25, g: 0.65, b: 0.75, a: 1}
@@ -30,6 +31,7 @@ MonoBehaviour:
     weight: 2
     light: 1
     flip: 1
+    motion: 0
   - name: Copied banner
     sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -37,6 +39,7 @@ MonoBehaviour:
     weight: 2
     light: 0
     flip: 0
+    motion: 0
   - name: Copied torch
     sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -44,14 +47,16 @@ MonoBehaviour:
     weight: 1
     light: 1
     flip: 1
-  floorProps:
+    motion: 0
   - name: Copied tire
     sprite: {fileID: -409951960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
-    scale: 0.7
+    scale: 0.8
     weight: 1
     light: 0
     flip: 1
+    motion: 0
+  floorProps:
   - name: Copied rubble
     sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
@@ -59,6 +64,7 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 1
+    motion: 0
   decals:
   - name: Glitch seam
     sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
@@ -67,6 +73,7 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 0
+    motion: 0
   cover:
   - name: Neon wall
     sprite: {fileID: 280686827, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
@@ -75,6 +82,7 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 0
+    motion: 0
   - name: Castle wall
     sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
@@ -82,6 +90,7 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 0
+    motion: 0
   wallPropsPer100: 5
   floorPropsPer100: 2
   decalsPer100: 1.5
@@ -100,7 +109,10 @@ MonoBehaviour:
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
+      motion: 0
     - name: Neon wall
       sprite: {fileID: 280686827, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
       tint: {r: 0.25, g: 0.65, b: 0.75, a: 1}
@@ -108,55 +120,65 @@ MonoBehaviour:
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
-    - name: Neon wall
-      sprite: {fileID: 280686827, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 0.25, g: 0.65, b: 0.75, a: 1}
+      motion: 0
+    - name: BAR sign B
+      sprite: {fileID: 1481377538, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -2.25, y: 0}
+      scale: {x: 0.5, y: 0.5}
+      flat: 0
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+    - name: BAR sign A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -1.75, y: 0}
+      scale: {x: 0.5, y: 0.5}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+    - name: BAR sign R
+      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -1.25, y: 0}
+      scale: {x: 0.5, y: 0.5}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+    - name: Glitch seam
+      sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.3, g: 1, b: 1, a: 1}
       position: {x: 0, y: 0}
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
-    - name: BAR sign B
-      sprite: {fileID: 1481377538, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
-      position: {x: -2, y: 1}
-      scale: {x: 0.8, y: 0.8}
-      flat: 0
-      light: 1
-      order: 0
-    - name: BAR sign A
-      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
-      position: {x: -1, y: 1}
-      scale: {x: 0.8, y: 0.8}
-      flat: 0
-      light: 0
-      order: 0
-    - name: BAR sign R
-      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
-      position: {x: 0, y: 1}
-      scale: {x: 0.8, y: 0.8}
-      flat: 0
-      light: 0
-      order: 0
-    - name: Glitch seam
-      sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 0.3, g: 1, b: 1, a: 1}
+      motion: 0
+    - name: Castle brick
+      sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
       position: {x: 1, y: 0}
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
-    - name: Glitch seam
-      sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 1, g: 0.85, b: 0.35, a: 1}
-      position: {x: 1, y: 1}
-      scale: {x: 1, y: 1}
-      flat: 0
-      light: 0
-      order: 0
+      motion: 0
     - name: Castle brick
       sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
       tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
@@ -164,23 +186,21 @@ MonoBehaviour:
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
-    - name: Castle brick
-      sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
-      position: {x: 3, y: 0}
-      scale: {x: 1, y: 1}
-      flat: 0
-      light: 0
-      order: 0
+      motion: 0
     - name: Copied banner
       sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
       tint: {r: 1, g: 0.82, b: 0.38, a: 1}
-      position: {x: 2.5, y: 1}
-      scale: {x: 1, y: 1}
+      position: {x: 1.5, y: 0}
+      scale: {x: 0.7, y: 0.7}
       flat: 0
       light: 0
-      order: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
   - name: Street next to castle
     weight: 1
     alongWall: 1
@@ -188,43 +208,58 @@ MonoBehaviour:
     - name: Copied vending machine
       sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
       tint: {r: 1, g: 0.88, b: 0.3, a: 1}
-      position: {x: -1, y: 0}
+      position: {x: -2, y: 0}
       scale: {x: 1, y: 1}
       flat: 0
       light: 1
+      lift: 0
+      lightRadius: 0
       order: 0
+      motion: 0
     - name: Neon wall
       sprite: {fileID: 280686827, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
       tint: {r: 0.25, g: 0.65, b: 0.75, a: 1}
+      position: {x: -1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Glitch seam
+      sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.3, g: 1, b: 1, a: 1}
       position: {x: 0, y: 0}
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
-    - name: Glitch seam
-      sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 0.3, g: 1, b: 1, a: 1}
+      motion: 0
+    - name: Castle brick
+      sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
       position: {x: 1, y: 0}
       scale: {x: 1, y: 1}
       flat: 0
       light: 0
+      lift: 0
+      lightRadius: 0
       order: 0
-    - name: Castle brick
-      sprite: {fileID: -580251432, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-      tint: {r: 0.68, g: 0.65, b: 0.55, a: 1}
-      position: {x: 2, y: 0}
-      scale: {x: 1, y: 1}
-      flat: 0
-      light: 0
-      order: 0
+      motion: 0
     - name: Copied torch
       sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
       tint: {r: 1, g: 0.82, b: 0.38, a: 1}
-      position: {x: 3, y: 0}
+      position: {x: 2, y: 0}
       scale: {x: 1, y: 1}
       flat: 0
       light: 1
+      lift: 0
+      lightRadius: 0
       order: 0
+      motion: 0
   groupsPerRoom: 1.2
   floorTint: {r: 1, g: 1, b: 1, a: 1}
   wallTint: {r: 0.5, g: 0.56, b: 0.68, a: 1}
@@ -238,12 +273,13 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 1
+    motion: 0
   variantShare: 0.08
   checkerColor: {r: 0, g: 0, b: 0, a: 0}
   stitchColor: {r: 0.165, g: 0.16, b: 0.15, a: 1}
   seamSprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   seamColor: {r: 0.3, g: 1, b: 1, a: 1}
-  builderVersion: 2
+  builderVersion: 4
   landmarkRoom: 1
   landmarkName: A wall of every archived game's title screen, copied
   landmark:
@@ -254,7 +290,10 @@ MonoBehaviour:
     scale: {x: 4.8, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame top
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -262,7 +301,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame bottom
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -270,7 +312,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame left
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -278,7 +323,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame right
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -286,7 +334,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Letter C
     sprite: {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -294,7 +345,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter Y
     sprite: {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -302,7 +356,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter B
     sprite: {fileID: 1481377538, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -310,7 +367,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -318,7 +378,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter R
     sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -326,7 +389,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter J
     sprite: {fileID: -1169176252, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -334,7 +400,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter U
     sprite: {fileID: 858026703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -342,7 +411,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter N
     sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -350,7 +422,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter K
     sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -358,7 +433,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter 2
     sprite: {fileID: -451763416, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -366,7 +444,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter 1
     sprite: {fileID: -1560979902, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -374,7 +455,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter 7
     sprite: {fileID: 207848800, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -382,7 +466,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter 7
     sprite: {fileID: 207848800, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
@@ -390,7 +477,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Screen light
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 0}
@@ -398,7 +488,10 @@ MonoBehaviour:
     scale: {x: 0.1, y: 0.1}
     flat: 1
     light: 1
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Title screen
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
@@ -406,7 +499,10 @@ MonoBehaviour:
     scale: {x: 4.8, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame top
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -414,7 +510,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame bottom
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -422,7 +521,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame left
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -430,7 +532,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame right
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -438,7 +543,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -446,7 +554,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter L
     sprite: {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -454,7 +565,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter D
     sprite: {fileID: 1221931549, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -462,7 +576,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -470,7 +587,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter N
     sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -478,7 +598,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter N
     sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -486,7 +609,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -494,7 +620,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter C
     sprite: {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -502,7 +631,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter K
     sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -510,7 +642,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter L
     sprite: {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -518,7 +653,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter A
     sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -526,7 +664,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter C
     sprite: {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -534,7 +675,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 1}
@@ -542,7 +686,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Screen light
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.82, b: 0.38, a: 0}
@@ -550,7 +697,10 @@ MonoBehaviour:
     scale: {x: 0.1, y: 0.1}
     flat: 1
     light: 1
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Title screen
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
@@ -558,7 +708,10 @@ MonoBehaviour:
     scale: {x: 4.8, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame top
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -566,7 +719,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame bottom
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -574,7 +730,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame left
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -582,7 +741,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame right
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -590,7 +752,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Letter S
     sprite: {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -598,7 +763,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter P
     sprite: {fileID: -732979748, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -606,7 +774,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter A
     sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -614,7 +785,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter C
     sprite: {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -622,7 +796,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -630,7 +807,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter R
     sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -638,7 +818,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter O
     sprite: {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -646,7 +829,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter C
     sprite: {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -654,7 +840,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter K
     sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -662,7 +851,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter S
     sprite: {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -670,7 +862,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter I
     sprite: {fileID: 1199752461, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -678,7 +873,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter I
     sprite: {fileID: 1199752461, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 1}
@@ -686,7 +884,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Screen light
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 1, g: 0.65, b: 0.75, a: 0}
@@ -694,7 +895,10 @@ MonoBehaviour:
     scale: {x: 0.1, y: 0.1}
     flat: 1
     light: 1
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Title screen
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
@@ -702,7 +906,10 @@ MonoBehaviour:
     scale: {x: 4.8, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame top
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -710,7 +917,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame bottom
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -718,7 +928,10 @@ MonoBehaviour:
     scale: {x: 5, y: 0.15}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame left
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -726,7 +939,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Frame right
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.5, b: 0.62, a: 1}
@@ -734,7 +950,10 @@ MonoBehaviour:
     scale: {x: 0.15, y: 1.55}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   - name: Letter K
     sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -742,7 +961,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter A
     sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -750,7 +972,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter R
     sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -758,7 +983,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter T
     sprite: {fileID: -152023092, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -766,7 +994,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter Q
     sprite: {fileID: 1641969760, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -774,7 +1005,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter U
     sprite: {fileID: 858026703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -782,7 +1016,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter E
     sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -790,7 +1027,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter S
     sprite: {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -798,7 +1038,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter T
     sprite: {fileID: -152023092, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -806,7 +1049,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter 6
     sprite: {fileID: -974470929, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -814,7 +1060,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Letter 4
     sprite: {fileID: 1357049471, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 1}
@@ -822,7 +1071,10 @@ MonoBehaviour:
     scale: {x: 0.42, y: 0.42}
     flat: 1
     light: 0
+    lift: 0
+    lightRadius: 0
     order: 1
+    motion: 0
   - name: Screen light
     sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.8, g: 0.88, b: 1, a: 0}
@@ -830,8 +1082,13 @@ MonoBehaviour:
     scale: {x: 0.1, y: 0.1}
     flat: 1
     light: 1
+    lift: 0
+    lightRadius: 0
     order: 0
+    motion: 0
   landmarkOnly: 1
+  landmarkFacesEntrance: 0
+  landmarkFocus: {x: 0, y: 0}
   alarmColor: {r: 0, g: 0, b: 0, a: 0}
   alarmSprite: {fileID: 0}
   alarmPulseSpeed: 2.5

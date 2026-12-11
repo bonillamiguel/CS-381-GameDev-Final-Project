@@ -32,6 +32,11 @@ MonoBehaviour:
     alphaMax: 0.4
     twinkle: 0
     overRooms: 1
+    words: []
+    letterSpacing: 1
+    nearPlayer: 0
+    nearRadius: 3
+    nearLifetime: {x: 6, y: 10}
   ripples:
     sprite: {fileID: 0}
     tint: {r: 1, g: 1, b: 1, a: 1}
@@ -39,6 +44,8 @@ MonoBehaviour:
     lifetime: 1.6
     startScale: 0.4
     endScale: 2.2
+    rings: 1
+    ringDelay: 0.35
   neonFlicker: 0.6
   glitch:
     perSecond: 0
@@ -89,4 +96,4 @@ MonoBehaviour:
     parallax: 0.8
     order: -18
   roomBacking: {r: 0, g: 0, b: 0, a: 0}
-  builderVersion: 2
+  builderVersion: 3

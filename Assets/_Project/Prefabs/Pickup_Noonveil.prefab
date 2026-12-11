@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7564830567117014007}
   - component: {fileID: 6342540892174039584}
   - component: {fileID: 7406341258193728119}
+  - component: {fileID: 9136775134426820406}
   m_Layer: 0
   m_Name: Pickup_Noonveil
   m_TagString: Untagged
@@ -88,6 +89,30 @@ MonoBehaviour:
   bobHeight: 0.15
   bobSpeed: 2.5
   pulseAmount: 0.08
+--- !u!114 &9136775134426820406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304683190994245662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 457e8fc3f6574269a1b3c520f6eb8cb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.PopIn
+  playOnEnable: 1
+  time: 0.4
+  overshoot: 2.2
+  delay: 0
+  unscaledTime: 0
+  ringSprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  sparkleSprite: {fileID: 751755639, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  color: {r: 1, g: 0.9, b: 0.45, a: 0.9}
+  ringSize: 2
+  sparkles: 6
+  sparkleDistance: 1
+  sortingOrder: 20
 --- !u!1 &3628404675370626949
 GameObject:
   m_ObjectHideFlags: 0

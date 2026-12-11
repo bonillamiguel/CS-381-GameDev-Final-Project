@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3780989472210474972}
   - component: {fileID: 5074260209352037869}
   - component: {fileID: 7959677374451185731}
+  - component: {fileID: 1709726543310876341}
   m_Layer: 0
   m_Name: Note4472
   m_TagString: Untagged
@@ -167,3 +168,37 @@ MonoBehaviour:
   lineCount: 1
   prompt: '[E] read the note'
   playerTag: Player
+--- !u!114 &1709726543310876341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3391016848622650649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84f2206a622d4ab7b0a505e661263aa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.IdleMotion
+  kind: 7
+  amount: 1
+  speed: 1
+  tint: {r: 0, g: 0, b: 0, a: 0}
+  bobHeight: 0.07
+  bobPeriod: 2.6
+  rippleFrom: 0.35
+  rippleTo: 1.2
+  rippleTime: 2.6
+  rippleGap: {x: 0.6, y: 2.2}
+  flameStretch: 0.12
+  flameDim: 0.2
+  flameLight: 0.35
+  neonCut: 0.07
+  neonCutAlpha: 0.3
+  pulseScale: 0.07
+  pulsePeriod: 2.4
+  glowSize: 1.9
+  glowAlpha: 0.4
+  glowPeriod: 3.2
+  swayDegrees: 4
+  swayPeriod: 3.4

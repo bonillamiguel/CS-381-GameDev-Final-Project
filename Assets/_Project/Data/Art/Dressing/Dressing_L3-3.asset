@@ -25,6 +25,7 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 0
+    motion: 0
   cover: []
   wallPropsPer100: 5
   floorPropsPer100: 2
@@ -44,11 +45,13 @@ MonoBehaviour:
   stitchColor: {r: 0, g: 0, b: 0, a: 0}
   seamSprite: {fileID: 0}
   seamColor: {r: 1, g: 1, b: 1, a: 1}
-  builderVersion: 2
+  builderVersion: 4
   landmarkRoom: 3
   landmarkName: ASSIST's fight (the arena stays empty)
   landmark: []
   landmarkOnly: 1
+  landmarkFacesEntrance: 0
+  landmarkFocus: {x: 0, y: 0}
   alarmColor: {r: 0, g: 0, b: 0, a: 0}
   alarmSprite: {fileID: 0}
   alarmPulseSpeed: 2.5

@@ -107,6 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Art.SpriteOutline
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
+  worldPixels: 0
 --- !u!1 &1877741067494810796
 GameObject:
   m_ObjectHideFlags: 0
@@ -213,6 +214,8 @@ GameObject:
   - component: {fileID: 1070230033478258274}
   - component: {fileID: 7020973208342719497}
   - component: {fileID: 8326055630674008438}
+  - component: {fileID: 3931969054018069417}
+  - component: {fileID: 2674554631806509855}
   m_Layer: 0
   m_Name: Boss_GodrickTheGlued
   m_TagString: Untagged
@@ -341,6 +344,9 @@ MonoBehaviour:
   corpseTime: 0
   contactInterval: 0.8
   contactKnockback: 4
+  avoidWalls: 1
+  pathRefreshInterval: 0.3
+  waypointReachedDistance: 0.35
   telegraphLineSprite: {fileID: 21300000, guid: 1eb6798bf265b6e4c88a69f7f841d8ef, type: 3}
   telegraphAreaSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
   telegraphColor: {r: 1, g: 0.12, b: 0.12, a: 0.55}
@@ -408,6 +414,78 @@ MonoBehaviour:
   - {fileID: 3320989710589701809}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashTime: 0.08
+--- !u!114 &3931969054018069417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4239628371766279576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcaf1ef3809a4e8f855eb985a176d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.CharacterLook
+  body: {fileID: 3320989710589701809}
+  walkCycle: 1
+  stepsPerUnit: 2.4
+  walkSpeed: 0.35
+  breathTime: 1.6
+  faceMovement: 0
+  shadowSprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.35}
+  shadowWidth: 0.8
+  shadowFlatness: 0.32
+  shadowOrder: 2
+  spawnIn: 0
+  spawnTime: 0.45
+  dropHeight: 0.6
+  ringSprite: {fileID: 0}
+  beamSprite: {fileID: 0}
+--- !u!114 &2674554631806509855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4239628371766279576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4608fcce299e4192aed942c4e36deb48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.BossPresence
+  body: {fileID: 3320989710589701809}
+  bodyScale: 1
+  pulseAmount: 0
+  pulsePeriod: 3
+  glowColor: {r: 1, g: 0.8, b: 0.4, a: 0.28}
+  phase2GlowColor: {r: 1, g: 0.5, b: 0.2, a: 0.4}
+  glowScale: 1.18
+  phase2GlowScale: 1.3
+  lightRadius: 4
+  lightIntensity: 0.6
+  auraColor: {r: 0, g: 0, b: 0, a: 0}
+  auraScale: 1.4
+  phase2Sprite: {fileID: -811486394, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  phase2Color: {r: 0.5, g: 0.78, b: 0.42, a: 1}
+  phase2Offset: {x: -1.6, y: 0.8}
+  phase2Size: 1.5
+  phase2Tilt: -10
+  phase2FlipX: 0
+  phase2Spin: 0
+  phase2LightRadius: 0
+  phase2LightColor: {r: 1, g: 1, b: 1, a: 1}
+  seamSprite: {fileID: -1164033035, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  seamColor: {r: 1, g: 0.93, b: 0.62, a: 1}
+  seams: 3
+  popTime: 0.45
+  glitchSprite: {fileID: 0}
+  glitchColorA: {r: 0, g: 0, b: 0, a: 0}
+  glitchColorB: {r: 0, g: 0, b: 0, a: 0}
+  glitchGapFull: 2.6
+  glitchGapLow: 0.25
+  glitchTime: 0.1
+  glitchShift: 0.08
 --- !u!1 &5244860802419588073
 GameObject:
   m_ObjectHideFlags: 0

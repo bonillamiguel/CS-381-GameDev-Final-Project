@@ -435,6 +435,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2609965771026969502, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3829031260088413438}
+    - targetCorrespondingSourceObject: {fileID: 2609965771026969502, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8950419927667671245}
     - targetCorrespondingSourceObject: {fileID: 6308567515205946258, guid: 1d394f5ed27cc43f893125087e5b2ae0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6413873648911224856}
@@ -670,3 +673,31 @@ MonoBehaviour:
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
   worldPixels: 0
+--- !u!114 &8950419927667671245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7872744188766735747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcaf1ef3809a4e8f855eb985a176d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.CharacterLook
+  body: {fileID: 2326985087982514263}
+  walkCycle: 1
+  stepsPerUnit: 2.4
+  walkSpeed: 0.35
+  breathTime: 1.6
+  faceMovement: 0
+  shadowSprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.35}
+  shadowWidth: 0.8
+  shadowFlatness: 0.32
+  shadowOrder: 2
+  spawnIn: 0
+  spawnTime: 0.45
+  dropHeight: 0.6
+  ringSprite: {fileID: 0}
+  beamSprite: {fileID: 0}

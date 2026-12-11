@@ -107,6 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Art.SpriteOutline
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
+  worldPixels: 0
 --- !u!1 &930365534313097386
 GameObject:
   m_ObjectHideFlags: 0
@@ -121,6 +122,7 @@ GameObject:
   - component: {fileID: 7987701721441496283}
   - component: {fileID: 5565803583801794848}
   - component: {fileID: 6979998513630407262}
+  - component: {fileID: 1156713820172907773}
   m_Layer: 0
   m_Name: Enemy_Flatbread
   m_TagString: Untagged
@@ -244,6 +246,9 @@ MonoBehaviour:
   corpseTime: 0
   contactInterval: 0.8
   contactKnockback: 4
+  avoidWalls: 1
+  pathRefreshInterval: 0.3
+  waypointReachedDistance: 0.35
   telegraphLineSprite: {fileID: 21300000, guid: 1eb6798bf265b6e4c88a69f7f841d8ef, type: 3}
   telegraphAreaSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
   telegraphColor: {r: 1, g: 0.12, b: 0.12, a: 0.55}
@@ -276,3 +281,31 @@ MonoBehaviour:
   - {fileID: 9196708722067886446}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashTime: 0.08
+--- !u!114 &1156713820172907773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 930365534313097386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcaf1ef3809a4e8f855eb985a176d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.CharacterLook
+  body: {fileID: 9196708722067886446}
+  walkCycle: 1
+  stepsPerUnit: 2.4
+  walkSpeed: 0.35
+  breathTime: 1.6
+  faceMovement: 1
+  shadowSprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.35}
+  shadowWidth: 0.8
+  shadowFlatness: 0.32
+  shadowOrder: 2
+  spawnIn: 1
+  spawnTime: 0.45
+  dropHeight: 0.6
+  ringSprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  beamSprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}

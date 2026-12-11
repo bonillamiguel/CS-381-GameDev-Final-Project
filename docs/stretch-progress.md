@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3, S10-S11 fixes, the S12 balance pass and the S13 fixes done; waiting for the S13 build) |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3, S10-S11 fixes, the S12 balance pass, the S13 and S14 fixes done; waiting for the S14 build) |
 
 Design decisions (keep to them when resuming):
 
@@ -280,6 +280,27 @@ average player; full Heat is the skilled player's challenge. Numbers: `docs/diff
 `Builds/screens-S13` (`smoke-S13.log`): expect 0 failed checks; read the `BALANCE` rows (ASSIST no Heat: low ~28 s and
 mid ~45 s of vitals left by the model) and `DIFFICULTY standing still 8 s by level` (target x1 / x2 / x2.5, with the
 suggested multipliers). Then commit the build-generated assets here.
+
+**S13 smoke:** 1 failed check (the difficulty curve), 0 errors; ASSIST kept (no Heat: low 28 s, mid 41 s of vitals
+left). Generated assets committed in `1b976de`.
+
+**S14: fixes after the S13 smoke (done, on `s8-12-scenes-ui`, one commit per fix).** Numbers: `docs/difficulty.md`
+"S14 balance pass".
+
+| # | Fix | Commit |
+| --- | --- | --- |
+| 1 | Curve = time to die standing still vs each level's reference first wave, with a mid build's expected max HP (Cyberjunk 8+ s, Elden Necklace ~6, the Core ~5). The test counts only the tested enemy (S13's Cyberjunk numbers included the elite room's enemies), keeps the 0.8 s touch rhythm, and uses a fixed spot 6 units away. Enemies no longer deal contact damage while winding up or striking. First-wave enemies retuned one by one (damage, touch, cooldown) | `0bda958` |
+| 2 | Smoke fails if an enemy deals over 1.5x its level's median in the one-at-a-time test | `aa33498` |
+| 3 | Godrick 4400 -> 3800 HP | `fab52f5` |
+
+- Shared contracts (Scripts/Core): untouched. Other API changes, additive: `EnemyBase.ContactHitDamage`,
+  `ContactInterval`, `IsContactHit`; `BalanceSim.ExpectedMaxHealth`. Behaviour change: `EnemyBase` deals no contact
+  damage in Telegraph or Attack (bosses too; their attacks deal their own damage).
+- The next build migrates once (`EnemyVariantBuilder.S14Retune`): the ten first-wave enemies' data and their elites
+  (damage x1.35), and Godrick's HP. Expect those assets to change.
+
+**Next (S14 build):** expect 0 failed checks; read `DIFFICULTY time to die standing still by level` (model: ~10 /
+~5.9 / ~4.9 s) and each level's one-at-a-time line (hits and touches per enemy). Then commit the build-generated assets.
 
 ---
 

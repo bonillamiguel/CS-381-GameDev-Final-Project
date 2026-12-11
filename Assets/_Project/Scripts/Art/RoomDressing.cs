@@ -55,6 +55,7 @@ namespace Game.Art
         private readonly List<SpriteRenderer> alarmLamps = new List<SpriteRenderer>();
         private readonly Dictionary<(Sprite, Color), Tile> tileCache = new Dictionary<(Sprite, Color), Tile>();
         private readonly Dictionary<Room, GameObject> underlays = new Dictionary<Room, GameObject>();
+        private readonly List<string> solidInOpen = new List<string>();
         private Coroutine pending;
 
         public FloorDressingData Current { get; private set; }
@@ -65,6 +66,12 @@ namespace Game.Art
         public int GroupsPlaced { get; private set; }
         /// <summary>Group slots where no group of the floor fitted at all (smoke diagnostics).</summary>
         public int GroupsMissed { get; private set; }
+        /// <summary>
+        /// Look pass 3: solid-looking pieces (not flat, not small) placed more than two rows from every wall, where the
+        /// player walks through them (smoke: none), and the first few of their names.
+        /// </summary>
+        public int SolidInOpen { get; private set; }
+        public IReadOnlyList<string> SolidInOpenNames => solidInOpen;
         public Room LandmarkRoom { get; private set; }
         public int LandmarkPieces { get; private set; }
         public bool Dressed { get; private set; }
@@ -119,7 +126,8 @@ namespace Game.Art
             counts.Clear();
             alarms.Clear();
             alarmLamps.Clear();
-            FloorTiles = VariantTiles = GroupsPlaced = GroupsMissed = 0;
+            FloorTiles = VariantTiles = GroupsPlaced = GroupsMissed = SolidInOpen = 0;
+            solidInOpen.Clear();
             LandmarkRoom = null;
             LandmarkPieces = 0;
             Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
@@ -197,6 +205,8 @@ namespace Game.Art
                     if (piece.light)
                         Light(sr.transform, piece.tint, LightRadius(piece), propLightIntensity);
                     Animate(sr, piece.motion);
+                    if (!piece.flat)
+                        TrackSolid(grid, at, Mathf.Max(piece.scale.x, piece.scale.y), piece.name, room);
                     taken.Add(at);
                     LandmarkPieces++;
                     placed++;
@@ -295,11 +305,31 @@ namespace Game.Art
                     SpriteRenderer sr = Place(parent, p, at, order, rng, ref lightCount);
                     if (decal)
                         sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, sr.color.a * decalAlpha);
+                    else
+                        TrackSolid(g, at, p.scale, p.name, room);
                     used.Add(at);
                     done++;
                 }
                 return done;
             }
+        }
+
+        /// <summary>
+        /// Look pass 3: a solid-looking piece (cars, stalls, desks, safes, machines, statues) belongs against a wall or in a
+        /// corner, never where the player walks through it. Counts the ones more than two rows from every wall; small
+        /// things (a stool, a cup, a bead) and flat ones (rugs, puddles, cracks) may stand anywhere.
+        /// </summary>
+        private void TrackSolid(Grid g, Vector2 at, float scale, string name, Room room)
+        {
+            if (scale < 0.8f)
+                return;
+            int cx = Mathf.FloorToInt(at.x), cy = Mathf.FloorToInt(at.y);
+            int fromWall = Mathf.Min(Mathf.Min(cx - g.MinX, g.MaxX - cx), Mathf.Min(cy - g.MinY, g.MaxY - cy));
+            if (fromWall < 3)
+                return;
+            SolidInOpen++;
+            if (solidInOpen.Count < 6)
+                solidInOpen.Add($"{name} in {room.name} at ({at.x:0.0}, {at.y:0.0})");
         }
 
         /// <summary>Look pass 3: the piece's idle motion (after its light, so a flame's flicker takes the light along).</summary>
@@ -457,6 +487,8 @@ namespace Game.Art
                         lights++;
                     }
                     Animate(sr, piece.motion);
+                    if (!piece.flat)
+                        TrackSolid(grid, at, Mathf.Max(piece.scale.x, piece.scale.y), piece.name, room);
                     taken.Add(at);
                     n++;
                 }
@@ -496,12 +528,22 @@ namespace Game.Art
             return pool[0];
         }
 
-        private System.Func<Vector2, bool> NearDoor(Room room)
+        /// <summary>
+        /// The doorways in use (look pass 3: a sealed doorway is just wall, so a throne or a camp may stand in front of it;
+        /// the clearances only keep the ways in and out free).
+        /// </summary>
+        private static List<Vector2> OpenDoors(Room room)
         {
             var doors = new List<Vector2>();
             foreach (Door door in room.Doors)
-                if (door != null)
+                if (door != null && door.IsConnected)
                     doors.Add(door.transform.localPosition);
+            return doors;
+        }
+
+        private System.Func<Vector2, bool> NearDoor(Room room)
+        {
+            List<Vector2> doors = OpenDoors(room);
             return at =>
             {
                 foreach (Vector2 d in doors)
@@ -524,10 +566,7 @@ namespace Game.Art
 
         private System.Func<Vector2, bool> Blocked(Room room)
         {
-            var doors = new List<Vector2>();
-            foreach (Door door in room.Doors)
-                if (door != null)
-                    doors.Add(door.transform.localPosition);
+            List<Vector2> doors = OpenDoors(room);
             var spawns = new List<Vector2>();
             foreach (Transform t in room.EnemySpawnPoints)
                 if (t != null)

@@ -192,13 +192,12 @@ namespace Game.Art.EditorTools
                     P("Bin", 12, 14, Steel, 2),
                     P("Hydrant", 13, 12, NeonYellow, 1, scale: 0.8f),
                     P("Arcade cabinet", 10, 20, Steel, 1),
+                    // Look pass 3: street junk stands by the walls, not in the middle where you walk.
+                    P("Trash bag", 10, 15, DarkSteel, 2, scale: 0.8f),
+                    P("Tire", 15, 12, DarkSteel, 1, scale: 0.8f),
+                    P("Warning sign", 35, 21, NeonYellow, 1, scale: 0.8f),
                 },
-                open: new List<Prop>
-                {
-                    P("Trash bag", 10, 15, DarkSteel, 2, scale: 0.7f),
-                    P("Tire", 15, 12, DarkSteel, 1, scale: 0.7f),
-                    P("Warning sign", 35, 21, NeonYellow, 1, scale: 0.7f),
-                },
+                open: new List<Prop>(),
                 decals: new List<Prop>
                 {
                     P("Manhole", 24, 14, DarkSteel, 1),
@@ -234,10 +233,10 @@ namespace Game.Art.EditorTools
                 K("Nightstand", 14, 14, wood, -3.5f, 3.5f, 0.8f, 0.8f),
                 K("Sofa", 15, 9, C(0.45f, 0.55f, 0.75f), 4.5f, 3.5f),
                 K("TV", 14, 8, C(0.5f, 0.85f, 1f), 4.5f, -3.5f, light: true),
-                K("Pedestal", 8, 15, marble, 3.5f, 0.5f),
-                K("The chip case", 13, 15, Neon, 3.5f, 1.3f, 0.7f, 0.7f, light: true, order: 1),
+                // Look pass 3: the chip case on its pedestal by the east wall (it stood in the middle of the suite).
+                K("Pedestal", 8, 15, marble, 5.5f, 2.5f),
+                K("The chip case", 13, 15, Neon, 5.5f, 3.3f, 0.7f, 0.7f, light: true, order: 1),
                 K("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), -5.5f, -3.5f),
-                K("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 5.5f, 3.5f),
                 K("Window", 26, 15, C(0.4f, 0.6f, 0.8f, 0.8f), -5.5f, 0.5f),
                 K("Window", 26, 15, C(0.4f, 0.6f, 0.8f, 0.8f), -5.5f, -1.5f),
                 K("Rug", 8, 5, C(0.3f, 0.27f, 0.2f), 0f, -1.5f, 3f, 2f, flat: true),
@@ -249,13 +248,12 @@ namespace Game.Art.EditorTools
                     P("Server rack", 15, 15, Neon, 1, light: true),
                     P("Painting", 16, 8, C(0.85f, 0.75f, 0.45f), 1),
                     P("Lamp", 12, 13, NeonYellow, 1, light: true),
+                    // Look pass 3: the luggage waits by the walls (S9: suitcases and carts in the middle of the lobby).
+                    P("Suitcase", 47, 5, C(0.75f, 0.7f, 0.5f), 2, scale: 0.8f),
+                    P("Luggage cart", 15, 13, marble, 1, scale: 0.9f),
+                    P("Vase", 4, 14, marble, 1, scale: 0.8f),
                 },
-                open: new List<Prop>
-                {
-                    P("Suitcase", 47, 5, C(0.75f, 0.7f, 0.5f), 2, scale: 0.7f),
-                    P("Luggage cart", 15, 13, marble, 1, scale: 0.8f),
-                    P("Vase", 4, 14, marble, 1, scale: 0.7f),
-                },
+                open: new List<Prop>(),
                 decals: new List<Prop>(),
                 cover: new List<Prop>
                 {
@@ -308,12 +306,10 @@ namespace Game.Art.EditorTools
                     P("Turnstile", 3, 14, Steel, 2),
                     P("Camera", 47, 0, pale, 1, scale: 0.8f),
                     P("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 1),
+                    P("Rope post", 8, 15, pale, 1, scale: 0.8f),
+                    P("Cone", 35, 21, NeonYellow, 1, scale: 0.7f),
                 },
-                open: new List<Prop>
-                {
-                    P("Rope post", 8, 15, pale, 2, scale: 0.6f),
-                    P("Cone", 35, 21, NeonYellow, 1, scale: 0.6f),
-                },
+                open: new List<Prop>(),
                 decals: new List<Prop>
                 {
                     P("Stripe", 11, 13, NeonYellow, 1),
@@ -392,12 +388,13 @@ namespace Game.Art.EditorTools
                     P("Ruin block", 18, 11, Stone, 1), P("Ruin block", 20, 11, Stone, 1),
                     P("Tree", 4, 2, Moss, 2), P("Tree", 0, 1, Moss, 1), P("Tree", 4, 1, Moss, 1),
                     P("Gravestone", 0, 14, DarkStone, 1),
+                    P("Shrub", 14, 6, Moss, 1, scale: 0.8f),
                 },
                 open: new List<Prop>
                 {
-                    P("Rocks", 16, 12, DarkStone, 2, scale: 0.8f),
+                    // Floor-level only in the open (look pass 3): pebbles and flowers in the grass.
+                    P("Rocks", 16, 12, DarkStone, 2, scale: 0.7f),
                     P("Flowers", 16, 6, Gold, 2, scale: 0.7f),
-                    P("Shrub", 14, 6, Moss, 1, scale: 0.8f),
                 },
                 decals: new List<Prop>
                 {
@@ -417,11 +414,11 @@ namespace Game.Art.EditorTools
                 {
                     // Campfire camps against a wall: tents, a fire you can see, stumps to sit on.
                     G("Campfire camp", 3, true, new List<Piece>(Camp(0f, 0f, 1f, inGroup: true)).ToArray()),
-                    // Ruins: a broken arch with fallen blocks.
-                    G("Broken arch ruin", 2, false,
-                        K("Broken arch", 12, 11, Stone, 0f, 0.5f, 1.4f, 1.4f),
-                        K("Fallen block", 19, 11, DarkStone, -1.2f, -0.5f, 0.7f, 0.7f),
-                        K("Rubble", 16, 12, DarkStone, 1.1f, -0.6f, 0.7f, 0.7f)),
+                    // Ruins against a wall: a broken arch with fallen blocks (look pass 3: it stood in the open).
+                    G("Broken arch ruin", 2, true,
+                        K("Broken arch", 12, 11, Stone, 0f, 0f, 1.4f, 1.4f),
+                        K("Fallen block", 19, 11, DarkStone, -1.3f, 0f, 0.8f, 0.8f),
+                        K("Rubble", 16, 12, DarkStone, 1.2f, 0.9f, 0.7f, 0.7f, flat: true)),
                 }, groupsPerRoom: 1.3f);
         }
 
@@ -438,8 +435,8 @@ namespace Game.Art.EditorTools
                 K("Portcullis", 5, 3, C(0.42f, 0.4f, 0.36f), -4f, 2.9f, 2.2f, 1.8f),
                 K("Seal glow", 11, 1, seal, -4f, 2.6f, 3.2f, 2.6f, flat: true),
                 K("Golden seal", 43, 6, Gold, -4f, 2.7f, 1.1f, 1.1f, light: true, order: 1),
-                K("Rubble", 16, 12, Stone, -5.5f, 1.2f, 0.8f, 0.8f),
-                K("Rubble", 17, 12, DarkStone, -2.6f, 1.3f, 0.8f, 0.8f),
+                K("Rubble", 16, 12, Stone, -5.5f, 1.2f, 0.8f, 0.8f, flat: true),
+                K("Rubble", 17, 12, DarkStone, -2.6f, 1.3f, 0.8f, 0.8f, flat: true),
                 K("Banner", 17, 7, Gold, -0.5f, 3.5f),
                 K("Torch", 4, 15, Gold, 1f, 3.5f, light: true),
                 K("Side path sign", 48, 5, Wood, 4.5f, 1.5f),
@@ -460,7 +457,7 @@ namespace Game.Art.EditorTools
                 },
                 open: new List<Prop>
                 {
-                    P("Rubble", 16, 12, Stone, 3, scale: 0.8f),
+                    P("Rubble", 16, 12, Stone, 3, scale: 0.7f),
                     P("Bones", 32, 12, C(0.8f, 0.78f, 0.7f), 1, scale: 0.7f),
                     P("Helmet", 32, 0, DarkStone, 1, scale: 0.6f),
                 },
@@ -484,8 +481,8 @@ namespace Game.Art.EditorTools
                     G("Rampart", 3, true,
                         K("Battlement", 0, 3, Stone, -1f, 0f), K("Battlement", 0, 3, Stone, 0f, 0f), K("Battlement", 0, 3, Stone, 1f, 0f),
                         K("Torch", 4, 15, Gold, 2f, 0f, light: true)),
-                    G("Supply corner", 1, false,
-                        K("Crates", 7, 5, Wood, 0f, 0f), K("Barrel", 13, 13, Wood, 1f, 0f), K("Barrel", 13, 13, Wood, 0.5f, -0.9f, 0.8f, 0.8f)),
+                    G("Supply corner", 1, true, // against a wall (look pass 3)
+                        K("Crates", 7, 5, Wood, 0f, 0f), K("Barrel", 13, 13, Wood, 1f, 0f), K("Barrel", 13, 13, Wood, 0.5f, 0.9f, 0.8f, 0.8f)),
                 }, groupsPerRoom: 1f);
         }
 
@@ -598,7 +595,7 @@ namespace Game.Art.EditorTools
                 // Around 4472's note 7: rings spreading from it, and the one human thing in the lake (an office chair, a cup).
                 K("Ripple", 39, 13, ring, 0f, 0f, 4f, 2.4f, flat: true, motion: ripple),
                 K("Ripple", 39, 13, C(0.38f, 0.48f, 0.66f, 0.4f), 0f, 0f, 6.5f, 3.9f, flat: true, motion: ripple),
-                K("Office chair", 11, 9, Line, 1.5f, 0.5f),
+                K("Office chair", 11, 9, Line, 1.5f, 0.5f, flat: true), // floating, not standing in the way (look pass 3)
                 K("Cup", 4, 14, Line, -1.2f, -0.6f, 0.6f, 0.6f),
             };
             var groups = new List<Group>();
@@ -671,10 +668,10 @@ namespace Game.Art.EditorTools
                     P("Copied holo-ad", 21, 10, l1Wall, 2, light: true),
                     P("Copied banner", 17, 7, Gold, 2, flip: false),
                     P("Copied torch", 4, 15, Gold, 1, light: true),
+                    P("Copied tire", 15, 12, Steel, 1, scale: 0.8f),
                 },
                 open: new List<Prop>
                 {
-                    P("Copied tire", 15, 12, Steel, 1, scale: 0.7f),
                     P("Copied rubble", 16, 12, l2Wall, 1, scale: 0.7f),
                 },
                 decals: new List<Prop>

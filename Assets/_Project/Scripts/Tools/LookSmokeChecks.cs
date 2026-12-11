@@ -100,6 +100,12 @@ namespace Game.Tools
             foreach (DressingRoot root in UnityEngine.Object.FindObjectsByType<DressingRoot>())
                 colliders += root.GetComponentsInChildren<Collider2D>(true).Length;
             check(colliders == 0, $"{tag} maps: dressing adds no colliders ({colliders})");
+            // Look pass 3 item 3: nothing solid-looking where the player walks; the open floor only gets floor-level things.
+            bool smallOpen = data.floorProps.TrueForAll(p => p == null || p.scale <= 0.7f);
+            check(dressing.SolidInOpen == 0 && smallOpen,
+                $"{tag} maps: solid-looking props stand against walls or in corners ({dressing.SolidInOpen} in the open" +
+                $"{(dressing.SolidInOpen > 0 ? ": " + string.Join("; ", dressing.SolidInOpenNames) : "")}), open-floor props are " +
+                $"floor-level ({data.floorProps.Count}, {(smallOpen ? "all small" : "some too big")})");
 
             if (data.floorBase != null)
                 CalmFloor(tag, data, dressing, generator);

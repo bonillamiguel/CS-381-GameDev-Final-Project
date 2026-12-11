@@ -195,3 +195,21 @@ in Elden Necklace or the Core (no scripted deaths).
   "A second copy: up to 10."
 - Smoke: elite rooms pay credits and no extra pick; with everything at Max Stacks a run can't pass 45% crit, 0.5 homing
   or 5 bleed stacks; shop upgrades cost 55.
+
+## Fix 5: Heat
+
+With all five on, the S11 run still took 711 damage over 22 minutes and never died. Each modifier now clearly changes a
+run, and pays more (`HeatBuilder`; existing assets moved once, field by field):
+
+| Modifier | Was | Now | Credits (was) |
+| --- | --- | --- | --- |
+| Bloated Weights | enemies (bosses too) x1.3 HP | **x1.4** | **+25%** (+20%) |
+| Strict Mode | damage taken x1.25 | **x1.4** | **+30%** (+20%) |
+| Extra Epoch | +1 wave | +1 wave (later levels now have 2 room waves, so +50%) | +25% |
+| Memory Leak | max HP x0.8 | **x0.65** | **+30%** (+15%) |
+| Throttled | dash cooldown +0.5 s | **+1 s** (base 1 s: the dash comes back half as often) | **+20%** (+10%) |
+
+All five: +130% credits (the cap, Max Credits Bonus, was +100%). Together the player has 0.65x HP and takes 1.4x damage
+(each hit costs about 2.2x as much of the bar), enemies have 1.4x HP and later rooms one more wave, and the bosses take
+1.4x as long: model ASSIST with a mid build ~145 s against the 165 s vitals timer, a high build ~130 s. A real challenge
+for a skilled player; the balance sim (fix 6) reports it for every boss.

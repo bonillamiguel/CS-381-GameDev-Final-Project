@@ -741,7 +741,7 @@ The final card, one line at a time.
 
 ### `credits`
 The credits roll (speaker = role, text = name). Then the epilogue.
-- **Built with Claude Code (code, story, temporary art and audio setup):** Harrison
+- **Story, design, programming and art direction:** Harrison
 - **Core contracts, player movement, dash, first weapon system:** Miguel
 - **Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo:** Qizhang
 - **Level 1 and 2 music picks, playtest mode removal:** Santiago

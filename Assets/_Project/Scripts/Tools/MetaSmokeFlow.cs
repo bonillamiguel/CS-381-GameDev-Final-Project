@@ -802,9 +802,42 @@ namespace Game.Tools
                   credits.Contains("Eclipse Temurin") && credits.Contains("1-Bit Pack") && credits.Contains("Sci-Fi Sounds") && credits.Contains("Ruskerdax") &&
                   credits.Contains("Ruhinre") && credits.Contains("Python Software Foundation") && credits.Contains("w64devkit"),
                 "credits: team names and roles, Eclipse Temurin, CPython, w64devkit, sprites, sound effects and music");
+            CheckCreditLines(credits);
             yield return Epilogue();
             yield return WaitScene(TitleScene);
             check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
+        }
+
+        /// <summary>
+        /// S12 fix 8: Harrison's role is "// Story, design, programming and art direction" (the old Claude Code line is gone),
+        /// and every other credit (team roles, bundled runtimes, assets and their licenses) is exactly as it was.
+        /// The roll shows each role as "// role" in a colour tag, then the name.
+        /// </summary>
+        private void CheckCreditLines(string credits)
+        {
+            string plain = System.Text.RegularExpressions.Regex.Replace(credits, "<[^>]+>", "");
+            (string role, string name)[] expected =
+            {
+                ("Story, design, programming and art direction", "Harrison"),
+                ("Core contracts, player movement, dash, first weapon system", "Miguel"),
+                ("Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo", "Qizhang"),
+                ("Level 1 and 2 music picks, playtest mode removal", "Santiago"),
+                ("Bundled Java runtime", "Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)"),
+                ("Bundled Python", "CPython, Windows embeddable package (Python Software Foundation, PSF License)"),
+                ("Bundled C++ compiler", "w64devkit by Christopher Wellons: GCC and GNU Binutils (GNU Project, GPLv3), Mingw-w64"),
+                ("Sprites", "1-Bit Pack by Kenney (kenney.nl, CC0)"),
+                ("Sound effects", "Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)"),
+                ("Level 1 music", "Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)"),
+                ("Level 2 music", "Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)"),
+                ("Thanks for playing", "Unprompted"),
+            };
+            var missing = new List<string>();
+            foreach ((string role, string name) in expected)
+                if (!plain.Contains($"// {role}\n{name}\n"))
+                    missing.Add(role);
+            check(missing.Count == 0, "credits: every role line and name exactly as written, Harrison's line above his name reads " +
+                  $"\"// Story, design, programming and art direction\"{(missing.Count > 0 ? " (missing: " + string.Join("; ", missing) + ")" : "")}");
+            check(!plain.Contains("Claude Code") && !plain.Contains("Built with"), "credits: no \"Built with Claude Code\" line");
         }
 
         /// <summary>After the credits: Employee 5119 at his old desk, daniel_cho/frog_game, its title screen and his note.</summary>

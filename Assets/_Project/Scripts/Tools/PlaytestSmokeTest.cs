@@ -661,9 +661,9 @@ namespace Game.Tools
             health.TakeDamage(new DamageInfo(health.Max * 1.5f, Team.Player));
             health.Healed -= countHeal;
             float landed = health.Current - healed;
+            string healNote = healed > 0f ? $"; then phase 2's copied heal: +{healed:0}, now {health.Current:0}" : "";
             Check(!health.IsDead && Mathf.Abs(landed - floorHp) < 1f && phased.Gate.Clamped >= 1,
-                $"{tag} a burst of 150% max HP stops at the {threshold:P0} threshold ({landed:0}/{health.Max:0} HP, floor {floorHp:0}" +
-                $"{(healed > 0f ? $"; then phase 2's copied heal: +{healed:0}, now {health.Current:0}" : "")})
+                $"{tag} a burst of 150% max HP stops at the {threshold:P0} threshold ({landed:0}/{health.Max:0} HP, floor {floorHp:0}{healNote})");
             Check(phased.InPhase2, $"{tag} boss phase 2 at {threshold:P0} HP");
             bool lockedAtOnce = phased.Gate.Locked;
             float before = health.Current;

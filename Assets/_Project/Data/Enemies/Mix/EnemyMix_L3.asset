@@ -30,5 +30,9 @@ MonoBehaviour:
     fromCombatRoom: 1
     maxPerWave: 2
   extraWaves: 0
-  extraEnemiesPerWave: 1
-  healthMultiplier: 1
+  extraEnemiesPerWave: 0
+  maxRoomWaves: 2
+  enemyCountMultiplier: 0.7
+  healthMultiplier: 1.5
+  damageMultiplier: 1.75
+  balanceVersion: 1

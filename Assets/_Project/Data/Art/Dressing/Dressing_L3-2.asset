@@ -279,7 +279,7 @@ MonoBehaviour:
   stitchColor: {r: 0.165, g: 0.16, b: 0.15, a: 1}
   seamSprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   seamColor: {r: 0.3, g: 1, b: 1, a: 1}
-  builderVersion: 4
+  builderVersion: 5
   landmarkRoom: 1
   landmarkName: A wall of every archived game's title screen, copied
   landmark:

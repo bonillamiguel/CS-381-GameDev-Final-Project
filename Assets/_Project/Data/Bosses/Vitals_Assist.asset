@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 714ff2782ee64ab49b27c636efff83d0, type: 3}
   m_Name: Vitals_Assist
   m_EditorClassIdentifier: Assembly-CSharp::Game.Bosses.VitalsTimerData
-  durationSeconds: 180
+  durationSeconds: 165
   onExpiry: 0
   damagePerSecond: 20

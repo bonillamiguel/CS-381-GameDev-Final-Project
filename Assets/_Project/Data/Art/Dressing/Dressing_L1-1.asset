@@ -665,7 +665,7 @@ MonoBehaviour:
   stitchColor: {r: 0, g: 0, b: 0, a: 0}
   seamSprite: {fileID: 0}
   seamColor: {r: 1, g: 1, b: 1, a: 1}
-  builderVersion: 4
+  builderVersion: 5
   landmarkRoom: 0
   landmarkName: The neon bar where Kay and Jackie plan the job
   landmark:

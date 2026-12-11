@@ -43,7 +43,7 @@ MonoBehaviour:
     - {fileID: 522355914, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - {fileID: -13974053, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.24, g: 0.31, b: 0.46, a: 1}
+    tint: {r: 0.42, g: 0.49, b: 0.63, a: 1}
     count: 22
     velocityMin: {x: -0.12, y: 0.03}
     velocityMax: {x: 0.12, y: 0.12}
@@ -53,8 +53,8 @@ MonoBehaviour:
     angle: 0
     scale: {x: 0.4, y: 0.4}
     sizeJitter: 0.15
-    alphaMin: 0.45
-    alphaMax: 0.8
+    alphaMin: 0.3
+    alphaMax: 0.6
     twinkle: 0
     overRooms: 0
     words:
@@ -77,9 +77,12 @@ MonoBehaviour:
     - NOTED
     - SURE
     letterSpacing: 1
-    nearPlayer: 0.25
+    nearPlayer: 0.15
     nearRadius: 3.2
     nearLifetime: {x: 6, y: 10}
+    outsideRooms: 1
+    edgeBand: 1.5
+    maxInRoom: 3
   ripples:
     sprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.32, g: 0.42, b: 0.6, a: 0.45}
@@ -122,4 +125,4 @@ MonoBehaviour:
     parallax: 0.8
     order: -19
   roomBacking: {r: 0, g: 0, b: 0, a: 0}
-  builderVersion: 3
+  builderVersion: 4

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: credits
   lines:
-  - speaker: Built with Claude Code (code, story, temporary art and audio setup)
+  - speaker: Story, design, programming and art direction
     text: Harrison
     portrait: {fileID: 0}
   - speaker: Core contracts, player movement, dash, first weapon system

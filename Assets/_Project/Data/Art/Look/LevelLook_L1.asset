@@ -28,6 +28,8 @@ MonoBehaviour:
   accentInset: 0.7
   accentsPerRoom: 2
   accentFlicker: 0.6
+  enemyShotOutline: {r: 0, g: 0, b: 0, a: 0}
+  enemyShotOutlinePixels: 2
   bloomIntensity: 1.2
   bloomThreshold: 0.85
   bloomScatter: 0.6
@@ -38,4 +40,4 @@ MonoBehaviour:
   contrast: 12
   saturation: 15
   colorFilter: {r: 0.95, g: 0.95, b: 1, a: 1}
-  builderVersion: 2
+  builderVersion: 3

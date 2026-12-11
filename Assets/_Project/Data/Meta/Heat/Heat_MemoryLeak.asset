@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.HeatModifierData
   id: heat-memory-leak
   displayName: Memory Leak
-  codeLine: maxHP *= 0.8;
-  description: 20% less max HP for the whole run.
-  creditsBonus: 0.15
+  codeLine: maxHP *= 0.65;
+  description: 35% less max HP for the whole run.
+  creditsBonus: 0.3
   effect: 3
-  value: -0.2
+  value: -0.35
   stat: 0
   modifierType: 1

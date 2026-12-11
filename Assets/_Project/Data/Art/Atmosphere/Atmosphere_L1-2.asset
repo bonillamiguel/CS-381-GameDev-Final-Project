@@ -37,6 +37,9 @@ MonoBehaviour:
     nearPlayer: 0
     nearRadius: 3
     nearLifetime: {x: 6, y: 10}
+    outsideRooms: 0
+    edgeBand: 1.5
+    maxInRoom: -1
   ripples:
     sprite: {fileID: 0}
     tint: {r: 1, g: 1, b: 1, a: 1}
@@ -96,4 +99,4 @@ MonoBehaviour:
     parallax: 0.8
     order: -18
   roomBacking: {r: 0, g: 0, b: 0, a: 0}
-  builderVersion: 3
+  builderVersion: 4

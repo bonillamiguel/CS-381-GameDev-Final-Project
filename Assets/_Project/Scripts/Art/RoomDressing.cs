@@ -58,6 +58,7 @@ namespace Game.Art
         private readonly List<string> solidInOpen = new List<string>();
         private readonly List<(Tilemap walls, Vector3Int cell, Transform piece)> cover = new List<(Tilemap, Vector3Int, Transform)>();
         private readonly List<string> landmarkSkipped = new List<string>();
+        private readonly List<FloorDressingData.Group> stillWanted = new List<FloorDressingData.Group>();
         private Coroutine pending;
 
         public FloorDressingData Current { get; private set; }
@@ -68,6 +69,8 @@ namespace Game.Art
         public int GroupsPlaced { get; private set; }
         /// <summary>Group slots where no group of the floor fitted at all (smoke diagnostics).</summary>
         public int GroupsMissed { get; private set; }
+        /// <summary>S15: the floor's every-floor groups (a company sign) that found no room on it (smoke: none).</summary>
+        public IReadOnlyList<FloorDressingData.Group> EveryFloorMissing => stillWanted;
         /// <summary>
         /// Look pass 3: solid-looking pieces (not flat, not small) placed more than two rows from every wall, where the
         /// player walks through them (smoke: none), and the first few of their names.
@@ -167,8 +170,12 @@ namespace Game.Art
             LandmarkFocus = Vector2.zero;
             LandmarkMirrored = false;
             Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
+            stillWanted.Clear();
             if (Current == null)
                 return;
+            foreach (FloorDressingData.Group g in Current.groups)
+                if (g != null && g.everyFloor)
+                    stillWanted.Add(g);
             LandmarkRoom = LandmarkFor(Current.landmarkRoom);
             var random = new System.Random(generator.UsedSeed * 31 + Current.level * 7 + Current.floor);
             foreach (Room room in generator.AllRooms)
@@ -278,17 +285,24 @@ namespace Game.Art
                 for (int g = 0; g < want; g++)
                 {
                     // The picked group, else the floor's others in turn: a room with no space for one still gets one that fits.
-                    FloorDressingData.Group first = Pick(Current.groups, random);
+                    // S15: an every-floor group not placed yet (a company sign) goes first, so the dice can't leave it out.
+                    FloorDressingData.Group first = stillWanted.Count > 0 ? stillWanted[0] : Pick(Current.groups, random);
+                    FloorDressingData.Group placedGroup = first;
                     int n = PlaceGroup(room, root, grid, first, blocked, taken, random, ref lights);
                     int start = random.Next(Current.groups.Count);
                     for (int k = 0; n == 0 && k < Current.groups.Count; k++)
                     {
                         FloorDressingData.Group other = Current.groups[(start + k) % Current.groups.Count];
                         if (other != first)
+                        {
                             n = PlaceGroup(room, root, grid, other, blocked, taken, random, ref lights);
+                            placedGroup = other;
+                        }
                     }
                     if (n == 0)
                         GroupsMissed++;
+                    else
+                        stillWanted.Remove(placedGroup);
                     placed += n;
                 }
             }

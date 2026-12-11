@@ -120,6 +120,16 @@ namespace Game.Tools
             {
                 check(dressing.GroupsPlaced > 0, $"{tag} maps: {dressing.GroupsPlaced} groups placed, {dressing.GroupsMissed} slots where none fitted " +
                                                  $"({string.Join(", ", data.groups.ConvertAll(g => g.name))})");
+                // S15: a floor's every-floor groups (Arasnacka Tower's company sign) are on it, whatever the dice did.
+                var always = data.groups.FindAll(g => g != null && g.everyFloor);
+                if (always.Count > 0)
+                {
+                    var missing = new System.Collections.Generic.List<string>();
+                    foreach (FloorDressingData.Group g in dressing.EveryFloorMissing)
+                        missing.Add(g.name);
+                    check(missing.Count == 0, $"{tag} maps: every-floor groups placed ({always.Count - missing.Count} of {always.Count}" +
+                                              $"{(missing.Count > 0 ? ", missing: " + string.Join(", ", missing) : ": " + string.Join(", ", always.ConvertAll(g => g.name)))})");
+                }
                 // S9: a group that can never stand anywhere (an along-wall piece landing in the wall) only showed as "0 placed"
                 // when the dice picked nothing else. Every group has to fit in at least one room it may go in.
                 var never = new System.Collections.Generic.List<string>();
@@ -602,8 +612,10 @@ namespace Game.Tools
                     fires++;
             check(fires == 0 || flickering == fires,
                 $"{tag} motion: every fire flickers ({flickering} of {fires}, {withLight} with their light)");
+            // S15: only where neon is sure to be there (the landmark's, or an every-floor group's such as Arasnacka's company
+            // sign). A neon group that is just one weighted pick may not come up, and S14 failed on that dice roll.
             if (level == 1 && (data.landmark.Exists(p => p.motion == IdleMotion.Kind.Neon) ||
-                               data.groups.Exists(g => g.pieces.Exists(p => p.motion == IdleMotion.Kind.Neon))))
+                               data.groups.Exists(g => g.everyFloor && g.pieces.Exists(p => p.motion == IdleMotion.Kind.Neon))))
                 check(neonPieces > 0, $"{tag} motion: neon letters flicker ({neonPieces})");
             if (level == 2 && data.floor == 1)
             {

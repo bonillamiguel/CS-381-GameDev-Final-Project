@@ -136,12 +136,14 @@ namespace Game.Art.EditorTools
         // Look pass 2: the street furniture comes in groups, so a street reads as a street (signs, machines, stalls, cars).
 
         /// <summary>A neon sign on the wall: a dark panel, the word in small neon letters, a small light.</summary>
-        private static Group NeonSign(string word, Color tint, int weight = 1)
+        private static Group NeonSign(string word, Color tint, int weight = 1, bool everyFloor = false)
         {
             var pieces = new List<Piece> { K("Sign panel", 8, 5, C(0.05f, 0.05f, 0.08f), 0f, 0f, word.Length * 0.42f + 0.5f, 0.75f) };
             pieces.AddRange(Title(word, tint, 0f, 0f, 0.42f, flat: false, order: 1, motion: IdleMotion.Kind.Neon)); // look pass 3
             pieces.Add(K("Sign light", 8, 5, new Color(tint.r, tint.g, tint.b, 0f), 0f, 0.5f, 0.1f, 0.1f, flat: true, light: true));
-            return G($"Neon sign {word}", weight, true, pieces.ToArray());
+            Group sign = G($"Neon sign {word}", weight, true, pieces.ToArray());
+            sign.everyFloor = everyFloor; // S15: a floor's company sign always shows (Arasnacka Tower, docs/art.md)
+            return sign;
         }
 
         private static Group VendingRow(int weight = 1) => G("Vending machines", weight, true,
@@ -332,11 +334,25 @@ namespace Game.Art.EditorTools
                 wallTint: Color.white, landmarkOnly: false, wallPer100: 3f, decalsPer100: 1f, coverShare: 1f, coverBacking: C(0.1f, 0.1f, 0.14f),
                 groups: new List<Group>
                 {
-                    NeonSign("ARASNACKA", NeonWhite, 2), VendingRow(1),
+                    NeonSign("ARASNACKA", NeonWhite, 2, everyFloor: true), VendingRow(1),
                     G("Security desk", 1, true,
                         K("Desk", 3, 8, DarkSteel, -0.5f, 0f), K("Desk", 2, 8, DarkSteel, 0.5f, 0f),
                         K("Monitor", 14, 8, Neon, 0f, 0.3f, 0.6f, 0.6f, light: true, order: 1)),
                 }, groupsPerRoom: 1.2f);
+            MarkEveryFloor(1, 3, "Neon sign ARASNACKA");
+        }
+
+        /// <summary>
+        /// S15: a floor's company sign has to show (docs/art.md: Arasnacka Tower's glass lobby with the company sign), but
+        /// it was one weighted pick among three and the S14 smoke run left it out. Sets the group's everyFloor on an asset
+        /// an earlier build made, once (a migration: a value set in the Inspector since is kept). Only this field changes.
+        /// </summary>
+        private static void MarkEveryFloor(int level, int floor, string groupName)
+        {
+            var d = AssetDatabase.LoadAssetAtPath<FloorDressingData>(PathFor(level, floor));
+            int index = d != null ? d.groups.FindIndex(g => g != null && g.name == groupName) : -1;
+            if (index >= 0)
+                EditorAssetUtil.Migrate(d, ($"groups.Array.data[{index}].everyFloor", false, true));
         }
 
         // ---------- Level 2: Elden Necklace (enemies spectral blue: props gold, stone, moss, wood) ----------

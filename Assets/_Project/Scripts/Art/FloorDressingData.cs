@@ -75,6 +75,9 @@ namespace Game.Art
             public bool alongWall;
             [Tooltip("Positions from the group's centre.")]
             public List<Piece> pieces = new List<Piece>();
+            [Tooltip("S15: every floor shows it at least once (Arasnacka Tower's company sign): the first room with space for it " +
+                     "gets it before any random pick.")]
+            public bool everyFloor;
         }
 
         [Header("Which floor")]

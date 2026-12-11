@@ -617,7 +617,10 @@ namespace Game.Tools
             if (boss is AssistBoss && audioManager != null)
                 CheckHeartbeat(tag, audioManager.HeartbeatsPlayed - beatsBefore);
             if (boss is AssistBoss copier)
+            {
                 yield return AssistBehaviourChecks(tag, copier);
+                CoreShotOutlines(tag);
+            }
             health.Kill();
             if (boss is AssistBoss)
             {
@@ -737,6 +740,32 @@ namespace Game.Tools
             Check(assist.Dashes > dashes, $"{tag} ASSIST dashes after copying a dash upgrade ({assist.Dashes - dashes})");
             Check(assist.HomingShots > homing, $"{tag} ASSIST's bullets home after copying Smart-ish Link ({assist.HomingShots - homing})");
             Check(assist.SideShots > sides, $"{tag} ASSIST fires side bullets after copying attack speed ({assist.SideShots - sides})");
+        }
+
+        /// <summary>
+        /// S12 item 7 (S11 playtest): in the Core every enemy bullet has a solid dark outline all the way round (the
+        /// prefabs' thin one vanished on the white floor). ASSIST has just fired homing and side shots.
+        /// </summary>
+        private void CoreShotOutlines(string tag)
+        {
+            var lighting = FindAnyObjectByType<Game.Art.LevelLighting>();
+            Game.Art.LevelLookData look = lighting != null ? lighting.Look : null;
+            Check(look != null && look.enemyShotOutline.a >= 0.95f && look.enemyShotOutlinePixels >= 2f,
+                $"{tag} the Core's look outlines enemy shots ({(look != null ? $"{look.enemyShotOutline}, {look.enemyShotOutlinePixels} px" : "no look")})");
+            if (look == null)
+                return;
+            int enemyShots = 0, ringed = 0;
+            foreach (Projectile p in FindObjectsByType<Projectile>())
+            {
+                if (!p.isActiveAndEnabled || p.Team == Team.Player)
+                    continue;
+                enemyShots++;
+                if (p.TryGetComponent(out Game.Art.SpriteOutline o) && o.AllAround && o.Pixels >= look.enemyShotOutlinePixels &&
+                    o.Color == look.enemyShotOutline)
+                    ringed++;
+            }
+            Check(lighting.ShotsOutlined > 0 && ringed == enemyShots,
+                $"{tag} enemy bullets in the Core have a dark outline all round ({ringed}/{enemyShots} on screen, {lighting.ShotsOutlined} restyled)");
         }
 
         // S12 fix 6: the balance sim.

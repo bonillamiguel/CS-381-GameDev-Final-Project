@@ -44,6 +44,12 @@ namespace Game.Combat
         private Transform homingTarget;
         private float nextRetarget;
 
+        /// <summary>
+        /// After every Launch (S12): for visual listeners only (LevelLighting restyles enemy shots per level). Not a gameplay
+        /// hook: the shot is already flying.
+        /// </summary>
+        public static event System.Action<Projectile> Launched;
+
         /// <summary>The team whose bullet this is (from the last Launch).</summary>
         public Team Team => hit.SourceTeam;
 
@@ -77,6 +83,7 @@ namespace Game.Combat
             hitsLeft = pierce + 1;
             homing = 0f;
             homingTarget = null;
+            Launched?.Invoke(this);
         }
 
         /// <summary>Makes the shot curve toward the nearest enemy (0 = straight, 1 = strong). Call after Launch.</summary>

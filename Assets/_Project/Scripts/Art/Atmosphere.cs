@@ -10,7 +10,8 @@ namespace Game.Art
     /// embers, leaves, floating words), ripples in the room on screen, neon that cuts out (the dressing's lights),
     /// glitching dressing sprites, and parallax backdrops in the void around the rooms (each room gets a backing in the
     /// void colour, so the backdrops don't show through the floor tiles' gaps). Visual only, own randomness.
-    /// Runs after the camera has moved (execution order), so the backdrops don't lag a frame.
+    /// Runs after the camera has moved (execution order), so the backdrops don't lag a frame. S12: floating words can be
+    /// kept out of the rooms' middles (in the void and along the walls), with only a few near the player.
     /// </summary>
     [DefaultExecutionOrder(1000)]
     public class Atmosphere : MonoBehaviour
@@ -39,6 +40,8 @@ namespace Game.Art
             /// <summary>Floats near the player for Life seconds, then fades out and comes back ahead of him.</summary>
             public bool Near;
             public float Age, Life;
+            /// <summary>S12: seconds it has been fading out of a room's middle (-1 = not leaving).</summary>
+            public float Leave = -1f;
         }
 
         private class Ring
@@ -49,6 +52,9 @@ namespace Game.Art
 
         /// <summary>Seconds a word near the player takes to fade in or out.</summary>
         private const float NearFade = 1f;
+
+        [Tooltip("S12: seconds a word that drifted into a room's middle takes to fade out before it comes back outside.")]
+        [SerializeField, Min(0.05f)] private float leaveFade = 0.6f;
 
         private class Glitched
         {
@@ -84,6 +90,17 @@ namespace Game.Art
         public int ShortestWord { get; private set; }
         public int Glitches { get; private set; }
         public int NeonCuts { get; private set; }
+        /// <summary>
+        /// S12 (smoke), since the floor started: the most words seen at once in one room's middle (past its edge band,
+        /// not fading out), and how many of the word sightings per frame were outside the rooms or along their walls.
+        /// </summary>
+        public int MostWordsInRoom { get; private set; }
+        public int WordSightings { get; private set; }
+        public int WordSightingsOutside { get; private set; }
+
+        /// <summary>The rooms' bounds (S12: where the words stay out of).</summary>
+        private readonly List<Rect> roomRects = new List<Rect>();
+        private int[] wordsInRoom = new int[0];
 
         private void OnEnable()
         {
@@ -125,7 +142,17 @@ namespace Game.Art
                 Destroy(root.gameObject);
             bits.Clear(); rings.Clear(); glitched.Clear(); neon.Clear(); glitchable.Clear(); backdrop.Clear(); backings.Clear();
             RipplesSpawned = Glitches = NeonCuts = WordParticles = 0;
+            MostWordsInRoom = WordSightings = WordSightingsOutside = 0;
             ShortestWord = int.MaxValue;
+            roomRects.Clear();
+            if (generator != null)
+                foreach (Room room in generator.AllRooms)
+                    if (room != null)
+                    {
+                        Bounds rb = room.WorldBounds;
+                        roomRects.Add(new Rect(rb.min, rb.size));
+                    }
+            wordsInRoom = new int[roomRects.Count];
             dressingTaken = false;
             cam = Camera.main;
             Current = data;
@@ -159,6 +186,8 @@ namespace Game.Art
             {
                 bool words = kind.words != null && kind.words.Count > 0 && kind.sprites.Count >= 26;
                 int near = Mathf.RoundToInt(kind.count * kind.nearPlayer);
+                if (kind.maxInRoom >= 0)
+                    near = Mathf.Min(near, kind.maxInRoom); // S12: at most a few inside the room with the player
                 for (int i = 0; i < kind.count && kind.sprites.Count > 0; i++)
                 {
                     Transform t;
@@ -190,6 +219,8 @@ namespace Game.Art
                         Respawn(bit, Vector2.zero);
                         bit.Age = Range(0f, bit.Life); // not all fading in together
                     }
+                    else if (KeptOutside(bit) && Depth(bit.Pos, kind.edgeBand, out _) > 0f)
+                        PlaceOutside(bit, centre, half);
                     bits.Add(bit);
                 }
             }
@@ -228,6 +259,47 @@ namespace Game.Art
             b.Pos = at + ahead + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
             b.Life = Range(b.Kind.nearLifetime.x, Mathf.Max(b.Kind.nearLifetime.x, b.Kind.nearLifetime.y));
             b.Age = 0f;
+        }
+
+        /// <summary>S12: a free-floating word of a kind that stays out of the rooms' middles.</summary>
+        private bool KeptOutside(Bit b) => b.Kind.outsideRooms && !b.Near && roomRects.Count > 0;
+
+        /// <summary>
+        /// S12: how far p is inside a room past the band along its edges (0 = in the void, or along a wall), and which
+        /// room (-1 = none).
+        /// </summary>
+        private float Depth(Vector2 p, float band, out int room)
+        {
+            float deepest = 0f;
+            room = -1;
+            for (int i = 0; i < roomRects.Count; i++)
+            {
+                Rect r = roomRects[i];
+                float d = Mathf.Min(Mathf.Min(p.x - r.xMin, r.xMax - p.x), Mathf.Min(p.y - r.yMin, r.yMax - p.y)) - band;
+                if (d > deepest)
+                {
+                    deepest = d;
+                    room = i;
+                }
+            }
+            return deepest;
+        }
+
+        /// <summary>S12: a new spot in the particle box outside the rooms' middles; it fades in there.</summary>
+        private void PlaceOutside(Bit b, Vector2 centre, Vector2 half)
+        {
+            b.Age = 0f;
+            for (int k = 0; k < 24; k++)
+            {
+                Vector2 p = centre + new Vector2(Range(-half.x, half.x), Range(-half.y, half.y));
+                if (Depth(p, b.Kind.edgeBand, out _) <= 0f)
+                {
+                    b.Pos = p;
+                    return;
+                }
+            }
+            // No void in the box: wait at its side, out of view, until the camera moves on.
+            b.Pos = centre + new Vector2(random.Next(2) == 0 ? -half.x : half.x, Range(-half.y, half.y));
         }
 
         private float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -293,6 +365,7 @@ namespace Game.Art
             GameObject player = Game.Combat.PlayerLocator.Player;
             if (player != null && player.TryGetComponent(out Rigidbody2D playerBody))
                 playerVelocity = playerBody.linearVelocity;
+            System.Array.Clear(wordsInRoom, 0, wordsInRoom.Length);
             foreach (Bit b in bits)
             {
                 b.Pos += b.Vel * dt;
@@ -309,6 +382,18 @@ namespace Game.Art
                     if (d.x < -half.x) b.Pos.x += half.x * 2f; else if (d.x > half.x) b.Pos.x -= half.x * 2f;
                     if (d.y < -half.y) b.Pos.y += half.y * 2f; else if (d.y > half.y) b.Pos.y -= half.y * 2f;
                 }
+                bool outside = KeptOutside(b);
+                if (outside)
+                {
+                    // S12: drifted (or wrapped) into a room's middle: fade out, come back in the void or along a wall.
+                    if (b.Leave < 0f && Depth(b.Pos, b.Kind.edgeBand, out _) > 0f)
+                        b.Leave = 0f;
+                    if (b.Leave >= 0f && (b.Leave += dt) >= leaveFade)
+                    {
+                        PlaceOutside(b, centre, half);
+                        b.Leave = -1f;
+                    }
+                }
                 float sway = b.Kind.sway > 0f ? Mathf.Sin(t * b.Kind.swaySpeed + b.Phase) * b.Kind.sway : 0f;
                 b.T.position = new Vector3(b.Pos.x + sway, b.Pos.y, 0f);
                 if (b.Spin != 0f)
@@ -318,11 +403,24 @@ namespace Game.Art
                     a *= 1f - b.Kind.twinkle * (0.5f + 0.5f * Mathf.Sin(t * 6f + b.Phase * 3f));
                 if (b.Near)
                     a *= Mathf.Clamp01(b.Age / NearFade) * Mathf.Clamp01((b.Life + NearFade - b.Age) / NearFade);
+                if (outside)
+                    a *= Mathf.Clamp01(b.Age / NearFade) * (b.Leave >= 0f ? 1f - b.Leave / leaveFade : 1f);
+                if (b.Rs.Length > 1 && a > 0.05f && b.Leave < 0f)
+                {
+                    WordSightings++;
+                    Depth(b.Pos, b.Kind.edgeBand, out int room);
+                    if (room < 0)
+                        WordSightingsOutside++;
+                    else
+                        wordsInRoom[room]++;
+                }
                 Color c = b.Kind.tint;
                 var colour = new Color(c.r, c.g, c.b, c.a * a);
                 foreach (SpriteRenderer r in b.Rs)
                     r.color = colour;
             }
+            foreach (int n in wordsInRoom)
+                MostWordsInRoom = Mathf.Max(MostWordsInRoom, n);
 
             foreach (var (tr, b, i) in backdrop)
             {

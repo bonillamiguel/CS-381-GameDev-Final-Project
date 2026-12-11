@@ -6,7 +6,8 @@ namespace Game.Art
     /// A thin dark outline around a sprite (four offset copies drawn just behind it), so characters read on any floor,
     /// including the Core's white one. Copies follow the sprite, its flips, its visibility and its alpha every frame, so
     /// flips (PlayerAim), squashes (rushers), hit flashes and fades all keep the outline in step. The copies are created
-    /// at runtime; the prefab only carries this component.
+    /// at runtime; the prefab only carries this component. S12: SetStyle restyles it at runtime (LevelLighting gives enemy
+    /// shots in the Core a thicker, solid dark ring, with the diagonals too, so they read on its white floor).
     /// </summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public class SpriteOutline : MonoBehaviour
@@ -17,20 +18,54 @@ namespace Game.Art
         [Tooltip("Width in world pixels (1/16 unit) whatever the object's scale. On for small scaled-down sprites like " +
                  "projectiles, so the outline stays a full pixel.")]
         [SerializeField] private bool worldPixels;
+        [Tooltip("Eight copies (the diagonals too): a solid ring, for thicker outlines.")]
+        [SerializeField] private bool allAround;
 
-        private static readonly Vector2[] Directions = { Vector2.right, Vector2.left, Vector2.up, Vector2.down };
+        private static readonly Vector2[] Directions =
+        {
+            Vector2.right, Vector2.left, Vector2.up, Vector2.down,
+            new Vector2(1f, 1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(-1f, -1f),
+        };
         private SpriteRenderer source;
         private SpriteRenderer[] copies;
+
+        public Color Color => color;
+        public float Pixels => pixels;
+        public bool AllAround => allAround;
 
         private void Awake()
         {
             source = GetComponent<SpriteRenderer>();
-            copies = new SpriteRenderer[Directions.Length];
-            for (int i = 0; i < Directions.Length; i++)
+            Build();
+        }
+
+        private void Build()
+        {
+            if (copies != null)
+                foreach (SpriteRenderer c in copies)
+                    if (c != null)
+                        Destroy(c.gameObject);
+            copies = new SpriteRenderer[allAround ? 8 : 4];
+            for (int i = 0; i < copies.Length; i++)
             {
                 var go = new GameObject("Outline");
                 go.transform.SetParent(transform, false);
                 copies[i] = go.AddComponent<SpriteRenderer>();
+            }
+            Sync();
+        }
+
+        /// <summary>S12: a new colour and width; allAround adds the diagonal copies (a solid ring).</summary>
+        public void SetStyle(Color newColor, float newPixels, bool newAllAround)
+        {
+            color = newColor;
+            pixels = Mathf.Max(0.1f, newPixels);
+            if (newAllAround != allAround || copies == null)
+            {
+                allAround = newAllAround;
+                if (source != null)
+                    Build();
+                return;
             }
             Sync();
         }

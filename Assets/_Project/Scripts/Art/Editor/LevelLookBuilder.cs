@@ -44,7 +44,8 @@ namespace Game.Art.EditorTools
             Make("L3", global: (C(0.95f, 0.97f, 1f), 0.95f), player: (C(0.85f, 0.92f, 1f), 0f, 4f),
                 accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.25f, 5f, 2, 0f),
                 bloom: (0.1f, 1.5f, Color.white), vignette: (0.3f, C(0.05f, 0.07f, 0.12f)),
-                grading: (0f, 18f, -30f, C(0.97f, 0.98f, 1f)), playerLight: false);
+                grading: (0f, 18f, -30f, C(0.97f, 0.98f, 1f)), playerLight: false,
+                enemyShots: (new Color(0.02f, 0.02f, 0.05f, 1f), 2f)); // S12: a solid dark ring on the white floor (S11 playtest)
 
             // Story places (S8 item 12): no room accents; the scene builder places their own lights.
             var none = new List<Color>();
@@ -72,15 +73,16 @@ namespace Game.Art.EditorTools
 
         /// <summary>
         /// Look pass 2: looks made by an older pass (the S8 builds) are rebuilt once (replaces S8 build 2's field-by-field
-        /// migrations). Raise it when a redesign has to reach looks a build already made.
+        /// migrations). Raise it when a redesign has to reach looks a build already made. 3: S12, the Core's enemy-shot outline.
         /// </summary>
-        public const int Version = 2;
+        public const int Version = 3;
 
         private static void Make(string key, (Color color, float intensity) global,
             (Color color, float intensity, float radius) player, List<Color> accents,
             (float intensity, float radius, int perRoom, float flicker) accent,
             (float intensity, float threshold, Color tint) bloom, (float intensity, Color color) vignette,
-            (float exposure, float contrast, float saturation, Color filter) grading, bool playerLight = true)
+            (float exposure, float contrast, float saturation, Color filter) grading, bool playerLight = true,
+            (Color color, float pixels)? enemyShots = null)
         {
             EditorAssetUtil.RebuildIfOlder(PathFor(key), "builderVersion", Version);
             var look = EditorAssetUtil.LoadOrCreate<LevelLookData>(PathFor(key));
@@ -93,7 +95,8 @@ namespace Game.Art.EditorTools
                 ("bloomIntensity", bloom.intensity), ("bloomThreshold", bloom.threshold), ("bloomTint", bloom.tint),
                 ("vignetteIntensity", vignette.intensity), ("vignetteColor", vignette.color),
                 ("postExposure", grading.exposure), ("contrast", grading.contrast), ("saturation", grading.saturation),
-                ("colorFilter", grading.filter));
+                ("colorFilter", grading.filter),
+                ("enemyShotOutline", enemyShots?.color ?? new Color(0f, 0f, 0f, 0f)), ("enemyShotOutlinePixels", enemyShots?.pixels ?? 2f));
         }
     }
 }

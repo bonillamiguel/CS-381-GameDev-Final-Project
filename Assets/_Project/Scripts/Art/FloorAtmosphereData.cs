@@ -49,6 +49,14 @@ namespace Game.Art
             [Min(0.5f)] public float nearRadius = 3f;
             [Tooltip("Seconds one of them stays near the player before it moves on (random in this range).")]
             public Vector2 nearLifetime = new Vector2(6f, 10f);
+
+            [Header("Outside the rooms (S12)")]
+            [Tooltip("The free-floating ones stay in the void around the rooms or along their walls: one that drifts further into a room fades out and comes back outside. The near-player ones still float near him.")]
+            public bool outsideRooms;
+            [Tooltip("How far inside a room's bounds (its walls included) one may still float: the band along the edges (units).")]
+            [Min(0f)] public float edgeBand = 1.5f;
+            [Tooltip("Most of these floating near the player inside a room (caps Near Player). -1 = no cap.")]
+            [Min(-1)] public int maxInRoom = -1;
         }
 
         [Serializable]

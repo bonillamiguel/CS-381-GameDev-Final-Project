@@ -106,13 +106,16 @@ namespace Game.Art.EditorTools
         /// <summary>
         /// Look pass 3: whole floating words that drift slowly (the S8 particles were scattered single letters). A share of
         /// them stays near the player, fades out after a while and comes back a little ahead of where he's going.
+        /// S12: outsideRooms keeps the rest in the void around the rooms and along their walls; maxInRoom caps the near ones.
         /// </summary>
-        private static Particles Words(int count, Color tint, float alphaMin, float alphaMax, float nearPlayer = 0f) => new Particles
+        private static Particles Words(int count, Color tint, float alphaMin, float alphaMax, float nearPlayer = 0f,
+            bool outsideRooms = false, int maxInRoom = -1) => new Particles
         {
             name = "Word", sprites = Letters(), words = new List<string>(LakeWords), letterSpacing = 1f, tint = tint, count = count,
             velocityMin = new Vector2(-0.12f, 0.03f), velocityMax = new Vector2(0.12f, 0.12f), sway = 0.15f, swaySpeed = 0.4f,
             scale = new Vector2(0.4f, 0.4f), sizeJitter = 0.15f, alphaMin = alphaMin, alphaMax = alphaMax, overRooms = false,
             nearPlayer = nearPlayer, nearRadius = 3.2f, nearLifetime = new Vector2(6f, 10f),
+            outsideRooms = outsideRooms, edgeBand = 1.5f, maxInRoom = maxInRoom,
         };
 
         private static List<Backdrop> Skyline(Color far, Color near, Color lights) => new List<Backdrop>
@@ -127,9 +130,10 @@ namespace Game.Art.EditorTools
 
         /// <summary>
         /// Look pass 2: atmosphere assets made by an older pass (the S8 builds) are rebuilt once. Raise it when a redesign
-        /// has to reach assets a build already made.
+        /// has to reach assets a build already made. 4: S12, the Data Lake's words stay outside the rooms and along the
+        /// walls (at most 3 near the player), lighter.
         /// </summary>
-        public const int Version = 3;
+        public const int Version = 4;
 
         private const float TreeParallax = 0.97f;
 
@@ -196,7 +200,10 @@ namespace Game.Art.EditorTools
             // Look pass 2: on the off-white floor the pale-blue letters and rings vanished; dark blue-grey line art reads.
             // Look pass 3: whole words (more of them, slow, a few near the player) and soft rings that spread and fade (the
             // dotted circles read as targeting icons).
-            Make(3, 1, new List<Particles> { Words(22, C(0.24f, 0.31f, 0.46f), 0.45f, 0.8f, nearPlayer: 0.25f) }, backdrops: WhiteVoid(frames),
+            // S12: most words float in the void around the rooms and along their walls, at most 3 near the player inside a
+            // room, and lighter (the dark words over the fights were hard to read past: S11 playtest).
+            Make(3, 1, new List<Particles> { Words(22, C(0.42f, 0.49f, 0.63f), 0.3f, 0.6f, nearPlayer: 0.15f, outsideRooms: true, maxInRoom: 3) },
+                backdrops: WhiteVoid(frames),
                 ripples: new FloorAtmosphereData.Ripples { sprite = KenneyPack.Cell(39, 13), tint = C(0.32f, 0.42f, 0.6f, 0.45f),
                     perSecond = 1.5f, lifetime = 2.8f, startScale = 0.4f, endScale = 3.2f, rings = 2, ringDelay = 0.45f });
             var copiedSky = Skyline(C(0.72f, 0.75f, 0.82f, 0.6f), C(0.78f, 0.8f, 0.86f, 0.6f), C(0.6f, 0.65f, 0.75f, 0.4f));

@@ -84,8 +84,9 @@ namespace Game.Art.EditorTools
         /// when a redesign has to reach assets a build already made. 3: the Training Set's chunks as one row (S9 smoke).
         /// 4: look pass 3 (camps with a fire and tents, solid props against the walls, Godrick's hall, motion: flames,
         ///    neon letters, the Site of Lace's ring).
+        /// 5: S12, the Data Lake's floating words lie along the walls, lighter (not in the middle of the fights).
         /// </summary>
-        public const int Version = 4;
+        public const int Version = 5;
 
         /// <summary>A floor's calm tiles: one plain colour, a few sparse marks, optionally a checker or a stitched second floor.</summary>
         private class Calm
@@ -624,14 +625,15 @@ namespace Game.Art.EditorTools
             };
             var groups = new List<Group>();
             // Words floating on the lake: the letters bob as a wave, a soft ring spreads out from under them now and then.
+            // S12: along the walls (not in the middle of the fights), lighter.
             foreach (string word in new[] { "HELLO", "THANKS", "SORRY", "DRAFT", "HELP", "WHY", "OK", "AGAIN" })
             {
                 var pieces = new List<Piece>
                 {
-                    K("Ripple", 39, 13, C(0.38f, 0.48f, 0.66f, 0.5f), 0f, 0f, word.Length * 0.42f + 1.4f, 1.2f, flat: true, motion: ripple),
+                    K("Ripple", 39, 13, C(0.38f, 0.48f, 0.66f, 0.35f), 0f, 0f, word.Length * 0.42f + 1.4f, 1.2f, flat: true, motion: ripple),
                 };
-                pieces.AddRange(Title(word, C(0.24f, 0.31f, 0.46f, 0.9f), 0f, 0f, 0.42f, motion: IdleMotion.Kind.Bob));
-                groups.Add(G($"Floating word {word}", 1, false, pieces.ToArray()));
+                pieces.AddRange(Title(word, C(0.42f, 0.49f, 0.63f, 0.6f), 0f, 0f, 0.42f, motion: IdleMotion.Kind.Bob));
+                groups.Add(G($"Floating word {word}", 1, true, pieces.ToArray()));
             }
             Make(3, 1, "ASSIST's own space", wall: new List<Prop>
                 {

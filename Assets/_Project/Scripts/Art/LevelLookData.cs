@@ -38,6 +38,13 @@ namespace Game.Art
         [Tooltip("Accent lights flicker (neon): 0 = steady.")]
         [Range(0f, 1f)] public float accentFlicker = 0f;
 
+        [Header("Enemy shots (S12)")]
+        [Tooltip("Enemy bullets in this level get this outline, all the way round (alpha 0 = keep the prefab's thin one). " +
+                 "The Core's white floor needs a strong dark one.")]
+        public Color enemyShotOutline = new Color(0f, 0f, 0f, 0f);
+        [Tooltip("Its width in world pixels.")]
+        [Min(0.5f)] public float enemyShotOutlinePixels = 2f;
+
         [Header("Post-processing")]
         [Range(0f, 5f)] public float bloomIntensity = 0.8f;
         [Range(0f, 2f)] public float bloomThreshold = 0.9f;

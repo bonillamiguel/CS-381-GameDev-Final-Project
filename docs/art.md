@@ -81,7 +81,7 @@ at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame
 | 2-1 Limpgrave | a grass field: broken arches, ruins, trees, campfire camps (two tents, a pack, a fire with logs and a flame, stumps) against a wall; boulders and ruin blocks over obstacles | start: the Site of Lace (a soft pulsing ring, arch, pillars, a camp in the corner) |
 | 2-2 Stormfail Castle | stone floor, ramparts (battlements and torches), banners, barrels, crates, rubble | landing: the sealed front gate (towers, arch, portcullis, a glowing gold seal) and the side-path sign |
 | 2-3 Godrick | statues with glued-on arms, bead strings, candelabras, banners | boss: the throne hall, turned to face the door you come in by: throne and crown on a wide dais at the far end, carpet and floor rings, four braziers with warm light pools, twenty big statues with glued arms along both walls |
-| 3-1 Data Lake | off-white water with dark ripples, words floating in their own ripples, floating files, deep water over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
+| 3-1 Data Lake | off-white water with dark ripples, words floating in their own ripples along the walls (S12, lighter), floating files, deep water over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
 | 3-2 Training Set | stitched floors with glitch seams; chunks of Cyberjunk (neon wall, BAR sign, vending machine) next to castle brick | exit: a wall of archived title screens, titles spelled out (CYBERJUNK 2177, ELDEN NECKLACE, SPACE ROCKS II, KART QUEST 64) |
 | 3-3 ASSIST | a plain white floor and dark walls, almost nothing else | none |
 
@@ -117,7 +117,7 @@ gaps.
 | --- | --- | --- | --- |
 | 1-1 / 1-2 / 1-3 | rain (150 / 60 indoors / 190 on the roof) | the dressing's neon lights cut out now and then | the data-center skyline with amber lights, two layers |
 | 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree far back, partly behind the hills: a dark trunk and branches, a canopy of round crowns with a lit gold edge, over a line of far hills and a forest line |
-| 3-1 Data Lake | whole words drifting slowly, a few near his path | soft rings spreading and fading (two at a time) in the room on screen | the white void (faint frames) |
+| 3-1 Data Lake | whole words drifting slowly in the void around the rooms and along their walls; at most 3 near his path inside a room, lighter (S12: `Outside Rooms`, `Edge Band`, `Max In Room`) | soft rings spreading and fading (two at a time) in the room on screen | the white void (faint frames) |
 | 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
 | 3-3 ASSIST | a few pale letters | | the white void |
 
@@ -168,7 +168,7 @@ camera components (written by the scene builder) or `SceneFader`'s fields.
 | The player is the brightest, most saturated thing on screen | Neon green (`player.body`), the same in every level. Every other tint is less saturated or darker. A dark 1 px outline (`SpriteOutline`, colour `outline`) is drawn around the player, enemies and bosses, so they also read on the Core's white floor. |
 | Every enemy telegraph uses the same red | `telegraph` is written into every enemy's and boss's Telegraph Color and the WaveSpawner's spawn warnings. The smoke test checks that all live enemies share one colour. Nothing else on screen uses that red. |
 | Enemies use a hue the walls don't | Each level has one enemy hue family that its walls and floor never use: magenta/pink in Cyberjunk (cyan walls), spectral blue in Elden Necklace (gold-gray walls, gray and moss floor), dark violet in the Core (gray-blue walls). Roles differ by sprite and lightness. Bosses and turrets too. Never red (telegraphs), orange (enemy shots) or green (the player). |
-| Every projectile is outlined | A dark 1 px outline on every projectile, player and enemy (`SpriteOutline` with World Pixels on, so it stays one world pixel on tiny scaled sprites). |
+| Every projectile is outlined | A dark 1 px outline on every projectile, player and enemy (`SpriteOutline` with World Pixels on, so it stays one world pixel on tiny scaled sprites). S12: in the Core, enemy bullets get a solid near-black 2 px ring all the way round (`LevelLook_L3`'s Enemy Shot Outline; `LevelLighting` restyles every enemy shot as it launches). |
 | Player and enemy projectiles use different colours | Player: pale lime (`player.bullet`, `player.wave`), darker green on the Core's white floor (`l3.player.bullet`, `l3.player.wave`, picked per level at runtime by `PlaceTint`). Enemies: orange (`enemy.bullet` and every other enemy projectile, including ASSIST's copies of your bullets, which keep your bullet's shape). |
 | Pickups and fragments glow and bob | `GlowBob`: a bigger, translucent copy of the sprite behind it that pulses, plus a bob (weapon pickups already bob through `WeaponPickup`). Reward gold in every level. The fragment floats in the middle of each fragment room and goes away once a fragment is taken there or the player has left. |
 

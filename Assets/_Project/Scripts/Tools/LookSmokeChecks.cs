@@ -308,6 +308,26 @@ namespace Game.Tools
             if (data.ripples != null && data.ripples.perSecond > 0f)
                 check(!Dotted(data.ripples.sprite) && data.ripples.rings >= 2,
                     $"{tag} atmosphere: ripples are {data.ripples.rings} soft rings ({data.ripples.sprite?.name}), not dotted circles");
+            WordsOutsideRooms(tag, data, atmosphere);
+        }
+
+        /// <summary>
+        /// S12 item 7 (S11 playtest): on the Data Lake most floating words stay outside the rooms or along their walls, at
+        /// most 3-4 in a room's middle at once, and they're lighter than look pass 3's (dark blue-grey, up to 0.8 alpha).
+        /// </summary>
+        private void WordsOutsideRooms(string tag, FloorAtmosphereData data, Game.Art.Atmosphere atmosphere)
+        {
+            FloorAtmosphereData.Particles kept = data.particles.Find(p => p.words.Count > 0 && p.outsideRooms);
+            if (data.level == 3 && data.floor == 1)
+                check(kept != null, $"{tag} atmosphere: the Data Lake's floating words stay outside the rooms");
+            if (kept == null)
+                return;
+            float outside = atmosphere.WordSightings > 0 ? (float)atmosphere.WordSightingsOutside / atmosphere.WordSightings : 0f;
+            check(atmosphere.WordSightings > 0 && outside >= 0.6f && atmosphere.MostWordsInRoom <= 4,
+                $"{tag} atmosphere: {outside:P0} of the floating words seen were outside the rooms or along the walls, " +
+                $"at most {atmosphere.MostWordsInRoom} in a room's middle at once (cap {kept.maxInRoom})");
+            check(Luma(kept.tint) >= 0.4f && kept.alphaMax <= 0.6f,
+                $"{tag} atmosphere: floating words are low contrast (tint luma {Luma(kept.tint):0.00}, alpha up to {kept.alphaMax:0.00})");
         }
 
         /// <summary>

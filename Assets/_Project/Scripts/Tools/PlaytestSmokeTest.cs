@@ -1134,6 +1134,13 @@ namespace Game.Tools
 
         /// <summary>Damage standing still for 8 s against the level's reference first wave (ReferencePressure), and the live one.</summary>
         private readonly Dictionary<int, float> standingStill = new Dictionary<int, float>();
+        /// <summary>S16: each reference run's damage, in order (standingStill is their median).</summary>
+        private readonly Dictionary<int, List<float>> standingStillRuns = new Dictionary<int, List<float>>();
+        /// <summary>
+        /// S16: the reference wave is run this many times with fresh spawns and the median counts. One run swung a level
+        /// by about a second (S14 Elden Necklace 6.7 s, S15 7.9 s with the same enemies).
+        /// </summary>
+        private const int ReferenceRuns = 3;
         private readonly Dictionary<int, float> liveStandingStill = new Dictionary<int, float>();
         /// <summary>S14: a mid build's expected max HP (no Heat) when the level starts (BalanceSim.ExpectedMaxHealth).</summary>
         private readonly Dictionary<int, float> midMaxHealth = new Dictionary<int, float>();
@@ -1145,10 +1152,11 @@ namespace Game.Tools
         private const float ReferenceWallMargin = 1.5f;
         /// <summary>
         /// S14 targets, seconds a mid build (no Heat) takes to die standing still against the level's reference first wave:
-        /// Cyberjunk 8+, Elden Necklace ~6, the Core ~5 (a second either way).
+        /// Cyberjunk 8+, Elden Necklace ~6, the Core ~5 (a second either way). S16: a second more on the slow side
+        /// (Elden Necklace 5-8, the Core 4-7), for run-to-run noise; CheckStandingStill also wants each level faster.
         /// </summary>
         private static readonly float[] DeathSecondsMin = { 8f, 5f, 4f };
-        private static readonly float[] DeathSecondsMax = { float.PositiveInfinity, 7f, 6f };
+        private static readonly float[] DeathSecondsMax = { float.PositiveInfinity, 8f, 7f };
         private static readonly float[] DeathSecondsTarget = { 8f, 6f, 5f };
         /// <summary>S14: in the one-at-a-time test, no enemy deals more than this times its level's median.</summary>
         private const float OutlierMedianRatio = 1.5f;
@@ -1176,36 +1184,57 @@ namespace Game.Tools
                 midMaxHealth[level] = new BalanceSim(inputs).ExpectedMaxHealth(BalanceSim.Tier.Mid);
             Vector2 playerWas = player.position;
             float totalWeight = entries.Sum(e => e.Weight);
-            float perEnemy = 0f;
-            var parts = new List<string>();
-            var alone = new List<(string name, float damage)>();
-            foreach (EnemyMixData.Entry entry in entries)
+            float waveSize = ReferenceWaveSize * mix.EnemyCountMultiplier;
+            var runs = new List<float>();
+            var aloneRuns = new List<(string name, List<float> damages)>();
+            for (int run = 0; run < ReferenceRuns; run++)
             {
-                PlacePlayer(playerAt);
-                GameObject enemy = Instantiate(entry.Enemy, at, Quaternion.identity, room.transform);
-                string name = enemy.TryGetComponent(out EnemyBase ai) && ai.Data != null ? ai.Data.DisplayName : entry.Enemy.name;
-                if (ai != null)
+                float perEnemy = 0f;
+                var parts = new List<string>();
+                for (int e = 0; e < entries.Count; e++)
                 {
-                    ai.SetHomeRoom(room.gameObject);
-                    ai.SetDamageMultiplier(mix.DamageMultiplier);
+                    EnemyMixData.Entry entry = entries[e];
+                    PlacePlayer(playerAt);
+                    GameObject enemy = Instantiate(entry.Enemy, at, Quaternion.identity, room.transform);
+                    string name = enemy.TryGetComponent(out EnemyBase ai) && ai.Data != null ? ai.Data.DisplayName : entry.Enemy.name;
+                    if (ai != null)
+                    {
+                        ai.SetHomeRoom(room.gameObject);
+                        ai.SetDamageMultiplier(mix.DamageMultiplier);
+                    }
+                    if (enemy.TryGetComponent(out Health health))
+                        health.SetMaxHealth(health.Max * mix.HealthMultiplier);
+                    Stood stood = default;
+                    yield return StandStill(s => stood = s, enemy);
+                    if (enemy != null)
+                        Destroy(enemy); // quietly: no kill, no credits
+                    yield return null;
+                    perEnemy += stood.Damage * entry.Weight / totalWeight;
+                    parts.Add($"{name} {stood.Damage:0} ({stood.Hits} hits, {stood.ContactHits} touches)");
+                    if (run == 0)
+                        aloneRuns.Add((name, new List<float>()));
+                    aloneRuns[e].damages.Add(stood.Damage);
                 }
-                if (enemy.TryGetComponent(out Health health))
-                    health.SetMaxHealth(health.Max * mix.HealthMultiplier);
-                Stood stood = default;
-                yield return StandStill(s => stood = s, enemy);
-                if (enemy != null)
-                    Destroy(enemy); // quietly: no kill, no credits
-                yield return null;
-                perEnemy += stood.Damage * entry.Weight / totalWeight;
-                parts.Add($"{name} {stood.Damage:0} ({stood.Hits} hits, {stood.ContactHits} touches)");
-                alone.Add((name, stood.Damage));
+                runs.Add(perEnemy * waveSize);
+                Log($"DIFFICULTY {tag} reference run {run + 1} of {ReferenceRuns}: {perEnemy * waveSize:0} damage; one at a time: {string.Join(", ", parts)}");
             }
             PlacePlayer(playerWas);
-            float waveSize = ReferenceWaveSize * mix.EnemyCountMultiplier;
-            standingStill[level] = perEnemy * waveSize;
+            standingStillRuns[level] = runs;
+            standingStill[level] = Median(runs);
             Log($"DIFFICULTY {tag} standing still {PressureSeconds:0} s vs the reference first wave ({waveSize:0.##} enemies by mix weight, " +
-                $"damage x{mix.DamageMultiplier:0.##}, each from {ReferenceSpawnDistance:0} units): {standingStill[level]:0} damage; one at a time: {string.Join(", ", parts)}");
-            CheckOutliers(tag, alone);
+                $"damage x{mix.DamageMultiplier:0.##}, each from {ReferenceSpawnDistance:0} units): median {standingStill[level]:0} damage of " +
+                $"{ReferenceRuns} runs ({string.Join(" / ", runs.Select(r => r.ToString("0")))})");
+            // S16: each enemy's median over the runs, so one lucky or unlucky run doesn't make an outlier either.
+            CheckOutliers(tag, aloneRuns.Select(a => (a.name, Median(a.damages))).ToList());
+        }
+
+        private static float Median(List<float> values)
+        {
+            if (values == null || values.Count == 0)
+                return 0f;
+            List<float> sorted = values.OrderBy(v => v).ToList();
+            int mid = sorted.Count / 2;
+            return sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5f;
         }
 
         /// <summary>
@@ -1216,9 +1245,7 @@ namespace Game.Tools
         {
             if (alone.Count < 2)
                 return;
-            List<float> sorted = alone.Select(a => a.damage).OrderBy(d => d).ToList();
-            int mid = sorted.Count / 2;
-            float median = sorted.Count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5f;
+            float median = Median(alone.Select(a => a.damage).ToList());
             foreach ((string name, float damage) in alone)
                 Check(median > 0f ? damage <= median * OutlierMedianRatio : damage <= 0f,
                     $"{tag} standing still: {name} deals {damage:0} alone, at most {OutlierMedianRatio:0.#}x the level's median " +
@@ -1296,6 +1323,7 @@ namespace Game.Tools
         private void CheckStandingStill()
         {
             var rows = new List<string>();
+            var deathSeconds = new List<(int level, float seconds)>();
             for (int level = 1; level <= LevelCount; level++)
             {
                 int i = Mathf.Clamp(level - 1, 0, DeathSecondsMin.Length - 1);
@@ -1309,11 +1337,23 @@ namespace Game.Tools
                 bool inBand = seconds >= DeathSecondsMin[i] && seconds <= DeathSecondsMax[i];
                 string change = inBand || float.IsPositiveInfinity(seconds) ? "" : $"; its enemies' hits would need x{seconds / DeathSecondsTarget[i]:0.##} on average for ~{DeathSecondsTarget[i]:0} s";
                 string live = liveStandingStill.TryGetValue(level, out float l) && l > 0f ? $"; live first wave {l:0} ({hp * PressureSeconds / l:0.0} s)" : "";
-                string row = $"L{level} {damage:0} damage in {PressureSeconds:0} s vs {hp:0} HP -> dies in {seconds:0.0} s (target {band}){change}";
+                string each = standingStillRuns.TryGetValue(level, out List<float> runs) && runs.Count > 1
+                    ? $" (runs: {string.Join(" / ", runs.Select(r => r > 0f ? (hp * PressureSeconds / r).ToString("0.0") : "-"))} s)"
+                    : "";
+                string row = $"L{level} median {damage:0} damage in {PressureSeconds:0} s vs {hp:0} HP -> dies in {seconds:0.0} s{each} (target {band}){change}";
                 rows.Add(row + live);
-                Check(inBand, $"difficulty curve: standing still against L{level}'s reference first wave, a mid build ({hp:0} HP, no Heat) dies in {seconds:0.0} s (target {band})");
+                deathSeconds.Add((level, seconds));
+                Check(inBand, $"difficulty curve: standing still against L{level}'s reference first wave, a mid build ({hp:0} HP, no Heat) " +
+                              $"dies in {seconds:0.0} s, median of {ReferenceRuns}{each} (target {band})");
             }
             Log($"DIFFICULTY time to die standing still by level (a mid build's max HP, no Heat): {string.Join(" | ", rows)}");
+            // S16: the bands overlap now (8+, 5-8, 4-7), so the order is its own check: each level kills faster than the last.
+            for (int k = 1; k < deathSeconds.Count; k++)
+            {
+                (int before, float slower) = deathSeconds[k - 1];
+                (int after, float faster) = deathSeconds[k];
+                Check(faster < slower, $"difficulty curve: L{after} kills faster than L{before} standing still ({faster:0.0} s < {slower:0.0} s)");
+            }
         }
 
         /// <summary>

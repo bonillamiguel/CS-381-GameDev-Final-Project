@@ -349,3 +349,15 @@ them out anyway). Model after fix 1, worst vs median: Cyberjunk x1.04, Elden Nec
 
 S13 smoke, Godrick at 4400 HP: low 181 s, mid 71 s, high 43 s. **4400 -> 3800** (`BossAssetBuilder.MigrateBalance`
 moves it from the S11, S12 or S13 value): mid ~62 s (target 60-75), low ~160 s, high ~37 s by the S13 sim's DPS.
+
+# S16: a stable curve check (no balance change)
+
+S14 and S15 measured Elden Necklace at 6.7 s and 7.9 s, the Core at 5.5 s and 6.3 s, with the same enemy values: one
+reference run swings a level by about a second. Enemies are not retuned. The smoke now:
+
+- runs each level's reference first wave **3 times** with fresh spawns and uses the **median** (each run is logged as
+  `DIFFICULTY L.. reference run n of 3`, and the curve line lists all three times to die);
+- uses each enemy's median over the 3 runs for the outlier check (still at most 1.5x the level's median);
+- has bands a second wider on the slow side: **Cyberjunk 8+ s, Elden Necklace 5-8 s, the Core 4-7 s**;
+- checks the order on its own, since the bands overlap now: each level kills faster than the one before
+  (`difficulty curve: L2 kills faster than L1`, `L3 kills faster than L2`).

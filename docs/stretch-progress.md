@@ -21,7 +21,7 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
 | 11 | Game feel | `s8-11-game-feel` | #164 | done |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3 done; waiting for the S10 build) |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3, S10-S11 fixes and the S12 balance pass done; waiting for the S12 build) |
 
 Design decisions (keep to them when resuming):
 
@@ -225,6 +225,34 @@ decoration only, no new collisions, Kenney 1-bit only, player / bullets / telegr
 `landmark_L3-1`), `level1_boss_phase2`, `level2_boss_phase2`, `level3_boss_phase2`, `level1_combat`,
 `level1_credits` and the rest. Then commit the build-generated assets here and merge the S8 stack in order
 (#154 -> #165).
+
+**S12: balance pass after the S11 playthrough (done, on `s8-12-scenes-ui`, one commit per item).** The user's first
+full run (new save, all 5 Heat) won with no deaths in ~22 min: 31 upgrades, bosses in 10-20 s, so no work-day scenes,
+tier lines or Core-death line ever played. Details and numbers: `docs/difficulty.md` "S12 balance pass".
+
+| # | Fix | Commit |
+| --- | --- | --- |
+| 1 | Bosses: Adam 2600 HP, Godrick 5400, ASSIST 5600 (scaled by the build), vitals 165 s; `PhaseGate` clamps damage at the phase-2 threshold and keeps the boss invulnerable while the phase-2 line plays plus a short transition | `c4cccde` |
+| 2 | ASSIST copies the build: HP/damage scale with the player's upgrades and offense; copied upgrades change its attacks (dash, homing, side shots, slam); a fragment still fails for it | `b53cd87` |
+| 3 | Curve: Elden Necklace and the Core have at most 2 waves a room, fewer but tougher enemies that hit harder (`EnemyMixData` wave cap, count and damage multipliers) | `a565f40` |
+| 4 | Power creep: elite rooms pay 50 credits instead of a pick, shop upgrades cost 55, shorter stacks (crit at most 40%) | `e7c3e38` |
+| 5 | Heat: every modifier stronger and pays more (all five: +130% credits) | `68e1670` |
+| 6 | Smoke balance sim (`BalanceSim`): boss time-to-kill for low/mid/high builds, no Heat and all Heat; fails if a mid build kills a boss in under 30 s | `698bb2a`, `fd4b868` |
+| 7 | Data Lake words float outside the rooms / along the walls (at most 3 near the player inside a room), lighter; Core enemy bullets get a solid dark 2 px ring (`LevelLook_L3`) | `d821dc9` |
+| 8 | Credits: "Story, design, programming and art direction" above Harrison; no Claude Code line | `0feaac5` |
+
+- Shared contracts (Scripts/Core): untouched. Other API changes, all additive except one: `IPhasedBoss` gains `Gate`
+  and `PhaseTransitionSeconds` (implemented by `BossBase` and `AdamSmashedBoss`); `EnemyBase.FireProjectile`
+  (protected) now returns the `Projectile`; `EnemyBase.SetDamageMultiplier`; `Projectile.Launched` (static event,
+  visual listeners only); `SpriteOutline.SetStyle`.
+- The next build migrates the shipped assets once (bosses' HP, enemy mixes, upgrade stacks, Heat; each field only
+  while it still holds its shipped value), rebuilds the Atmosphere (v4), Dressing (v5) and Look (v3) assets, and
+  rebuilds the scenes (new `FloorGenerator` / `ShopScreen` / `Atmosphere` defaults) and the credits.
+
+**Next (S12 build):** the user builds `Builds/Unprompted-S12` and runs the smoke with screenshots to
+`Builds/screens-S12` (`smoke-S12.log`): expect 0 failed checks; read the `BALANCE` / `DIFFICULTY` lines (mid builds
+~49 / 64 / 109 s by the model) and look at `level3_*` shots for the words and outlined bullets. Then commit the
+build-generated assets here and playtest a no-Heat first run.
 
 ---
 

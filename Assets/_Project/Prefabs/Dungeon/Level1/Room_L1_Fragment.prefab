@@ -4015,7 +4015,7 @@ MonoBehaviour:
   time: 0.4
   overshoot: 2.2
   delay: 0
-  unscaledTime: 0
+  unscaledTime: 1
   ringSprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   sparkleSprite: {fileID: 751755639, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   color: {r: 1, g: 0.9, b: 0.45, a: 0.9}

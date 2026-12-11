@@ -287,6 +287,7 @@ namespace Game.Art.EditorTools
             if (changed)
                 pop = go.AddComponent<PopIn>();
             changed |= Field(pop, "playOnEnable", onEnable);
+            changed |= Field(pop, "unscaledTime", true); // a dialogue or the fragment screen may pause the game as it pops
             changed |= Field(pop, "ringSprite", KenneyPack.Cell(39, 13));
             changed |= Field(pop, "sparkleSprite", KenneyPack.Cell(29, 12));
             changed |= Field(pop, "color", new Color(colour.r, colour.g, colour.b, 0.9f));

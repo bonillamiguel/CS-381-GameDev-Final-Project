@@ -458,8 +458,9 @@ namespace Game.Tools
             Check(roomCleared, $"{tag} combat room cleared");
             if (roomCleared)
             {
-                // Look pass 3 item 8: the credits for the room fly in as coins, "+N" over his head.
-                yield return new WaitForSecondsRealtime(0.6f);
+                // Look pass 3 item 8: the credits for the room fly in as coins, "+N" over his head. The shot is taken before
+                // the upgrade screen opens over it (0.6 s after the clear).
+                yield return new WaitForSecondsRealtime(0.35f);
                 Check(Game.Art.RewardEffects.CoinBursts > coinBursts && Game.Art.RewardEffects.LastPopup > 0,
                     $"{tag} rewards: credits burst out as coins with a +{Game.Art.RewardEffects.LastPopup} popup");
                 if (level == 1)
@@ -469,9 +470,17 @@ namespace Game.Tools
                 heatChecks.Paid(tag);
             Log($"DIFFICULTY {tag} combat room 1, all waves: {roomKills} enemies, {roomKillHp:0} HP in total");
 
-            // Upgrade screen.
-            yield return new WaitForSecondsRealtime(1.5f);
-            var screen = FindAnyObjectByType<UpgradeScreen>();
+            // Upgrade screen. S10: its cards pop in on unscaled time (the screen pauses the game); a second after it opens
+            // they must be at full size and take a click.
+            UpgradeScreen screen = null;
+            yield return MetaSmokeFlow.WaitFor(() => (screen = FindAnyObjectByType<UpgradeScreen>()) != null && screen.IsOpen, 3f);
+            if (screen != null && screen.IsOpen)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                new LookSmokeChecks(Check, Log).UpgradeCards(tag, screen);
+                if (level == 1)
+                    yield return Screenshot($"level{level}_upgrades");
+            }
             Check(screen != null && screen.IsOpen, $"{tag} upgrade screen opened");
             Check(Time.timeScale == 0f, $"{tag} game paused while choosing");
             if (level == 1 && screen != null && screen.IsOpen)

@@ -7,7 +7,8 @@ namespace Game.Art
     /// A reward appearing with a pop (look pass 3): it grows from nothing a little past its size and settles, while a ring
     /// spreads and a few sparkles fly out (world objects only). Plays when enabled (an upgrade card as the screen opens,
     /// the weapon pickup when it drops), or when told to (FragmentVisual: the first time you walk into its room).
-    /// A UI card grows from its centre whatever its pivot. Visual only: the ring and sparkles have no collider, and they
+    /// A UI card grows from its centre whatever its pivot. Unscaled time by default: rewards often appear while something
+    /// pauses the game, and a pop frozen at scale 0 would hide them. Visual only: the ring and sparkles have no collider, and they
     /// sit beside the object (not under it), so the pop doesn't scale them.
     /// </summary>
     public class PopIn : MonoBehaviour
@@ -18,8 +19,8 @@ namespace Game.Art
         [SerializeField, Min(0f)] private float overshoot = 2.2f;
         [Tooltip("Seconds before it starts (cards: one after another).")]
         [SerializeField, Min(0f)] private float delay;
-        [Tooltip("Runs while the game is paused (the upgrade screen).")]
-        [SerializeField] private bool unscaledTime;
+        [Tooltip("Runs while the game is paused (the upgrade screen, a dialogue, the fragment screen): on for every reward.")]
+        [SerializeField] private bool unscaledTime = true;
 
         [Header("Ring and sparkles (world objects)")]
         [SerializeField] private Sprite ringSprite;
@@ -40,6 +41,8 @@ namespace Game.Art
         /// <summary>Pops played since the game started (smoke).</summary>
         public static int Pops { get; private set; }
         public bool Playing => start >= 0f;
+        /// <summary>At its full size (not popping, or done).</summary>
+        public bool Settled => start < 0f && (transform.localScale - baseScale).sqrMagnitude < 1e-6f;
 
         private float Now => unscaledTime ? Time.unscaledTime : Time.time;
 

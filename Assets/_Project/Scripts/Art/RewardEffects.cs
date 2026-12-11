@@ -295,7 +295,7 @@ namespace Game.Art
                 r.transform.localPosition = new Vector3((i - (count - 1) * 0.5f) * digitSize * 0.8f, 0f, 0f);
                 r.transform.localScale = Vector3.one * digitSize;
             }
-            popupStart = Now + coinTime * 0.5f; // as the coins come back
+            popupStart = Now + coinTime * 0.2f; // while the coins are still out (the upgrade screen opens 0.6 s after a clear)
         }
 
         private void UpdatePopup(bool player, Vector3 home, float now)

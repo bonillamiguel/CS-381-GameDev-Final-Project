@@ -623,6 +623,39 @@ namespace Game.Tools
             check(PopIn.Pops > 0, $"{tag} rewards: cards, fragments and pickups popped in ({PopIn.Pops})");
         }
 
+        /// <summary>
+        /// S10: the upgrade cards (they pop in while the game is paused) are at full size and clickable a second after the
+        /// screen opened: each active card is settled at scale 1, its button interactable, and a pointer at its centre hits it.
+        /// </summary>
+        public void UpgradeCards(string tag, Game.UI.UpgradeScreen screen)
+        {
+            int cards = 0, full = 0, clickable = 0;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            foreach (Game.UI.UpgradeChoiceView card in screen.GetComponentsInChildren<Game.UI.UpgradeChoiceView>())
+            {
+                if (!card.isActiveAndEnabled)
+                    continue;
+                cards++;
+                var pop = card.GetComponent<PopIn>();
+                bool settled = (pop == null || pop.Settled) && Vector3.Distance(card.transform.localScale, Vector3.one) < 0.01f; // built at scale 1
+                if (settled)
+                    full++;
+                var rect = (RectTransform)card.transform;
+                Canvas canvas = card.GetComponentInParent<Canvas>().rootCanvas;
+                Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                Vector2 point = RectTransformUtility.WorldToScreenPoint(cam, rect.TransformPoint(rect.rect.center));
+                hits.Clear();
+                if (events != null)
+                    events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events) { position = point }, hits);
+                bool hit = hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(card.transform);
+                if (settled && card.Button != null && card.Button.interactable && hit)
+                    clickable++;
+            }
+            check(cards > 0 && full == cards && clickable == cards,
+                $"{tag} upgrade screen: {cards} cards, {full} at full size, {clickable} clickable a second after it opened");
+        }
+
         private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;
 
         private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot, Vector2 focus)

@@ -50,8 +50,11 @@ namespace Game.Tools
             check(global != null && Mathf.Approximately(global.intensity, look.globalIntensity) && global.color == look.globalColor,
                 $"{tag} look: global light {global?.color} x{global?.intensity}");
 
-            check(lighting.PlayerLight != null && lighting.PlayerLight.transform.IsChildOf(PlayerLocator.PlayerTransform),
-                $"{tag} look: the player carries a light");
+            if (look.playerLight)
+                check(lighting.PlayerLight != null && lighting.PlayerLight.transform.IsChildOf(PlayerLocator.PlayerTransform),
+                    $"{tag} look: the player carries a light");
+            else // look pass 2: the Core has none (no white halo on the pale floor)
+                check(lighting.PlayerLight == null, $"{tag} look: no player light (no halo on the pale floor)");
             bool playerUnlit = PlayerLocator.Player != null;
             if (playerUnlit)
                 foreach (SpriteRenderer sr in PlayerLocator.Player.GetComponentsInChildren<SpriteRenderer>(true))

@@ -394,12 +394,13 @@ namespace Game.Art
                 for (int i = 0; fits && i < group.pieces.Count; i++)
                 {
                     FloorDressingData.Piece piece = group.pieces[i];
-                    if (piece == null || piece.sprite == null || piece.flat)
+                    if (piece == null || piece.sprite == null)
                         continue;
                     Vector2 at = centre + new Vector2(piece.position.x, piece.position.y * flipY);
                     int cx = Mathf.FloorToInt(at.x), cy = Mathf.FloorToInt(at.y);
+                    // Flat pieces (a word on the water, a patch of firelight) may sit next to things, never on a block.
                     fits = cx > grid.MinX && cx < grid.MaxX && cy > grid.MinY && cy < grid.MaxY && !grid.Wall(cx, cy) &&
-                           !blocked(at) && !TooClose(taken, at, 1f);
+                           !blocked(at) && (piece.flat || !TooClose(taken, at, 1f));
                 }
                 if (!fits)
                     continue;

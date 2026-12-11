@@ -38,13 +38,13 @@ namespace Game.Art.EditorTools
                 accents: new List<Color> { C(1f, 0.75f, 0.3f), C(1f, 0.45f, 0.15f) }, accent: (0.75f, 5f, 2, 0f),
                 bloom: (0.8f, 0.9f, C(1f, 0.9f, 0.7f)), vignette: (0.35f, C(0.12f, 0.05f, 0f)),
                 grading: (0f, 8f, 5f, C(1f, 0.97f, 0.9f)));
-            // S8 review: the pale floor bloomed everywhere at threshold 0.8; now only real highlights glow, a touch darker.
-            // S8 build 2: the player light (0.5, radius 5) still lit the floor around him past the bloom threshold, a white
-            // blot in every Core shot; 0.3 keeps global + player light (1.02) under it.
-            Make("L3", global: (C(0.85f, 0.92f, 1f), 0.72f), player: (C(0.85f, 0.92f, 1f), 0.3f, 4f),
-                accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.35f, 5f, 2, 0f),
-                bloom: (0.35f, 1.15f, Color.white), vignette: (0.4f, C(0f, 0.02f, 0.06f)),
-                grading: (-0.2f, 28f, -25f, C(0.95f, 0.98f, 1f)));
+            // Look pass 2: no player light at all (on the off-white floor any light around him read as a big white halo),
+            // and bloom only far above anything the floor reaches. The contrast comes from dark blue-grey line art on an
+            // off-white floor (FloorDressingBuilder), not from light.
+            Make("L3", global: (C(0.95f, 0.97f, 1f), 0.95f), player: (C(0.85f, 0.92f, 1f), 0f, 4f),
+                accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.25f, 5f, 2, 0f),
+                bloom: (0.1f, 1.5f, Color.white), vignette: (0.3f, C(0.05f, 0.07f, 0.12f)),
+                grading: (0f, 18f, -30f, C(0.97f, 0.98f, 1f)), playerLight: false);
 
             // Story places (S8 item 12): no room accents; the scene builder places their own lights.
             var none = new List<Color>();
@@ -67,38 +67,25 @@ namespace Game.Art.EditorTools
             Make("Epilogue", global: (C(1f, 0.96f, 0.88f), 0.95f), player: (Color.white, 0.6f, 4f), accents: none,
                 accent: (0f, 1f, 0, 0f), bloom: (0.7f, 0.88f, C(1f, 0.95f, 0.85f)), vignette: (0.25f, C(0.05f, 0.04f, 0.02f)),
                 grading: (0.05f, 6f, 0f, C(1f, 0.98f, 0.94f)));
-
-            // One-time migrations of assets the S8 build made with the old values (left alone once tuned in the Inspector).
-            Migrate("L3", "playerLightIntensity", 0.5f, 0.3f);
-            Migrate("L3", "playerLightRadius", 5f, 4f);
         }
 
-        /// <summary>Writes a float field of an existing look directly, but only while it still holds the builder's old value.</summary>
-        private static void Migrate(string key, string field, float old, float now)
-        {
-            LevelLookData look = Place(key);
-            if (look == null)
-                return;
-            var so = new SerializedObject(look);
-            SerializedProperty p = EditorAssetUtil.Prop(so, field);
-            if (!Mathf.Approximately(p.floatValue, old))
-                return;
-            p.floatValue = now;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(look);
-            Debug.Log($"[LevelLookBuilder] {look.name}: {field} {old} -> {now}.", look);
-        }
+        /// <summary>
+        /// Look pass 2: looks made by an older pass (the S8 builds) are rebuilt once (replaces S8 build 2's field-by-field
+        /// migrations). Raise it when a redesign has to reach looks a build already made.
+        /// </summary>
+        public const int Version = 2;
 
         private static void Make(string key, (Color color, float intensity) global,
             (Color color, float intensity, float radius) player, List<Color> accents,
             (float intensity, float radius, int perRoom, float flicker) accent,
             (float intensity, float threshold, Color tint) bloom, (float intensity, Color color) vignette,
-            (float exposure, float contrast, float saturation, Color filter) grading)
+            (float exposure, float contrast, float saturation, Color filter) grading, bool playerLight = true)
         {
+            EditorAssetUtil.RebuildIfOlder(PathFor(key), "builderVersion", Version);
             var look = EditorAssetUtil.LoadOrCreate<LevelLookData>(PathFor(key));
-            EditorAssetUtil.Set(look,
+            EditorAssetUtil.Set(look, ("builderVersion", Version),
                 ("globalColor", global.color), ("globalIntensity", global.intensity),
-                ("playerLight", true), ("playerLightColor", player.color), ("playerLightIntensity", player.intensity),
+                ("playerLight", playerLight), ("playerLightColor", player.color), ("playerLightIntensity", player.intensity),
                 ("playerLightRadius", player.radius), ("playerUnlit", true), ("telegraphsUnlit", true),
                 ("accentColors", accents), ("accentIntensity", accent.intensity), ("accentRadius", accent.radius),
                 ("accentsPerRoom", accent.perRoom), ("accentFlicker", accent.flicker),

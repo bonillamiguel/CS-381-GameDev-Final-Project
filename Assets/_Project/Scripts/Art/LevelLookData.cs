@@ -49,5 +49,8 @@ namespace Game.Art
         [Range(-100f, 100f)] public float contrast = 10f;
         [Range(-100f, 100f)] public float saturation;
         public Color colorFilter = Color.white;
+
+        [Tooltip("Which LevelLookBuilder pass made this asset (an older one is rebuilt once).")]
+        public int builderVersion;
     }
 }

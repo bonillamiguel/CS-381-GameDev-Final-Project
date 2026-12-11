@@ -96,11 +96,11 @@ namespace Game.Art.EditorTools
             scale = new Vector2(0.45f, 0.45f), sizeJitter = 0.3f, alphaMin = 0.4f, alphaMax = 0.75f, overRooms = true,
         };
 
-        private static Particles Words(int count, Color tint) => new Particles
+        private static Particles Words(int count, Color tint, float alphaMin = 0.15f, float alphaMax = 0.4f) => new Particles
         {
             name = "Word", sprites = Letters(), tint = tint, count = count,
             velocityMin = new Vector2(-0.2f, 0.1f), velocityMax = new Vector2(0.2f, 0.35f), sway = 0.3f, swaySpeed = 0.7f,
-            scale = new Vector2(0.45f, 0.45f), sizeJitter = 0.3f, alphaMin = 0.15f, alphaMax = 0.4f, overRooms = false,
+            scale = new Vector2(0.45f, 0.45f), sizeJitter = 0.3f, alphaMin = alphaMin, alphaMax = alphaMax, overRooms = false,
         };
 
         private static List<Backdrop> Skyline(Color far, Color near, Color lights) => new List<Backdrop>
@@ -173,15 +173,16 @@ namespace Game.Art.EditorTools
             Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
 
             Color frames = C(0.8f, 0.84f, 0.92f, 0.35f);
-            Make(3, 1, new List<Particles> { Words(45, C(0.55f, 0.68f, 0.95f)) }, backdrops: WhiteVoid(frames),
-                ripples: new FloorAtmosphereData.Ripples { sprite = KenneyPack.Cell(24, 14), tint = C(0.55f, 0.7f, 0.95f, 0.7f),
-                    perSecond = 1.5f, lifetime = 1.8f, startScale = 0.4f, endScale = 2.4f });
+            // Look pass 2: on the off-white floor the pale-blue letters and rings vanished; dark blue-grey line art reads.
+            Make(3, 1, new List<Particles> { Words(55, C(0.24f, 0.31f, 0.46f), 0.4f, 0.75f) }, backdrops: WhiteVoid(frames),
+                ripples: new FloorAtmosphereData.Ripples { sprite = KenneyPack.Cell(19, 14), tint = C(0.32f, 0.42f, 0.6f, 0.85f),
+                    perSecond = 3f, lifetime = 2.2f, startScale = 0.5f, endScale = 3f });
             var copiedSky = Skyline(C(0.72f, 0.75f, 0.82f, 0.6f), C(0.78f, 0.8f, 0.86f, 0.6f), C(0.6f, 0.65f, 0.75f, 0.4f));
             copiedSky.AddRange(GoldenTree(C(0.8f, 0.77f, 0.66f), C(0.7f, 0.68f, 0.6f), C(1f, 0.85f, 0.45f, 0.08f), C(0.75f, 0.77f, 0.8f, 0.4f)));
-            Make(3, 2, new List<Particles> { Rain(35, 0.2f), Embers(12), Words(15, C(0.55f, 0.6f, 0.75f)) }, backdrops: copiedSky,
+            Make(3, 2, new List<Particles> { Rain(35, 0.2f), Embers(12), Words(15, C(0.4f, 0.45f, 0.6f), 0.3f, 0.6f) }, backdrops: copiedSky,
                 glitch: new FloorAtmosphereData.Glitch { perSecond = 6f, duration = 0.15f, offset = 0.35f,
                     colorA = C(0.3f, 1f, 1f), colorB = C(1f, 0.85f, 0.35f) });
-            Make(3, 3, new List<Particles> { Words(12, C(0.75f, 0.8f, 0.9f)) }, backdrops: WhiteVoid(C(0.85f, 0.88f, 0.95f, 0.25f)));
+            Make(3, 3, new List<Particles> { Words(8, C(0.55f, 0.6f, 0.7f), 0.15f, 0.35f) }, backdrops: WhiteVoid(C(0.85f, 0.88f, 0.95f, 0.25f)));
             Places();
         }
 

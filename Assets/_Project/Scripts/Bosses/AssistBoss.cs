@@ -101,6 +101,8 @@ namespace Game.Bosses
         [SerializeField, Min(1)] private int maxCopies = 4;
         [Tooltip("Boss HP healed per point of max HP an upgrade gives the player.")]
         [SerializeField, Min(0f)] private float healPerMaxHp = 4f;
+        [Tooltip("S13: share of its max HP healed per flask charge an upgrade it copies gives the player (was a literal 0.1).")]
+        [SerializeField, Range(0f, 0.5f)] private float healPerCharge = 0.1f;
         [SerializeField, Min(0f)] private float bulletLifetime = 3f;
 
         [Header("S12: scales with the player's build (when the fight starts)")]
@@ -596,25 +598,12 @@ namespace Game.Bosses
 
         protected override void OnPhase2Started()
         {
-            // The Tech upgrades the player holds the most copies of define the build: those first (ties at random).
             var held = new List<UpgradeData>(RunStats.Current.Upgrades);
-            var tech = new List<UpgradeData>();
             var fragments = new List<UpgradeData>();
             foreach (UpgradeData u in held)
-            {
-                if (u == null)
-                    continue;
-                List<UpgradeData> list = u.Pool == UpgradePool.Imagination ? fragments : tech;
-                if (!list.Contains(u))
-                    list.Add(u);
-            }
-            var order = new Dictionary<UpgradeData, float>();
-            foreach (UpgradeData u in tech)
-                order[u] = held.FindAll(h => h == u).Count + Random.value * 0.5f;
-            tech.Sort((a, b) => order[b].CompareTo(order[a]));
-
-            int copies = Mathf.Clamp(1 + BuildPower.Count(held) / upgradesPerCopy, 1, maxCopies);
-            CopyFrom(tech.GetRange(0, Mathf.Min(copies, tech.Count)));
+                if (u != null && u.Pool == UpgradePool.Imagination && !fragments.Contains(u))
+                    fragments.Add(u);
+            CopyFrom(CopiesFor(held, () => Random.value));
 
             // Script v2: it tries one of his fragments too, and it doesn't run (boss-assist-phase2-fragment).
             FailedFragment = fragments.Count > 0 ? fragments[Random.Range(0, fragments.Count)] : null;
@@ -623,6 +612,44 @@ namespace Game.Bosses
                 Flash(Position, 2.2f, fragmentFailColor, 0.5f);
                 Debug.Log($"[AssistBoss] Tried to copy the fragment '{FailedFragment.DisplayName}': it doesn't run.", this);
             }
+        }
+
+        /// <summary>
+        /// The Tech upgrades phase 2 copies from a build: the ones held in the most copies first (ties by random01), one
+        /// plus one per upgradesPerCopy held, up to maxCopies. Shared with the smoke test's balance sim.
+        /// </summary>
+        public List<UpgradeData> CopiesFor(IReadOnlyList<UpgradeData> held, System.Func<float> random01)
+        {
+            var tech = new List<UpgradeData>();
+            var order = new Dictionary<UpgradeData, float>();
+            foreach (UpgradeData u in held)
+            {
+                if (u == null || u.Pool == UpgradePool.Imagination)
+                    continue;
+                if (!order.ContainsKey(u))
+                {
+                    tech.Add(u);
+                    order[u] = random01() * 0.5f;
+                }
+                order[u] += 1f;
+            }
+            tech.Sort((a, b) => order[b].CompareTo(order[a]));
+            int copies = Mathf.Clamp(1 + BuildPower.Count(held) / upgradesPerCopy, 1, maxCopies);
+            return tech.GetRange(0, Mathf.Min(copies, tech.Count));
+        }
+
+        /// <summary>
+        /// HP copying these heals it (S13: the copied flask / max HP upgrades, see ApplyCopied), for a boss with this max
+        /// HP. Phase 2 starts at the threshold, so the heal lifts it above 50%: the balance sim counts it.
+        /// </summary>
+        public float CopyHeal(IReadOnlyList<UpgradeData> copies, float maxHealth)
+        {
+            float heal = 0f;
+            foreach (UpgradeData u in copies)
+                if (u != null && u.Pool != UpgradePool.Imagination)
+                    foreach (StatModifier m in u.Modifiers)
+                        heal += HealFor(m, maxHealth);
+            return heal;
         }
 
         /// <summary>
@@ -732,10 +759,18 @@ namespace Game.Bosses
                     break;
                 case StatType.MaxHealth:
                 case StatType.HealCharges:
-                    Health.Heal(m.stat == StatType.MaxHealth ? v * healPerMaxHp : Health.Max * 0.1f * v);
+                    Health.Heal(HealFor(m, Health.Max));
                     break;
             }
         }
+
+        /// <summary>
+        /// A copied max HP upgrade heals it healPerMaxHp per point; a copied flask charge heals healPerCharge of its max HP.
+        /// </summary>
+        private float HealFor(StatModifier m, float maxHealth) =>
+            m.stat == StatType.MaxHealth ? Mathf.Max(0f, m.value) * healPerMaxHp
+            : m.stat == StatType.HealCharges ? maxHealth * healPerCharge * Mathf.Max(0f, m.value)
+            : 0f;
 
         protected override void OnBossDeath()
         {

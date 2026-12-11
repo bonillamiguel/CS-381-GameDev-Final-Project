@@ -653,9 +653,17 @@ namespace Game.Tools
             }
             float threshold = phased.Phase2Threshold;
             float floorHp = health.Max * threshold;
+            // S13: phase 2 starts inside this hit, and ASSIST copying a heal upgrade (a flask, max HP) heals it at once:
+            // the burst must land exactly on the floor, so HP afterwards is the floor plus what phase 2 healed.
+            float healed = 0f;
+            System.Action<float> countHeal = h => healed += h;
+            health.Healed += countHeal;
             health.TakeDamage(new DamageInfo(health.Max * 1.5f, Team.Player));
-            Check(!health.IsDead && Mathf.Abs(health.Current - floorHp) < 1f && phased.Gate.Clamped >= 1,
-                $"{tag} a burst of 150% max HP stops at the {threshold:P0} threshold ({health.Current:0}/{health.Max:0} HP, floor {floorHp:0})");
+            health.Healed -= countHeal;
+            float landed = health.Current - healed;
+            Check(!health.IsDead && Mathf.Abs(landed - floorHp) < 1f && phased.Gate.Clamped >= 1,
+                $"{tag} a burst of 150% max HP stops at the {threshold:P0} threshold ({landed:0}/{health.Max:0} HP, floor {floorHp:0}" +
+                $"{(healed > 0f ? $"; then phase 2's copied heal: +{healed:0}, now {health.Current:0}" : "")})
             Check(phased.InPhase2, $"{tag} boss phase 2 at {threshold:P0} HP");
             bool lockedAtOnce = phased.Gate.Locked;
             float before = health.Current;

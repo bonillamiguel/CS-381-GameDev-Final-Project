@@ -344,3 +344,8 @@ New smoke check: in the one-at-a-time reference test, **no enemy deals more than
 its own check). S13: Content Filter 244 in the Core (others 72-148), and Booster Gang Punk / Corpo Sec Drone 112 vs Junk
 Drone 56 in Cyberjunk (by the median those two weren't over 1.5x, and they were inflated by the elite room; fix 1 evens
 them out anyway). Model after fix 1, worst vs median: Cyberjunk x1.04, Elden Necklace x1.09, the Core x1.20.
+
+## Fix 3: Godrick
+
+S13 smoke, Godrick at 4400 HP: low 181 s, mid 71 s, high 43 s. **4400 -> 3800** (`BossAssetBuilder.MigrateBalance`
+moves it from the S11, S12 or S13 value): mid ~62 s (target 60-75), low ~160 s, high ~37 s by the S13 sim's DPS.

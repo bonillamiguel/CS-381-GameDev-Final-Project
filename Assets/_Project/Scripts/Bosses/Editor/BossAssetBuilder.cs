@@ -49,8 +49,9 @@ namespace Game.Bosses.EditorTools
         // S13: tuned for an average player (the balance sim's mid build at 70% uptime): Adam 2600 -> 2200, Godrick 5400 ->
         // 4400; ASSIST's base 5600 -> 1500, its HP now growing faster with the build (AssistBoss.ScaleFor), so a low build
         // beats it with 20+ s of vitals left and a mid one with ~45 s.
+        // S14: Godrick 4400 -> 3800 (S13 smoke: a low build needed 181 s; mid ~62 s now, still in 60-75).
         private const float AdamHealth = 2200f, AdamHealthBefore = 650f, AdamHealthS12 = 2600f;
-        private const float GodrickHealth = 4400f, GodrickHealthBefore = 950f, GodrickHealthS12 = 5400f;
+        private const float GodrickHealth = 3800f, GodrickHealthBefore = 950f, GodrickHealthS12 = 5400f, GodrickHealthS13 = 4400f;
         private const float AssistHealth = 1500f, AssistHealthBefore = 1100f, AssistHealthS12 = 5600f;
         private const float VitalsSecondsBefore = 180f;
 
@@ -82,7 +83,7 @@ namespace Game.Bosses.EditorTools
         {
             foreach (float before in new[] { AdamHealthBefore, AdamHealthS12 })
                 EditorAssetUtil.Migrate(BossData("Enemy_AdamSmashed"), ("maxHealth", before, AdamHealth));
-            foreach (float before in new[] { GodrickHealthBefore, GodrickHealthS12 })
+            foreach (float before in new[] { GodrickHealthBefore, GodrickHealthS12, GodrickHealthS13 })
                 EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("maxHealth", before, GodrickHealth));
             foreach (float before in new[] { AssistHealthBefore, AssistHealthS12 })
                 EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("maxHealth", before, AssistHealth));

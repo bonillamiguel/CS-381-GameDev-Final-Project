@@ -284,6 +284,9 @@ namespace Game.Tools
                 picks++;
             }
             check(picks == wanted && Time.timeScale == 1f, $"{tag} elite room: {picks} upgrade picks (wanted {wanted})");
+            check(marker.BonusPicks == 0 && marker.BonusCredits >= 50,
+                $"{tag} S12: an elite room pays credits ({marker.BonusCredits}), not an extra upgrade pick ({marker.BonusPicks})");
+
         }
     }
 }

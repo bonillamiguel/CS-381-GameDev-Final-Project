@@ -53,9 +53,9 @@ namespace Game.Upgrades.EditorTools
         private static IEnumerable<Spec> Specs()
         {
             yield return Tech("GorillaGripArms", "Gorilla Grip Arms", "melee.damage *= 1.3;", "+30% melee damage.",
-                UpgradeRarity.Common, Mod(StatType.MeleeDamage, ModifierType.PercentAdd, 0.3f)).Stacks(3);
+                UpgradeRarity.Common, Mod(StatType.MeleeDamage, ModifierType.PercentAdd, 0.3f)).Stacks(2);
             yield return Tech("KiroShyOptics", "Kiro-shy Optics", "critChance += 0.10;", "+10% critical hit chance.",
-                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.10f)).Stacks(3);
+                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.10f)).Stacks(2);
             yield return Tech("SubdermalBubbleWrap", "Subdermal Bubble Wrap", "maxHP += 15;", "+15 max HP (and heals 15).",
                 UpgradeRarity.Common, Mod(StatType.MaxHealth, ModifierType.Flat, 15f)).Stacks(5);
             yield return Tech("OverstretchedTendons", "Overstretched Tendons", "dash.charges += 1;", "+1 dash charge.",
@@ -65,7 +65,7 @@ namespace Game.Upgrades.EditorTools
             yield return Tech("RuinArc", "Ruin Arc", "damage *= 1.15;", "+15% damage with everything.",
                 UpgradeRarity.Epic, Mod(StatType.Damage, ModifierType.PercentAdd, 0.15f)).Stacks(2);
             yield return Tech("ShardOfTheJarGuy", "Shard of the Jar Guy", "special.damage *= 1.3;", "+30% right-click special damage.",
-                UpgradeRarity.Rare, Mod(StatType.SpecialDamage, ModifierType.PercentAdd, 0.3f)).Stacks(3);
+                UpgradeRarity.Rare, Mod(StatType.SpecialDamage, ModifierType.PercentAdd, 0.3f)).Stacks(2);
             yield return Tech("HotSwapHolster", "Hot-Swap Holster", "reload.time *= 0.75;", "Reload 25% faster.",
                 UpgradeRarity.Common, Mod(StatType.ReloadTime, ModifierType.PercentAdd, -0.25f)).Stacks(2);
 
@@ -78,10 +78,10 @@ namespace Game.Upgrades.EditorTools
                 UpgradeRarity.Rare).With(UpgradeEffect.ChainHit, 2f).Stacks(2);
             yield return Tech("SmartishLink", "Smart-ish Link", "bullets.homing += 0.5;",
                 "Your bullets curve toward the nearest enemy.",
-                UpgradeRarity.Rare, Mod(StatType.ProjectileHoming, ModifierType.Flat, 0.5f)).Stacks(2);
+                UpgradeRarity.Rare, Mod(StatType.ProjectileHoming, ModifierType.Flat, 0.5f)).Stacks(1);
             yield return Tech("OverclockedTriggerFinger", "Overclocked Trigger Finger", "attackSpeed *= 1.2;",
                 "+20% attack speed (shots and swings).",
-                UpgradeRarity.Common, Mod(StatType.FireRate, ModifierType.PercentAdd, 0.2f)).Stacks(3);
+                UpgradeRarity.Common, Mod(StatType.FireRate, ModifierType.PercentAdd, 0.2f)).Stacks(2);
             yield return Tech("DiscountSynapseBooster", "Discount Synapse Booster", "dash.cooldown *= 0.75;",
                 "Dash charges come back 25% faster.",
                 UpgradeRarity.Common, Mod(StatType.DashCooldown, ModifierType.PercentAdd, -0.25f)).Stacks(2);
@@ -94,14 +94,14 @@ namespace Game.Upgrades.EditorTools
                 "After a dash, enemies lose track of you for 1 s. +0.5 dash distance. Each extra copy: +0.5 s, +0.5 distance.",
                 UpgradeRarity.Rare, Mod(StatType.DashDistance, ModifierType.Flat, 0.5f)).With(UpgradeEffect.DashHidden, 0.5f, 1f).Stacks(3);
             yield return Tech("CreeksOfKetchup", "Creeks of Ketchup", "hit.Bleed(4, stacks: 5);",
-                "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks. A second copy: up to 10.",
-                UpgradeRarity.Rare).With(UpgradeEffect.BuildBleed, 5f, 3f).Stacks(2);
+                KetchupDescription,
+                UpgradeRarity.Rare).With(UpgradeEffect.BuildBleed, 5f, 3f).Stacks(1);
             yield return Tech("AssassinsCrimsonSpork", "Assassin's Crimson Spork", "if (crit) hp += 3;",
                 "Critical hits heal 3 HP. +5% crit chance.",
-                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.05f)).With(UpgradeEffect.HealOnCrit, 3f).Stacks(3);
+                UpgradeRarity.Rare, Mod(StatType.CritChance, ModifierType.Flat, 0.05f)).With(UpgradeEffect.HealOnCrit, 3f).Stacks(2);
             yield return Tech("TwinbladeCoupon", "Twinblade Coupon", "ranged.damage *= 1.25;",
                 "+25% ranged damage. Expired, but they took it anyway.",
-                UpgradeRarity.Common, Mod(StatType.RangedDamage, ModifierType.PercentAdd, 0.25f)).Stacks(3);
+                UpgradeRarity.Common, Mod(StatType.RangedDamage, ModifierType.PercentAdd, 0.25f)).Stacks(2);
             yield return Tech("GreatRuneOfTheUnemployed", "Great Rune of the Unemployed", "maxHP += 25; knockback *= 1.3;",
                 "+25 max HP and +30% knockback.",
                 UpgradeRarity.Epic, Mod(StatType.MaxHealth, ModifierType.Flat, 25f), Mod(StatType.Knockback, ModifierType.PercentAdd, 0.3f)).Stacks(1);
@@ -156,6 +156,31 @@ namespace Game.Upgrades.EditorTools
             return list;
         }
 
+        private const string KetchupDescription = "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks.";
+        private const string KetchupDescriptionBefore =
+            "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks. A second copy: up to 10.";
+
+        /// <summary>
+        /// S12 fix 4: power creep. The S11 run held 31 upgrades with crit, Lucky Dice and homing stacked; the damage
+        /// upgrades now stack to 2 (crit chance tops out at 40% instead of 60%), homing and bleed are unique. Existing
+        /// assets still at the old Max Stacks are moved once (Inspector tuning since is kept). docs/upgrades.md.
+        /// </summary>
+        private static readonly (string file, int before, int now)[] StackLimits =
+        {
+            ("GorillaGripArms", 3, 2), ("KiroShyOptics", 3, 2), ("ShardOfTheJarGuy", 3, 2), ("SmartishLink", 2, 1),
+            ("OverclockedTriggerFinger", 3, 2), ("CreeksOfKetchup", 2, 1), ("AssassinsCrimsonSpork", 3, 2),
+            ("TwinbladeCoupon", 3, 2),
+        };
+
+        private static void MigrateStackLimits()
+        {
+            foreach (var (file, before, now) in StackLimits)
+                EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_{file}.asset"),
+                    ("maxStacks", before, now));
+            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_CreeksOfKetchup.asset"),
+                ("description", KetchupDescriptionBefore, KetchupDescription));
+        }
+
         /// <summary>One-time migration: an existing fragment asset still showing its old line gets the script v2 one.</summary>
         private static void MoveFragmentLines()
         {
@@ -189,6 +214,8 @@ namespace Game.Upgrades.EditorTools
         public static List<UpgradeData> BuildAll()
         {
             MoveFragmentLines();
+            MigrateStackLimits();
+
             var result = new List<UpgradeData>();
             foreach (Spec spec in Specs())
             {

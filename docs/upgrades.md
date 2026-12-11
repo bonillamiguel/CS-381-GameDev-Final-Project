@@ -122,24 +122,25 @@ stackable upgrade and `// unique` for a unique one.
 
 | Upgrade | Max | Stacking rule (per extra copy) |
 | --- | --- | --- |
-| Gorilla Grip Arms | 3 | +30% melee damage (2: +60%, 3: +90%) |
-| Kiro-shy Optics | 3 | +10% crit chance (3: +30%) |
+| Gorilla Grip Arms | 2 (S12, was 3) | +30% melee damage (2: +60%) |
+| Kiro-shy Optics | 2 (S12, was 3) | +10% crit chance (2: +20%) |
 | Subdermal Bubble Wrap | 5 | +15 max HP and heals 15 (5: +75) |
 | Overstretched Tendons | 2 | +1 dash charge (2: 3 charges) |
 | Nerdtree's Favor | **unique** | |
 | Ruin Arc | 2 | +15% damage (2: +30%) |
-| Shard of the Jar Guy | 3 | +30% special damage (3: +90%) |
+| Shard of the Jar Guy | 2 (S12, was 3) | +30% special damage (2: +60%) |
 | Hot-Swap Holster | 2 | reload another 25% faster (2: 50% of the time) |
 | Sandwichvistan | **unique** | (a second copy wouldn't slow time further) |
 | Mono-Wi-Fi | 2 | +2 chain targets (2: 4 targets) |
-| Smart-ish Link | 2 | +0.5 homing strength (2: 1.0, turns twice as fast) |
-| Overclocked Trigger Finger | 3 | +20% attack speed (3: +60%) |
+| Smart-ish Link | **unique** (S12, was 2) | |
+| Overclocked Trigger Finger | 2 (S12, was 3) | +20% attack speed (2: +40%) |
 | Discount Synapse Booster | 2 | dash refills another 25% faster (2: 50% of the time) |
 | Flask of Mild Sadness | 3 | +1 flask charge (3: 3 charges, `flask = 3/3`) |
 | Bloodhound's Shuffle | 3 | +0.5 dash distance and +0.5 s hidden (1: 1 s, 2: 1.5 s, 3: 2 s). Effect Duration = first copy's seconds, Effect Value = seconds per extra copy |
-| Creeks of Ketchup | 2 | +5 max bleed stacks (2: up to 10) |
-| Assassin's Crimson Spork | 3 | +3 HP healed per crit and +5% crit chance (3: 9 HP, +15%) |
-| Twinblade Coupon | 3 | +25% ranged damage (3: +75%) |
+| Creeks of Ketchup | **unique** (S12, was 2) | (up to 5 bleed stacks) |
+| Assassin's Crimson Spork | 2 (S12, was 3) | +3 HP healed per crit and +5% crit chance (2: 6 HP, +10%) |
+| Twinblade Coupon | 2 (S12, was 3) | +25% ranged damage (2: +50%) |
+
 | Great Rune of the Unemployed | **unique** | |
 | Speedrunner's Notes | **unique** | (every Imagination upgrade is unique) |
 | Grandpa's Lucky Dice | **unique** | |

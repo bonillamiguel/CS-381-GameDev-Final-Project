@@ -276,6 +276,7 @@ namespace Game.Tools
                   !winStats.Contains("killed_by"), $"victory screen stats (damage dealt {RunStats.Current.DamageDealt:0}, no killed_by)");
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
             CheckDifficultyCurve();
+            CheckStackLimits();
             Check(RunStats.Current.FloorsCleared == LevelCount * 2,
                 $"{LevelCount * 2} room floors left through their exit ({RunStats.Current.FloorsCleared})");
             yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
@@ -761,7 +762,38 @@ namespace Game.Tools
                 $"HP x{mix.HealthMultiplier:0.##}, damage x{mix.DamageMultiplier:0.##}");
         }
 
+        /// <summary>
+        /// S12 fix 4: power creep. With every upgrade at its Max Stacks (fragments included), crit chance tops out at 45%
+        /// and homing at 0.5; the shop's upgrades cost 55.
+        /// </summary>
+        private void CheckStackLimits()
+        {
+            var seen = new HashSet<UpgradeData>();
+            float crit = 0.05f, homing = 0f;
+            int bleedStacks = 0;
+            foreach (UpgradeData u in Resources.FindObjectsOfTypeAll<UpgradeData>())
+            {
+                if (u == null || !seen.Add(u))
+                    continue;
+                foreach (StatModifier m in u.Modifiers)
+                {
+                    if (m.stat == StatType.CritChance && m.type == ModifierType.Flat)
+                        crit += m.value * u.MaxStacks;
+                    if (m.stat == StatType.ProjectileHoming)
+                        homing += m.value * u.MaxStacks;
+                }
+                if (u.Effect == UpgradeEffect.BuildBleed)
+                    bleedStacks += Mathf.RoundToInt(u.EffectValue) * u.MaxStacks;
+            }
+            Check(seen.Count >= 15 && crit <= 0.451f && homing <= 0.51f && bleedStacks <= 5,
+                $"S12 stacking: at most {crit:P0} crit chance, {homing:0.##} homing, {bleedStacks} bleed stacks in one run ({seen.Count} upgrades loaded)");
+            var shop = FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include);
+            Check(shop == null || shop.UpgradePrice >= 55, $"S12: shop upgrades cost {shop?.UpgradePrice} credits");
+            Log($"BALANCE this smoke run held {Game.Upgrades.BuildPower.Count(RunStats.Current.Upgrades)} upgrades");
+        }
+
         /// <summary>S12 fix 3: each enemy is more dangerous level by level (HP and damage), and later levels don't add waves.</summary>
+
         private void CheckDifficultyCurve()
         {
             bool rising = true;

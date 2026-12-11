@@ -53,9 +53,11 @@ namespace Game.Dungeon
         [SerializeField, Min(1f)] private float eliteEnemyMultiplier = 1.5f;
         [Tooltip("Chance each enemy is swapped for its elite version (when the floor has one).")]
         [SerializeField, Range(0f, 1f)] private float eliteSwapChance = 0.4f;
-        [SerializeField, Min(0)] private int eliteBonusCredits = 30;
-        [Tooltip("Extra upgrade picks after clearing it (on top of the usual one).")]
-        [SerializeField, Min(0)] private int eliteBonusPicks = 1;
+        [Tooltip("S12: 50 (was 30), in place of the extra upgrade pick.")]
+        [SerializeField, Min(0)] private int eliteBonusCredits = 50;
+        [Tooltip("Extra upgrade picks after clearing it (on top of the usual one). S12: 0 (was 1; 6 extra picks a run).")]
+        [SerializeField, Min(0)] private int eliteBonusPicks = 0;
+
 
         private readonly List<Room> rooms = new List<Room>();
         private readonly Dictionary<Room, Vector2Int> cells = new Dictionary<Room, Vector2Int>();

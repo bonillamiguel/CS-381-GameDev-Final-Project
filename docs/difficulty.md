@@ -177,3 +177,21 @@ harder and there are fewer of them (`EnemyMixData`, new S12 fields; the wave spa
   the pre-S12 values.
 - Smoke: combat room 1 of each level checks the cap and that every enemy has the mix's damage multiplier
   (`DIFFICULTY ... mix:` lines), and after the run that each level's enemies hit harder than the last.
+
+## Fix 4: power creep
+
+The S11 run held 31 upgrades: ~17 combat rooms (one pick each), 6 elite rooms (two picks each), shop buys and 4
+fragments, with crit (60% possible), Lucky Dice and homing stacking. Model target: a first run with no Heat usually ends
+in Elden Necklace or the Core (no scripted deaths).
+
+- **Elite rooms** pay credits instead of an extra pick: Elite Bonus Picks 1 -> **0**, Elite Bonus Credits 30 -> **50**
+  (`FloorGenerator`; scenes are rebuilt with the new defaults). About 6 fewer picks a run.
+- **Shop**: upgrades cost **55** credits (was 35): about one buy every other shop without Heat.
+- **Stacking** (docs/upgrades.md): Gorilla Grip Arms, Kiro-shy Optics, Shard of the Jar Guy, Overclocked Trigger Finger,
+  Assassin's Crimson Spork and Twinblade Coupon stack to **2** (were 3); Smart-ish Link and Creeks of Ketchup are
+  **unique** (were 2). Most crit chance in a run: **40%** (was 60%); homing 0.5; bleed 5 stacks.
+- A typical no-Heat run now has ~7 upgrades at Adam, ~15 at Godrick and ~23 at ASSIST (was ~9 / ~18 / ~28).
+- Existing upgrade assets are moved once (`StarterUpgradeBuilder.MigrateStackLimits`); Creeks of Ketchup's card drops
+  "A second copy: up to 10."
+- Smoke: elite rooms pay credits and no extra pick; with everything at Max Stacks a run can't pass 45% crit, 0.5 homing
+  or 5 bleed stacks; shop upgrades cost 55.

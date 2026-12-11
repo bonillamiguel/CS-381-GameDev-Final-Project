@@ -264,6 +264,7 @@ namespace Game.Tools
                 yield return null;
             Check(runResult == RunResult.Won, "run ended as a win after the last boss");
             new LookSmokeChecks(Check, Log).Feel("full run"); // S8 item 11
+            new LookSmokeChecks(Check, Log).Rewards("full run"); // look pass 3 item 8
             new LookSmokeChecks(Check, Log).SpeakerColors("full run"); // S8 item 12
             var endScreen = FindAnyObjectByType<RunEndScreen>();
             Check(endScreen != null && endScreen.IsShown, "end screen present");
@@ -444,14 +445,26 @@ namespace Game.Tools
             yield return FireAndCheckShots(tag);
             yield return Screenshot($"level{level}_combat");
             float deadline = Time.realtimeSinceStartup + 40f;
+            int coinBursts = Game.Art.RewardEffects.CoinBursts;
             while (!roomCleared && Time.realtimeSinceStartup < deadline)
             {
-                yield return new WaitForSecondsRealtime(1.5f);
+                yield return MetaSmokeFlow.WaitFor(() => roomCleared, 1.5f); // back as soon as it clears (the coins fly)
+                if (roomCleared)
+                    break;
                 int killed = KillAll<EnemyBase>();
                 if (killed > 0)
                     Log($"{tag} killed {killed} enemies");
             }
             Check(roomCleared, $"{tag} combat room cleared");
+            if (roomCleared)
+            {
+                // Look pass 3 item 8: the credits for the room fly in as coins, "+N" over his head.
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(Game.Art.RewardEffects.CoinBursts > coinBursts && Game.Art.RewardEffects.LastPopup > 0,
+                    $"{tag} rewards: credits burst out as coins with a +{Game.Art.RewardEffects.LastPopup} popup");
+                if (level == 1)
+                    yield return Screenshot($"level{level}_credits");
+            }
             if (level == 1)
                 heatChecks.Paid(tag);
             Log($"DIFFICULTY {tag} combat room 1, all waves: {roomKills} enemies, {roomKillHp:0} HP in total");

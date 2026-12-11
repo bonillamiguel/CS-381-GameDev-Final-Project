@@ -608,6 +608,21 @@ namespace Game.Tools
             check(glowing >= 3, $"{tag} motion: the desk screen, terminal, laptop and friends glow softly ({glowing})");
         }
 
+        /// <summary>
+        /// Look pass 3 item 8 (over the whole run): credits came in as coins that landed, with "+N"; every upgrade picked
+        /// and fragment taken burst into sparkles; cards, fragments and pickups popped in.
+        /// </summary>
+        public void Rewards(string tag)
+        {
+            check(RewardEffects.CoinBursts > 0 && RewardEffects.CoinsLanded >= RewardEffects.CoinBursts * 2,
+                $"{tag} rewards: {RewardEffects.CoinBursts} coin bursts, {RewardEffects.CoinsLanded} coins landed (last +{RewardEffects.LastPopup})");
+            check(RewardEffects.UpgradeBursts > 0, $"{tag} rewards: upgrades picked burst into sparkles ({RewardEffects.UpgradeBursts})");
+            int fragments = Game.Meta.RunStats.Current != null ? Game.Meta.RunStats.Current.FragmentsCollected : 0;
+            if (fragments > 0)
+                check(RewardEffects.FragmentBursts > 0, $"{tag} rewards: fragments taken burst into sparkles ({RewardEffects.FragmentBursts})");
+            check(PopIn.Pops > 0, $"{tag} rewards: cards, fragments and pickups popped in ({PopIn.Pops})");
+        }
+
         private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;
 
         private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot, Vector2 focus)

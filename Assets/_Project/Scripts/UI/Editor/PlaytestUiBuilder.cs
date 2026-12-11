@@ -214,6 +214,9 @@ namespace Game.UI.EditorTools
             RectTransform card = UiFactory.Rect(window, $"Choice_{index + 1}", new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), position, new Vector2(CardWidth, CardHeight));
             Image background = UiFactory.Image(card, Color.white, raycast: true);
+            // Look pass 3: the cards pop in one after another as the screen opens (unscaled: the game is paused).
+            EditorAssetUtil.Set(card.gameObject.AddComponent<Game.Art.PopIn>(),
+                ("unscaledTime", true), ("delay", 0.07f * index), ("time", 0.3f), ("overshoot", 1.7f));
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             ColorBlock colors = button.colors;

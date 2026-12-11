@@ -280,6 +280,19 @@ namespace Game.Art.EditorTools
             return changed;
         }
 
+        /// <summary>Look pass 3 item 8: a reward pops in (grows past its size and settles) with a ring and a few sparkles.</summary>
+        private static bool Pop(GameObject go, bool onEnable, Color colour)
+        {
+            bool changed = !go.TryGetComponent(out PopIn pop);
+            if (changed)
+                pop = go.AddComponent<PopIn>();
+            changed |= Field(pop, "playOnEnable", onEnable);
+            changed |= Field(pop, "ringSprite", KenneyPack.Cell(39, 13));
+            changed |= Field(pop, "sparkleSprite", KenneyPack.Cell(29, 12));
+            changed |= Field(pop, "color", new Color(colour.r, colour.g, colour.b, 0.9f));
+            return changed;
+        }
+
         /// <summary>Adds (or updates) the pulsing halo (and bob) of a pickup or fragment.</summary>
         public static bool Glow(SpriteRenderer renderer, string glowKey, bool bob)
         {
@@ -504,6 +517,7 @@ namespace Game.Art.EditorTools
             Transform ring = root.transform.Find("Ring");
             if (ring != null && ring.TryGetComponent(out SpriteRenderer ringSprite))
                 changed |= Paint(ringSprite, "pickup.ring");
+            changed |= Pop(root, onEnable: true, TintOf("pickup.glow")); // look pass 3: it pops in when it drops
             return changed;
         }
 
@@ -557,6 +571,7 @@ namespace Game.Art.EditorTools
             var sprite = fragment.GetComponent<SpriteRenderer>();
             changed |= Paint(sprite, "fragment");
             changed |= Glow(sprite, "fragment.glow", bob: true);
+            changed |= Pop(fragment.gameObject, onEnable: false, TintOf("fragment.glow")); // FragmentVisual plays it
             return changed;
         }
 

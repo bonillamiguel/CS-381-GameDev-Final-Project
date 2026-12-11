@@ -276,6 +276,16 @@ namespace Game.Tools.EditorTools
                 ("heat", HeatBuilder.Build()));
             var credits = new GameObject("CreditsAwarder").AddComponent<CreditsAwarder>();
             EditorAssetUtil.Set(credits, ("progression", MetaAssetBuilder.Load()), ("heat", HeatBuilder.Build()));
+            // Look pass 3 item 8: coins and "+N" when credits come in, sparkles for an upgrade or a fragment.
+            var digits = new List<Sprite>();
+            for (int d = 0; d < 10; d++)
+                digits.Add(KenneyPack.Cell(35 + d, 17));
+            EditorAssetUtil.Set(new GameObject("RewardEffects").AddComponent<Game.Art.RewardEffects>(),
+                ("coinSprite", KenneyPack.Cell(41, 3)),
+                ("sparkleSprites", new List<Sprite> { KenneyPack.Cell(28, 12), KenneyPack.Cell(29, 12), KenneyPack.Cell(30, 12) }),
+                ("ringSprite", KenneyPack.Cell(39, 13)),
+                ("digits", digits), ("plusSprite", KenneyPack.Cell(36, 20)),
+                ("sortingOrder", SortingOrders.Effects), ("material", LevelLookBuilder.UnlitMaterial));
 
             Game.LeetGrind.ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             BuildLevelUi(UiFactory.Theme(), upgradeManager);

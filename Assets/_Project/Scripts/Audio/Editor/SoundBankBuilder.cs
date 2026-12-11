@@ -70,6 +70,9 @@ namespace Game.Audio.EditorTools
             return manager;
         }
 
+        private const float CreditsVolume = 0.45f;
+        private static AudioClip[] CreditsClips() => new[] { Clip(Interface + "glass_002.ogg"), Clip(Interface + "glass_003.ogg") };
+
         private static void Fill(SoundBank bank)
         {
             var so = new SerializedObject(bank);
@@ -85,6 +88,7 @@ namespace Game.Audio.EditorTools
             SetSound(so, "upgradePicked", 0.5f, Clip(Interface + "confirmation_001.ogg"));
             SetSound(so, "fragmentCollected", 0.55f, Clip(Interface + "maximize_006.ogg"));
             SetSound(so, "roomCleared", 0.5f, Clip(SciFi + "doorOpen_001.ogg"), Clip(SciFi + "doorOpen_002.ogg"));
+            SetSound(so, "creditsEarned", CreditsVolume, CreditsClips());
             SetSound(so, "uiClick", 0.6f, Clip(Interface + "select_001.ogg"), Clip(Interface + "select_002.ogg"));
             SetSound(so, "dialogueOpened", 0.4f, Clip(Interface + "open_001.ogg"));
             SetSound(so, "heartbeat", HeartbeatVolume, Variants(HeartbeatPrefix, 5));
@@ -116,6 +120,11 @@ namespace Game.Audio.EditorTools
         {
             var so = new SerializedObject(bank);
             bool changed = false;
+            if (!bank.creditsEarned.HasClips) // look pass 3
+            {
+                SetSound(so, "creditsEarned", CreditsVolume, CreditsClips());
+                changed = true;
+            }
             if (!bank.heartbeat.HasClips)
             {
                 SetSound(so, "heartbeat", HeartbeatVolume, Variants(HeartbeatPrefix, 5));

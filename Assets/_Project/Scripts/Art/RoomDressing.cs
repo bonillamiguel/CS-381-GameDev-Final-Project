@@ -196,6 +196,7 @@ namespace Game.Art
                         (piece.flat ? decalOrder : propOrder) + piece.order, false);
                     if (piece.light)
                         Light(sr.transform, piece.tint, LightRadius(piece), propLightIntensity);
+                    Animate(sr, piece.motion);
                     taken.Add(at);
                     LandmarkPieces++;
                     placed++;
@@ -301,6 +302,13 @@ namespace Game.Art
             }
         }
 
+        /// <summary>Look pass 3: the piece's idle motion (after its light, so a flame's flicker takes the light along).</summary>
+        private static void Animate(SpriteRenderer sr, IdleMotion.Kind motion)
+        {
+            if (motion != IdleMotion.Kind.None)
+                sr.gameObject.AddComponent<IdleMotion>().Set(motion);
+        }
+
         private float LightRadius(FloorDressingData.Piece piece) => piece.lightRadius > 0f ? piece.lightRadius : propLightRadius * 1.3f;
 
         private SpriteRenderer Place(Transform root, FloorDressingData.Prop p, Vector2 at, int order, System.Random random, ref int lights)
@@ -311,6 +319,7 @@ namespace Game.Art
                 Light(sr.transform, p.tint, propLightRadius, propLightIntensity);
                 lights++;
             }
+            Animate(sr, p.motion);
             return sr;
         }
 
@@ -447,6 +456,7 @@ namespace Game.Art
                         Light(sr.transform, piece.tint, LightRadius(piece), propLightIntensity);
                         lights++;
                     }
+                    Animate(sr, piece.motion);
                     taken.Add(at);
                     n++;
                 }

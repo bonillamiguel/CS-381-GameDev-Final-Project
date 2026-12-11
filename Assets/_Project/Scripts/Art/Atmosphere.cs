@@ -31,17 +31,24 @@ namespace Game.Art
         private class Bit
         {
             public Transform T;
-            public SpriteRenderer R;
+            /// <summary>Its sprite, or a whole word's letters.</summary>
+            public SpriteRenderer[] Rs;
             public Vector2 Pos, Vel;
             public float Phase, Spin, Alpha;
             public FloorAtmosphereData.Particles Kind;
+            /// <summary>Floats near the player for Life seconds, then fades out and comes back ahead of him.</summary>
+            public bool Near;
+            public float Age, Life;
         }
 
         private class Ring
         {
             public SpriteRenderer R;
-            public float Age;
+            public float Age, Fade;
         }
+
+        /// <summary>Seconds a word near the player takes to fade in or out.</summary>
+        private const float NearFade = 1f;
 
         private class Glitched
         {
@@ -72,6 +79,9 @@ namespace Game.Art
         public int NeonCount => neon.Count;
         /// <summary>Totals since the floor started (smoke).</summary>
         public int RipplesSpawned { get; private set; }
+        /// <summary>Particles drawn as whole words, and the shortest of them in letters (smoke: no stray single letters).</summary>
+        public int WordParticles { get; private set; }
+        public int ShortestWord { get; private set; }
         public int Glitches { get; private set; }
         public int NeonCuts { get; private set; }
 
@@ -114,7 +124,8 @@ namespace Game.Art
             if (root != null)
                 Destroy(root.gameObject);
             bits.Clear(); rings.Clear(); glitched.Clear(); neon.Clear(); glitchable.Clear(); backdrop.Clear(); backings.Clear();
-            RipplesSpawned = Glitches = NeonCuts = 0;
+            RipplesSpawned = Glitches = NeonCuts = WordParticles = 0;
+            ShortestWord = int.MaxValue;
             dressingTaken = false;
             cam = Camera.main;
             Current = data;
@@ -145,24 +156,78 @@ namespace Game.Art
             Vector2 half = Half();
             Vector2 centre = cam.transform.position;
             foreach (FloorAtmosphereData.Particles kind in Current.particles)
+            {
+                bool words = kind.words != null && kind.words.Count > 0 && kind.sprites.Count >= 26;
+                int near = Mathf.RoundToInt(kind.count * kind.nearPlayer);
                 for (int i = 0; i < kind.count && kind.sprites.Count > 0; i++)
                 {
-                    SpriteRenderer r = Sprite(root, kind.name, kind.sprites[random.Next(kind.sprites.Count)], kind.tint,
-                        kind.overRooms ? overOrder : underOrder);
+                    Transform t;
+                    SpriteRenderer[] rs;
+                    if (words)
+                        t = Word(root, kind, kind.words[random.Next(kind.words.Count)], out rs);
+                    else
+                    {
+                        SpriteRenderer r = Sprite(root, kind.name, kind.sprites[random.Next(kind.sprites.Count)], kind.tint,
+                            kind.overRooms ? overOrder : underOrder);
+                        t = r.transform;
+                        rs = new[] { r };
+                    }
                     float size = 1f + Range(-kind.sizeJitter, kind.sizeJitter);
-                    r.transform.localScale = new Vector3(kind.scale.x * size, kind.scale.y * size, 1f);
-                    r.transform.rotation = Quaternion.Euler(0f, 0f, kind.angle);
+                    t.localScale = new Vector3(kind.scale.x * size, kind.scale.y * size, 1f);
+                    t.rotation = Quaternion.Euler(0f, 0f, kind.angle);
                     var bit = new Bit
                     {
-                        T = r.transform, R = r, Kind = kind,
+                        T = t, Rs = rs, Kind = kind,
                         Pos = centre + new Vector2(Range(-half.x, half.x), Range(-half.y, half.y)),
                         Vel = new Vector2(Range(kind.velocityMin.x, kind.velocityMax.x), Range(kind.velocityMin.y, kind.velocityMax.y)),
                         Phase = Range(0f, 100f),
                         Spin = kind.spin * (random.Next(2) == 0 ? -1f : 1f),
                         Alpha = Range(kind.alphaMin, kind.alphaMax),
+                        Near = i < near,
                     };
+                    if (bit.Near)
+                    {
+                        Respawn(bit, Vector2.zero);
+                        bit.Age = Range(0f, bit.Life); // not all fading in together
+                    }
                     bits.Add(bit);
                 }
+            }
+        }
+
+        /// <summary>A whole word in the alphabet sprites (A-Z in order), centred on its object; the object is the particle.</summary>
+        private Transform Word(Transform parent, FloorAtmosphereData.Particles kind, string word, out SpriteRenderer[] letters)
+        {
+            var go = new GameObject($"{kind.name} {word}");
+            go.transform.SetParent(parent, false);
+            var list = new List<SpriteRenderer>();
+            int order = kind.overRooms ? overOrder : underOrder;
+            for (int i = 0; i < word.Length; i++)
+            {
+                int index = char.ToUpperInvariant(word[i]) - 'A';
+                if (index < 0 || index >= 26)
+                    continue;
+                SpriteRenderer r = Sprite(go.transform, word[i].ToString(), kind.sprites[index], kind.tint, order);
+                r.transform.localPosition = new Vector3((i - (word.Length - 1) * 0.5f) * kind.letterSpacing, 0f, 0f);
+                list.Add(r);
+            }
+            letters = list.ToArray();
+            WordParticles++;
+            ShortestWord = Mathf.Min(ShortestWord, letters.Length);
+            return go.transform;
+        }
+
+        /// <summary>A word near the player starts again: a new spot around him, a bit ahead of where he's going.</summary>
+        private void Respawn(Bit b, Vector2 playerVelocity)
+        {
+            Transform player = Game.Combat.PlayerLocator.PlayerTransform;
+            Vector2 at = player != null ? (Vector2)player.position : (Vector2)cam.transform.position;
+            float r = b.Kind.nearRadius;
+            Vector2 ahead = playerVelocity.sqrMagnitude > 0.25f ? playerVelocity.normalized * r * 0.8f : Vector2.zero;
+            float angle = Range(0f, Mathf.PI * 2f), distance = Range(r * 0.35f, r);
+            b.Pos = at + ahead + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+            b.Life = Range(b.Kind.nearLifetime.x, Mathf.Max(b.Kind.nearLifetime.x, b.Kind.nearLifetime.y));
+            b.Age = 0f;
         }
 
         private float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -223,13 +288,26 @@ namespace Game.Art
             Vector2 centre = cam.transform.position;
             Vector2 half = Half();
 
+            Vector2 playerVelocity = Vector2.zero;
+            GameObject player = Game.Combat.PlayerLocator.Player;
+            if (player != null && player.TryGetComponent(out Rigidbody2D playerBody))
+                playerVelocity = playerBody.linearVelocity;
             foreach (Bit b in bits)
             {
                 b.Pos += b.Vel * dt;
-                // Keep it in the box around the camera (wraps to the other side).
-                Vector2 d = b.Pos - centre;
-                if (d.x < -half.x) b.Pos.x += half.x * 2f; else if (d.x > half.x) b.Pos.x -= half.x * 2f;
-                if (d.y < -half.y) b.Pos.y += half.y * 2f; else if (d.y > half.y) b.Pos.y -= half.y * 2f;
+                b.Age += dt;
+                if (b.Near)
+                {
+                    if (b.Age > b.Life + NearFade)
+                        Respawn(b, playerVelocity);
+                }
+                else
+                {
+                    // Keep it in the box around the camera (wraps to the other side).
+                    Vector2 d = b.Pos - centre;
+                    if (d.x < -half.x) b.Pos.x += half.x * 2f; else if (d.x > half.x) b.Pos.x -= half.x * 2f;
+                    if (d.y < -half.y) b.Pos.y += half.y * 2f; else if (d.y > half.y) b.Pos.y -= half.y * 2f;
+                }
                 float sway = b.Kind.sway > 0f ? Mathf.Sin(t * b.Kind.swaySpeed + b.Phase) * b.Kind.sway : 0f;
                 b.T.position = new Vector3(b.Pos.x + sway, b.Pos.y, 0f);
                 if (b.Spin != 0f)
@@ -237,8 +315,12 @@ namespace Game.Art
                 float a = b.Alpha;
                 if (b.Kind.twinkle > 0f)
                     a *= 1f - b.Kind.twinkle * (0.5f + 0.5f * Mathf.Sin(t * 6f + b.Phase * 3f));
+                if (b.Near)
+                    a *= Mathf.Clamp01(b.Age / NearFade) * Mathf.Clamp01((b.Life + NearFade - b.Age) / NearFade);
                 Color c = b.Kind.tint;
-                b.R.color = new Color(c.r, c.g, c.b, c.a * a);
+                var colour = new Color(c.r, c.g, c.b, c.a * a);
+                foreach (SpriteRenderer r in b.Rs)
+                    r.color = colour;
             }
 
             foreach (var (tr, b, i) in backdrop)
@@ -269,9 +351,14 @@ namespace Game.Art
                     break;
                 Vector2 h = room.Size * 0.5f - Vector2.one * 1.5f;
                 Vector2 at = (Vector2)room.transform.position + new Vector2(Range(-h.x, h.x), Range(-h.y, h.y));
-                SpriteRenderer s = Sprite(root, "Ripple", r.sprite, r.tint, rippleOrder);
-                s.transform.position = at;
-                rings.Add(new Ring { R = s, Age = 0f });
+                // Look pass 3: a few soft rings one after the other, each fainter (not one dotted circle like a target).
+                for (int k = 0; k < Mathf.Max(1, r.rings); k++)
+                {
+                    SpriteRenderer s = Sprite(root, "Ripple", r.sprite, Color.clear, rippleOrder);
+                    s.transform.position = at;
+                    s.transform.localScale = Vector3.zero;
+                    rings.Add(new Ring { R = s, Age = -k * r.ringDelay, Fade = Mathf.Max(0.2f, 1f - 0.35f * k) });
+                }
                 RipplesSpawned++;
             }
             for (int i = rings.Count - 1; i >= 0; i--)
@@ -286,9 +373,13 @@ namespace Game.Art
                     rings.RemoveAt(i);
                     continue;
                 }
-                float s = Mathf.Lerp(r.startScale, r.endScale, k);
+                if (k < 0f)
+                    continue; // a later ring of the same ripple, not started yet
+                float grow = 1f - (1f - k) * (1f - k); // quick at first, then slower, like a ring on water
+                float s = Mathf.Lerp(r.startScale, r.endScale, grow);
                 ring.R.transform.localScale = new Vector3(s, s * 0.6f, 1f);
-                ring.R.color = new Color(r.tint.r, r.tint.g, r.tint.b, r.tint.a * (1f - k));
+                float a = k < 0.1f ? k / 0.1f : Mathf.Pow(1f - (k - 0.1f) / 0.9f, 1.5f); // eases in, fades out
+                ring.R.color = new Color(r.tint.r, r.tint.g, r.tint.b, r.tint.a * a * ring.Fade);
             }
         }
 

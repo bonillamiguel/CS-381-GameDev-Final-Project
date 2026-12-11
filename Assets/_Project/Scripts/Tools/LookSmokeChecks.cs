@@ -137,6 +137,22 @@ namespace Game.Tools
                 check(dressing.Alarms.Count == combat * 2, $"{tag} maps: alarm lights in every combat room ({dressing.Alarms.Count})");
             }
 
+            if (level == 3)
+            {
+                int dotted = 0;
+                foreach (FloorDressingData.Prop p in data.decals) dotted += Dotted(p.sprite) ? 1 : 0;
+                foreach (FloorDressingData.Prop p in data.floorVariants) dotted += Dotted(p.sprite) ? 1 : 0;
+                foreach (FloorDressingData.Piece p in data.landmark) dotted += Dotted(p.sprite) ? 1 : 0;
+                foreach (FloorDressingData.Group g in data.groups)
+                    foreach (FloorDressingData.Piece p in g.pieces)
+                        dotted += Dotted(p.sprite) ? 1 : 0;
+                int rings = IdleMotion.Count(IdleMotion.Kind.Ripple);
+                bool wantRings = data.groups.Exists(g => g.pieces.Exists(p => p.motion == IdleMotion.Kind.Ripple)) ||
+                                 data.landmark.Exists(p => p.motion == IdleMotion.Kind.Ripple);
+                check(dotted == 0 && (!wantRings || rings > 0),
+                    $"{tag} maps: no dotted circles in the Core's dressing ({dotted}); {rings} rings spreading over the water");
+            }
+
             yield return Atmosphere(tag, level, floor, generator);
 
             Room landmark = dressing.LandmarkRoom;
@@ -219,12 +235,37 @@ namespace Game.Tools
                 $"{tag} atmosphere: {atmosphere.BackdropCount} backdrop pieces ({string.Join(", ", data.backdrops.ConvertAll(b => b.name))})");
             check(atmosphere.BackingCount == generator.AllRooms.Count, $"{tag} atmosphere: every room has a backing ({atmosphere.BackingCount})");
             GoldenTree(tag, data);
+            FloatingWords(tag, data, atmosphere);
             if (data.ripples != null && data.ripples.perSecond > 0f)
                 check(atmosphere.RipplesSpawned > 0, $"{tag} atmosphere: ripples ({atmosphere.RipplesSpawned})");
             if (data.glitch != null && data.glitch.perSecond > 0f)
                 check(atmosphere.Glitches > 0, $"{tag} atmosphere: stitched tiles glitch ({atmosphere.Glitches})");
             if (data.neonFlicker > 0f)
                 check(atmosphere.NeonCount > 0, $"{tag} atmosphere: {atmosphere.NeonCount} neon lights can flicker ({atmosphere.NeonCuts} cuts so far)");
+        }
+
+        /// <summary>The dotted-circle cells (S9: on the Data Lake they read as targeting icons).</summary>
+        private static bool Dotted(Sprite s) => s != null && (s.name == "kenney_c19_r14" || s.name == "kenney_c24_r14");
+
+        /// <summary>
+        /// Look pass 3 item 2: word particles are whole words (no stray single letters) and the ripples are soft rings that
+        /// spread and fade, in more than one ring, never the dotted circles.
+        /// </summary>
+        private void FloatingWords(string tag, FloorAtmosphereData data, Game.Art.Atmosphere atmosphere)
+        {
+            bool letters = false, words = false;
+            foreach (FloorAtmosphereData.Particles p in data.particles)
+                if (p.sprites.Count >= 26)
+                {
+                    words |= p.words.Count > 0;
+                    letters |= p.words.Count == 0;
+                }
+            if (words || letters)
+                check(!letters && atmosphere.WordParticles > 0 && atmosphere.ShortestWord >= 2,
+                    $"{tag} atmosphere: {atmosphere.WordParticles} whole floating words (shortest {atmosphere.ShortestWord} letters), no single letters");
+            if (data.ripples != null && data.ripples.perSecond > 0f)
+                check(!Dotted(data.ripples.sprite) && data.ripples.rings >= 2,
+                    $"{tag} atmosphere: ripples are {data.ripples.rings} soft rings ({data.ripples.sprite?.name}), not dotted circles");
         }
 
         /// <summary>

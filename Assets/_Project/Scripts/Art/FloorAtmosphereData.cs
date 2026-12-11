@@ -38,6 +38,17 @@ namespace Game.Art
             [Range(0f, 1f)] public float twinkle;
             [Tooltip("Drawn over the rooms (rain) or just over the floor (motes).")]
             public bool overRooms = true;
+
+            [Header("Whole words (look pass 3)")]
+            [Tooltip("Each particle is one of these words, spelled with Sprites as the alphabet (A-Z in order). Empty = single sprites.")]
+            public List<string> words = new List<string>();
+            [Tooltip("Letter to letter, in letters (1 = touching).")]
+            [Min(0.1f)] public float letterSpacing = 1f;
+            [Tooltip("Share of the particles that float near the player: each lives a while, fades out and comes back ahead of him.")]
+            [Range(0f, 1f)] public float nearPlayer;
+            [Min(0.5f)] public float nearRadius = 3f;
+            [Tooltip("Seconds one of them stays near the player before it moves on (random in this range).")]
+            public Vector2 nearLifetime = new Vector2(6f, 10f);
         }
 
         [Serializable]
@@ -49,6 +60,9 @@ namespace Game.Art
             [Min(0.1f)] public float lifetime = 1.6f;
             [Min(0f)] public float startScale = 0.4f;
             [Min(0f)] public float endScale = 2.2f;
+            [Tooltip("Rings per ripple, each a little later and fainter than the last (look pass 3: soft rings that spread and fade).")]
+            [Min(1)] public int rings = 1;
+            [Min(0f)] public float ringDelay = 0.35f;
         }
 
         [Serializable]

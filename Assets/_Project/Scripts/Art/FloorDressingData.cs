@@ -38,6 +38,8 @@ namespace Game.Art
             public bool light;
             [Tooltip("Flip it at random.")]
             public bool flip = true;
+            [Tooltip("Idle motion (look pass 3): a flame flickers, a neon sign buzzes, a word bobs on the water.")]
+            public IdleMotion.Kind motion;
         }
 
         [Serializable]
@@ -56,6 +58,8 @@ namespace Game.Art
             [Min(0f)] public float lightRadius;
             [Tooltip("Drawn over pieces with a lower number (an icon inside a frame).")]
             [Range(0, 1)] public int order;
+            [Tooltip("Idle motion (look pass 3): a flame flickers, a neon sign buzzes, a ring spreads over the water.")]
+            public IdleMotion.Kind motion;
         }
 
         /// <summary>Look pass 2: a few pieces placed together (a campfire camp, a food stall, a row of parked cars).</summary>

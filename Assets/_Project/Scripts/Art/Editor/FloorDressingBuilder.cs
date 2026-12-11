@@ -37,13 +37,14 @@ namespace Game.Art.EditorTools
         private static Color C(float r, float g, float b, float a = 1f) => new Color(r, g, b, a);
 
         private static Prop P(string name, int col, int row, Color tint, int weight = 1, bool light = false, float scale = 1f,
-            bool flip = true) =>
-            new Prop { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, weight = weight, light = light, scale = scale, flip = flip };
+            bool flip = true, IdleMotion.Kind motion = IdleMotion.Kind.None) =>
+            new Prop { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, weight = weight, light = light, scale = scale, flip = flip,
+                motion = motion };
 
         private static Piece K(string name, int col, int row, Color tint, float x, float y, float sx = 1f, float sy = 1f,
-            bool flat = false, bool light = false, int order = 0, float lightRadius = 0f) =>
+            bool flat = false, bool light = false, int order = 0, float lightRadius = 0f, IdleMotion.Kind motion = IdleMotion.Kind.None) =>
             new Piece { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, position = new Vector2(x, y),
-                scale = new Vector2(sx, sy), flat = flat, light = light, order = order, lightRadius = lightRadius };
+                scale = new Vector2(sx, sy), flat = flat, light = light, order = order, lightRadius = lightRadius, motion = motion };
 
         private static Group G(string name, int weight, bool alongWall, params Piece[] pieces) =>
             new Group { name = name, weight = weight, alongWall = alongWall, pieces = new List<Piece>(pieces) };
@@ -572,7 +573,8 @@ namespace Game.Art.EditorTools
         private static readonly Color CoreWalls = C(0.5f, 0.56f, 0.68f);
 
         /// <summary>A word or number in small sheet letters, centred on x (flat on the floor, or standing).</summary>
-        private static IEnumerable<Piece> Title(string text, Color tint, float x, float y, float size, bool flat = true, int order = 1)
+        private static IEnumerable<Piece> Title(string text, Color tint, float x, float y, float size, bool flat = true, int order = 1,
+            IdleMotion.Kind motion = IdleMotion.Kind.None)
         {
             float start = x - (text.Length - 1) * size * 0.5f;
             for (int i = 0; i < text.Length; i++)
@@ -582,27 +584,32 @@ namespace Game.Art.EditorTools
                 if (c >= 'A' && c <= 'Z') { int k = c - 'A'; col = 35 + k % 13; row = 18 + k / 13; }
                 else if (c >= '0' && c <= '9') { col = 35 + (c - '0'); row = 17; }
                 else continue;
-                yield return K($"Letter {c}", col, row, tint, start + i * size, y, size, size, flat: flat, order: order);
+                yield return K($"Letter {c}", col, row, tint, start + i * size, y, size, size, flat: flat, order: order, motion: motion);
             }
         }
 
         private static void DataLake()
         {
-            Color ring = C(0.42f, 0.52f, 0.7f, 0.75f);
+            // Look pass 3: rings spread out and fade (Ripple motion) instead of the dotted circles that read as targets.
+            Color ring = C(0.38f, 0.48f, 0.66f, 0.6f);
+            var ripple = IdleMotion.Kind.Ripple;
             var landmark = new List<Piece>
             {
-                // Around 4472's note 7: ripples, and the one human thing in the lake (an office chair, a cup).
-                K("Ripple", 24, 14, ring, 0f, 0f, 3f, 3f, flat: true),
-                K("Ripple", 19, 14, C(0.42f, 0.52f, 0.7f, 0.45f), 0f, 0f, 5f, 5f, flat: true),
+                // Around 4472's note 7: rings spreading from it, and the one human thing in the lake (an office chair, a cup).
+                K("Ripple", 39, 13, ring, 0f, 0f, 4f, 2.4f, flat: true, motion: ripple),
+                K("Ripple", 39, 13, C(0.38f, 0.48f, 0.66f, 0.4f), 0f, 0f, 6.5f, 3.9f, flat: true, motion: ripple),
                 K("Office chair", 11, 9, Line, 1.5f, 0.5f),
                 K("Cup", 4, 14, Line, -1.2f, -0.6f, 0.6f, 0.6f),
             };
             var groups = new List<Group>();
-            // Words floating on the lake, each in its own ripple.
+            // Words floating on the lake: the letters bob as a wave, a soft ring spreads out from under them now and then.
             foreach (string word in new[] { "HELLO", "THANKS", "SORRY", "DRAFT", "HELP", "WHY", "OK", "AGAIN" })
             {
-                var pieces = new List<Piece> { K("Ripple", 24, 14, C(0.42f, 0.52f, 0.7f, 0.5f), 0f, 0f, word.Length * 0.42f + 1.2f, 1.4f, flat: true) };
-                pieces.AddRange(Title(word, C(0.24f, 0.31f, 0.46f, 0.9f), 0f, 0f, 0.42f));
+                var pieces = new List<Piece>
+                {
+                    K("Ripple", 39, 13, C(0.38f, 0.48f, 0.66f, 0.5f), 0f, 0f, word.Length * 0.42f + 1.4f, 1.2f, flat: true, motion: ripple),
+                };
+                pieces.AddRange(Title(word, C(0.24f, 0.31f, 0.46f, 0.9f), 0f, 0f, 0.42f, motion: IdleMotion.Kind.Bob));
                 groups.Add(G($"Floating word {word}", 1, false, pieces.ToArray()));
             }
             Make(3, 1, "ASSIST's own space", wall: new List<Prop>
@@ -617,14 +624,14 @@ namespace Game.Art.EditorTools
                 },
                 decals: new List<Prop>
                 {
-                    P("Ripple", 24, 14, C(0.42f, 0.52f, 0.7f), 3), P("Ripple", 19, 14, C(0.42f, 0.52f, 0.7f), 1),
+                    P("Wave", 37, 20, C(0.5f, 0.6f, 0.78f), 3, flip: false), P("Swell", 40, 20, C(0.5f, 0.6f, 0.78f), 1, flip: false),
                 },
                 cover: new List<Prop>
                 {
                     P("Deep water", 8, 5, C(0.52f, 0.64f, 0.82f), 1, flip: false),
                 },
                 Where.NoteRoom, "Where 4472's note 7 is found", landmark,
-                calm: Floor(C(0.84f, 0.88f, 0.93f), 0.07f, P("Ripple", 24, 14, C(0.66f, 0.73f, 0.85f), 2), P("Dot", 46, 17, C(0.52f, 0.6f, 0.74f), 1)),
+                calm: Floor(C(0.84f, 0.88f, 0.93f), 0.07f, P("Wave", 37, 20, C(0.7f, 0.77f, 0.88f), 2), P("Dot", 46, 17, C(0.52f, 0.6f, 0.74f), 1)),
                 wallTint: CoreWalls, wallPer100: 2.5f, decalsPer100: 4f, landmarkOnly: false,
                 groups: groups, groupsPerRoom: 1.5f);
         }

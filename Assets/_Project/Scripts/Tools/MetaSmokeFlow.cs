@@ -201,7 +201,7 @@ namespace Game.Tools
                   StorySmokeChecks.Shown.Exists(l => l.Id == "hub-first-evening" && l.System && l.Text.Contains("old laptop")),
                 "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
-            new LookSmokeChecks(check, log).Place("hub", "Hub"); // S8 item 12
+            new LookSmokeChecks(check, log).Place("hub", "Hub", skyline: true); // S8 item 12
             yield return Screenshot("hub");
             yield return Apartment(firstEvening: true);
         }
@@ -764,7 +764,7 @@ namespace Game.Tools
                 if (ending.Current == EndingSequence.Phase.Lobby && ending.AccessDeniedShown && !shots.Contains("l"))
                 {
                     shots.Add("l");
-                    new LookSmokeChecks(check, log).Place("ending", "Ending"); // S8 item 12
+                    new LookSmokeChecks(check, log).Place("ending", "Ending", skyline: true); // S8 item 12
                     yield return Screenshot("ending_lobby");
                 }
                 if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))

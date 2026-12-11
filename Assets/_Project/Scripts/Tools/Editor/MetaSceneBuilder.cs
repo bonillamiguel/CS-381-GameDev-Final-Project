@@ -38,7 +38,6 @@ namespace Game.Tools.EditorTools
 
         private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
         private static readonly Color DataCenterGlow = new Color(1f, 0.55f, 0.18f);   // orange glow outside
-        private static readonly Color Skyline = new Color(0.12f, 0.1f, 0.1f);
         private static readonly Color DeskColor = new Color(0.45f, 0.3f, 0.2f);
         private static readonly Color ScreenColor = new Color(0.35f, 0.6f, 0.95f);
 
@@ -53,11 +52,8 @@ namespace Game.Tools.EditorTools
             Look("Opening");
 
             // His desk at night: desk, monitor, chair, a window with the data centers far off.
-            Shape("Window", PlaceholderShape.Square, new Vector2(0f, 2.6f), new Vector2(7f, 2.6f), new Color(0.08f, 0.08f, 0.16f), -5);
-            for (int i = 0; i < 6; i++)
-                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-3f + i * 1.2f, 1.75f + (i % 3) * 0.2f),
-                    new Vector2(0.8f, 0.9f + (i % 3) * 0.4f), Skyline, -4);
-            Shape("Glow", PlaceholderShape.Square, new Vector2(0f, 1.45f), new Vector2(7f, 0.3f), DataCenterGlow * new Color(1f, 1f, 1f, 0.6f), -3);
+            WorldSkyline("WindowSkyline", new Vector2(0f, 1.3f), width: 7f, height: 2.6f, unitsPerPixel: 0.012f, baseOrder: -6, seed: 9); // the shared city
+
             Shape("Desk", PlaceholderShape.Square, new Vector2(0f, -1.6f), new Vector2(6f, 0.6f), DeskColor, 0);
             Shape("Monitor", PlaceholderShape.Square, new Vector2(0f, -0.3f), new Vector2(2.6f, 1.7f), new Color(0.15f, 0.15f, 0.17f), 1);
             Shape("Screen", PlaceholderShape.Square, new Vector2(0f, -0.25f), new Vector2(2.3f, 1.4f), ScreenColor, 2);
@@ -229,11 +225,10 @@ namespace Game.Tools.EditorTools
             Wall("WallBottom", new Vector2(0f, -size.y / 2f - 0.5f), new Vector2(size.x + 2f, 1f));
             Wall("WallLeft", new Vector2(-size.x / 2f - 0.5f, 0f), new Vector2(1f, size.y));
             Wall("WallRight", new Vector2(size.x / 2f + 0.5f, 0f), new Vector2(1f, size.y));
-            // The window in the top wall: orange glow, data centers in silhouette, window frames over them.
-            Shape("WindowGlow", PlaceholderShape.Square, new Vector2(0f, 4.5f), new Vector2(8f, 1f), ArtApplier.TintOf("hub.glow"), SortingOrders.Walls + 1);
-            for (int i = 0; i < 7; i++)
-                Prop($"DataCenter{i}", "hub.skyline", new Vector2(-3.4f + i * 1.15f, 4.4f - (i % 3) * 0.1f), 0.7f, SortingOrders.Walls + 2);
-            Tiled("Window", "hub.window", new Vector2(0f, 4.5f), new Vector2(8f, 1f), SortingOrders.Walls + 3);
+            // The window in the top wall: the shared skyline (look pass 2: the same city as the title and the walk-out), the
+            // window frames over it.
+            WorldSkyline("WindowSkyline", new Vector2(0f, 4f), width: 8f, height: 1f, unitsPerPixel: 0.0062f, baseOrder: SortingOrders.Walls + 1, seed: 3);
+            Tiled("Window", "hub.window", new Vector2(0f, 4.5f), new Vector2(8f, 1f), SortingOrders.Walls + 6);
             Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, ArtApplier.TintOf("hub.haze"), 30); // orange haze over everything
             Prop("Bed", "hub.bed", new Vector2(5.2f, -2.4f), 2f, -5);
 
@@ -524,14 +519,9 @@ namespace Game.Tools.EditorTools
             OfficeLights(LobbyOrigin + new Vector2(0f, 3.1f), new Color(0.8f, 0.88f, 1f), monitors: false);
             PointLight("BadgeReaderLight", LobbyOrigin + new Vector2(0.6f, -0.6f), new Color(1f, 0.2f, 0.15f), 1.6f, 0.9f);
 
-            // The street: a skyline of data centers with their orange glow, the street he walks back out along.
-            Shape("Glow", PlaceholderShape.Square, new Vector2(0f, -0.4f), new Vector2(20f, 2.6f), DataCenterGlow * new Color(1f, 1f, 1f, 0.55f), -6);
-            for (int i = 0; i < 9; i++)
-                Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-8f + i * 2f, 0.3f + (i % 3) * 0.35f),
-                    new Vector2(1.6f, 2.4f + (i % 3) * 0.7f), Skyline, -5);
-            for (int i = 0; i < 9; i++)
-                Shape($"Light{i}", PlaceholderShape.Square, new Vector2(-8f + i * 2f, 1.2f + (i % 3) * 0.6f), new Vector2(0.25f, 0.12f),
-                    DataCenterGlow, -4);
+            // The street: the shared skyline of data centers with their orange glow (look pass 2: the same city as the title
+            // and the apartment window), the street he walks back out along.
+            WorldSkyline("Skyline", new Vector2(0f, -2.5f), width: 20f, height: 6.3f, unitsPerPixel: 0.02f, baseOrder: -9, seed: 6);
             Shape("Street", PlaceholderShape.Square, new Vector2(0f, -3.6f), new Vector2(20f, 2.2f), new Color(0.14f, 0.12f, 0.12f), -3);
             GameObject him = Prop("Him", "player.body", new Vector2(-6f, -2.5f), 1f, 3);
 
@@ -787,6 +777,19 @@ namespace Game.Tools.EditorTools
             Game.Art.FloorAtmosphereData motes = FloorAtmosphereBuilder.Place(key);
             if (motes != null)
                 EditorAssetUtil.Set(new GameObject("Atmosphere").AddComponent<Game.Art.Atmosphere>(), ("place", (object)motes));
+        }
+
+        /// <summary>The shared night skyline (look pass 2 item F), bottom-centre at position, built at runtime by WorldSkyline.</summary>
+        private static Game.Art.WorldSkyline WorldSkyline(string name, Vector2 position, float width, float height, float unitsPerPixel,
+            int baseOrder, int seed)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            var skyline = go.AddComponent<Game.Art.WorldSkyline>();
+            EditorAssetUtil.Set(skyline, ("skyline", SkylineBuilder.Load()), ("square", KenneyPack.Cell(8, 5)),
+                ("material", LevelLookBuilder.UnlitMaterial), ("width", width), ("height", height), ("unitsPerPixel", unitsPerPixel),
+                ("baseOrder", baseOrder), ("seed", seed));
+            return skyline;
         }
 
         private static Light2D PointLight(string name, Vector2 at, Color color, float radius, float intensity)

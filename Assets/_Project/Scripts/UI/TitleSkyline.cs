@@ -12,44 +12,17 @@ namespace Game.UI
     /// S8 build 2 (look review): plain block silhouettes (the tile sprites had holes the glow showed through), kept under
     /// the menu; the glow is a soft gradient; rain never crosses the title / menu column or the hint at the bottom; a dark
     /// band under the hint keeps it readable.
+    /// Look pass 2: the city itself (buildings, windows, glow) comes from the shared SkylineData, the same skyline as the
+    /// ending's walk-out and the apartment window (WorldSkyline).
     /// </summary>
     public class TitleSkyline : MonoBehaviour
     {
         [SerializeField] private Sprite square;
-        [Header("Layers (sizes in reference pixels, 1920 x 1080)")]
-        [SerializeField] private Color farColor = new Color(0.05f, 0.047f, 0.065f, 1f);
-        [SerializeField] private Color nearColor = new Color(0.016f, 0.016f, 0.022f, 1f);
-        [SerializeField, Min(1)] private int farCount = 18;
-        [SerializeField, Min(1)] private int nearCount = 14;
-        [Tooltip("Body width and height ranges of a far building (x..y).")]
-        [SerializeField] private Vector2 farWidth = new Vector2(70f, 150f);
-        [SerializeField] private Vector2 farHeight = new Vector2(70f, 140f);
-        [SerializeField] private Vector2 nearWidth = new Vector2(90f, 190f);
-        [SerializeField] private Vector2 nearHeight = new Vector2(40f, 95f);
-        [Tooltip("Chance of a narrower stepped top on a building, and its height range.")]
-        [SerializeField, Range(0f, 1f)] private float steppedTopChance = 0.5f;
-        [SerializeField] private Vector2 steppedTopHeight = new Vector2(12f, 30f);
-        [Tooltip("Chance of an antenna on a far building, and its height range.")]
-        [SerializeField, Range(0f, 1f)] private float antennaChance = 0.3f;
-        [SerializeField] private Vector2 antennaHeight = new Vector2(14f, 30f);
-        [Tooltip("Pixels per second (the near layer moves faster).")]
+        [Tooltip("The shared skyline style (Data/Art/Skyline.asset): the same city as the ending's walk-out and the apartment window.")]
+        [SerializeField] private Game.Art.SkylineData skyline;
+        [Header("Drift (pixels per second; the near layer moves faster)")]
         [SerializeField] private float farSpeed = 6f;
-        [SerializeField] private float nearSpeed = 14f;
-        [Header("Glow and windows")]
-        [Tooltip("The horizon glow's colour at the bottom; it fades out upwards over Glow Height.")]
-        [SerializeField] private Color glowColor = new Color(1f, 0.42f, 0.12f, 0.32f);
-        [SerializeField, Min(0f)] private float glowHeight = 170f;
-        [SerializeField, Min(1)] private int glowStrips = 10;
-        [SerializeField, Min(0f)] private float glowPulse = 0.2f;
-        [SerializeField] private Color windowColor = new Color(1f, 0.72f, 0.38f, 0.75f);
-        [SerializeField] private Color windowColorAlt = new Color(0.45f, 0.85f, 1f, 0.55f);
-        [SerializeField] private Vector2 windowSize = new Vector2(4f, 5f);
-        [SerializeField, Min(0)] private int farWindows = 2;
-        [SerializeField, Min(0)] private int nearWindows = 1;
-        [Tooltip("Chance a window starts lit (most of the city is dark).")]
-        [SerializeField, Range(0f, 1f)] private float litChance = 0.35f;
-        [SerializeField, Min(0f)] private float blinksPerSecond = 2f;
-        [Header("Ground band under the hint text")]
+        [SerializeField] private float nearSpeed = 14f;        [Header("Ground band under the hint text")]
         [SerializeField] private Color groundColor = new Color(0.008f, 0.008f, 0.012f, 0.94f);
         [SerializeField, Min(0f)] private float groundHeight = 64f;
         [Header("Rain")]
@@ -81,8 +54,11 @@ namespace Game.UI
         private Vector2 titleHome;
         private float nextGlitch, glitchUntil;
         private readonly System.Random random = new System.Random(2241);
+        private Game.Art.SkylineStyle style;
 
         /// <summary>Smoke: built, moving, blinking, glitching.</summary>
+        /// <summary>The shared skyline style it was built from (look pass 2).</summary>
+        public Game.Art.SkylineData Data => skyline;
         public int Buildings => layers.Count > 0 ? layers[0].Items.Count + (layers.Count > 1 ? layers[1].Items.Count : 0) : 0;
         public int Windows => windows.Count;
         public int RainDrops => rain.Count;
@@ -98,6 +74,7 @@ namespace Game.UI
         private void Awake()
         {
             rect = (RectTransform)transform;
+            style = skyline != null ? skyline.style : new Game.Art.SkylineStyle();
             // Back to front: rain, the horizon glow, far buildings, near buildings, the ground band (the hint sits on it).
             for (int i = 0; i < rainCount; i++)
             {
@@ -105,15 +82,16 @@ namespace Game.UI
                 drop.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -9f);
                 rain.Add(drop);
             }
-            int strips = Mathf.Max(1, glowStrips);
+            int strips = Mathf.Max(1, style.glowStrips);
             for (int i = 0; i < strips; i++)
             {
                 float k = 1f - (float)i / strips;
-                Image strip = Make("Glow", rect, glowColor, new Vector2(0f, i * glowHeight / strips), new Vector2(0f, glowHeight / strips + 1f), stretchX: true);
-                glow.Add((strip, glowColor.a * k * k));
+                Image strip = Make("Glow", rect, style.glowColor, new Vector2(0f, i * style.glowHeight / strips),
+                    new Vector2(0f, style.glowHeight / strips + 1f), stretchX: true);
+                glow.Add((strip, style.glowColor.a * k * k));
             }
-            layers.Add(BuildLayer("Far", farCount, farWidth, farHeight, farColor, farSpeed, farWindows, antennas: true));
-            layers.Add(BuildLayer("Near", nearCount, nearWidth, nearHeight, nearColor, nearSpeed, nearWindows, antennas: false));
+            layers.Add(BuildLayer("Far", true, style.farColor, farSpeed));
+            layers.Add(BuildLayer("Near", false, style.nearColor, nearSpeed));
             if (groundHeight > 0f)
                 Make("Ground", rect, groundColor, Vector2.zero, new Vector2(0f, groundHeight), stretchX: true);
             if (title != null)
@@ -122,41 +100,30 @@ namespace Game.UI
             Update();
         }
 
-        private Layer BuildLayer(string name, int count, Vector2 width, Vector2 height, Color colour, float speed, int windowsEach, bool antennas)
+        private Layer BuildLayer(string name, bool far, Color colour, float speed)
         {
-            var layer = new Layer { Speed = speed, Spacing = 1920f / Mathf.Max(1, count - 2) };
-            for (int i = 0; i < count && square != null; i++)
+            var layer = new Layer { Speed = speed };
+            if (square == null)
+                return layer;
+            foreach (Game.Art.SkylineLayout.Building b in Game.Art.SkylineLayout.Layer(style, far, 1920f, random, out layer.Spacing))
             {
-                var size = new Vector2(R(width), R(height));
-                Image body = Make($"{name} {i}", rect, colour, new Vector2(i * layer.Spacing + R(-0.2f, 0.2f) * layer.Spacing, 0f), size);
-                RectTransform b = body.rectTransform;
-                layer.Items.Add(b);
-                float top = size.y;
-                if (random.NextDouble() < steppedTopChance)
+                Image body = Make($"{name} {layer.Items.Count}", rect, colour, new Vector2(b.X, 0f), new Vector2(b.Width, b.Height));
+                RectTransform rt = body.rectTransform;
+                layer.Items.Add(rt);
+                if (b.TopHeight > 0f)
+                    Child(rt, "Top", colour, new Vector2(0.5f, 1f), new Vector2(b.TopWidth, b.TopHeight));
+                if (b.AntennaHeight > 0f)
+                    Child(rt, "Antenna", colour, new Vector2(b.AntennaAt, 1f), new Vector2(style.antennaWidth, b.AntennaHeight)).rectTransform.SetAsFirstSibling();
+                TallestTop = Mathf.Max(TallestTop, b.Top);
+                foreach (Game.Art.SkylineLayout.Window w in b.Windows)
                 {
-                    float h = R(steppedTopHeight);
-                    Child(b, "Top", colour, new Vector2(0.5f, 1f), new Vector2(size.x * R(0.4f, 0.7f), h));
-                    top += h;
-                }
-                if (antennas && random.NextDouble() < antennaChance)
-                {
-                    float h = R(antennaHeight);
-                    Image antenna = Child(b, "Antenna", colour, new Vector2(R(0.3f, 0.7f), 1f), new Vector2(3f, top - size.y + h));
-                    top += h;
-                    antenna.rectTransform.SetAsFirstSibling();
-                }
-                TallestTop = Mathf.Max(TallestTop, top);
-                for (int w = 0; w < windowsEach; w++)
-                {
-                    Image win = Child(b, "Window", w % 3 == 2 ? windowColorAlt : windowColor,
-                        new Vector2(R(0.2f, 0.8f), R(0.3f, 0.85f)), windowSize, pivotY: 0.5f);
-                    win.enabled = random.NextDouble() < litChance;
+                    Image win = Child(rt, "Window", w.Alt ? style.windowColorAlt : style.windowColor, w.At, style.windowSize, pivotY: 0.5f);
+                    win.enabled = w.Lit;
                     windows.Add(win);
                 }
             }
             return layer;
         }
-
         /// <summary>A block on top of / inside a building, anchored at a point of it (bottom-centre pivot, on that point).</summary>
         private Image Child(RectTransform parent, string name, Color colour, Vector2 anchor, Vector2 size, float pivotY = 0f)
         {
@@ -222,10 +189,10 @@ namespace Game.UI
                     item.anchoredPosition = p;
                 }
             }
-            float pulse = 1f + glowPulse * Mathf.Sin(t * 0.8f);
+            float pulse = 1f + style.glowPulse * Mathf.Sin(t * 0.8f);
             foreach (var (strip, alpha) in glow)
-                strip.color = new Color(glowColor.r, glowColor.g, glowColor.b, alpha * pulse);
-            if (windows.Count > 0 && random.NextDouble() < blinksPerSecond * dt)
+                strip.color = new Color(style.glowColor.r, style.glowColor.g, style.glowColor.b, alpha * pulse);
+            if (windows.Count > 0 && random.NextDouble() < style.blinksPerSecond * dt)
             {
                 Image w = windows[random.Next(windows.Count)];
                 w.enabled = !w.enabled;

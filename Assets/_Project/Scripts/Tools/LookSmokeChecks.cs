@@ -230,7 +230,7 @@ namespace Game.Tools
         }
 
         /// <summary>Item 12: a story scene has its place's look (lights, post) and motes.</summary>
-        public void Place(string tag, string key)
+        public void Place(string tag, string key, bool skyline = false)
         {
             var lighting = UnityEngine.Object.FindAnyObjectByType<LevelLighting>();
             check(lighting != null && lighting.Look != null && lighting.Look.name == $"LevelLook_{key}" && lighting.Profile != null,
@@ -245,14 +245,26 @@ namespace Game.Tools
             var atmosphere = UnityEngine.Object.FindAnyObjectByType<Atmosphere>();
             check(atmosphere != null && atmosphere.Current != null && atmosphere.ParticleCount > 0,
                 $"{tag} look: {points} point lights, {(atmosphere != null ? atmosphere.ParticleCount : 0)} motes");
+            if (skyline)
+                WorldSkylines(tag);
+        }
+
+        /// <summary>Look pass 2 item F: the scene's skyline is the shared one, built with buildings and a few windows.</summary>
+        private void WorldSkylines(string tag)
+        {
+            WorldSkyline[] all = UnityEngine.Object.FindObjectsByType<WorldSkyline>();
+            bool ok = all.Length > 0;
+            foreach (WorldSkyline s in all)
+                ok &= s.Data != null && s.Buildings > 0 && s.Windows > 0;
+            check(ok, $"{tag} skyline: {all.Length} shared skyline(s), {(all.Length > 0 ? all[0].Buildings : 0)} buildings, {(all.Length > 0 ? all[0].Windows : 0)} windows ({(all.Length > 0 && all[0].Data != null ? all[0].Data.name : "no data")})");
         }
 
         /// <summary>Item 12: the title's skyline is built and animates (drifts, blinks).</summary>
         public IEnumerator TitleSkyline(string tag)
         {
             var skyline = UnityEngine.Object.FindAnyObjectByType<Game.UI.TitleSkyline>();
-            check(skyline != null && skyline.Buildings > 0 && skyline.Windows > 0 && skyline.RainDrops > 0,
-                $"{tag} skyline: {skyline?.Buildings} buildings, {skyline?.Windows} windows, {skyline?.RainDrops} rain drops");
+            check(skyline != null && skyline.Buildings > 0 && skyline.Windows > 0 && skyline.RainDrops > 0 && skyline.Data != null,
+                $"{tag} skyline: {skyline?.Buildings} buildings, {skyline?.Windows} windows, {skyline?.RainDrops} rain drops, shared style {(skyline != null && skyline.Data != null ? skyline.Data.name : "missing")}");
             if (skyline == null)
                 yield break;
             // S8 build 2: rain and buildings behind the whole menu, and the skyline stays under the lowest button.

@@ -387,7 +387,8 @@ namespace Game.UI.EditorTools
                 $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
                 theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
             // S8 build 2: plain block silhouettes (the Kenney building cells had holes the horizon glow showed through).
-            EditorAssetUtil.Set(skyline, ("square", PlaceholderSprites.Get(PlaceholderShape.Square)), ("title", titleText.rectTransform));
+            EditorAssetUtil.Set(skyline, ("square", PlaceholderSprites.Get(PlaceholderShape.Square)), ("title", titleText.rectTransform),
+                ("skyline", Game.Art.EditorTools.SkylineBuilder.Load())); // look pass 2: the shared skyline
             UiFactory.Label(
                 UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 170f), new Vector2(1400f, 50f)),
                 $"<color={UiTheme.Hex(theme.stringColor)}>\"In Prompt's world, nothing happens unprompted.\"</color>",

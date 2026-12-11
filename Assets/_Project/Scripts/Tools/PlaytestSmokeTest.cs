@@ -122,7 +122,13 @@ namespace Game.Tools
                 if (enemy != null && enemy.TryGetComponent(out Health h))
                     roomKillHp += h.Max;
             };
-            GameEvents.FloorStarted += f => { startedFloor = f; Log($"FloorStarted {f.LevelNumber} {f.DisplayName}"); };
+            GameEvents.FloorStarted += f =>
+            {
+                startedFloor = f;
+                Log($"FloorStarted {f.LevelNumber} {f.DisplayName}");
+                if (f != null && !f.IsBossFloor && !balanceFloors.Contains(f))
+                    balanceFloors.Add(f); // S12 fix 6: the room floors the balance sim counts picks on
+            };
             GameEvents.FloorCompleted += f => Log($"FloorCompleted {f.DisplayName}");
             GameEvents.RunEnded += r => { runResult = r; Log($"RunEnded {r}"); };
             GameEvents.VitalsTimerChanged += (left, total, running) =>
@@ -277,6 +283,8 @@ namespace Game.Tools
             Check(RunStats.Current.BossesDefeated == LevelCount, $"{LevelCount} bosses defeated ({RunStats.Current.BossesDefeated})");
             CheckDifficultyCurve();
             CheckStackLimits();
+            foreach (string row in balanceRows)
+                Log($"BALANCE summary {row}");
             Check(RunStats.Current.FloorsCleared == LevelCount * 2,
                 $"{LevelCount * 2} room floors left through their exit ({RunStats.Current.FloorsCleared})");
             yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
@@ -582,6 +590,7 @@ namespace Game.Tools
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 1); // look pass 3 item 6
             yield return Screenshot($"level{level}_boss");
             yield return MeasurePressure($"{tag} boss phase 1");
+            RunBalanceSim(tag, level, boss);
 
             var health = boss.GetComponent<Health>();
             var phased = boss as IPhasedBoss;
@@ -730,7 +739,80 @@ namespace Game.Tools
             Check(assist.SideShots > sides, $"{tag} ASSIST fires side bullets after copying attack speed ({assist.SideShots - sides})");
         }
 
+        // S12 fix 6: the balance sim.
+        private readonly List<FloorData> balanceFloors = new List<FloorData>();
+        private readonly List<string> balanceRows = new List<string>();
+        private const float BalanceMinimumSeconds = 30f;
+
+        /// <summary>
+        /// S12 fix 6: time to kill this boss for a low, mid and high upgrade build, with no Heat and with all five on
+        /// (BalanceSim). Fails if a mid build kills it in under 30 s. (Skipping the phase-2 line fails in PhaseGateChecks.)
+        /// The S12 targets for a mid build with no Heat are logged next to each result.
+        /// </summary>
+        private void RunBalanceSim(string tag, int level, EnemyBase boss)
+        {
+            GameObject player = PlayerLocator.Player;
+            var holder = player != null ? player.GetComponent<PlayerStatsHolder>() : null;
+            var loadout = player != null ? player.GetComponent<PlayerLoadout>() : null;
+            var generator = FindAnyObjectByType<FloorGenerator>();
+            var upgrades = FindAnyObjectByType<UpgradeManager>();
+            var spawner = FindAnyObjectByType<WaveSpawner>();
+            var roomFloors = balanceFloors.Where(f => f.LevelNumber <= level).ToList();
+            if (holder == null || loadout == null || generator == null || upgrades == null || boss.Data == null || roomFloors.Count == 0)
+            {
+                Check(false, $"{tag} balance sim: has the player, loadout, generator, upgrades and {roomFloors.Count} room floors");
+                return;
+            }
+            var baseStats = new PlayerStats();
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(holder.Stats), baseStats);
+            float fullHeat = 1f;
+            if (spawner != null && spawner.Heat != null)
+                foreach (HeatModifierData m in spawner.Heat.Modifiers)
+                    if (m != null && m.Effect == HeatEffect.EnemyHealth)
+                        fullHeat *= 1f + m.Value;
+            var phased = boss as IPhasedBoss;
+            var assist = boss as AssistBoss;
+            var sim = new BalanceSim(new BalanceSim.Inputs
+            {
+                RoomFloors = roomFloors,
+                Level = level,
+                BaseStats = baseStats,
+                Weapons = loadout.Weapons.Where(w => w != null).ToList(),
+                FinisherMultiplier = player.TryGetComponent(out PlayerMelee melee) ? melee.FinisherDamageMultiplier : 1.75f,
+                BleedPerStack = player.TryGetComponent(out PlayerUpgradeEffects effects) ? effects.BleedDamagePerStack : 4f,
+                Weights = upgrades.Weights,
+                ElitePicksPerFloor = generator.EliteRoomCount * generator.EliteBonusPicks,
+                FragmentsPerLevel = generator.FragmentRooms + generator.ExtraFragmentRoomChance,
+                BossHealth = boss.Data.MaxHealth,
+                TransitionSeconds = phased != null ? phased.PhaseTransitionSeconds : 0f,
+                FullHeatHealth = fullHeat,
+                HealthScale = assist != null ? (s, n) => assist.ScaleFor(s, n).health : (System.Func<PlayerStats, int, float>)null,
+            });
+            (float tech, float frags) = sim.ExpectedPicks();
+            string target = level == 1 ? "45-60" : level == 2 ? "60-75" : "90-120";
+            var vitals = boss.GetComponentInChildren<VitalsTimer>();
+            string vitalsNote = vitals != null ? $", vitals {vitals.Duration:0} s" : "";
+            Log($"BALANCE {tag} {boss.Data.DisplayName}: {boss.Data.MaxHealth:0} HP base, ~{tech:0.#} Tech picks + {frags:0.#} fragments by now, " +
+                $"weapons {string.Join("/", loadout.Weapons.Where(w => w != null).Select(w => w.DisplayName))}, full Heat HP x{fullHeat:0.##}{vitalsNote}");
+            foreach (BalanceSim.Tier tier in new[] { BalanceSim.Tier.Low, BalanceSim.Tier.Mid, BalanceSim.Tier.High })
+            {
+                BalanceSim.Result r = sim.Run(tier);
+                string row = $"{tag} {boss.Data.DisplayName} {tier.ToString().ToLowerInvariant(),-4}: {r.Upgrades,2} upgrades, {r.Dps,5:0} dps, " +
+                             $"{r.Health,6:0} HP -> {r.Seconds,4:0} s (all Heat {r.SecondsFullHeat,4:0} s)";
+                Log($"BALANCE {row}{(tier == BalanceSim.Tier.Mid ? $"  [target {target} s]" : "")}");
+                balanceRows.Add(row);
+                if (tier == BalanceSim.Tier.Mid)
+                {
+                    Check(r.Seconds >= BalanceMinimumSeconds,
+                        $"{tag} balance: a mid build takes at least {BalanceMinimumSeconds:0} s to kill {boss.Data.DisplayName} ({r.Seconds:0} s)");
+                    if (vitals != null && r.SecondsFullHeat > vitals.Duration)
+                        Log($"BALANCE WARN {tag} a mid build with all Heat on runs out of vitals ({r.SecondsFullHeat:0} s > {vitals.Duration:0} s)");
+                }
+            }
+        }
+
         // S12 fix 3: each level's enemy mix (danger per enemy) as the run met it.
+
         private readonly Dictionary<int, EnemyMixData> mixesSeen = new Dictionary<int, EnemyMixData>();
 
         /// <summary>

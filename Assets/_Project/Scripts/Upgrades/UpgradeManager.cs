@@ -56,6 +56,9 @@ namespace Game.Upgrades
         public int RerollsLeft => offerRerolls + Mathf.Max(0, RunStats.Current.BonusRerolls);
         private int offerRerolls;
         public int ChoicesPerOffer => choicesPerOffer;
+        /// <summary>S12, the smoke test's balance sim: the offers' rarity weights.</summary>
+        public RarityWeights Weights => rarityWeights;
+
         /// <summary>True when the pool has nothing left to offer and the fallback (a heal) can be offered instead.</summary>
         public bool HasFallback => offerFallback && EligibleCount() == 0;
 

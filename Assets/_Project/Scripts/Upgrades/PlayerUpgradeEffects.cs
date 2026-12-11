@@ -39,6 +39,8 @@ namespace Game.Upgrades
 
         [Header("Bleed (Creeks of Ketchup)")]
         [SerializeField, Min(0f)] private float bleedDamagePerStack = 4f;
+        public float BleedDamagePerStack => bleedDamagePerStack;
+
 
         [Header("Hidden (Bloodhound's Shuffle)")]
         [SerializeField, Range(0f, 1f)] private float hiddenAlpha = 0.35f;

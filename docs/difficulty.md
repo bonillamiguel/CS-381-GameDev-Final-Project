@@ -213,3 +213,25 @@ All five: +130% credits (the cap, Max Credits Bonus, was +100%). Together the pl
 (each hit costs about 2.2x as much of the bar), enemies have 1.4x HP and later rooms one more wave, and the bosses take
 1.4x as long: model ASSIST with a mid build ~145 s against the 165 s vitals timer, a high build ~130 s. A real challenge
 for a skilled player; the balance sim (fix 6) reports it for every boss.
+
+## Fix 6: the balance sim (smoke)
+
+`Tools/BalanceSim.cs` (plain class, run by `PlaytestSmokeTest` on each boss floor): builds a **low**, **mid** and
+**high** upgrade build from the real assets of the floors the run actually played (each floor's upgrade pool and
+rarity weights, its room counts, fragment rooms, elite picks, shop price), averaged over 16 seeds:
+
+- **low**: 60% of the expected picks, a random card each time, half the fragments.
+- **mid**: the expected picks (room-clear picks + shop buys at about one every other shop), best card of 3 for DPS.
+- **high**: 135% of the picks, best of 6.
+
+DPS mirrors the weapons (`PlayerStats`, the weapon scripts' damage/fire rate, melee finisher, bleed per stack, crit,
+homing as accuracy), with engagement factors calibrated so the S11 build reproduces the S11 kill times (ranged 0.5,
+melee 0.33, special 0.46, bleed 0.6, 75% accuracy, +0.3 per homing). The boss HP is the live boss's (ASSIST scaled to
+each build by `AssistBoss.ScaleFor`), plus the phase-2 transition. Each build is run with no Heat and with all five.
+
+It logs `BALANCE <boss> <tier> heat=<off|max> upgrades=N dps=D ttk=T s (target A-B s)` and a `BALANCE summary` table
+at the end. It **fails** if a mid build without Heat kills any boss in under 30 s, and (with the phase-gate checks of
+fix 1) if a phase-2 line can be skipped. It warns if the full-Heat mid build outlasts the ASSIST vitals timer.
+
+Model prediction (no Heat / full Heat, mid build): Adam ~49 / 67 s, Godrick ~64 / 90 s, ASSIST ~109 / 152 s.
+Low builds ~78 / 135 / 161 s, high ~34 / 48 / 104 s.

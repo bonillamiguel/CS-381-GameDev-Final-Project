@@ -90,6 +90,13 @@ namespace Game.Dungeon
         public int UsedSeed { get; private set; }
         /// <summary>Fragment rooms the last layout asked for (FragmentRoomsFor); SideRooms has the ones that fit.</summary>
         public int FragmentRoomsWanted { get; private set; }
+        /// <summary>S12, the smoke test's balance sim: how many picks and fragment rooms a run gets.</summary>
+        public int FragmentRooms => fragmentRooms;
+        public float ExtraFragmentRoomChance => extraFragmentRoomChance;
+        public int ShopRoomCount => shopRooms;
+        public int EliteRoomCount => eliteRooms;
+        public int EliteBonusPicks => eliteBonusPicks;
+
 
         public event Action<FloorGenerator> Generated;
 

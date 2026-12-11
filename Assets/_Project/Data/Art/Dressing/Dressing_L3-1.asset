@@ -18,14 +18,14 @@ MonoBehaviour:
   wallProps:
   - name: Buoy
     sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    tint: {r: 0.3, g: 0.37, b: 0.5, a: 1}
     scale: 0.8
     weight: 2
     light: 0
     flip: 1
   - name: Terminal
     sprite: {fileID: -1110020807, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    tint: {r: 0.3, g: 0.37, b: 0.5, a: 1}
     scale: 1
     weight: 1
     light: 1
@@ -33,83 +33,464 @@ MonoBehaviour:
   floorProps:
   - name: Floating file
     sprite: {fileID: -1399011019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    tint: {r: 0.3, g: 0.37, b: 0.5, a: 1}
     scale: 0.6
     weight: 2
     light: 0
     flip: 1
   - name: Floating page
     sprite: {fileID: 598470739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.84, b: 0.95, a: 1}
+    tint: {r: 0.3, g: 0.37, b: 0.5, a: 1}
     scale: 0.6
     weight: 1
     light: 0
     flip: 1
   decals:
-  - name: Water
-    sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-    scale: 1
-    weight: 3
-    light: 0
-    flip: 0
-  - name: Water
-    sprite: {fileID: 11019788, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-    scale: 1
-    weight: 2
-    light: 0
-    flip: 1
   - name: Ripple
     sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 1}
+    tint: {r: 0.42, g: 0.52, b: 0.7, a: 1}
     scale: 1
     weight: 3
     light: 0
     flip: 1
   - name: Ripple
-    sprite: {fileID: 1869740405, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-    scale: 1
-    weight: 2
-    light: 0
-    flip: 1
-  cover:
-  - name: Pool
-    sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-    scale: 1
-    weight: 2
-    light: 0
-    flip: 0
-  - name: Pool
-    sprite: {fileID: 910314772, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 1}
+    sprite: {fileID: 267977547, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.52, b: 0.7, a: 1}
     scale: 1
     weight: 1
     light: 0
     flip: 1
+  cover:
+  - name: Deep water
+    sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.52, g: 0.64, b: 0.82, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
   wallPropsPer100: 2.5
   floorPropsPer100: 2
-  decalsPer100: 12
+  decalsPer100: 4
   coverShare: 0.7
   minPerRoom: 6
-  floorTint: {r: 0.88, g: 0.94, b: 1, a: 1}
-  wallTint: {r: 0.9, g: 0.95, b: 1, a: 1}
+  coverBacking: {r: 0, g: 0, b: 0, a: 0}
+  groups:
+  - name: Floating word HELLO
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 3.3, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter H
+      sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter E
+      sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter L
+      sprite: {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter L
+      sprite: {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter O
+      sprite: {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word THANKS
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 3.72, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter T
+      sprite: {fileID: -152023092, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -1.05, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter H
+      sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.63, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.20999998, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter N
+      sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.21000001, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter K
+      sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.63, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter S
+      sprite: {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 1.05, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word SORRY
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 3.3, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter S
+      sprite: {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter O
+      sprite: {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter R
+      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter R
+      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter Y
+      sprite: {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word DRAFT
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 3.3, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter D
+      sprite: {fileID: 1221931549, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter R
+      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter F
+      sprite: {fileID: -79963780, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter T
+      sprite: {fileID: -152023092, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word HELP
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 2.88, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter H
+      sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.63, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter E
+      sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.21000001, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter L
+      sprite: {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.20999998, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter P
+      sprite: {fileID: -732979748, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.63, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word WHY
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 2.46, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter W
+      sprite: {fileID: 183342402, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter H
+      sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter Y
+      sprite: {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word OK
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 2.04, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter O
+      sprite: {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.21, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter K
+      sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.21, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  - name: Floating word AGAIN
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Ripple
+      sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.5}
+      position: {x: 0, y: 0}
+      scale: {x: 3.3, y: 1.4}
+      flat: 1
+      light: 0
+      order: 0
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter G
+      sprite: {fileID: 447978249, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter I
+      sprite: {fileID: 1199752461, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+    - name: Letter N
+      sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.24, g: 0.31, b: 0.46, a: 0.9}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 1
+      light: 0
+      order: 1
+  groupsPerRoom: 1.5
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 0.5, g: 0.56, b: 0.68, a: 1}
+  floorBase: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  floorColor: {r: 0.84, g: 0.88, b: 0.93, a: 1}
+  floorVariants:
+  - name: Ripple
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.66, g: 0.73, b: 0.85, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+  - name: Dot
+    sprite: {fileID: 2115714818, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.52, g: 0.6, b: 0.74, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  variantShare: 0.07
+  checkerColor: {r: 0, g: 0, b: 0, a: 0}
+  stitchColor: {r: 0, g: 0, b: 0, a: 0}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  builderVersion: 2
   landmarkRoom: 2
   landmarkName: Where 4472's note 7 is found
   landmark:
   - name: Ripple
     sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 0.6}
+    tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.75}
     position: {x: 0, y: 0}
     scale: {x: 3, y: 3}
     flat: 1
     light: 0
     order: 0
   - name: Ripple
-    sprite: {fileID: 1020061574, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.6, g: 0.75, b: 0.95, a: 0.4}
+    sprite: {fileID: 267977547, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.52, b: 0.7, a: 0.45}
     position: {x: 0, y: 0}
     scale: {x: 5, y: 5}
     flat: 1
@@ -117,7 +498,7 @@ MonoBehaviour:
     order: 0
   - name: Office chair
     sprite: {fileID: -390112846, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.5, g: 0.52, b: 0.6, a: 1}
+    tint: {r: 0.3, g: 0.37, b: 0.5, a: 1}
     position: {x: 1.5, y: 0.5}
     scale: {x: 1, y: 1}
     flat: 0
@@ -125,7 +506,7 @@ MonoBehaviour:
     order: 0
   - name: Cup
     sprite: {fileID: 1888555911, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.85, g: 0.85, b: 0.8, a: 1}
+    tint: {r: 0.3, g: 0.37, b: 0.5, a: 1}
     position: {x: -1.2, y: -0.6}
     scale: {x: 0.6, y: 0.6}
     flat: 0
@@ -133,4 +514,5 @@ MonoBehaviour:
     order: 0
   landmarkOnly: 0
   alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmSprite: {fileID: 0}
   alarmPulseSpeed: 2.5

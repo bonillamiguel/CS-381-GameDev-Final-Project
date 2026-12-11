@@ -16,20 +16,6 @@ MonoBehaviour:
   floor: 2
   place: The Konpeki Plaza heist
   wallProps:
-  - name: Elevator
-    sprite: {fileID: -883423720, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.8, b: 0.88, a: 1}
-    scale: 1
-    weight: 2
-    light: 0
-    flip: 0
-  - name: Front desk
-    sprite: {fileID: -2123999445, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.55, g: 0.5, b: 0.6, a: 1}
-    scale: 1
-    weight: 2
-    light: 0
-    flip: 1
   - name: Sofa
     sprite: {fileID: -426935421, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.45, g: 0.55, b: 0.75, a: 1}
@@ -48,15 +34,8 @@ MonoBehaviour:
     sprite: {fileID: -218543019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     tint: {r: 0.35, g: 0.95, b: 1, a: 1}
     scale: 1
-    weight: 2
-    light: 1
-    flip: 1
-  - name: Server rack
-    sprite: {fileID: -1110020807, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
-    scale: 1
     weight: 1
-    light: 0
+    light: 1
     flip: 1
   - name: Painting
     sprite: {fileID: -74821089, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
@@ -94,28 +73,7 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 1
-  decals:
-  - name: Marble slab
-    sprite: {fileID: 1850924293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.78, g: 0.8, b: 0.88, a: 0.14}
-    scale: 1
-    weight: 3
-    light: 0
-    flip: 0
-  - name: Inlay
-    sprite: {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.8, g: 0.75, b: 0.5, a: 1}
-    scale: 1
-    weight: 1
-    light: 0
-    flip: 0
-  - name: Cable
-    sprite: {fileID: -1431004958, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
-    scale: 1
-    weight: 1
-    light: 0
-    flip: 1
+  decals: []
   cover:
   - name: Counter
     sprite: {fileID: 1602100112, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
@@ -138,13 +96,148 @@ MonoBehaviour:
     weight: 1
     light: 0
     flip: 1
-  wallPropsPer100: 5
+  wallPropsPer100: 3
   floorPropsPer100: 2
-  decalsPer100: 6
-  coverShare: 0.7
+  decalsPer100: 0
+  coverShare: 1
   minPerRoom: 6
-  floorTint: {r: 0.95, g: 0.92, b: 1, a: 1}
+  coverBacking: {r: 0.12, g: 0.12, b: 0.15, a: 1}
+  groups:
+  - name: Front desk
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Desk
+      sprite: {fileID: -2066815035, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.55, g: 0.5, b: 0.6, a: 1}
+      position: {x: -1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Desk
+      sprite: {fileID: -1196729747, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.55, g: 0.5, b: 0.6, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Desk
+      sprite: {fileID: 1602100112, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.55, g: 0.5, b: 0.6, a: 1}
+      position: {x: 1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Desk lamp
+      sprite: {fileID: -1661426007, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0, y: 0.2}
+      scale: {x: 0.6, y: 0.6}
+      flat: 0
+      light: 1
+      order: 1
+    - name: Plant
+      sprite: {fileID: -1976146189, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.4, g: 0.6, b: 0.55, a: 1}
+      position: {x: 2, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+  - name: Elevators
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Elevator
+      sprite: {fileID: -883423720, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.78, g: 0.8, b: 0.88, a: 1}
+      position: {x: -1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Elevator
+      sprite: {fileID: -883423720, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.78, g: 0.8, b: 0.88, a: 1}
+      position: {x: 1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Floor display
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 0.9, y: 0.6}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Floor 4
+      sprite: {fileID: 1357049471, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -0.18, y: 0}
+      scale: {x: 0.36, y: 0.36}
+      flat: 0
+      light: 0
+      order: 1
+    - name: Floor 2
+      sprite: {fileID: -451763416, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0.18, y: 0}
+      scale: {x: 0.36, y: 0.36}
+      flat: 0
+      light: 0
+      order: 1
+  - name: Lounge
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Sofa
+      sprite: {fileID: -426935421, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.45, g: 0.55, b: 0.75, a: 1}
+      position: {x: -0.8, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Sofa
+      sprite: {fileID: -426935421, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.45, g: 0.55, b: 0.75, a: 1}
+      position: {x: 0.8, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      order: 0
+    - name: Lamp
+      sprite: {fileID: -1661426007, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 0.8, y: 0.8}
+      flat: 0
+      light: 1
+      order: 0
+  groupsPerRoom: 1.6
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
   wallTint: {r: 0.92, g: 0.95, b: 1, a: 1}
+  floorBase: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  floorColor: {r: 0.17, g: 0.17, b: 0.21, a: 1}
+  floorVariants:
+  - name: Marble vein
+    sprite: {fileID: 957283454, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.23, g: 0.23, b: 0.28, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+  variantShare: 0.05
+  checkerColor: {r: 0.195, g: 0.195, b: 0.235, a: 1}
+  stitchColor: {r: 0, g: 0, b: 0, a: 0}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  builderVersion: 2
   landmarkRoom: 1
   landmarkName: The penthouse suite with the chip case
   landmark:
@@ -236,22 +329,15 @@ MonoBehaviour:
     flat: 0
     light: 0
     order: 0
-  - name: Rug corner
-    sprite: {fileID: -838823556, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.8, g: 0.75, b: 0.5, a: 0.6}
-    position: {x: -2, y: 1.5}
-    scale: {x: 1, y: 1}
-    flat: 1
-    light: 0
-    order: 0
-  - name: Rug corner
-    sprite: {fileID: -30821152, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.8, g: 0.75, b: 0.5, a: 0.6}
-    position: {x: 2, y: -1.5}
-    scale: {x: 1, y: 1}
+  - name: Rug
+    sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.27, b: 0.2, a: 1}
+    position: {x: 0, y: -1.5}
+    scale: {x: 3, y: 2}
     flat: 1
     light: 0
     order: 0
   landmarkOnly: 1
   alarmColor: {r: 1, g: 0.3, b: 0.22, a: 1}
+  alarmSprite: {fileID: -471968744, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   alarmPulseSpeed: 2.5

@@ -38,3 +38,4 @@ MonoBehaviour:
   contrast: 8
   saturation: 5
   colorFilter: {r: 1, g: 0.97, b: 0.9, a: 1}
+  builderVersion: 2

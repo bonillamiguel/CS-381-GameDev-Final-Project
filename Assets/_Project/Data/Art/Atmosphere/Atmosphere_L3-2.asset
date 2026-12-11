@@ -77,7 +77,7 @@ MonoBehaviour:
     - {fileID: 522355914, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - {fileID: -13974053, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.55, g: 0.6, b: 0.75, a: 1}
+    tint: {r: 0.4, g: 0.45, b: 0.6, a: 1}
     count: 15
     velocityMin: {x: -0.2, y: 0.1}
     velocityMax: {x: 0.2, y: 0.35}
@@ -87,8 +87,8 @@ MonoBehaviour:
     angle: 0
     scale: {x: 0.45, y: 0.45}
     sizeJitter: 0.3
-    alphaMin: 0.15
-    alphaMax: 0.4
+    alphaMin: 0.3
+    alphaMax: 0.6
     twinkle: 0
     overRooms: 0
   ripples:
@@ -119,6 +119,7 @@ MonoBehaviour:
     spacing: 4.2
     scale: {x: 4, y: 6}
     y: -2.5
+    x: 0
     parallax: 0.92
     order: -20
   - name: Data-center lights
@@ -129,6 +130,7 @@ MonoBehaviour:
     spacing: 1.7
     scale: {x: 0.25, y: 0.25}
     y: -0.8
+    x: 0
     parallax: 0.92
     order: -19
   - name: Data centers (near)
@@ -142,18 +144,152 @@ MonoBehaviour:
     spacing: 3.3
     scale: {x: 3, y: 4}
     y: -5
+    x: 0
     parallax: 0.8
     order: -18
-  - name: The golden tree
+  - name: Golden tree glow (outer)
     sprites:
-    - {fileID: 1647435363, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.85, g: 0.8, b: 0.6, a: 0.18}
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.45, a: 0.036}
     count: 1
     spacing: 400
-    scale: {x: 9, y: 9}
-    y: 5
+    scale: {x: 17, y: 15}
+    y: 4.4
+    x: 0
     parallax: 0.97
-    order: -20
+    order: -24
+  - name: Golden tree glow (middle)
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.45, a: 0.055999998}
+    count: 1
+    spacing: 400
+    scale: {x: 12.5, y: 11}
+    y: 4.6
+    x: 0
+    parallax: 0.97
+    order: -24
+  - name: Golden tree glow (inner)
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.85, b: 0.45, a: 0.08}
+    count: 1
+    spacing: 400
+    scale: {x: 8.5, y: 7.5}
+    y: 4.8
+    x: 0
+    parallax: 0.97
+    order: -24
+  - name: Golden tree trunk
+    sprites:
+    - {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 0.68, b: 0.6, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 0.9, y: 5}
+    y: 0.6
+    x: 0
+    parallax: 0.97
+    order: -23
+  - name: Golden tree roots
+    sprites:
+    - {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 0.68, b: 0.6, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 2, y: 0.5}
+    y: -1.7
+    x: 0
+    parallax: 0.97
+    order: -23
+  - name: Golden tree branches
+    sprites:
+    - {fileID: -436280412, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.7, g: 0.68, b: 0.6, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 4.2, y: 3.2}
+    y: 3.6
+    x: 0
+    parallax: 0.97
+    order: -23
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 5.4, y: 4.59}
+    y: 5.2
+    x: 0
+    parallax: 0.97
+    order: -22
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 3.8, y: 3.23}
+    y: 4.3
+    x: -2.7
+    parallax: 0.97
+    order: -22
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 3.8, y: 3.23}
+    y: 4.3
+    x: 2.7
+    parallax: 0.97
+    order: -22
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 3.4, y: 2.89}
+    y: 6.5
+    x: -1.5
+    parallax: 0.97
+    order: -22
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 3.2, y: 2.72}
+    y: 6.6
+    x: 1.6
+    parallax: 0.97
+    order: -22
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 2.4, y: 2.0400002}
+    y: 5.3
+    x: -3.9
+    parallax: 0.97
+    order: -22
+  - name: Golden tree crown
+    sprites:
+    - {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.77, b: 0.66, a: 1}
+    count: 1
+    spacing: 400
+    scale: {x: 2.3, y: 1.955}
+    y: 5.4
+    x: 3.9
+    parallax: 0.97
+    order: -22
   - name: Forest line
     sprites:
     - {fileID: -1582337722, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
@@ -165,6 +301,8 @@ MonoBehaviour:
     spacing: 2.2
     scale: {x: 2.5, y: 2.5}
     y: -5
+    x: 0
     parallax: 0.85
     order: -19
   roomBacking: {r: 0, g: 0, b: 0, a: 0}
+  builderVersion: 2

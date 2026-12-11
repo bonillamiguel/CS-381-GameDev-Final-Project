@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LevelLook_Hub
   m_EditorClassIdentifier: Assembly-CSharp::Game.Art.LevelLookData
   globalColor: {r: 1, g: 0.8, b: 0.62, a: 1}
-  globalIntensity: 0.72
+  globalIntensity: 0.6
   playerLight: 1
   playerLightColor: {r: 1, g: 0.92, b: 0.8, a: 1}
   playerLightIntensity: 0.9
@@ -36,3 +36,4 @@ MonoBehaviour:
   contrast: 8
   saturation: 5
   colorFilter: {r: 1, g: 0.95, b: 0.88, a: 1}
+  builderVersion: 2

@@ -60,6 +60,7 @@ MonoBehaviour:
     spacing: 4.2
     scale: {x: 4, y: 6}
     y: -2.5
+    x: 0
     parallax: 0.92
     order: -20
   - name: Data-center lights
@@ -70,6 +71,7 @@ MonoBehaviour:
     spacing: 1.7
     scale: {x: 0.25, y: 0.25}
     y: -0.8
+    x: 0
     parallax: 0.92
     order: -19
   - name: Data centers (near)
@@ -83,6 +85,8 @@ MonoBehaviour:
     spacing: 3.3
     scale: {x: 3, y: 4}
     y: -5
+    x: 0
     parallax: 0.8
     order: -18
   roomBacking: {r: 0, g: 0, b: 0, a: 0}
+  builderVersion: 2

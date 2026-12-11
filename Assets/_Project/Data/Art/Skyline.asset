@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e8af1a48d1a43f4aa4bc8a0f0f331cc, type: 3}
+  m_Name: Skyline
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.SkylineData
+  style:
+    skyColor: {r: 0.035, g: 0.028, b: 0.05, a: 1}
+    farColor: {r: 0.05, g: 0.047, b: 0.065, a: 1}
+    nearColor: {r: 0.016, g: 0.016, b: 0.022, a: 1}
+    farSpacing: 120
+    nearSpacing: 160
+    farWidth: {x: 70, y: 150}
+    farHeight: {x: 70, y: 140}
+    nearWidth: {x: 90, y: 190}
+    nearHeight: {x: 40, y: 95}
+    steppedTopChance: 0.5
+    steppedTopHeight: {x: 12, y: 30}
+    antennaChance: 0.3
+    antennaHeight: {x: 14, y: 30}
+    antennaWidth: 3
+    glowColor: {r: 1, g: 0.42, b: 0.12, a: 0.32}
+    glowHeight: 170
+    glowStrips: 10
+    glowPulse: 0.2
+    windowColor: {r: 1, g: 0.72, b: 0.38, a: 0.75}
+    windowColorAlt: {r: 0.45, g: 0.85, b: 1, a: 0.55}
+    windowSize: {x: 4, y: 5}
+    farWindows: 2
+    nearWindows: 1
+    litChance: 0.35
+    blinksPerSecond: 2

@@ -43,8 +43,8 @@ MonoBehaviour:
     - {fileID: 522355914, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
     - {fileID: -13974053, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
-    tint: {r: 0.75, g: 0.8, b: 0.9, a: 1}
-    count: 12
+    tint: {r: 0.55, g: 0.6, b: 0.7, a: 1}
+    count: 8
     velocityMin: {x: -0.2, y: 0.1}
     velocityMax: {x: 0.2, y: 0.35}
     sway: 0.3
@@ -54,7 +54,7 @@ MonoBehaviour:
     scale: {x: 0.45, y: 0.45}
     sizeJitter: 0.3
     alphaMin: 0.15
-    alphaMax: 0.4
+    alphaMax: 0.35
     twinkle: 0
     overRooms: 0
   ripples:
@@ -81,6 +81,7 @@ MonoBehaviour:
     spacing: 6
     scale: {x: 3, y: 3}
     y: 3
+    x: 0
     parallax: 0.9
     order: -20
   - name: Void frames (low)
@@ -92,6 +93,8 @@ MonoBehaviour:
     spacing: 7.5
     scale: {x: 2, y: 2}
     y: -4
+    x: 0
     parallax: 0.8
     order: -19
   roomBacking: {r: 0, g: 0, b: 0, a: 0}
+  builderVersion: 2

@@ -235,3 +235,35 @@ fix 1) if a phase-2 line can be skipped. It warns if the full-Heat mid build out
 
 Model prediction (no Heat / full Heat, mid build): Adam ~49 / 67 s, Godrick ~64 / 90 s, ASSIST ~109 / 152 s.
 Low builds ~78 / 135 / 161 s, high ~34 / 48 / 104 s.
+
+# S13 balance pass (Dec 11, after the S12 smoke)
+
+The S11 run was a skilled player's, so it isn't the baseline. **No Heat is tuned for an average player** (a first run
+usually ends in Elden Necklace or the Core; the Core is reachable within a few tries). **Full Heat is the challenge
+for skilled players.**
+
+## Fix 3: the sim plays three kinds of player; bosses retuned
+
+The sim's engagement factors were fitted to the S11 kill times: they already hold a skilled player's misses and
+dodging. They now stand for **85%** uptime (`BalanceSim.CalibratedUptime`), and each tier is also a different player:
+**low 55%, mid 70%, high 85%** of the fight spent landing hits (DPS x uptime / 85%). Multiplying the calibrated factors
+by 55-85% again would have counted the misses twice.
+
+ASSIST's phase-2 copied heal (copying a flask heals it 10% of its max HP a charge, a max-HP upgrade 4 HP a point) is
+now in its HP in the sim (`AssistBoss.CopiesFor` / `CopyHeal`, shared with the fight).
+
+The low and mid tiers differ by their builds **and** by 55% vs 70% uptime. ASSIST can copy a build but not a player's
+aim, so with HP growing linearly with the build, a low build always took ~1.45x as long as a mid one, and no HP/vitals
+pair gave the targets. ASSIST's HP now grows a little faster than the build's damage: HP x
+`(offense) ^ 1.4`, capped at x10 (`hpPowerShare` 1, `hpPowerExponent` 1.4, `hpPerUpgrade` 0, `maxHealthScale` 10;
+new defaults, the prefab doesn't override them), on a base of **1500** (was 5600). Vitals stay 165 s.
+
+| Boss | HP | Tuned against the S12 sim's DPS, at the new uptimes (model) |
+| --- | --- | --- |
+| Adam Smashed | 2600 -> **2200** | mid ~55 s (target 45-60), low ~110 s, high ~32 s |
+| Godrick | 5400 -> **4400** | mid ~70 s (target 60-75), low ~180 s, high ~43 s |
+| ASSIST | base 5600 -> **1500**, x offense^1.4 | no Heat: low ~137 s (**~28 s of vitals left**), mid ~120 s (**~45 s left**), high ~111 s; all Heat: high ~156 s (tight, winnable), mid runs out |
+
+New smoke checks: a low build at no Heat beats ASSIST within the vitals (fails otherwise; a warning under 20 s left);
+a warning when a high build with all Heat runs out of vitals. Each BALANCE row now shows the uptime, the copied heal
+and the vitals left. Existing boss assets move from the S11 or S12 values once (`BossAssetBuilder.MigrateBalance`).

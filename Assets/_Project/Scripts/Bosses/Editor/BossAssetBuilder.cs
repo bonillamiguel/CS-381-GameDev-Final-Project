@@ -46,9 +46,12 @@ namespace Game.Bosses.EditorTools
         // S12 fix 1: boss HP for a typical run's upgrades with no Heat (docs/difficulty.md, S12): Adam ~45-60 s,
         // Godrick ~60-75 s, ASSIST ~90-120 s (ASSIST's HP also scales with the player's build, S12 fix 2).
         // Existing assets still holding the old values are moved once (MigrateBalance).
-        private const float AdamHealth = 2600f, AdamHealthBefore = 650f;
-        private const float GodrickHealth = 5400f, GodrickHealthBefore = 950f;
-        private const float AssistHealth = 5600f, AssistHealthBefore = 1100f;
+        // S13: tuned for an average player (the balance sim's mid build at 70% uptime): Adam 2600 -> 2200, Godrick 5400 ->
+        // 4400; ASSIST's base 5600 -> 1500, its HP now growing faster with the build (AssistBoss.ScaleFor), so a low build
+        // beats it with 20+ s of vitals left and a mid one with ~45 s.
+        private const float AdamHealth = 2200f, AdamHealthBefore = 650f, AdamHealthS12 = 2600f;
+        private const float GodrickHealth = 4400f, GodrickHealthBefore = 950f, GodrickHealthS12 = 5400f;
+        private const float AssistHealth = 1500f, AssistHealthBefore = 1100f, AssistHealthS12 = 5600f;
         private const float VitalsSecondsBefore = 180f;
 
         [MenuItem("Tools/Playtest/Create Boss Assets")]
@@ -73,13 +76,16 @@ namespace Game.Bosses.EditorTools
 
         /// <summary>
         /// S12 fix 1: one-time move of the shipped boss assets to the new HP and vitals time (only fields still holding
-        /// the old shipped values; Inspector tuning since is kept).
+        /// the old shipped values; Inspector tuning since is kept). S13: from the S11 or the S12 values.
         /// </summary>
         public static void MigrateBalance()
         {
-            EditorAssetUtil.Migrate(BossData("Enemy_AdamSmashed"), ("maxHealth", AdamHealthBefore, AdamHealth));
-            EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("maxHealth", GodrickHealthBefore, GodrickHealth));
-            EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("maxHealth", AssistHealthBefore, AssistHealth));
+            foreach (float before in new[] { AdamHealthBefore, AdamHealthS12 })
+                EditorAssetUtil.Migrate(BossData("Enemy_AdamSmashed"), ("maxHealth", before, AdamHealth));
+            foreach (float before in new[] { GodrickHealthBefore, GodrickHealthS12 })
+                EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("maxHealth", before, GodrickHealth));
+            foreach (float before in new[] { AssistHealthBefore, AssistHealthS12 })
+                EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("maxHealth", before, AssistHealth));
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<VitalsTimerData>(VitalsPath),
                 ("durationSeconds", VitalsSecondsBefore, VitalsSeconds));
         }
@@ -214,7 +220,7 @@ namespace Game.Bosses.EditorTools
             EnemyData data = EnemyAssetBuilder.Data("Enemy_AdamSmashed",
                 ("displayName", "Adam Smashed"),
                 ("role", EnemyRole.Boss),
-                ("maxHealth", AdamHealth), // S12: was 650 (a typical build killed him in ~20 s)
+                ("maxHealth", AdamHealth), // S12: was 650 (a typical build killed him in ~20 s); S13: 2600 -> 2200
                 ("moveSpeed", 2.2f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 12f),

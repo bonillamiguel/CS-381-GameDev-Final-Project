@@ -21,8 +21,10 @@ namespace Game.Bosses
     ///                     (the gap is the safe spot).
     /// It copies your build (S12 fix 2):
     ///   When the fight starts, its max HP and damage scale with the player's build (BuildPower): HP x
-    ///   (1 + (offense - 1) x hpPowerShare + upgrades x hpPerUpgrade), damage x (1 + upgrades x damagePerUpgrade),
-    ///   each capped. A stronger build still kills it faster, just not in seconds.
+    ///   ((1 + (offense - 1) x hpPowerShare) ^ hpPowerExponent + upgrades x hpPerUpgrade), damage x
+    ///   (1 + upgrades x damagePerUpgrade), each capped. S13: the exponent (1.4) makes HP grow a little faster than the
+    ///   build's damage, so a strong build is still faster, but a weak one isn't left racing the vitals timer: what
+    ///   separates players there is how much of the fight they spend hitting, which no copy can match.
     ///   Phase 2 (BossBase) at 50% HP: it copies the player's Tech upgrades they hold the most of (1 + one per
     ///   upgradesPerCopy held, up to maxCopies): their stat changes become its buffs (damage, crits, speed, attack
     ///   rate, HP...), and each copied kind changes its attacks (BehavioursOf):
@@ -106,12 +108,13 @@ namespace Game.Bosses
         [SerializeField, Min(0f)] private float bulletLifetime = 3f;
 
         [Header("S12: scales with the player's build (when the fight starts)")]
-        [Tooltip("Share of the build's offense multiplier (BuildPower.Offense) added to its max HP: 0.35 = a build doing 3x " +
-                 "damage gives it 1.7x HP.")]
-        [SerializeField, Range(0f, 1f)] private float hpPowerShare = 0.35f;
+        [Tooltip("Share of the build's offense multiplier (BuildPower.Offense) that counts: 1 = all of it.")]
+        [SerializeField, Range(0f, 1f)] private float hpPowerShare = 1f;
+        [Tooltip("S13: HP grows with that power to this exponent: 1.4 = a build doing 3x damage gives it 4.7x HP.")]
+        [SerializeField, Range(0.5f, 3f)] private float hpPowerExponent = 1.4f;
         [Tooltip("Extra max HP per upgrade held (0.005 = +0.5%).")]
-        [SerializeField, Min(0f)] private float hpPerUpgrade = 0.005f;
-        [SerializeField, Min(1f)] private float maxHealthScale = 3f;
+        [SerializeField, Min(0f)] private float hpPerUpgrade = 0f;
+        [SerializeField, Min(1f)] private float maxHealthScale = 10f;
         [Tooltip("Extra damage per upgrade held (0.02 = +2%).")]
         [SerializeField, Min(0f)] private float damagePerUpgrade = 0.02f;
         [SerializeField, Min(1f)] private float maxDamageScale = 1.6f;
@@ -239,7 +242,8 @@ namespace Game.Bosses
         public (float health, float damage) ScaleFor(PlayerStats stats, int upgradeCount)
         {
             float offense = BuildPower.Offense(stats);
-            float health = Mathf.Clamp(1f + (offense - 1f) * hpPowerShare + upgradeCount * hpPerUpgrade, 1f, maxHealthScale);
+            float power = Mathf.Max(1f, 1f + (offense - 1f) * hpPowerShare);
+            float health = Mathf.Clamp(Mathf.Pow(power, hpPowerExponent) + upgradeCount * hpPerUpgrade, 1f, maxHealthScale);
             float damage = Mathf.Clamp(1f + upgradeCount * damagePerUpgrade, 1f, maxDamageScale);
             return (health, damage);
         }

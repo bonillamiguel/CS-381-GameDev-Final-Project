@@ -19,8 +19,12 @@ namespace Game.Tools
     ///   high = 135% of the picks (a lucky / shop-heavy run), the best of two offers (a reroll).
     /// Damage per second: the same formulas as PlayerWeapon / PlayerMelee / PlayerSpecial / bleed, with the best weapon the
     /// player holds, times how much of a fight you actually hit (Uptime*). Those were calibrated so the S11 build gives
-    /// the S11 kill times (Adam ~20 s, Godrick ~12 s, ASSIST ~10 s).
-    /// Time to kill = HP / effective DPS + the phase transition (the phase-2 line pauses the game, so it isn't counted).
+    /// the S11 kill times (Adam ~20 s, Godrick ~12 s, ASSIST ~10 s): a skilled player's misses and dodging, so they
+    /// stand for CalibratedUptime (85%).
+    /// S13: each tier is a different player too, hitting PlayerUptime of the time (missing, dodging, repositioning):
+    /// low 55%, mid 70%, high 85%; its DPS is the calibrated DPS x PlayerUptime / CalibratedUptime.
+    /// Time to kill = (HP + ASSIST's phase-2 copied heal) / effective DPS + the phase transition (the phase-2 line
+    /// pauses the game, so it isn't counted).
     /// </summary>
     public sealed class BalanceSim
     {
@@ -32,6 +36,11 @@ namespace Game.Tools
         public const float UptimeSpecial = 0.46f;
         public const float UptimeBleed = 0.6f;
         public const float ShopBuysPerRoomFloor = 0.5f; // 55 credits: about one buy every other shop without Heat
+        // S13: share of a fight each tier of player spends landing hits; the S11 calibration above is a skilled player's.
+        public const float CalibratedUptime = 0.85f;
+        public const float LowUptime = 0.55f, MidUptime = 0.70f, HighUptime = 0.85f;
+
+        public static float PlayerUptime(Tier tier) => tier == Tier.Low ? LowUptime : tier == Tier.High ? HighUptime : MidUptime;
         public const int Seeds = 16;
 
         public enum Tier { Low, Mid, High }
@@ -51,6 +60,7 @@ namespace Game.Tools
             public float TransitionSeconds;         // IPhasedBoss.PhaseTransitionSeconds
             public float FullHeatHealth;            // every EnemyHealth Heat modifier on (e.g. 1.4)
             public System.Func<PlayerStats, int, float> HealthScale; // ASSIST: its HP scale for a build (else null)
+            public System.Func<List<UpgradeData>, float, System.Random, float> PhaseHeal; // ASSIST: HP its phase-2 copies heal (build, max HP)
         }
 
         public struct Result
@@ -59,6 +69,9 @@ namespace Game.Tools
             public int Upgrades;
             public float Dps;
             public float Health;
+            /// <summary>Of Health: what phase 2's copied heal upgrades add (ASSIST).</summary>
+            public float PhaseHeal;
+            public float Uptime;
             public float Seconds;
             public float SecondsFullHeat;
         }
@@ -83,16 +96,20 @@ namespace Game.Tools
             int techPicks = Mathf.RoundToInt(tech * pickShare);
             int fragPicks = Mathf.RoundToInt(frags * (tier == Tier.Low ? 0.5f : 1f));
 
-            float sumDps = 0f, sumHealth = 0f, sumUpgrades = 0f;
+            float uptime = PlayerUptime(tier);
+            float sumDps = 0f, sumHealth = 0f, sumUpgrades = 0f, sumHeal = 0f;
             for (int seed = 0; seed < Seeds; seed++)
             {
                 var rng = new System.Random(seed * 7919 + (int)tier * 31 + input.Level);
                 List<UpgradeData> build = Build(tier, techPicks, fragPicks, rng);
                 PlayerStats stats = StatsOf(build);
-                float dps = EffectiveDps(stats, build);
+                float dps = EffectiveDps(stats, build) * uptime / CalibratedUptime;
                 float scale = input.HealthScale != null ? input.HealthScale(stats, build.Count) : 1f;
+                float health = input.BossHealth * scale;
+                float heal = input.PhaseHeal != null ? input.PhaseHeal(build, health, rng) : 0f;
                 sumDps += dps;
-                sumHealth += input.BossHealth * scale;
+                sumHealth += health + heal;
+                sumHeal += heal;
                 sumUpgrades += build.Count;
             }
             float avgDps = sumDps / Seeds, avgHealth = sumHealth / Seeds;
@@ -102,6 +119,8 @@ namespace Game.Tools
                 Upgrades = Mathf.RoundToInt(sumUpgrades / Seeds),
                 Dps = avgDps,
                 Health = avgHealth,
+                PhaseHeal = sumHeal / Seeds,
+                Uptime = uptime,
                 Seconds = avgHealth / Mathf.Max(0.01f, avgDps) + input.TransitionSeconds,
                 SecondsFullHeat = avgHealth * input.FullHeatHealth / Mathf.Max(0.01f, avgDps) + input.TransitionSeconds,
             };

@@ -780,6 +780,8 @@ namespace Game.Tools
         private readonly List<FloorData> balanceFloors = new List<FloorData>();
         private readonly List<string> balanceRows = new List<string>();
         private const float BalanceMinimumSeconds = 30f;
+        /// <summary>S13: the vitals a low build should have left when ASSIST dies (no Heat): below it, a warning.</summary>
+        private const float LowBuildVitalsMargin = 20f;
 
         /// <summary>
         /// S12 fix 6: time to kill this boss for a low, mid and high upgrade build, with no Heat and with all five on
@@ -824,27 +826,44 @@ namespace Game.Tools
                 TransitionSeconds = phased != null ? phased.PhaseTransitionSeconds : 0f,
                 FullHeatHealth = fullHeat,
                 HealthScale = assist != null ? (s, n) => assist.ScaleFor(s, n).health : (System.Func<PlayerStats, int, float>)null,
+                PhaseHeal = assist != null
+                    ? (b, hp, rng) => assist.CopyHeal(assist.CopiesFor(b, () => (float)rng.NextDouble()), hp)
+                    : (System.Func<List<UpgradeData>, float, System.Random, float>)null,
             });
             (float tech, float frags) = sim.ExpectedPicks();
             string target = level == 1 ? "45-60" : level == 2 ? "60-75" : "90-120";
             var vitals = boss.GetComponentInChildren<VitalsTimer>();
             string vitalsNote = vitals != null ? $", vitals {vitals.Duration:0} s" : "";
             Log($"BALANCE {tag} {boss.Data.DisplayName}: {boss.Data.MaxHealth:0} HP base, ~{tech:0.#} Tech picks + {frags:0.#} fragments by now, " +
-                $"weapons {string.Join("/", loadout.Weapons.Where(w => w != null).Select(w => w.DisplayName))}, full Heat HP x{fullHeat:0.##}{vitalsNote}");
+                $"weapons {string.Join("/", loadout.Weapons.Where(w => w != null).Select(w => w.DisplayName))}, full Heat HP x{fullHeat:0.##}{vitalsNote}; " +
+                $"player uptime low {BalanceSim.LowUptime:P0} / mid {BalanceSim.MidUptime:P0} / high {BalanceSim.HighUptime:P0}");
             foreach (BalanceSim.Tier tier in new[] { BalanceSim.Tier.Low, BalanceSim.Tier.Mid, BalanceSim.Tier.High })
             {
                 BalanceSim.Result r = sim.Run(tier);
-                string row = $"{tag} {boss.Data.DisplayName} {tier.ToString().ToLowerInvariant(),-4}: {r.Upgrades,2} upgrades, {r.Dps,5:0} dps, " +
-                             $"{r.Health,6:0} HP -> {r.Seconds,4:0} s (all Heat {r.SecondsFullHeat,4:0} s)";
-                Log($"BALANCE {row}{(tier == BalanceSim.Tier.Mid ? $"  [target {target} s]" : "")}");
+                string left = vitals != null ? $", vitals left {vitals.Duration - r.Seconds,4:0} s / all Heat {vitals.Duration - r.SecondsFullHeat,4:0} s" : "";
+                string heal = r.PhaseHeal > 0.5f ? $" (+{r.PhaseHeal:0} copied heal)" : "";
+                string row = $"{tag} {boss.Data.DisplayName} {tier.ToString().ToLowerInvariant(),-4}: {r.Upgrades,2} upgrades, {r.Dps,5:0} dps at {r.Uptime:P0} uptime, " +
+                             $"{r.Health,6:0} HP{heal} -> {r.Seconds,4:0} s (all Heat {r.SecondsFullHeat,4:0} s){left}";
+                string targetNote = tier == BalanceSim.Tier.Mid ? $"  [target {target} s{(vitals != null ? ", ~45 s of vitals left" : "")}]"
+                    : tier == BalanceSim.Tier.Low && vitals != null ? "  [target: 20+ s of vitals left]" : "";
+                Log($"BALANCE {row}{targetNote}");
                 balanceRows.Add(row);
                 if (tier == BalanceSim.Tier.Mid)
-                {
                     Check(r.Seconds >= BalanceMinimumSeconds,
                         $"{tag} balance: a mid build takes at least {BalanceMinimumSeconds:0} s to kill {boss.Data.DisplayName} ({r.Seconds:0} s)");
-                    if (vitals != null && r.SecondsFullHeat > vitals.Duration)
-                        Log($"BALANCE WARN {tag} a mid build with all Heat on runs out of vitals ({r.SecondsFullHeat:0} s > {vitals.Duration:0} s)");
+                if (vitals == null)
+                    continue;
+                // S13: with no Heat, an average player's weak build must still beat ASSIST before the vitals run out.
+                if (tier == BalanceSim.Tier.Low)
+                {
+                    Check(r.Seconds <= vitals.Duration,
+                        $"{tag} balance: a low build ({r.Uptime:P0} uptime, no Heat) beats {boss.Data.DisplayName} within the vitals " +
+                        $"({r.Seconds:0} s of {vitals.Duration:0} s, {vitals.Duration - r.Seconds:0} s left)");
+                    if (vitals.Duration - r.Seconds < LowBuildVitalsMargin)
+                        Log($"BALANCE WARN {tag} a low build has under {LowBuildVitalsMargin:0} s of vitals left ({vitals.Duration - r.Seconds:0} s)");
                 }
+                if (tier == BalanceSim.Tier.High && r.SecondsFullHeat > vitals.Duration)
+                    Log($"BALANCE WARN {tag} a high build with all Heat on runs out of vitals ({r.SecondsFullHeat:0} s > {vitals.Duration:0} s): full Heat must stay winnable");
             }
         }
 

@@ -553,6 +553,7 @@ namespace Game.Tools
                 yield break;
             }
             CheckEnemyArt(tag);
+            new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 1); // look pass 3 item 6
             yield return Screenshot($"level{level}_boss");
             yield return MeasurePressure($"{tag} boss phase 1");
 
@@ -580,7 +581,11 @@ namespace Game.Tools
                     $"{tag} vitals timer running and counting down ({vitalsFirst:0.0} -> {vitalsLast:0.0})");
             }
             int beatsBefore = audioManager != null ? audioManager.HeartbeatsPlayed : 0;
-            yield return new WaitForSecondsRealtime(5f); // let it use phase-2 attacks
+            yield return new WaitForSecondsRealtime(0.8f); // the phase-2 piece has popped on
+            new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 2);
+            yield return Screenshot($"level{level}_boss_phase2");
+            yield return new WaitForSecondsRealtime(4.2f); // let it use phase-2 attacks
+            new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 3);
             if (boss is AssistBoss && audioManager != null)
                 CheckHeartbeat(tag, audioManager.HeartbeatsPlayed - beatsBefore);
             health.Kill();

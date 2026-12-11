@@ -191,17 +191,72 @@ namespace Game.Art.EditorTools
         /// Look pass 3: a walk cycle with an idle breath and a shadow; enemies also face where they walk and drop in through
         /// a beam when they spawn (the player faces his aim already).
         /// </summary>
-        private static bool Look(GameObject root, SpriteRenderer body, bool enemy)
+        private static bool Look(GameObject root, SpriteRenderer body, bool face, bool spawnIn, bool walk)
         {
             bool changed = !root.TryGetComponent(out CharacterLook look);
             if (changed)
                 look = root.AddComponent<CharacterLook>();
             changed |= Field(look, "body", body);
-            changed |= Field(look, "faceMovement", enemy);
-            changed |= Field(look, "spawnIn", enemy);
+            changed |= Field(look, "walkCycle", walk);
+            changed |= Field(look, "faceMovement", face);
+            changed |= Field(look, "spawnIn", spawnIn);
             changed |= Field(look, "shadowSprite", KenneyPack.Cell(11, 1));
-            changed |= Field(look, "ringSprite", enemy ? KenneyPack.Cell(39, 13) : null);
-            changed |= Field(look, "beamSprite", enemy ? KenneyPack.Cell(8, 5) : null);
+            changed |= Field(look, "ringSprite", spawnIn ? KenneyPack.Cell(39, 13) : null);
+            changed |= Field(look, "beamSprite", spawnIn ? KenneyPack.Cell(8, 5) : null);
+            return changed;
+        }
+
+        /// <summary>
+        /// Look pass 3 item 6: each boss a presence. Adam Smashed bigger with a glow, and in phase 2 ("Firmware update") a
+        /// spinning implant bolted on; Godrick with a warm glow and, in phase 2, a dragon head glued onto his arm; ASSIST
+        /// with a slow pulse, a soft dark aura and glitch flickers that grow as its HP drops.
+        /// </summary>
+        private static bool Presence(GameObject root, SpriteRenderer body, string key)
+        {
+            bool changed = !root.TryGetComponent(out BossPresence p);
+            if (changed)
+                p = root.AddComponent<BossPresence>();
+            var plus = KenneyPack.Cell(36, 20);
+            var fields = new List<(string, object)> { ("body", body) };
+            switch (key)
+            {
+                case "l1.boss":
+                    fields.AddRange(new (string, object)[]
+                    {
+                        ("bodyScale", 1.3f),
+                        ("glowColor", new Color(1f, 0.4f, 0.85f, 0.3f)), ("phase2GlowColor", new Color(1f, 0.5f, 0.3f, 0.42f)),
+                        ("glowScale", 1.2f), ("phase2GlowScale", 1.4f), ("lightRadius", 4.5f), ("lightIntensity", 0.7f),
+                        ("phase2Sprite", KenneyPack.Cell(45, 16)), ("phase2Color", new Color(0.4f, 0.95f, 1f)),
+                        ("phase2Offset", new Vector2(0.55f, 0.95f)), ("phase2Size", 0.85f), ("phase2Tilt", 0f), ("phase2FlipX", false),
+                        ("phase2Spin", 90f), ("phase2LightRadius", 2.2f), ("phase2LightColor", new Color(0.4f, 0.95f, 1f)),
+                        ("seamSprite", plus), ("seamColor", new Color(0.75f, 0.8f, 0.85f)), ("seams", 3),
+                    });
+                    break;
+                case "l2.boss":
+                    fields.AddRange(new (string, object)[]
+                    {
+                        ("bodyScale", 1f),
+                        ("glowColor", new Color(1f, 0.8f, 0.4f, 0.28f)), ("phase2GlowColor", new Color(1f, 0.5f, 0.2f, 0.4f)),
+                        ("glowScale", 1.18f), ("phase2GlowScale", 1.3f), ("lightRadius", 4f), ("lightIntensity", 0.6f),
+                        ("phase2Sprite", KenneyPack.Cell(29, 8)), ("phase2Color", new Color(0.5f, 0.78f, 0.42f)),
+                        ("phase2Offset", new Vector2(-1.6f, 0.8f)), ("phase2Size", 1.5f), ("phase2Tilt", -10f), ("phase2FlipX", false),
+                        ("phase2Spin", 0f), ("phase2LightRadius", 0f),
+                        ("seamSprite", plus), ("seamColor", new Color(1f, 0.93f, 0.62f)), ("seams", 3),
+                    });
+                    break;
+                case "l3.boss":
+                    fields.AddRange(new (string, object)[]
+                    {
+                        ("bodyScale", 1f), ("pulseAmount", 0.04f), ("pulsePeriod", 3.2f),
+                        ("auraColor", new Color(0.06f, 0.02f, 0.1f, 0.3f)), ("auraScale", 1.45f),
+                        ("glitchSprite", KenneyPack.Cell(8, 5)),
+                        ("glitchColorA", new Color(0.25f, 0.9f, 1f, 0.85f)), ("glitchColorB", new Color(1f, 0.25f, 0.6f, 0.85f)),
+                        ("glitchGapFull", 2.6f), ("glitchGapLow", 0.25f), ("glitchShift", 0.08f),
+                    });
+                    break;
+            }
+            foreach (var (field, value) in fields)
+                changed |= Field(p, field, value);
             return changed;
         }
 
@@ -242,8 +297,11 @@ namespace Game.Art.EditorTools
             {
                 changed |= Paint(sprite, key);
                 changed |= Outline(sprite);
-                if (root.GetComponent<IPhasedBoss>() == null) // bosses get their own presence (BossPresence)
-                    changed |= Look(root, sprite, enemy: true);
+                bool isBoss = root.GetComponent<IPhasedBoss>() != null;
+                // Bosses: a shadow and a breath (ASSIST floats: no feet), no drop-in; they get a BossPresence below.
+                changed |= Look(root, sprite, face: !isBoss, spawnIn: !isBoss, walk: key != "l3.boss");
+                if (isBoss)
+                    changed |= Presence(root, sprite, key);
             }
             if (root.TryGetComponent(out EnemyBase enemy))
                 changed |= Field(enemy, "telegraphColor", TintOf("telegraph"));
@@ -387,7 +445,7 @@ namespace Game.Art.EditorTools
             {
                 changed |= Paint(body, "player.body");
                 changed |= Outline(body);
-                changed |= Look(root, body, enemy: false);
+                changed |= Look(root, body, face: false, spawnIn: false, walk: true);
             }
             Transform gun = root.transform.Find("AimPivot/Square");
             if (gun != null && gun.TryGetComponent(out SpriteRenderer gunSprite))
@@ -553,6 +611,12 @@ namespace Game.Art.EditorTools
                 case bool b: p.boolValue = b; break;
                 case Color c when p.colorValue == c: return false;
                 case Color c: p.colorValue = c; break;
+                case float f when Mathf.Approximately(p.floatValue, f): return false;
+                case float f: p.floatValue = f; break;
+                case int i when p.intValue == i: return false;
+                case int i: p.intValue = i; break;
+                case Vector2 v when p.vector2Value == v: return false;
+                case Vector2 v: p.vector2Value = v; break;
                 case Object o when p.objectReferenceValue == o: return false;
                 case Object o: p.objectReferenceValue = o; break;
                 default: throw new System.ArgumentException($"Can't set '{field}' from {value}.");

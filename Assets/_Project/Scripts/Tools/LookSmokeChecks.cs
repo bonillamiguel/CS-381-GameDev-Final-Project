@@ -512,6 +512,38 @@ namespace Game.Tools
             check(CharacterLook.SpawnIns >= enemies, $"{tag} characters: enemies spawned in ({CharacterLook.SpawnIns} spawn-ins)");
         }
 
+        /// <summary>
+        /// Look pass 3 item 6: the boss is a presence. Phase 1: glow and light (Adam bigger), or ASSIST's aura and pulse.
+        /// Phase 2: Adam's implant and Godrick's dragon head are on and big enough to see. Late in the fight (after): ASSIST
+        /// glitches, and more often than at full HP.
+        /// </summary>
+        public void Boss(string tag, GameObject boss, int phase)
+        {
+            var p = boss != null ? boss.GetComponent<BossPresence>() : null;
+            check(p != null, $"{tag} boss presence: {(boss != null ? boss.name : "no boss")} has a BossPresence");
+            if (p == null)
+                return;
+            bool assist = boss.GetComponent<Game.Bosses.AssistBoss>() != null;
+            bool adam = boss.GetComponent<Game.Bosses.AdamSmashedBoss>() != null;
+            var look = boss.GetComponent<CharacterLook>();
+            if (phase == 1)
+            {
+                check(look != null && look.Shadow != null, $"{tag} boss presence: a shadow under it");
+                if (assist)
+                    check(p.HasAura && p.GlitchGap > 0f, $"{tag} boss presence: ASSIST has a dark aura and glitches (gap {p.GlitchGap:0.00}s)");
+                else
+                    check(p.Glowing && p.HasLight, $"{tag} boss presence: it glows (glow {p.Glowing}, light {p.HasLight})");
+                if (adam)
+                    check(p.BodyScale > 1.1f && p.DrawnHeight >= 2.8f, $"{tag} boss presence: Adam Smashed drawn bigger ({p.DrawnHeight:0.0} tall)");
+            }
+            else if (phase == 2 && !assist)
+                check(p.PieceShown && p.PieceSize >= 0.6f,
+                    $"{tag} boss presence: phase 2 piece on ({(adam ? "implant" : "dragon head")}, {p.PieceSize:0.00} tall)");
+            else if (phase == 3 && assist)
+                check(p.Glitches >= 2 && p.GlitchGap < 2f,
+                    $"{tag} boss presence: ASSIST glitches more as it's hurt ({p.Glitches} flickers, every {p.GlitchGap:0.00}s now)");
+        }
+
         private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;
 
         private static IEnumerator PeekWithPlayer(Camera camera, Room room, string shot, Vector2 focus)

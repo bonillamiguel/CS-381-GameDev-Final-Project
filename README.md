@@ -292,7 +292,7 @@ The same credits as the in-game roll (`credits` in [`docs/story.md`](docs/story.
 | Harrison | Built the game with Claude Code: code, story, temporary art and audio setup |
 | Miguel   | Core contracts (PR #1), player movement (#71), dash (#72), the first weapon system (#74) |
 | Qizhang  | Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo (#128) |
-| Santiago | Level 1 and 2 music picks (#75), playtest mode removal (#130) |
+| Santiago | Level 1 and 2 music picks (#75), playtest mode removal (#130), final audio mix and credits (#53) |
 
 The devlogs ([`docs/devlog`](docs/devlog)) say who did what, PR by PR.
 
@@ -307,12 +307,13 @@ Everything below ships in the game build. Add a row for every asset the game use
 | [w64devkit](https://github.com/skeeto/w64devkit) (x64): GCC, GNU Binutils, GDB, GNU Make, Mingw-w64 | Christopher Wellons; the GNU Project; the Mingw-w64 project | GPLv3+ (GCC, Binutils, GDB, Make; programs it builds use the GCC Runtime Library Exception); Mingw-w64 runtime: the licenses in `COPYING.MinGW-w64-runtime.txt` | Compiling C++ in the code editor (bundled, unmodified; `cpp/COPYING.MinGW-w64-runtime.txt`, and `licenses/cpp/` with the GPL, the runtime exception and a notice saying where the source is) |
 | [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) 1.2 | Kenney | CC0 | All world sprites ([`docs/art.md`](docs/art.md)) |
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | CC0 | Sound effects ([`docs/audio.md`](docs/audio.md)) |
-| [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 (credit requested, not required; he's in the credits roll) | Level 1 music |
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 | Melee swing sounds |
+| [Liberation Sans](https://github.com/liberationfonts/liberation-fonts) | Google and Red Hat | SIL Open Font License 1.1 | Code editor font |
+| [Cybershaman](https://opengameart.org/content/cybershaman) | Ruskerdax | CC0 (credit requested, not required; he's in the credits roll) | Title and Level 1 music |
 | [Whispers in the Fog](https://opengameart.org/content/whispers-in-the-fog) | Ruhinre | CC0 | Level 2 music |
 
-Made by us: the remaining sounds and the title music loop are generated in code (`SynthClips`). Level 3 has no music
-on purpose: a server hum and, in the final fight, a heartbeat, both from the Kenney packs above. The UI font
-is the system's monospace font (Consolas, or Cascadia Mono / Courier New), not bundled.
+`SynthClips` provides fallback sounds. Level 3 uses a server hum and, in the final fight, a heartbeat from the
+Kenney packs above. Most of the UI uses the system's monospace font (Consolas, Cascadia Mono or Courier New).
 
 Other packs are in the repository for later art work but **aren't used by the game**; they're listed with their
 licenses and open questions in [`docs/CREDITS.md`](docs/CREDITS.md).

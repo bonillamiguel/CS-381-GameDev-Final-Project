@@ -559,6 +559,11 @@ namespace Game.Tools
             Played(bank.shoot, "shoot");
             Played(bank.enemyHit, "enemy hit");
             Played(bank.enemyDeath, "enemy death");
+            if (level == 1)
+            {
+                Played(bank.swing, "melee swing");
+                Played(bank.dash, "dash");
+            }
             Played(bank.roomCleared, "room cleared");
             Played(bank.upgradePicked, "upgrade picked");
             Played(bank.bossDefeated, "boss defeated");

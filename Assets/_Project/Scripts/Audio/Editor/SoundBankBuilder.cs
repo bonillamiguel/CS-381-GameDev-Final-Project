@@ -7,15 +7,15 @@ using UnityEngine;
 namespace Game.Audio.EditorTools
 {
     /// <summary>
-    /// Tools > Audio > Create Sound Bank. Creates Data/Audio/SoundBank.asset from the three Kenney CC0 sound packs in
-    /// Assets/ThirdParty (Impact Sounds, Interface Sounds, Sci-Fi Sounds) and gives Levels 1 and 2 their music
+    /// Tools > Audio > Create Sound Bank. Creates Data/Audio/SoundBank.asset from the Kenney CC0 sound packs in
+    /// Assets/ThirdParty and gives Levels 1 and 2 their music
     /// (the CC0 tracks in Assets/ThirdParty/Cyberjunk and EldenNecklace). Level 3 gets no music on purpose: its
     /// "track" is a low server hum, and ASSIST's vitals timer adds a heartbeat (docs/story.md, "Sound in the Core").
     /// Runs at the start of Build Playable Scenes. Create-only like the other builders: an existing bank is kept as
     /// it is (tuned volumes survive), except that sounds added later (the heartbeat, the hum's volume) are filled in
     /// while they're still empty; a floor's music is only set when it's empty.
-    /// Each volume comes from measuring the clip (RMS over its loudest 100 ms) against the placeholder it replaces;
-    /// the numbers are in docs/audio.md.
+    /// Tools > Audio > Apply Final Combat Mix updates the melee, dash, enemy hit and enemy death sounds in an
+    /// existing bank. The mix and its calibration are in docs/audio.md.
     /// </summary>
     public static class SoundBankBuilder
     {
@@ -23,8 +23,14 @@ namespace Game.Audio.EditorTools
         private const string Impact = "Assets/ThirdParty/kenney_impact-sounds/Audio/";
         private const string Interface = "Assets/ThirdParty/kenney_interface-sounds/Audio/";
         private const string SciFi = "Assets/ThirdParty/kenney_sci-fi-sounds/Audio/";
+        private const string RpgAudio = "Assets/ThirdParty/kenney_rpg_audio/Audio/";
         private const string Level1Music = "Assets/ThirdParty/Cyberjunk/Music/ruskerdax_-_cybershaman.flac";
         private const string Level2Music = "Assets/ThirdParty/EldenNecklace/Music/whispers_in_the_fog.ogg";
+        private const float TitleMusicVolume = 0.25f;
+        private const float SwingVolume = 0.7f;
+        private const float DashVolume = 0.7f;
+        private const float EnemyHitVolume = 0.945f;
+        private const float EnemyDeathVolume = 0.8925f;
         /// <summary>Level 3's ambient hum: a 5-second low engine loop, the closest thing in the packs to a server room.</summary>
         private const string Level3Hum = SciFi + "spaceEngineLow_002.ogg";
         private const string HeartbeatPrefix = Impact + "impactSoft_heavy_00"; // a soft, heavy thud, pitched down
@@ -38,6 +44,21 @@ namespace Game.Audio.EditorTools
             SoundBank bank = Build();
             Selection.activeObject = bank;
             Debug.Log($"[SoundBankBuilder] {BankPath} ready; Level 1-2 music and the Level 3 hum set where empty.", bank);
+        }
+
+        [MenuItem("Tools/Audio/Apply Final Combat Mix")]
+        private static void ApplyFinalCombatMix()
+        {
+            SoundBank bank = AssetDatabase.LoadAssetAtPath<SoundBank>(BankPath);
+            if (bank == null)
+                bank = Build();
+
+            var so = new SerializedObject(bank);
+            SetFinalCombatSounds(so);
+            so.ApplyModifiedProperties();
+            AssetDatabase.SaveAssetIfDirty(bank);
+            Selection.activeObject = bank;
+            Debug.Log("[SoundBankBuilder] Applied the swing, dash, enemy hit and enemy death sounds.", bank);
         }
 
         public static SoundBank Build()
@@ -70,17 +91,20 @@ namespace Game.Audio.EditorTools
             return manager;
         }
 
+        public static void AddToTitle()
+        {
+            AudioManager manager = AddToScene(playMusic: true);
+            EditorAssetUtil.Set(manager, ("music", Clip(Level1Music)), ("musicVolume", TitleMusicVolume));
+        }
+
         private static void Fill(SoundBank bank)
         {
             var so = new SerializedObject(bank);
             // Placeholder loudness x 0.55 (the old SFX volume) / measured loudness x 0.8 (the new one), rounded.
             SetSound(so, "shoot", 1f, Variants(SciFi + "laserSmall_00", 4));            // 4: the 5th is 3x louder
-            SetSound(so, "swing", 0.7f);                                                // no whoosh in the packs: placeholder
-            SetSound(so, "dash", 0.7f);                                                 // same
+            SetFinalCombatSounds(so);
             SetSound(so, "playerHurt", 0.8f, Variants(Impact + "impactPunch_heavy_00", 5));
             SetSound(so, "playerDeath", 0.8f, Clip(SciFi + "lowFrequency_explosion_000.ogg"));
-            SetSound(so, "enemyHit", 0.6f, Variants(Impact + "impactGeneric_light_00", 5));
-            SetSound(so, "enemyDeath", 0.35f, Clip(SciFi + "explosionCrunch_000.ogg")); // the others run 1.3-2 s
             SetSound(so, "bossDefeated", 0.7f, Clip(SciFi + "lowFrequency_explosion_001.ogg"));
             SetSound(so, "upgradePicked", 0.5f, Clip(Interface + "confirmation_001.ogg"));
             SetSound(so, "fragmentCollected", 0.55f, Clip(Interface + "maximize_006.ogg"));
@@ -106,6 +130,15 @@ namespace Game.Audio.EditorTools
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(bank);
+        }
+
+        private static void SetFinalCombatSounds(SerializedObject so)
+        {
+            SetSound(so, "swing", SwingVolume, Clip(RpgAudio + "knifeSlice.ogg"), Clip(RpgAudio + "knifeSlice2.ogg"));
+            SetSound(so, "dash", DashVolume, Clip(SciFi + "doorOpen_000.ogg"));
+            // Match the approved one-shot levels: 0.42 * 1.8 (hit) and 0.42 * 1.7 (death), with a 0.8 SFX base.
+            SetSound(so, "enemyHit", EnemyHitVolume, Clip(SciFi + "impactMetal_004.ogg"));
+            SetSound(so, "enemyDeath", EnemyDeathVolume, Clip(SciFi + "explosionCrunch_000.ogg"));
         }
 
         /// <summary>

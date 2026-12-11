@@ -420,7 +420,7 @@ namespace Game.Art.EditorTools
                 K("Gate tower", 5, 19, Stone, -6f, 3f, 1.4f, 2.2f),
                 K("Gate tower", 5, 19, Stone, -2f, 3f, 1.4f, 2.2f),
                 K("Gate arch", 12, 11, Stone, -4f, 3.1f, 2.8f, 2.4f),
-                K("Portcullis", 5, 3, C(0.42f, 0.4f, 0.36f), -4f, 2.9f, 2.2f, 1.8f, order: 1),
+                K("Portcullis", 5, 3, C(0.42f, 0.4f, 0.36f), -4f, 2.9f, 2.2f, 1.8f),
                 K("Seal glow", 11, 1, seal, -4f, 2.6f, 3.2f, 2.6f, flat: true),
                 K("Golden seal", 43, 6, Gold, -4f, 2.7f, 1.1f, 1.1f, light: true, order: 1),
                 K("Rubble", 16, 12, Stone, -5.5f, 1.2f, 0.8f, 0.8f),
@@ -482,13 +482,14 @@ namespace Game.Art.EditorTools
             // The throne hall (boss room, 30 x 20): a throne with a crown at the north wall on a dais, a carpet down the
             // middle, braziers, and statues with glued-on arms all along the walls, bead strings hung between them.
             landmark.Add(K("Dais", 8, 5, C(0.26f, 0.22f, 0.15f), 0f, 7.6f, 5f, 2f, flat: true));
-            landmark.Add(K("Royal carpet", 8, 5, C(0.3f, 0.22f, 0.12f), 0f, 1f, 2.4f, 12f, flat: true));
-            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), -1.3f, 1f, 0.15f, 12f, flat: true));
-            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), 1.3f, 1f, 0.15f, 12f, flat: true));
+            // The carpet runs up to the dais (no overlap: flat pieces share one order).
+            landmark.Add(K("Royal carpet", 8, 5, C(0.3f, 0.22f, 0.12f), 0f, 0.8f, 2.4f, 11.6f, flat: true));
+            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), -1.3f, 0.8f, 0.15f, 11.6f, flat: true));
+            landmark.Add(K("Carpet trim", 8, 5, C(0.75f, 0.6f, 0.25f, 0.6f), 1.3f, 0.8f, 0.15f, 11.6f, flat: true));
             landmark.Add(K("Throne back", 8, 5, throne, 0f, 8.3f, 1.6f, 1.6f));
             landmark.Add(K("Throne seat", 8, 5, C(0.42f, 0.32f, 0.14f), 0f, 7.4f, 1.9f, 0.6f, order: 1));
-            landmark.Add(K("Throne arm", 8, 5, throne, -1f, 7.7f, 0.3f, 1f, order: 1));
-            landmark.Add(K("Throne arm", 8, 5, throne, 1f, 7.7f, 0.3f, 1f, order: 1));
+            landmark.Add(K("Throne arm", 8, 5, throne, -1.05f, 7.7f, 0.3f, 1f));
+            landmark.Add(K("Throne arm", 8, 5, throne, 1.05f, 7.7f, 0.3f, 1f));
             landmark.Add(K("Crown", 44, 2, Gold, 0f, 8.4f, 0.9f, 0.9f, light: true, order: 1));
             landmark.Add(K("Brazier", 4, 15, Gold, -3f, 8f, light: true));
             landmark.Add(K("Brazier", 4, 15, Gold, 3f, 8f, light: true));
@@ -633,8 +634,12 @@ namespace Game.Art.EditorTools
             };
             foreach (var s in screens)
             {
-                landmark.Add(K("Title screen frame", 8, 5, frame, s.x, s.y, 5f, 1.75f, flat: true));
-                landmark.Add(K("Title screen", 8, 5, screen, s.x, s.y, 4.8f, 1.55f, flat: true, order: 1));
+                // The frame is four strips around the screen (nothing flat overlaps at the same order).
+                landmark.Add(K("Title screen", 8, 5, screen, s.x, s.y, 4.8f, 1.55f, flat: true));
+                landmark.Add(K("Frame top", 8, 5, frame, s.x, s.y + 0.85f, 5f, 0.15f, flat: true));
+                landmark.Add(K("Frame bottom", 8, 5, frame, s.x, s.y - 0.85f, 5f, 0.15f, flat: true));
+                landmark.Add(K("Frame left", 8, 5, frame, s.x - 2.475f, s.y, 0.15f, 1.55f, flat: true));
+                landmark.Add(K("Frame right", 8, 5, frame, s.x + 2.475f, s.y, 0.15f, 1.55f, flat: true));
                 landmark.AddRange(Title(s.line1, s.tint, s.x, s.y + 0.32f, 0.42f, order: 1));
                 landmark.AddRange(Title(s.line2, s.tint, s.x, s.y - 0.32f, 0.42f, order: 1));
                 landmark.Add(K("Screen light", 8, 5, new Color(s.tint.r, s.tint.g, s.tint.b, 0f), s.x, s.y, 0.1f, 0.1f, flat: true, light: true));

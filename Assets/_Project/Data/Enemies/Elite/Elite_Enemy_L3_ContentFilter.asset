@@ -18,10 +18,10 @@ MonoBehaviour:
   maxHealth: 240
   moveSpeed: 1.5
   knockbackResistance: 0.6
-  contactDamage: 10.8
-  attackDamage: 37.8
+  contactDamage: 4.05
+  attackDamage: 29.7
   attackRange: 3.2
-  attackCooldown: 2.2
+  attackCooldown: 2.6
   telegraphTime: 0.7
   preferredDistance: 0
   currencyMin: 1

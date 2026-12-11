@@ -106,6 +106,13 @@ namespace Game.Tools
                 $"{tag} maps: solid-looking props stand against walls or in corners ({dressing.SolidInOpen} in the open" +
                 $"{(dressing.SolidInOpen > 0 ? ": " + string.Join("; ", dressing.SolidInOpenNames) : "")}), open-floor props are " +
                 $"floor-level ({data.floorProps.Count}, {(smallOpen ? "all small" : "some too big")})");
+            // S10: the clusters in the middle of rooms (cars, desks, safes, crates, barrels) are the rooms' own cover: each
+            // cover sprite sits on a tile of the room's collider tilemap.
+            var offNames = new System.Collections.Generic.List<string>();
+            int off = dressing.CoverOffBlocks(offNames);
+            if (data.cover.Count > 0)
+                check(off == 0, $"{tag} maps: every cover sprite sits on a block you collide with ({dressing.CoverPlaced} placed, " +
+                                $"{off} not{(off > 0 ? ": " + string.Join("; ", offNames) : "")})");
 
             if (data.floorBase != null)
                 CalmFloor(tag, data, dressing, generator);

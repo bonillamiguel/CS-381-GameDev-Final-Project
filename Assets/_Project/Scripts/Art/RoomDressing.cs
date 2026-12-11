@@ -56,6 +56,7 @@ namespace Game.Art
         private readonly Dictionary<(Sprite, Color), Tile> tileCache = new Dictionary<(Sprite, Color), Tile>();
         private readonly Dictionary<Room, GameObject> underlays = new Dictionary<Room, GameObject>();
         private readonly List<string> solidInOpen = new List<string>();
+        private readonly List<(Tilemap walls, Vector3Int cell, Transform piece)> cover = new List<(Tilemap, Vector3Int, Transform)>();
         private readonly List<string> landmarkSkipped = new List<string>();
         private Coroutine pending;
 
@@ -73,6 +74,30 @@ namespace Game.Art
         /// </summary>
         public int SolidInOpen { get; private set; }
         public IReadOnlyList<string> SolidInOpenNames => solidInOpen;
+        /// <summary>Cover sprites placed on this floor (drawn over obstacle blocks).</summary>
+        public int CoverPlaced => cover.Count;
+
+        /// <summary>
+        /// S10: cover sprites that don't sit on a block you collide with (the cell has no tile on the room's collider
+        /// tilemap, or the piece has moved off it). Should be none: cover is the rooms' real cover, never decoration.
+        /// </summary>
+        public int CoverOffBlocks(List<string> names)
+        {
+            int off = 0;
+            foreach (var (walls, cell, piece) in cover)
+            {
+                if (piece == null)
+                    continue;
+                bool solid = walls != null && walls.TryGetComponent(out TilemapCollider2D c) && c.enabled && walls.HasTile(cell) &&
+                             walls.WorldToCell(piece.position) == cell;
+                if (solid)
+                    continue;
+                off++;
+                if (names != null && names.Count < 6)
+                    names.Add($"{piece.name} at ({piece.position.x:0.0}, {piece.position.y:0.0})");
+            }
+            return off;
+        }
         public Room LandmarkRoom { get; private set; }
         public int LandmarkPieces { get; private set; }
         /// <summary>Landmark pieces left out (in a wall or a doorway in use), by name (smoke: the throne is never one).</summary>
@@ -135,6 +160,7 @@ namespace Game.Art
             alarmLamps.Clear();
             FloorTiles = VariantTiles = GroupsPlaced = GroupsMissed = SolidInOpen = 0;
             solidInOpen.Clear();
+            cover.Clear();
             LandmarkRoom = null;
             LandmarkPieces = 0;
             landmarkSkipped.Clear();
@@ -241,7 +267,8 @@ namespace Game.Art
                             bool backed = Current.coverBacking.a > 0f && Current.floorBase != null;
                             if (backed) // one solid block, the sprite over it (look pass 2)
                                 Sprite(root, "Cover backing", Current.floorBase, Current.coverBacking, cell, Vector2.one, propOrder, false);
-                            Place(root, p, cell, backed ? propOrder + 1 : propOrder, random, ref lights);
+                            SpriteRenderer coverPiece = Place(root, p, cell, backed ? propOrder + 1 : propOrder, random, ref lights);
+                            cover.Add((grid.Walls, new Vector3Int(x, y, 0), coverPiece.transform));
                             placed++;
                         }
             // Groups (camps, stalls, rows of parked cars).

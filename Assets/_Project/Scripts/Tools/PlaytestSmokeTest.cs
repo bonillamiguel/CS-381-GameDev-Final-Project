@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Game.Audio;
 using Game.Bosses;
 using Game.Combat;
@@ -593,6 +594,7 @@ namespace Game.Tools
                 Check(bossCopiedCount >= 1, $"{tag} ASSIST copied the player's upgrades ({bossCopiedCount})");
                 Check(vitalsRunning && vitalsFirst > 0f && vitalsLast < vitalsFirst,
                     $"{tag} vitals timer running and counting down ({vitalsFirst:0.0} -> {vitalsLast:0.0})");
+                CheckAssistCopies(tag, (AssistBoss)boss, health);
             }
             int beatsBefore = audioManager != null ? audioManager.HeartbeatsPlayed : 0;
             yield return new WaitForSecondsRealtime(0.8f); // the phase-2 piece has popped on
@@ -602,6 +604,8 @@ namespace Game.Tools
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 3);
             if (boss is AssistBoss && audioManager != null)
                 CheckHeartbeat(tag, audioManager.HeartbeatsPlayed - beatsBefore);
+            if (boss is AssistBoss copier)
+                yield return AssistBehaviourChecks(tag, copier);
             health.Kill();
             if (boss is AssistBoss)
             {
@@ -657,6 +661,70 @@ namespace Game.Tools
             Check(!phased.Gate.Locked && hitAfter && health.Current < before,
                 $"{tag} takes damage again after the transition ({waited:0.0} s, transition {phased.PhaseTransitionSeconds:0.0} s)");
             Log($"BALANCE {tag} phase gate: clamped at {floorHp:0} HP, invulnerable {waited:0.0} s after the line played");
+        }
+
+        /// <summary>
+        /// S12 fix 2: ASSIST copies the build. Its HP and damage scaled with the build when the fight started, the copies
+        /// are Tech upgrades only, a fragment it tried failed (when he holds one), and its attack changes match what it
+        /// copied.
+        /// </summary>
+        private void CheckAssistCopies(string tag, AssistBoss assist, Health health)
+        {
+            int held = Game.Upgrades.BuildPower.Count(RunStats.Current.Upgrades);
+            Check(held == 0 || (assist.HealthScale > 1f && assist.DamageScale > 1f),
+                $"{tag} ASSIST scaled with the build ({held} upgrades): HP x{assist.HealthScale:0.00} ({health.Max:0}), damage x{assist.DamageScale:0.00}");
+            Check(assist.Data == null || health.Max >= assist.Data.MaxHealth * assist.HealthScale - 1f,
+                $"{tag} ASSIST's max HP includes the build scale ({health.Max:0} >= {(assist.Data != null ? assist.Data.MaxHealth : 0f) * assist.HealthScale:0})");
+            bool tech = true;
+            var expected = AssistBoss.Behaviour.None;
+            foreach (UpgradeData u in assist.CopiedUpgrades)
+            {
+                tech &= u.Pool == UpgradePool.Tech;
+                expected |= AssistBoss.BehavioursOf(u);
+            }
+            Check(tech, $"{tag} ASSIST copies only Tech upgrades ({string.Join(", ", assist.CopiedUpgrades.Select(u => u.DisplayName))})");
+            Check(assist.Behaviours == expected, $"{tag} ASSIST's attacks change with what it copied ({assist.Behaviours}, expected {expected})");
+            bool hasFragment = RunStats.Current.FragmentsCollected > 0;
+            Check(!hasFragment || (assist.FailedFragment != null && !assist.CopiedUpgrades.Contains(assist.FailedFragment)),
+                $"{tag} the fragment ASSIST tried doesn't run for it ({(assist.FailedFragment != null ? assist.FailedFragment.DisplayName : "none")})");
+
+            // Every kind of copy maps to an attack change (the real upgrade assets).
+            var all = Resources.FindObjectsOfTypeAll<UpgradeData>();
+            (string name, AssistBoss.Behaviour behaviour)[] kinds =
+            {
+                ("Overstretched Tendons", AssistBoss.Behaviour.Dash), ("Sandwichvistan", AssistBoss.Behaviour.Dash),
+                ("Smart-ish Link", AssistBoss.Behaviour.Homing), ("Overclocked Trigger Finger", AssistBoss.Behaviour.Multishot),
+                ("Mono-Wi-Fi", AssistBoss.Behaviour.Multishot), ("Gorilla Grip Arms", AssistBoss.Behaviour.Slam),
+            };
+            foreach ((string name, AssistBoss.Behaviour behaviour) in kinds)
+            {
+                UpgradeData u = all.FirstOrDefault(x => x.DisplayName == name);
+                Check(u != null && (AssistBoss.BehavioursOf(u) & behaviour) != 0, $"{tag} ASSIST copying {name} gives it {behaviour}");
+            }
+            UpgradeData fragment = all.FirstOrDefault(x => x.Pool == UpgradePool.Imagination);
+            Check(fragment == null || AssistBoss.BehavioursOf(fragment) == AssistBoss.Behaviour.None,
+                $"{tag} a fragment gives ASSIST nothing ({(fragment != null ? fragment.DisplayName : "none loaded")})");
+        }
+
+        /// <summary>S12 fix 2: made to copy a dash, homing and attack speed, it dashes, and its bullets home and come in threes.</summary>
+        private IEnumerator AssistBehaviourChecks(string tag, AssistBoss assist)
+        {
+            var all = Resources.FindObjectsOfTypeAll<UpgradeData>();
+            var copies = new List<UpgradeData>();
+            foreach (string name in new[] { "Overstretched Tendons", "Smart-ish Link", "Overclocked Trigger Finger" })
+            {
+                UpgradeData u = all.FirstOrDefault(x => x.DisplayName == name);
+                if (u != null)
+                    copies.Add(u);
+            }
+            assist.CopyFrom(copies);
+            int dashes = assist.Dashes, homing = assist.HomingShots, sides = assist.SideShots;
+            yield return MetaSmokeFlow.WaitFor(() => assist == null || (assist.Dashes > dashes && assist.HomingShots > homing && assist.SideShots > sides), 14f);
+            if (assist == null)
+                yield break;
+            Check(assist.Dashes > dashes, $"{tag} ASSIST dashes after copying a dash upgrade ({assist.Dashes - dashes})");
+            Check(assist.HomingShots > homing, $"{tag} ASSIST's bullets home after copying Smart-ish Link ({assist.HomingShots - homing})");
+            Check(assist.SideShots > sides, $"{tag} ASSIST fires side bullets after copying attack speed ({assist.SideShots - sides})");
         }
 
         /// <summary>#24: the level's AudioManager plays from the SoundBank, with the floor's music at its own volume.</summary>

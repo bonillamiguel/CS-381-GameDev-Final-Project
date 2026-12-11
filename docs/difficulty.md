@@ -133,3 +133,23 @@ every build reports the real numbers.
   transition.
 - The shipped assets are moved once by `BossAssetBuilder.MigrateBalance` (`EditorAssetUtil.Migrate`): a field is
   written only while it still holds the old shipped value, so Inspector tuning is kept.
+
+## Fix 2: ASSIST copies your build
+
+- **When the fight starts** (`AssistBoss.ScaleFor`, after Heat): max HP x (1 + (offense - 1) x **HP Power Share** 0.35 +
+  upgrades x **HP Per Upgrade** 0.005), capped at 3x; damage x (1 + upgrades x **Damage Per Upgrade** 0.02), capped at
+  1.6x. Offense is `BuildPower.Offense` (damage x best of melee/ranged x attack speed x average crit, relative to no
+  upgrades). A mid build (~20 upgrades, offense ~3.5) gives it ~2.0x HP (~11,000) and 1.4x damage; a stronger build still
+  kills it faster, just never in seconds.
+- **Phase 2**: it copies the Tech upgrades you hold the most of (1, +1 per **Upgrades Per Copy** 7 held, up to **Max
+  Copies** 4). Their stats become its buffs (as before) and each kind changes its attacks (`AssistBoss.BehavioursOf`):
+
+  | You have | ASSIST gets |
+  | --- | --- |
+  | Dash upgrades (Overstretched Tendons, Discount Synapse Booster, Bloodhound's Shuffle, Sandwichvistan) | **Dash**: a red line, then it dashes through it |
+  | Smart-ish Link (homing) | its bullets **home** (strength 0.3) |
+  | Attack speed (Overclocked Trigger Finger), Mono-Wi-Fi (chain) | **Multishot**: two weaker bullets beside every bullet |
+  | Melee damage (Gorilla Grip Arms), knockback (Great Rune) | **Slam**: a red circle, then a shockwave when you're close |
+
+- Fragments still fail for it, as scripted: it never copies an Imagination upgrade; with one held, it tries one
+  (`FailedFragment`, a red flash) and the `boss-assist-phase2-fragment` line plays.

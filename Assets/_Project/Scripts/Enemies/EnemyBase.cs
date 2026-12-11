@@ -537,15 +537,18 @@ namespace Game.Enemies
             return target.TakeDamage(new DamageInfo(damage, Team.Enemy, gameObject, dir, knockback));
         }
 
-        /// <summary>Fires a pooled projectile of this enemy's team.</summary>
-        protected void FireProjectile(Projectile prefab, Vector2 from, Vector2 direction, float speed, float damage,
-                                      float lifetime, float knockback = 2f)
+        /// <summary>Fires a pooled projectile of this enemy's team. Returns it (null without a prefab), e.g. to make it home.</summary>
+        protected Projectile FireProjectile(Projectile prefab, Vector2 from, Vector2 direction, float speed, float damage,
+                                            float lifetime, float knockback = 2f)
         {
             if (prefab == null)
-                return;
+                return null;
             Projectile shot = ProjectilePool.Spawn(prefab, from);
+            if (shot == null)
+                return null;
             var hit = new DamageInfo(damage, Team.Enemy, gameObject, direction, knockback);
             shot.Launch(hit, direction.normalized * speed, lifetime);
+            return shot;
         }
 
         protected virtual void OnDrawGizmosSelected()

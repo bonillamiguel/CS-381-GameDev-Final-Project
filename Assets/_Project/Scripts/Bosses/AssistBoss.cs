@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Game.Combat;
 using Game.Core;
 using Game.Meta;
+using Game.Upgrades;
 using UnityEngine;
 
 namespace Game.Bosses
@@ -18,9 +19,20 @@ namespace Game.Bosses
     ///                     at a time.
     ///   Token ring:       a red circle grows around it, then a ring of bullets with a gap aimed at the player
     ///                     (the gap is the safe spot).
-    /// Phase 2 (BossBase) at 50% HP: it reads RunStats and copies up to copyCount of the player's upgrades,
-    /// turning their stat changes into its own buffs (damage, crits, speed, attack rate, HP...), switches to the
-    /// player's bullet look, and raises GameEvents.BossCopiedUpgrades (the HUD shows which ones).
+    /// It copies your build (S12 fix 2):
+    ///   When the fight starts, its max HP and damage scale with the player's build (BuildPower): HP x
+    ///   (1 + (offense - 1) x hpPowerShare + upgrades x hpPerUpgrade), damage x (1 + upgrades x damagePerUpgrade),
+    ///   each capped. A stronger build still kills it faster, just not in seconds.
+    ///   Phase 2 (BossBase) at 50% HP: it copies the player's Tech upgrades they hold the most of (1 + one per
+    ///   upgradesPerCopy held, up to maxCopies): their stat changes become its buffs (damage, crits, speed, attack
+    ///   rate, HP...), and each copied kind changes its attacks (BehavioursOf):
+    ///     dash upgrades     -> Dash: a short red line, then it dashes through it;
+    ///     homing            -> its bullets curve toward the player;
+    ///     attack speed, chain hits -> Multishot: every bullet comes with two at its sides;
+    ///     melee damage, knockback  -> Slam: a red circle around it, then a shockwave when the player is close.
+    ///   If the player took an imagination fragment, it tries one of those too and it fails (FailedFragment; the
+    ///   phase-2 line "This one doesn't... run."). It switches to the player's bullet look and raises
+    ///   GameEvents.BossCopiedUpgrades with what worked (the HUD shows them).
     /// Death: walls vanish, BossDefeated + RoomCleared (BossBase); on Level 3 that ends the run as a win.
     /// </summary>
     public class AssistBoss : BossBase
@@ -32,7 +44,20 @@ namespace Game.Bosses
             TokenRing,
             Spiral,     // suspicion tier 1+: a rotating stream of bullets
             Fan,        // suspicion tier 2+: a wide fan aimed at the player
-            DoubleRing  // suspicion tier 3+: two offset rings, each with a gap
+            DoubleRing, // suspicion tier 3+: two offset rings, each with a gap
+            Dash,       // S12: copied a dash upgrade
+            Slam        // S12: copied a melee upgrade
+        }
+
+        /// <summary>S12: what a copied upgrade changes about ASSIST's attacks.</summary>
+        [System.Flags]
+        public enum Behaviour
+        {
+            None = 0,
+            Dash = 1,
+            Homing = 2,
+            Multishot = 4,
+            Slam = 8,
         }
 
         [Header("Predictive shots")]
@@ -70,10 +95,51 @@ namespace Game.Bosses
         [SerializeField, Min(0.1f)] private float ringBulletSpeed = 7f;
 
         [Header("Phase 2: copy the player's upgrades")]
-        [SerializeField, Min(0)] private int copyCount = 3;
+        [Tooltip("S12: it copies 1 upgrade, plus one more for every this many the player holds...")]
+        [SerializeField, Min(1)] private int upgradesPerCopy = 7;
+        [Tooltip("...up to this many.")]
+        [SerializeField, Min(1)] private int maxCopies = 4;
         [Tooltip("Boss HP healed per point of max HP an upgrade gives the player.")]
         [SerializeField, Min(0f)] private float healPerMaxHp = 4f;
         [SerializeField, Min(0f)] private float bulletLifetime = 3f;
+
+        [Header("S12: scales with the player's build (when the fight starts)")]
+        [Tooltip("Share of the build's offense multiplier (BuildPower.Offense) added to its max HP: 0.35 = a build doing 3x " +
+                 "damage gives it 1.7x HP.")]
+        [SerializeField, Range(0f, 1f)] private float hpPowerShare = 0.35f;
+        [Tooltip("Extra max HP per upgrade held (0.005 = +0.5%).")]
+        [SerializeField, Min(0f)] private float hpPerUpgrade = 0.005f;
+        [SerializeField, Min(1f)] private float maxHealthScale = 3f;
+        [Tooltip("Extra damage per upgrade held (0.02 = +2%).")]
+        [SerializeField, Min(0f)] private float damagePerUpgrade = 0.02f;
+        [SerializeField, Min(1f)] private float maxDamageScale = 1.6f;
+
+        [Header("S12: copied dash")]
+        [SerializeField, Min(0.1f)] private float dashTelegraph = 0.55f;
+        [SerializeField, Min(1f)] private float dashDistance = 7f;
+        [SerializeField, Min(1f)] private float dashSpeed = 22f;
+        [SerializeField, Min(0.1f)] private float dashWidth = 1.4f;
+        [SerializeField, Min(0.1f)] private float dashHitRadius = 1.7f;
+        [SerializeField, Min(0f)] private float dashDamageMultiplier = 1.3f;
+        [SerializeField, Min(0f)] private float dashKnockback = 9f;
+
+        [Header("S12: copied homing")]
+        [Tooltip("Homing strength of its bullets (the player's Smart-ish Link is 0.5).")]
+        [SerializeField, Range(0f, 1f)] private float copiedHoming = 0.3f;
+
+        [Header("S12: copied attack speed / chain hits")]
+        [SerializeField, Range(0f, 45f)] private float multishotSpread = 14f;
+        [SerializeField, Range(0f, 1f)] private float multishotDamage = 0.6f;
+
+        [Header("S12: copied melee")]
+        [SerializeField, Min(0.1f)] private float slamTelegraph = 0.8f;
+        [SerializeField, Min(0.5f)] private float slamRadius = 3.4f;
+        [Tooltip("Only chosen when the player is within slamRadius + this.")]
+        [SerializeField, Min(0f)] private float slamReach = 2.5f;
+        [SerializeField, Min(0f)] private float slamDamageMultiplier = 1.5f;
+        [SerializeField, Min(0f)] private float slamKnockback = 12f;
+        [SerializeField] private Color slamFlashColor = new Color(0.4f, 0.9f, 1f, 0.7f);
+        [SerializeField] private Color fragmentFailColor = new Color(1f, 0.3f, 0.35f, 0.8f);
 
         [Header("Suspicion (#36): one extra pattern per tier reached")]
         [SerializeField, Min(0)] private int patternsPerTier = 1;
@@ -100,14 +166,32 @@ namespace Game.Bosses
         private readonly List<(Vector2 from, Vector2 to)> plannedWalls = new List<(Vector2, Vector2)>();
         private readonly List<ArenaWall> walls = new List<ArenaWall>();
 
-        // Buffs copied from the player in phase 2.
+        // Buffs copied from the player in phase 2 (damage starts at the build's DamageScale).
         private float damageMultiplier = 1f;
         private float critChance;
         private float speedMultiplier = 1f;
         private float cooldownMultiplier = 1f;
         private readonly List<UpgradeData> copied = new List<UpgradeData>();
 
+        // Copied dash.
+        private Vector2 dashStart;
+        private float dashLength;
+        private float dashEnd;
+        private bool dashHit, dashBlocked;
+
         public IReadOnlyList<UpgradeData> CopiedUpgrades => copied;
+        /// <summary>S12: what the copied upgrades changed about its attacks.</summary>
+        public Behaviour Behaviours { get; private set; }
+        /// <summary>S12: the fragment it tried to copy and couldn't run (null when the player had none).</summary>
+        public UpgradeData FailedFragment { get; private set; }
+        /// <summary>S12: its max HP and damage relative to its EnemyData, from the player's build at the start.</summary>
+        public float HealthScale { get; private set; } = 1f;
+        public float DamageScale { get; private set; } = 1f;
+        /// <summary>S12, smoke test: dashes done, homing bullets and side bullets fired, slams landed or missed.</summary>
+        public int Dashes { get; private set; }
+        public int HomingShots { get; private set; }
+        public int SideShots { get; private set; }
+        public int Slams { get; private set; }
         public bool WallsUp
         {
             get
@@ -129,6 +213,35 @@ namespace Game.Bosses
         protected override float MoveSpeed => base.MoveSpeed * speedMultiplier;
         protected override float CooldownDuration => base.CooldownDuration * cooldownMultiplier;
 
+        protected override void Start()
+        {
+            base.Start();
+            ScaleToBuild();
+        }
+
+        /// <summary>S12: max HP and damage from the player's build, once, as the fight starts (after Heat's HP).</summary>
+        private void ScaleToBuild()
+        {
+            GameObject player = PlayerLocator.Player;
+            PlayerStats stats = player != null && player.TryGetComponent(out Game.Player.PlayerStatsHolder holder) ? holder.Stats : null;
+            (float health, float damage) = ScaleFor(stats, BuildPower.Count(RunStats.Current.Upgrades));
+            HealthScale = health;
+            DamageScale = damage;
+            damageMultiplier = damage;
+            if (health > 1f)
+                Health.SetMaxHealth(Health.Max * health); // gains heal by the difference: still full
+            Debug.Log($"[AssistBoss] Scaled to the build: HP x{health:0.00} ({Health.Max:0}), damage x{damage:0.00}.", this);
+        }
+
+        /// <summary>S12: the HP and damage scale a build gives it (used by the fight and the smoke test's balance sim).</summary>
+        public (float health, float damage) ScaleFor(PlayerStats stats, int upgradeCount)
+        {
+            float offense = BuildPower.Offense(stats);
+            float health = Mathf.Clamp(1f + (offense - 1f) * hpPowerShare + upgradeCount * hpPerUpgrade, 1f, maxHealthScale);
+            float damage = Mathf.Clamp(1f + upgradeCount * damagePerUpgrade, 1f, maxDamageScale);
+            return (health, damage);
+        }
+
         protected override float TelegraphDuration
         {
             get
@@ -137,6 +250,8 @@ namespace Game.Bosses
                 {
                     case Attack.Predictive: return PhaseTelegraph(predictiveTelegraph);
                     case Attack.Walls: return PhaseTelegraph(wallTelegraph);
+                    case Attack.Dash: return PhaseTelegraph(dashTelegraph);
+                    case Attack.Slam: return PhaseTelegraph(slamTelegraph);
                     default: return PhaseTelegraph(ringTelegraph);
                 }
             }
@@ -150,6 +265,16 @@ namespace Game.Bosses
             if (ExtraPatterns >= 1) options.Add(Attack.Spiral);
             if (ExtraPatterns >= 2) options.Add(Attack.Fan);
             if (ExtraPatterns >= 3) options.Add(Attack.DoubleRing);
+            if ((Behaviours & Behaviour.Dash) != 0)
+            {
+                options.Add(Attack.Dash);
+                options.Add(Attack.Dash);
+            }
+            if ((Behaviours & Behaviour.Slam) != 0 && HasTarget && DistanceToTarget <= slamRadius + slamReach)
+            {
+                options.Add(Attack.Slam);
+                options.Add(Attack.Slam);
+            }
             return PickDifferent(options, last);
         }
 
@@ -162,6 +287,11 @@ namespace Game.Bosses
             aimDirection = PredictedDirection();
             if (current == Attack.Walls)
                 PlanWalls();
+            else if (current == Attack.Dash)
+            {
+                aimDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
+                dashLength = DashLength(aimDirection);
+            }
         }
 
         protected override void OnTelegraphUpdate(float progress)
@@ -195,6 +325,21 @@ namespace Game.Bosses
                     aimDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
                     aimLine.Progress = progress;
                     aimLine.ShowLine(Position, Position + aimDirection * aimLineLength, 0.12f);
+                    break;
+
+                case Attack.Dash:
+                    if (progress < 0.5f && DirectionToTarget != Vector2.zero)
+                    {
+                        aimDirection = DirectionToTarget;
+                        dashLength = DashLength(aimDirection);
+                    }
+                    aimLine.Progress = progress;
+                    aimLine.ShowLine(Position, Position + aimDirection * dashLength, dashWidth);
+                    break;
+
+                case Attack.Slam:
+                    area.Progress = progress;
+                    area.ShowArea(Position, slamRadius * Mathf.Lerp(0.4f, 1f, progress));
                     break;
             }
         }
@@ -270,11 +415,55 @@ namespace Game.Bosses
                     }
                     break;
                 }
+
+                case Attack.Dash:
+                    dashStart = Position;
+                    dashHit = dashBlocked = false;
+                    dashEnd = Time.time + dashLength / Mathf.Max(0.1f, dashSpeed * speedMultiplier) * 1.5f + 0.1f;
+                    Dashes++;
+                    break;
+
+                case Attack.Slam:
+                    Flash(Position, slamRadius, slamFlashColor);
+                    ScreenShake.Shake(0.25f, 0.25f);
+                    DamagePlayerInRadius(Position, slamRadius, data.AttackDamage * damageMultiplier * slamDamageMultiplier, slamKnockback);
+                    Slams++;
+                    break;
             }
+        }
+
+        protected override Vector2 AttackVelocity() =>
+            current == Attack.Dash && !dashBlocked ? aimDirection * dashSpeed * speedMultiplier : Vector2.zero;
+
+        private void OnCollisionEnter2D(Collision2D collision)
+        {
+            if (CurrentState == State.Attack && current == Attack.Dash && !collision.collider.isTrigger &&
+                collision.collider.GetComponentInParent<IDamageable>() == null)
+                dashBlocked = true;
+        }
+
+        /// <summary>How far a dash that way can go before a wall (or a partition).</summary>
+        private float DashLength(Vector2 direction)
+        {
+            float length = dashDistance;
+            foreach (RaycastHit2D hit in Physics2D.CircleCastAll(Position, dashWidth * 0.45f, direction, dashDistance))
+            {
+                Collider2D col = hit.collider;
+                if (col.isTrigger || col.transform.IsChildOf(transform) || col.GetComponentInParent<IDamageable>() != null)
+                    continue;
+                length = Mathf.Min(length, hit.distance);
+            }
+            return Mathf.Max(1f, length);
         }
 
         protected override bool AttackUpdate()
         {
+            if (current == Attack.Dash)
+            {
+                if (!dashHit && DamagePlayerInRadius(Position, dashHitRadius, data.AttackDamage * damageMultiplier * dashDamageMultiplier, dashKnockback))
+                    dashHit = true;
+                return dashBlocked || Time.time >= dashEnd || Vector2.Distance(dashStart, Position) >= dashLength;
+            }
             if (current == Attack.Spiral)
             {
                 while (shotsLeft > 0 && Time.time >= nextShotTime)
@@ -301,11 +490,27 @@ namespace Game.Bosses
 
         private void Shoot(Vector2 direction, float speed)
         {
+            FireOne(direction, speed, 1f);
+            if ((Behaviours & Behaviour.Multishot) == 0)
+                return;
+            // Copied attack speed / chain hits: two more at its sides, weaker.
+            FireOne(Quaternion.Euler(0f, 0f, multishotSpread) * direction, speed, multishotDamage);
+            FireOne(Quaternion.Euler(0f, 0f, -multishotSpread) * direction, speed, multishotDamage);
+            SideShots += 2;
+        }
+
+        private void FireOne(Vector2 direction, float speed, float damageFraction)
+        {
             Projectile prefab = copied.Count > 0 && copiedBulletPrefab != null ? copiedBulletPrefab : bulletPrefab;
-            float damage = data.AttackDamage * damageMultiplier;
+            float damage = data.AttackDamage * damageMultiplier * damageFraction;
             if (critChance > 0f && Random.value < critChance)
                 damage *= 2f;
-            FireProjectile(prefab, Position + direction * 1.5f, direction, speed, damage, bulletLifetime);
+            Projectile shot = FireProjectile(prefab, Position + direction * 1.5f, direction, speed, damage, bulletLifetime);
+            if (shot != null && (Behaviours & Behaviour.Homing) != 0)
+            {
+                shot.SetHoming(copiedHoming); // copied Smart-ish Link: they curve toward the player
+                HomingShots++;
+            }
         }
 
         /// <summary>Toward where the player will be when a bullet gets there, if they keep moving the same way.</summary>
@@ -391,26 +596,105 @@ namespace Game.Bosses
 
         protected override void OnPhase2Started()
         {
-            var pool = new List<UpgradeData>();
-            foreach (UpgradeData u in RunStats.Current.Upgrades)
-                if (u != null && !pool.Contains(u))
-                    pool.Add(u);
-            for (int i = pool.Count - 1; i > 0; i--)
+            // The Tech upgrades the player holds the most copies of define the build: those first (ties at random).
+            var held = new List<UpgradeData>(RunStats.Current.Upgrades);
+            var tech = new List<UpgradeData>();
+            var fragments = new List<UpgradeData>();
+            foreach (UpgradeData u in held)
             {
-                int j = Random.Range(0, i + 1);
-                (pool[i], pool[j]) = (pool[j], pool[i]);
+                if (u == null)
+                    continue;
+                List<UpgradeData> list = u.Pool == UpgradePool.Imagination ? fragments : tech;
+                if (!list.Contains(u))
+                    list.Add(u);
             }
+            var order = new Dictionary<UpgradeData, float>();
+            foreach (UpgradeData u in tech)
+                order[u] = held.FindAll(h => h == u).Count + Random.value * 0.5f;
+            tech.Sort((a, b) => order[b].CompareTo(order[a]));
 
-            copied.Clear();
-            for (int i = 0; i < pool.Count && copied.Count < copyCount; i++)
+            int copies = Mathf.Clamp(1 + BuildPower.Count(held) / upgradesPerCopy, 1, maxCopies);
+            CopyFrom(tech.GetRange(0, Mathf.Min(copies, tech.Count)));
+
+            // Script v2: it tries one of his fragments too, and it doesn't run (boss-assist-phase2-fragment).
+            FailedFragment = fragments.Count > 0 ? fragments[Random.Range(0, fragments.Count)] : null;
+            if (FailedFragment != null)
             {
-                copied.Add(pool[i]);
-                foreach (StatModifier m in pool[i].Modifiers)
+                Flash(Position, 2.2f, fragmentFailColor, 0.5f);
+                Debug.Log($"[AssistBoss] Tried to copy the fragment '{FailedFragment.DisplayName}': it doesn't run.", this);
+            }
+        }
+
+        /// <summary>
+        /// Copies these upgrades (replacing any copied before): their stat changes become its buffs, and their kinds change
+        /// its attacks (Behaviours). Raises GameEvents.BossCopiedUpgrades. Imagination fragments are skipped: they don't
+        /// run for ASSIST. Public for the smoke test, which checks each behaviour.
+        /// </summary>
+        public void CopyFrom(IReadOnlyList<UpgradeData> upgrades)
+        {
+            copied.Clear();
+            damageMultiplier = DamageScale;
+            critChance = 0f;
+            speedMultiplier = 1f;
+            cooldownMultiplier = 1f;
+            Behaviours = Behaviour.None;
+            foreach (UpgradeData u in upgrades)
+            {
+                if (u == null || u.Pool == UpgradePool.Imagination || copied.Contains(u))
+                    continue;
+                copied.Add(u);
+                foreach (StatModifier m in u.Modifiers)
                     ApplyCopied(m);
+                Behaviours |= BehavioursOf(u);
             }
             Debug.Log($"[AssistBoss] Copied {copied.Count} upgrades: {string.Join(", ", copied.ConvertAll(u => u.DisplayName))} " +
-                      $"(damage x{damageMultiplier:0.00}, crit {critChance:P0}, speed x{speedMultiplier:0.00}, cooldown x{cooldownMultiplier:0.00}).", this);
+                      $"(attacks: {Behaviours}; damage x{damageMultiplier:0.00}, crit {critChance:P0}, speed x{speedMultiplier:0.00}, " +
+                      $"cooldown x{cooldownMultiplier:0.00}).", this);
             GameEvents.RaiseBossCopiedUpgrades(gameObject, copied);
+        }
+
+        /// <summary>S12: which of its attacks an upgrade changes when ASSIST copies it (by the upgrade's stats and effect).</summary>
+        public static Behaviour BehavioursOf(UpgradeData upgrade)
+        {
+            if (upgrade == null || upgrade.Pool == UpgradePool.Imagination)
+                return Behaviour.None;
+            Behaviour b = Behaviour.None;
+            switch (upgrade.Effect)
+            {
+                case UpgradeEffect.DashSlowTime:
+                case UpgradeEffect.DashHidden:
+                case UpgradeEffect.LastSecondDodgeSlowTime:
+                    b |= Behaviour.Dash;
+                    break;
+                case UpgradeEffect.ChainHit:
+                    b |= Behaviour.Multishot;
+                    break;
+                case UpgradeEffect.SpecialFlipSlam:
+                    b |= Behaviour.Slam;
+                    break;
+            }
+            foreach (StatModifier m in upgrade.Modifiers)
+            {
+                switch (m.stat)
+                {
+                    case StatType.DashCharges:
+                    case StatType.DashCooldown:
+                    case StatType.DashDistance:
+                        b |= Behaviour.Dash;
+                        break;
+                    case StatType.ProjectileHoming:
+                        b |= Behaviour.Homing;
+                        break;
+                    case StatType.FireRate:
+                        b |= Behaviour.Multishot;
+                        break;
+                    case StatType.MeleeDamage:
+                    case StatType.Knockback:
+                        b |= Behaviour.Slam;
+                        break;
+                }
+            }
+            return b;
         }
 
         /// <summary>Turns one of the player's stat changes into the boss's own version of it.</summary>

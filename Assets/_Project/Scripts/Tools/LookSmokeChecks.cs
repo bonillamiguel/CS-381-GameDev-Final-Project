@@ -605,6 +605,26 @@ namespace Game.Tools
         private static bool IsFire(string name) =>
             name == "Campfire" || name == "Fire core" || name == "Brazier fire" || name == "Torch" || name == "Candelabra";
 
+        /// <summary>
+        /// S10: the apartment window shows the city: low silhouettes with sky above them, a strong orange glow at the
+        /// horizon, and nothing but thin frames over it.
+        /// </summary>
+        public void HubWindow(string tag)
+        {
+            WorldSkyline window = null;
+            foreach (WorldSkyline s in UnityEngine.Object.FindObjectsByType<WorldSkyline>())
+                if (s.name == "WindowSkyline")
+                    window = s;
+            bool covered = false;
+            foreach (SpriteRenderer sr in UnityEngine.Object.FindObjectsByType<SpriteRenderer>())
+                if (sr.name == "Window" && sr.drawMode == SpriteDrawMode.Tiled)
+                    covered = true; // the old tiled window sprite (a solid block over each pane)
+            check(window != null && window.Buildings > 0 && window.BottomGlow >= 0.5f && window.TallestTop <= window.Height * 0.95f && !covered,
+                $"{tag} window: the city shows ({(window != null ? window.Buildings : 0)} buildings, glow {(window != null ? window.BottomGlow : 0f):0.00} at " +
+                $"the horizon, tallest {(window != null ? window.TallestTop : 0f):0.00} of {(window != null ? window.Height : 0f):0.00}; " +
+                $"{(covered ? "covered by the tiled window sprite" : "thin frames only")})");
+        }
+
         /// <summary>Look pass 3 item 7: the things he can use in the apartment breathe a soft glow.</summary>
         public void HubMotion(string tag)
         {

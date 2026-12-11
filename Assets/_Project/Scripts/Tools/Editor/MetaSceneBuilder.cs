@@ -233,8 +233,17 @@ namespace Game.Tools.EditorTools
             Wall("WallRight", new Vector2(size.x / 2f + 0.5f, 0f), new Vector2(1f, size.y));
             // The window in the top wall: the shared skyline (look pass 2: the same city as the title and the walk-out), the
             // window frames over it.
-            WorldSkyline("WindowSkyline", new Vector2(0f, 4f), width: 8f, height: 1f, unitsPerPixel: 0.0062f, baseOrder: SortingOrders.Walls + 1, seed: 3);
-            Tiled("Window", "hub.window", new Vector2(0f, 4.5f), new Vector2(8f, 1f), SortingOrders.Walls + 6);
+            // S10: the strip read nearly black. The buildings filled the whole 1-unit strip in front of the glow, and the
+            // tiled window sprite (a block across each pane's top half) hid most of what was left. Now the city is drawn
+            // smaller (low silhouettes, sky above them), the orange glow is stronger and reaches the top, and the frames
+            // are thin bars: a sill top and bottom and a mullion every two units.
+            WorldSkyline("WindowSkyline", new Vector2(0f, 4f), width: 8f, height: 1f, unitsPerPixel: 0.0035f, baseOrder: SortingOrders.Walls + 1, seed: 3,
+                glowBoost: 2.6f, glowReach: 1.7f);
+            Color frame = ArtApplier.TintOf("hub.window");
+            Cell("WindowSillTop", 8, 5, new Vector2(0f, 4.96f), new Vector2(8f, 0.08f), frame, SortingOrders.Walls + 6);
+            Cell("WindowSillBottom", 8, 5, new Vector2(0f, 4.04f), new Vector2(8f, 0.08f), frame, SortingOrders.Walls + 6);
+            for (int m = -2; m <= 2; m++)
+                Cell($"WindowMullion{m + 3}", 8, 5, new Vector2(m * 2f, 4.5f), new Vector2(0.08f, 1f), frame, SortingOrders.Walls + 6);
             Shape("Haze", PlaceholderShape.Square, Vector2.zero, size, ArtApplier.TintOf("hub.haze"), 30); // orange haze over everything
             Prop("Bed", "hub.bed", new Vector2(5.2f, -2.4f), 2f, -5);
             Cell("FloorLamp", 12, 13, new Vector2(3.4f, -2.3f), Vector2.one * 1.1f, new Color(1f, 0.85f, 0.55f), -4); // no collider
@@ -852,14 +861,14 @@ namespace Game.Tools.EditorTools
 
         /// <summary>The shared night skyline (look pass 2 item F), bottom-centre at position, built at runtime by WorldSkyline.</summary>
         private static Game.Art.WorldSkyline WorldSkyline(string name, Vector2 position, float width, float height, float unitsPerPixel,
-            int baseOrder, int seed)
+            int baseOrder, int seed, float glowBoost = 1f, float glowReach = 1f)
         {
             var go = new GameObject(name);
             go.transform.position = position;
             var skyline = go.AddComponent<Game.Art.WorldSkyline>();
             EditorAssetUtil.Set(skyline, ("skyline", SkylineBuilder.Load()), ("square", KenneyPack.Cell(8, 5)),
                 ("material", LevelLookBuilder.UnlitMaterial), ("width", width), ("height", height), ("unitsPerPixel", unitsPerPixel),
-                ("baseOrder", baseOrder), ("seed", seed));
+                ("baseOrder", baseOrder), ("seed", seed), ("glowBoost", glowBoost), ("glowReach", glowReach));
             return skyline;
         }
 

@@ -203,6 +203,7 @@ namespace Game.Tools
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
             new LookSmokeChecks(check, log).Place("hub", "Hub", skyline: true); // S8 item 12
             new LookSmokeChecks(check, log).HubMotion("hub"); // look pass 3 item 7
+            new LookSmokeChecks(check, log).HubWindow("hub"); // S10
             yield return Screenshot("hub");
             yield return Apartment(firstEvening: true);
         }

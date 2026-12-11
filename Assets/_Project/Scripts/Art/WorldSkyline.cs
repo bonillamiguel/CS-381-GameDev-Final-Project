@@ -23,6 +23,10 @@ namespace Game.Art
         [Tooltip("World units per reference pixel of the style (the title is 1080 pixels tall).")]
         [SerializeField, Min(0.0001f)] private float unitsPerPixel = 0.02f;
         [SerializeField] private int baseOrder = -8;
+        [Tooltip("The glow's strength here, times the shared style's (a small window needs more to read; capped at opaque).")]
+        [SerializeField, Min(0f)] private float glowBoost = 1f;
+        [Tooltip("How far up the glow reaches here, times the shared style's.")]
+        [SerializeField, Min(0.1f)] private float glowReach = 1f;
         [SerializeField] private int seed = 4471;
 
         private readonly List<SpriteRenderer> windows = new List<SpriteRenderer>();
@@ -36,6 +40,9 @@ namespace Game.Art
         public int Windows => windows.Count;
         public int Blinks { get; private set; }
         public float TallestTop { get; private set; }
+        public float Height => height;
+        /// <summary>The glow's alpha at the horizon (its strongest strip, before the pulse).</summary>
+        public float BottomGlow { get; private set; }
 
         private void Awake()
         {
@@ -48,12 +55,14 @@ namespace Game.Art
 
             Block("Sky", new Rect(0f, 0f, widthPx, heightPx), style.skyColor, 0);
             int strips = Mathf.Max(1, style.glowStrips);
-            float glowPx = Mathf.Min(style.glowHeight, heightPx);
+            float glowPx = Mathf.Min(style.glowHeight * glowReach, heightPx);
             for (int i = 0; i < strips; i++)
             {
                 float k = 1f - (float)i / strips;
                 SpriteRenderer s = Block("Glow", new Rect(0f, i * glowPx / strips, widthPx, glowPx / strips + 0.5f), style.glowColor, 1);
-                glow.Add((s, style.glowColor.a * k * k));
+                float alpha = Mathf.Min(1f, style.glowColor.a * glowBoost * k * k);
+                glow.Add((s, alpha));
+                BottomGlow = Mathf.Max(BottomGlow, alpha);
             }
             Layer(true, widthPx, heightPx, 2);
             Layer(false, widthPx, heightPx, 3);
@@ -117,7 +126,7 @@ namespace Game.Art
             float pulse = 1f + style.glowPulse * Mathf.Sin(Time.unscaledTime * 0.8f);
             foreach (var (strip, alpha) in glow)
                 if (strip != null)
-                    strip.color = new Color(style.glowColor.r, style.glowColor.g, style.glowColor.b, alpha * pulse);
+                    strip.color = new Color(style.glowColor.r, style.glowColor.g, style.glowColor.b, Mathf.Min(1f, alpha * pulse));
             if (windows.Count > 0 && random.NextDouble() < style.blinksPerSecond * Time.unscaledDeltaTime)
             {
                 SpriteRenderer w = windows[random.Next(windows.Count)];

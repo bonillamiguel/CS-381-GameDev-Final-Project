@@ -162,6 +162,7 @@ namespace Game.Tools
             }
 
             yield return Atmosphere(tag, level, floor, generator);
+            Motion(tag, level, data);
 
             Room landmark = dressing.LandmarkRoom;
             if (landmark != null)
@@ -542,6 +543,69 @@ namespace Game.Tools
             else if (phase == 3 && assist)
                 check(p.Glitches >= 2 && p.GlitchGap < 2f,
                     $"{tag} boss presence: ASSIST glitches more as it's hurt ({p.Glitches} flickers, every {p.GlitchGap:0.00}s now)");
+        }
+
+        /// <summary>
+        /// Look pass 3 item 7: motion everywhere. Every fire in the dressing flickers with its light, neon letters stutter,
+        /// the Site of Lace pulses, a message on the ground glows softly and a note of 4472's sways.
+        /// </summary>
+        private void Motion(string tag, int level, FloorDressingData data)
+        {
+            int fires = 0, flickering = 0, withLight = 0, neonPieces = 0;
+            foreach (IdleMotion m in IdleMotion.Live)
+            {
+                if (m == null || m.GetComponentInParent<DressingRoot>() == null)
+                    continue;
+                if (m.Motion == IdleMotion.Kind.Flame)
+                {
+                    flickering++;
+                    if (m.Lamp != null)
+                        withLight++;
+                }
+                if (m.Motion == IdleMotion.Kind.Neon)
+                    neonPieces++;
+            }
+            foreach (SpriteRenderer sr in UnityEngine.Object.FindObjectsByType<SpriteRenderer>())
+                if (sr.GetComponentInParent<DressingRoot>() != null && IsFire(sr.name))
+                    fires++;
+            check(fires == 0 || flickering == fires,
+                $"{tag} motion: every fire flickers ({flickering} of {fires}, {withLight} with their light)");
+            if (level == 1 && (data.landmark.Exists(p => p.motion == IdleMotion.Kind.Neon) ||
+                               data.groups.Exists(g => g.pieces.Exists(p => p.motion == IdleMotion.Kind.Neon))))
+                check(neonPieces > 0, $"{tag} motion: neon letters flicker ({neonPieces})");
+            if (level == 2 && data.floor == 1)
+            {
+                bool lace = false;
+                foreach (IdleMotion m in IdleMotion.Live)
+                    if (m != null && m.Motion == IdleMotion.Kind.Pulse && (m.name == "Lace" || m.name == "Glow ring"))
+                        lace = true;
+                check(lace, $"{tag} motion: the Site of Lace pulses");
+            }
+            int readables = 0, moving = 0;
+            foreach (Game.Story.Readable r in UnityEngine.Object.FindObjectsByType<Game.Story.Readable>())
+            {
+                if (r.GetComponent<SpriteRenderer>() == null || !(r.name.StartsWith("GroundMessage") || r.name.StartsWith("FixedMessage") || r.name.StartsWith("Note4472")))
+                    continue;
+                readables++;
+                if (r.TryGetComponent(out IdleMotion m) && (m.Motion == IdleMotion.Kind.Sway ||
+                                                            m.Motion == IdleMotion.Kind.Glow && m.SoftGlow != null))
+                    moving++;
+            }
+            if (readables > 0)
+                check(moving == readables, $"{tag} motion: messages glow and notes stir ({moving} of {readables})");
+        }
+
+        private static bool IsFire(string name) =>
+            name == "Campfire" || name == "Fire core" || name == "Brazier fire" || name == "Torch" || name == "Candelabra";
+
+        /// <summary>Look pass 3 item 7: the things he can use in the apartment breathe a soft glow.</summary>
+        public void HubMotion(string tag)
+        {
+            int glowing = 0;
+            foreach (IdleMotion m in IdleMotion.Live)
+                if (m != null && m.Motion == IdleMotion.Kind.Glow && m.SoftGlow != null && m.SoftGlow.enabled)
+                    glowing++;
+            check(glowing >= 3, $"{tag} motion: the desk screen, terminal, laptop and friends glow softly ({glowing})");
         }
 
         private static bool ShotsOn => Array.IndexOf(Environment.GetCommandLineArgs(), "-smokeshots") >= 0 && !Application.isBatchMode;

@@ -202,6 +202,7 @@ namespace Game.Tools
                 "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
             new LookSmokeChecks(check, log).Place("hub", "Hub", skyline: true); // S8 item 12
+            new LookSmokeChecks(check, log).HubMotion("hub"); // look pass 3 item 7
             yield return Screenshot("hub");
             yield return Apartment(firstEvening: true);
         }

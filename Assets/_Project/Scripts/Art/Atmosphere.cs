@@ -271,7 +271,8 @@ namespace Game.Art
             {
                 if (Current.neonFlicker > 0f)
                     foreach (Light2D light in d.GetComponentsInChildren<Light2D>())
-                        if (light.transform.parent != d.transform) // a prop's own light, not a room light
+                        if (light.transform.parent != d.transform && // a prop's own light, not a room light
+                            !(light.transform.parent.TryGetComponent(out IdleMotion m) && (m.Motion == IdleMotion.Kind.Flame || m.Motion == IdleMotion.Kind.Neon))) // that flickers itself
                             neon.Add((light, light.intensity, light.transform.parent.GetComponent<SpriteRenderer>()));
                 if (Current.glitch.perSecond > 0f)
                     glitchable.AddRange(d.GetComponentsInChildren<SpriteRenderer>());

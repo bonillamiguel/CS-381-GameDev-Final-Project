@@ -110,6 +110,8 @@ namespace Game.Art.EditorTools
         private const string PlayerPath = Prefabs + "/Player_Playtest.prefab";
         private const string NoonveilPickupPath = Prefabs + "/Pickup_Noonveil.prefab";
         private const string ElitesFolder = Enemies + "/Elite";
+        private const string GroundMessagePath = "Assets/_Project/Prefabs/Story/GroundMessage.prefab";
+        private const string NotePath = "Assets/_Project/Prefabs/Story/Note4472.prefab";
 
         [MenuItem("Tools/Art/Apply Art Library")]
         private static void ApplyMenu()
@@ -135,6 +137,9 @@ namespace Game.Art.EditorTools
                 ApplyWeapon(weapon, key);
             Edit(PlayerPath, ApplyPlayer);
             Edit(NoonveilPickupPath, ApplyNoonveilPickup);
+            // Look pass 3 item 7: a message on the ground glows softly; a note of 4472's stirs in a draught.
+            Edit(GroundMessagePath, root => Idle(root, IdleMotion.Kind.Glow, TintOf("story.message.glow")));
+            Edit(NotePath, root => Idle(root, IdleMotion.Kind.Sway, Color.clear));
             foreach (var (folder, level) in RoomFolders)
                 foreach (string room in PrefabsIn(folder))
                     Edit(room, root => ApplyRoom(root, level));
@@ -257,6 +262,21 @@ namespace Game.Art.EditorTools
             }
             foreach (var (field, value) in fields)
                 changed |= Field(p, field, value);
+            return changed;
+        }
+
+        /// <summary>
+        /// Adds (or updates) an idle motion on the object with the sprite (look pass 3 item 7): scene builders use it for the
+        /// hub's things too. Tint: Glow's colour (clear: the sprite's own).
+        /// </summary>
+        public static bool Idle(GameObject go, IdleMotion.Kind kind, Color tint, float amount = 1f)
+        {
+            bool changed = !go.TryGetComponent(out IdleMotion motion);
+            if (changed)
+                motion = go.AddComponent<IdleMotion>();
+            changed |= Field(motion, "kind", kind);
+            changed |= Field(motion, "tint", tint);
+            changed |= Field(motion, "amount", amount);
             return changed;
         }
 
@@ -611,6 +631,8 @@ namespace Game.Art.EditorTools
                 case bool b: p.boolValue = b; break;
                 case Color c when p.colorValue == c: return false;
                 case Color c: p.colorValue = c; break;
+                case System.Enum e when p.intValue == System.Convert.ToInt32(e): return false;
+                case System.Enum e: p.intValue = System.Convert.ToInt32(e); break;
                 case float f when Mathf.Approximately(p.floatValue, f): return false;
                 case float f: p.floatValue = f; break;
                 case int i when p.intValue == i: return false;

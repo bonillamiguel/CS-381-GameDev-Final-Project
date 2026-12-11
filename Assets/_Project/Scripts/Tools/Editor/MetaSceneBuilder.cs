@@ -241,10 +241,25 @@ namespace Game.Tools.EditorTools
             Cell("FloorLampShade", 8, 5, new Vector2(3.4f, -1.75f), new Vector2(0.55f, 0.18f), new Color(1f, 0.78f, 0.45f), -3);
 
             HubInteractable desk = Interactable("Desk", "hub.desk", new Vector2(-4.8f, 2.4f), 2f, "[E] desk.open();");
-            Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
+            GameObject deskScreen = Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
             HubInteractable terminal = Interactable("Terminal", "hub.terminal", new Vector2(4.8f, 2.6f), 2f, "[E] terminal.upgrades();");
             HubInteractable leetGrind = Interactable("LeetGrindStation", "hub.monitor", new Vector2(-5.2f, -2.2f), 1.6f, "[E] leetgrind.open();");
             List<ApartmentObject> apartment = BuildApartment();
+            // Look pass 3 item 7: the things he can use breathe a soft glow (screens a cool one); the fridge drawing sways.
+            Color screen = new Color(0.55f, 0.85f, 1f, 0.8f);
+            ArtApplier.Idle(deskScreen, Game.Art.IdleMotion.Kind.Glow, screen);
+            ArtApplier.Idle(terminal.transform.parent.gameObject, Game.Art.IdleMotion.Kind.Glow, screen, 0.8f);
+            ArtApplier.Idle(leetGrind.transform.parent.gameObject, Game.Art.IdleMotion.Kind.Glow, screen, 0.8f);
+            foreach (ApartmentObject thing in apartment)
+            {
+                if (thing.GetComponent<SpriteRenderer>() == null)
+                    continue; // the window: no sprite of its own
+                if (thing.name == "FridgeDrawing")
+                    ArtApplier.Idle(thing.gameObject, Game.Art.IdleMotion.Kind.Sway, Color.clear, 1.5f);
+                else if (thing.name != "Fridge")
+                    ArtApplier.Idle(thing.gameObject, Game.Art.IdleMotion.Kind.Glow,
+                        thing.name.StartsWith("Laptop") ? screen : new Color(1f, 0.88f, 0.6f, 0.7f), 0.8f);
+            }
 
             // Him.
             GameObject him = Prop("Him", "player.body", new Vector2(0f, -1.5f), 1f, SortingOrders.Player);

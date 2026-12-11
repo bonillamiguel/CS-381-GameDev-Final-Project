@@ -428,6 +428,7 @@ namespace Game.Tools.EditorTools
             lace.transform.localPosition = new Vector3(0.9f, -0.3f, 0f);
             ArtApplier.Paint(lace, "l2.lace");
             lace.sortingOrder = SortingOrders.Telegraphs;
+            ArtApplier.Idle(lace.gameObject, Game.Art.IdleMotion.Kind.Pulse, Color.clear); // look pass 3: a gentle pulse
             var her = new GameObject("Melinda").AddComponent<SpriteRenderer>();
             her.transform.SetParent(site.transform, false);
             ArtApplier.Paint(her, "l2.melinda");

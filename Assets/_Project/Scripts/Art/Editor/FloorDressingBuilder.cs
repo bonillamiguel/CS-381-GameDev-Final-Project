@@ -52,14 +52,16 @@ namespace Game.Art.EditorTools
             new Group { name = name, weight = weight, alongWall = alongWall, pieces = new List<Piece>(pieces) };
 
         /// <summary>A word in sheet letters (A-Z), left to right from x.</summary>
-        private static IEnumerable<Piece> Word(string word, Color tint, float x, float y, bool light = false)
+        private static IEnumerable<Piece> Word(string word, Color tint, float x, float y, bool light = false,
+            IdleMotion.Kind motion = IdleMotion.Kind.None)
         {
             for (int i = 0; i < word.Length; i++)
             {
                 int index = char.ToUpperInvariant(word[i]) - 'A';
                 if (index < 0 || index > 25)
                     continue;
-                yield return K($"Letter {word[i]}", 35 + index % 13, 18 + index / 13, tint, x + i, y, light: light && i == word.Length / 2);
+                yield return K($"Letter {word[i]}", 35 + index % 13, 18 + index / 13, tint, x + i, y, light: light && i == word.Length / 2,
+                    motion: motion);
             }
         }
 
@@ -80,7 +82,8 @@ namespace Game.Art.EditorTools
         /// <summary>
         /// Look pass 2: assets made by an older pass (the S8 builds) are rebuilt once with this pass's room sets. Raise it
         /// when a redesign has to reach assets a build already made. 3: the Training Set's chunks as one row (S9 smoke).
-        /// 4: look pass 3 (camps with a fire and tents, solid props against the walls, Godrick's hall, motion).
+        /// 4: look pass 3 (camps with a fire and tents, solid props against the walls, Godrick's hall, motion: flames,
+        ///    neon letters, the Site of Lace's ring).
         /// </summary>
         public const int Version = 4;
 
@@ -135,7 +138,7 @@ namespace Game.Art.EditorTools
         private static Group NeonSign(string word, Color tint, int weight = 1)
         {
             var pieces = new List<Piece> { K("Sign panel", 8, 5, C(0.05f, 0.05f, 0.08f), 0f, 0f, word.Length * 0.42f + 0.5f, 0.75f) };
-            pieces.AddRange(Title(word, tint, 0f, 0f, 0.42f, flat: false, order: 1));
+            pieces.AddRange(Title(word, tint, 0f, 0f, 0.42f, flat: false, order: 1, motion: IdleMotion.Kind.Neon)); // look pass 3
             pieces.Add(K("Sign light", 8, 5, new Color(tint.r, tint.g, tint.b, 0f), 0f, 0.5f, 0.1f, 0.1f, flat: true, light: true));
             return G($"Neon sign {word}", weight, true, pieces.ToArray());
         }
@@ -168,7 +171,7 @@ namespace Game.Art.EditorTools
         {
             var landmark = new List<Piece>();
             // The neon bar (start room, 14 x 10): a sign over the counter, stools, booths, the jukebox.
-            landmark.AddRange(Word("BAR", Neon, -4.5f, 3.5f, light: true));
+            landmark.AddRange(Word("BAR", Neon, -4.5f, 3.5f, light: true, motion: IdleMotion.Kind.Neon)); // look pass 3: it flickers
             landmark.Add(K("Counter", 3, 8, C(0.35f, 0.3f, 0.45f), -5.5f, 2.5f));
             landmark.Add(K("Counter", 4, 8, C(0.35f, 0.3f, 0.45f), -4.5f, 2.5f));
             landmark.Add(K("Counter", 4, 8, C(0.35f, 0.3f, 0.45f), -3.5f, 2.5f));
@@ -358,8 +361,8 @@ namespace Game.Art.EditorTools
             yield return K("Tent", 6, 20, Canvas, x - 1.2f, y);
             yield return K("Tent", 7, 20, Canvas, x + 1.2f, y);
             yield return K("Pack", 47, 5, Wood, x, y, 0.6f, 0.6f);
-            yield return K("Campfire", 14, 10, Gold, x, y + 1.15f * dy, light: true, lightRadius: 4.2f);
-            yield return K("Fire core", 15, 10, FireCore, x, y + 1.15f * dy, 0.38f, 0.38f, order: 1, lift: 0.12f);
+            yield return K("Campfire", 14, 10, Gold, x, y + 1.15f * dy, light: true, lightRadius: 4.2f, motion: IdleMotion.Kind.Flame);
+            yield return K("Fire core", 15, 10, FireCore, x, y + 1.15f * dy, 0.38f, 0.38f, order: 1, lift: 0.12f, motion: IdleMotion.Kind.Flame);
             yield return K("Seat stump", 18, 6, Wood, x - 1.1f, y + 1.35f * dy, 0.55f, 0.55f);
             yield return K("Seat stump", 18, 6, Wood, x + 1.1f, y + 1.35f * dy, 0.55f, 0.55f);
         }
@@ -370,7 +373,8 @@ namespace Game.Art.EditorTools
             {
                 // The Site of Lace (start room; the site itself is at (-3.5, 2), placed by MelindaGuide): a ruined
                 // shrine in the grass, a camp next to it.
-                K("Glow ring", 24, 14, C(1f, 0.85f, 0.45f, 0.45f), -3.5f, 2f, 2.5f, 2.5f, flat: true),
+                // Look pass 3: a soft ring that pulses gently (was a dotted circle, which read as a target).
+                K("Glow ring", 39, 13, C(1f, 0.85f, 0.45f, 0.4f), -3.5f, 2f, 2.3f, 2.3f, flat: true, motion: IdleMotion.Kind.Pulse),
                 K("Broken arch", 12, 11, Stone, -3.5f, 3.6f, 1.5f, 1f),
                 K("Pillar", 8, 15, Stone, -5.5f, 2f),
                 K("Pillar stump", 0, 13, DarkStone, -1.5f, 2f, 0.8f, 0.8f),
@@ -441,7 +445,7 @@ namespace Game.Art.EditorTools
                 K("Rubble", 16, 12, Stone, -5.5f, 1.2f, 0.8f, 0.8f, flat: true),
                 K("Rubble", 17, 12, DarkStone, -2.6f, 1.3f, 0.8f, 0.8f, flat: true),
                 K("Banner", 17, 7, Gold, -0.5f, 3.5f),
-                K("Torch", 4, 15, Gold, 1f, 3.5f, light: true),
+                K("Torch", 4, 15, Gold, 1f, 3.5f, light: true, motion: IdleMotion.Kind.Flame),
                 K("Side path sign", 48, 5, Wood, 4.5f, 1.5f),
                 K("Arrow", 29, 20, Gold, 5.5f, 2.5f, 0.8f, 0.8f),
                 K("Path stones", 9, 3, Stone, 5.5f, -1.5f, flat: true),
@@ -453,7 +457,7 @@ namespace Game.Art.EditorTools
                 {
                     P("Battlement", 0, 3, Stone, 3, flip: false),
                     P("Banner", 17, 7, Gold, 2, flip: false),
-                    P("Torch", 4, 15, Gold, 2, light: true),
+                    P("Torch", 4, 15, Gold, 2, light: true, motion: IdleMotion.Kind.Flame),
                     P("Portcullis", 5, 3, DarkStone, 1, flip: false),
                     P("Barrel", 13, 13, Wood, 1),
                     P("Crates", 7, 5, Wood, 1),
@@ -483,7 +487,7 @@ namespace Game.Art.EditorTools
                     // Ramparts: crenellations along the wall, a torch at the end.
                     G("Rampart", 3, true,
                         K("Battlement", 0, 3, Stone, -1f, 0f), K("Battlement", 0, 3, Stone, 0f, 0f), K("Battlement", 0, 3, Stone, 1f, 0f),
-                        K("Torch", 4, 15, Gold, 2f, 0f, light: true)),
+                        K("Torch", 4, 15, Gold, 2f, 0f, light: true, motion: IdleMotion.Kind.Flame)),
                     G("Supply corner", 1, true, // against a wall (look pass 3)
                         K("Crates", 7, 5, Wood, 0f, 0f), K("Barrel", 13, 13, Wood, 1f, 0f), K("Barrel", 13, 13, Wood, 0.5f, 0.9f, 0.8f, 0.8f)),
                 }, groupsPerRoom: 1f);
@@ -493,7 +497,7 @@ namespace Game.Art.EditorTools
         private static IEnumerable<Piece> Brazier(float x, float y, float radius)
         {
             yield return K("Brazier", 5, 14, C(0.5f, 0.48f, 0.44f), x, y);
-            yield return K("Brazier fire", 15, 10, Gold, x, y, 0.75f, 0.75f, light: true, order: 1, lightRadius: radius, lift: 0.5f);
+            yield return K("Brazier fire", 15, 10, Gold, x, y, 0.75f, 0.75f, light: true, order: 1, lightRadius: radius, lift: 0.5f, motion: IdleMotion.Kind.Flame);
         }
 
         private static void GodrickFloor()
@@ -551,7 +555,7 @@ namespace Game.Art.EditorTools
                     P("Statue", 24, 0, statue, 2, flip: false),
                     P("Glued arm", 41, 0, statue, 2), P("Glued arm", 42, 1, statue, 1),
                     P("Bead string", 43, 7, Gold, 2),
-                    P("Candelabra", 5, 15, Gold, 2, light: true),
+                    P("Candelabra", 5, 15, Gold, 2, light: true, motion: IdleMotion.Kind.Flame),
                     P("Banner", 17, 7, Gold, 1, flip: false),
                 },
                 open: new List<Prop>

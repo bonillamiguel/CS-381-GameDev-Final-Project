@@ -218,12 +218,40 @@ namespace Game.Tools
             check(atmosphere.BackdropCount == backdrops && backdrops > 0,
                 $"{tag} atmosphere: {atmosphere.BackdropCount} backdrop pieces ({string.Join(", ", data.backdrops.ConvertAll(b => b.name))})");
             check(atmosphere.BackingCount == generator.AllRooms.Count, $"{tag} atmosphere: every room has a backing ({atmosphere.BackingCount})");
+            GoldenTree(tag, data);
             if (data.ripples != null && data.ripples.perSecond > 0f)
                 check(atmosphere.RipplesSpawned > 0, $"{tag} atmosphere: ripples ({atmosphere.RipplesSpawned})");
             if (data.glitch != null && data.glitch.perSecond > 0f)
                 check(atmosphere.Glitches > 0, $"{tag} atmosphere: stitched tiles glitch ({atmosphere.Glitches})");
             if (data.neonFlicker > 0f)
                 check(atmosphere.NeonCount > 0, $"{tag} atmosphere: {atmosphere.NeonCount} neon lights can flicker ({atmosphere.NeonCuts} cuts so far)");
+        }
+
+        /// <summary>
+        /// Look pass 3 item 1: the golden tree is small and high, its foot behind the far hills (S9: an ochre mass of blob
+        /// tiles over every Elden Necklace room, standing on the top wall).
+        /// </summary>
+        private void GoldenTree(string tag, FloorAtmosphereData data)
+        {
+            var tree = data.backdrops.FindAll(b => b.name.StartsWith("Golden tree"));
+            if (tree.Count == 0)
+                return;
+            FloorAtmosphereData.Backdrop hills = data.backdrops.Find(b => b.name == "Far hills");
+            float low = float.MaxValue, top = float.MinValue, left = float.MaxValue, right = float.MinValue;
+            foreach (FloorAtmosphereData.Backdrop b in tree)
+            {
+                low = Mathf.Min(low, b.y - b.scale.y * 0.5f);
+                top = Mathf.Max(top, b.y + b.scale.y * 0.5f);
+                left = Mathf.Min(left, b.x - b.scale.x * 0.5f);
+                right = Mathf.Max(right, b.x + b.scale.x * 0.5f);
+            }
+            bool behind = hills != null && low >= hills.y - hills.scale.y * 0.5f && low <= hills.y + hills.scale.y * 0.5f;
+            FloorAtmosphereData.Backdrop trunk = tree.Find(b => b.name == "Golden tree trunk");
+            FloorAtmosphereData.Backdrop crown = tree.Find(b => b.name == "Golden tree crown");
+            bool darker = trunk != null && crown != null && Luma(trunk.tint) < Luma(crown.tint);
+            check(behind && darker && right - left <= 6f && top - low <= 4f && low >= 4.5f,
+                $"{tag} atmosphere: golden tree {right - left:0.0} wide, {top - low:0.0} tall, foot at {low:0.00} behind the far hills " +
+                $"({(hills != null ? $"{hills.y - hills.scale.y * 0.5f:0.00}-{hills.y + hills.scale.y * 0.5f:0.00}" : "missing")}), trunk and branches darker than the canopy");
         }
 
         /// <summary>

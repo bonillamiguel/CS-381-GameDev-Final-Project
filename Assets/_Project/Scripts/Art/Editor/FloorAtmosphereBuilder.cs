@@ -117,7 +117,7 @@ namespace Game.Art.EditorTools
         /// Look pass 2: atmosphere assets made by an older pass (the S8 builds) are rebuilt once. Raise it when a redesign
         /// has to reach assets a build already made.
         /// </summary>
-        public const int Version = 2;
+        public const int Version = 3;
 
         private const float TreeParallax = 0.97f;
 
@@ -125,26 +125,34 @@ namespace Game.Art.EditorTools
             new Backdrop { name = name, sprites = S(cell), tint = tint, count = 1, spacing = 400f, scale = new Vector2(sx, sy),
                 x = x, y = y, parallax = TreeParallax, order = order };
 
-        /// <summary>
-        /// The golden tree on the horizon (look pass 2: the S8 single scaled tile read as a blob or a face, so it is built
-        /// as a real silhouette): a soft gold glow in steps behind it, a trunk that forks into branches, and a canopy of
-        /// overlapping round crowns. All pieces share one parallax, so it moves as one picture far behind the rooms.
-        /// </summary>
-        private static List<Backdrop> GoldenTree(Color canopy, Color trunk, Color glow, Color forest)
+        /// <summary>The canopy's leafy crowns (x, y, size), from the middle of the view: a wide low dome.</summary>
+        private static readonly (float x, float y, float s)[] Crowns =
         {
-            var disc = (11, 1);
-            var list = new List<Backdrop>
-            {
-                TreePart("Golden tree glow (outer)", disc, new Color(glow.r, glow.g, glow.b, glow.a * 0.45f), 0f, 4.4f, 17f, 15f, -24),
-                TreePart("Golden tree glow (middle)", disc, new Color(glow.r, glow.g, glow.b, glow.a * 0.7f), 0f, 4.6f, 12.5f, 11f, -24),
-                TreePart("Golden tree glow (inner)", disc, glow, 0f, 4.8f, 8.5f, 7.5f, -24),
-                TreePart("Golden tree trunk", (8, 5), trunk, 0f, 0.6f, 0.9f, 5f, -23),
-                TreePart("Golden tree roots", (8, 5), trunk, 0f, -1.7f, 2f, 0.5f, -23),
-                TreePart("Golden tree branches", (6, 2), trunk, 0f, 3.6f, 4.2f, 3.2f, -23),
-            };
-            foreach (var (x, y, s) in new[] { (0f, 5.2f, 5.4f), (-2.7f, 4.3f, 3.8f), (2.7f, 4.3f, 3.8f), (-1.5f, 6.5f, 3.4f), (1.6f, 6.6f, 3.2f),
-                         (-3.9f, 5.3f, 2.4f), (3.9f, 5.4f, 2.3f) })
-                list.Add(TreePart("Golden tree crown", disc, canopy, x, y, s, s * 0.85f, -22));
+            (0f, 7.45f, 1.25f), (-0.85f, 7.15f, 1f), (0.85f, 7.15f, 1f), (-0.45f, 7.8f, 0.9f), (0.5f, 7.8f, 0.85f),
+            (-1.45f, 7f, 0.7f), (1.45f, 7f, 0.7f),
+        };
+
+        /// <summary>
+        /// The golden tree far away on the horizon. Look pass 3: the pass-2 tree was a stack of huge solid blob tiles (an
+        /// ochre mass over every room that seemed to stand on the top wall). Now it is small and high in the sky, its foot
+        /// behind a line of far hills: a dark trunk that forks into bare branches, and a canopy of leafy crowns with a lit
+        /// gold edge (a brighter copy of each crown just behind it, nudged up and right). Nothing reaches lower than the
+        /// hills, about 5 units over the middle of the view, so a small room's top wall never seems to carry it; bigger
+        /// rooms simply cover it (their backings are drawn over every backdrop). All pieces share one parallax.
+        /// </summary>
+        private static List<Backdrop> GoldenTree(Color canopy, Color edge, Color trunk, Color hills, Color forest)
+        {
+            var crown = (20, 5);
+            var list = new List<Backdrop>();
+            foreach (var (x, y, s) in Crowns)
+                list.Add(TreePart("Golden tree lit edge", crown, edge, x + 0.05f, y + 0.07f, s * 1.08f, s * 1.08f, -24));
+            list.Add(TreePart("Golden tree trunk", (19, 6), trunk, 0f, 5.9f, 0.8f, 1.5f, -23));
+            list.Add(TreePart("Golden tree branches", (6, 2), trunk, 0f, 6.65f, 1.9f, 1.8f, -23));
+            foreach (var (x, y, s) in Crowns)
+                list.Add(TreePart("Golden tree crown", crown, canopy, x, y, s, s, -22));
+            // The horizon: a far treeline the trunk's foot disappears behind.
+            list.Add(new Backdrop { name = "Far hills", sprites = S((0, 1), (3, 1), (2, 1), (4, 1)), tint = hills, count = 48, spacing = 0.75f,
+                scale = new Vector2(0.9f, 0.9f), y = 5.5f, parallax = TreeParallax, order = -21 });
             list.Add(new Backdrop { name = "Forest line", sprites = S((0, 1), (2, 1), (4, 1), (1, 1)), tint = forest, count = 18, spacing = 2.2f,
                 scale = new Vector2(2.5f, 2.5f), y = -5f, parallax = 0.85f, order = -19 });
             return list;
@@ -165,12 +173,12 @@ namespace Game.Art.EditorTools
             Make(1, 2, new List<Particles> { Rain(60, 0.25f) }, neon: 0.7f, backdrops: Skyline(skyFar, skyNear, skyLights));
             Make(1, 3, new List<Particles> { Rain(190, 0.45f) }, neon: 0.5f, backdrops: Skyline(skyFar, skyNear, skyLights));
 
-            // A dark-gold silhouette against its own soft glow, far behind the rooms.
-            Color canopy = C(0.36f, 0.27f, 0.09f), trunk = C(0.26f, 0.19f, 0.07f), glow = C(1f, 0.78f, 0.3f, 0.1f);
-            Color forest = C(0.13f, 0.15f, 0.11f);
-            Make(2, 1, new List<Particles> { Embers(25), Leaves(28) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
-            Make(2, 2, new List<Particles> { Embers(40), Leaves(12) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
-            Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(canopy, trunk, glow, forest));
+            // A small dark-gold tree with a lit edge, far behind the rooms, its foot behind the hills.
+            Color canopy = C(0.4f, 0.3f, 0.1f), edge = C(1f, 0.84f, 0.42f, 0.85f), trunk = C(0.24f, 0.16f, 0.07f);
+            Color hills = C(0.15f, 0.16f, 0.12f), forest = C(0.13f, 0.15f, 0.11f);
+            Make(2, 1, new List<Particles> { Embers(25), Leaves(28) }, backdrops: GoldenTree(canopy, edge, trunk, hills, forest));
+            Make(2, 2, new List<Particles> { Embers(40), Leaves(12) }, backdrops: GoldenTree(canopy, edge, trunk, hills, forest));
+            Make(2, 3, new List<Particles> { Embers(60), Leaves(8) }, backdrops: GoldenTree(canopy, edge, trunk, hills, forest));
 
             Color frames = C(0.8f, 0.84f, 0.92f, 0.35f);
             // Look pass 2: on the off-white floor the pale-blue letters and rings vanished; dark blue-grey line art reads.
@@ -178,7 +186,8 @@ namespace Game.Art.EditorTools
                 ripples: new FloorAtmosphereData.Ripples { sprite = KenneyPack.Cell(19, 14), tint = C(0.32f, 0.42f, 0.6f, 0.85f),
                     perSecond = 3f, lifetime = 2.2f, startScale = 0.5f, endScale = 3f });
             var copiedSky = Skyline(C(0.72f, 0.75f, 0.82f, 0.6f), C(0.78f, 0.8f, 0.86f, 0.6f), C(0.6f, 0.65f, 0.75f, 0.4f));
-            copiedSky.AddRange(GoldenTree(C(0.8f, 0.77f, 0.66f), C(0.7f, 0.68f, 0.6f), C(1f, 0.85f, 0.45f, 0.08f), C(0.75f, 0.77f, 0.8f, 0.4f)));
+            copiedSky.AddRange(GoldenTree(C(0.8f, 0.77f, 0.66f), C(1f, 0.92f, 0.7f, 0.8f), C(0.6f, 0.58f, 0.52f), C(0.74f, 0.76f, 0.8f, 0.6f),
+                C(0.75f, 0.77f, 0.8f, 0.4f)));
             Make(3, 2, new List<Particles> { Rain(35, 0.2f), Embers(12), Words(15, C(0.4f, 0.45f, 0.6f), 0.3f, 0.6f) }, backdrops: copiedSky,
                 glitch: new FloorAtmosphereData.Glitch { perSecond = 6f, duration = 0.15f, offset = 0.35f,
                     colorA = C(0.3f, 1f, 1f), colorB = C(1f, 0.85f, 0.35f) });

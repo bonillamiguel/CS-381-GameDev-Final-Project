@@ -52,6 +52,8 @@ namespace Game.Art
             [Tooltip("Flat on the floor (under props), like a decal.")]
             public bool flat;
             public bool light;
+            [Tooltip("Radius of its light (0 = the default): a fire's or a brazier's warm pool is bigger (look pass 3).")]
+            [Min(0f)] public float lightRadius;
             [Tooltip("Drawn over pieces with a lower number (an icon inside a frame).")]
             [Range(0, 1)] public int order;
         }

@@ -195,7 +195,7 @@ namespace Game.Art
                     SpriteRenderer sr = Sprite(root, piece.name, piece.sprite, piece.tint, at, piece.scale,
                         (piece.flat ? decalOrder : propOrder) + piece.order, false);
                     if (piece.light)
-                        Light(sr.transform, piece.tint, propLightRadius * 1.3f, propLightIntensity);
+                        Light(sr.transform, piece.tint, LightRadius(piece), propLightIntensity);
                     taken.Add(at);
                     LandmarkPieces++;
                     placed++;
@@ -300,6 +300,8 @@ namespace Game.Art
                 return done;
             }
         }
+
+        private float LightRadius(FloorDressingData.Piece piece) => piece.lightRadius > 0f ? piece.lightRadius : propLightRadius * 1.3f;
 
         private SpriteRenderer Place(Transform root, FloorDressingData.Prop p, Vector2 at, int order, System.Random random, ref int lights)
         {
@@ -442,7 +444,7 @@ namespace Game.Art
                         (piece.flat ? decalOrder : propOrder) + piece.order, false);
                     if (piece.light && lights < maxPropLightsPerRoom + 1)
                     {
-                        Light(sr.transform, piece.tint, propLightRadius * 1.3f, propLightIntensity);
+                        Light(sr.transform, piece.tint, LightRadius(piece), propLightIntensity);
                         lights++;
                     }
                     taken.Add(at);

@@ -41,9 +41,9 @@ namespace Game.Art.EditorTools
             new Prop { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, weight = weight, light = light, scale = scale, flip = flip };
 
         private static Piece K(string name, int col, int row, Color tint, float x, float y, float sx = 1f, float sy = 1f,
-            bool flat = false, bool light = false, int order = 0) =>
+            bool flat = false, bool light = false, int order = 0, float lightRadius = 0f) =>
             new Piece { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, position = new Vector2(x, y),
-                scale = new Vector2(sx, sy), flat = flat, light = light, order = order };
+                scale = new Vector2(sx, sy), flat = flat, light = light, order = order, lightRadius = lightRadius };
 
         private static Group G(string name, int weight, bool alongWall, params Piece[] pieces) =>
             new Group { name = name, weight = weight, alongWall = alongWall, pieces = new List<Piece>(pieces) };
@@ -77,8 +77,9 @@ namespace Game.Art.EditorTools
         /// <summary>
         /// Look pass 2: assets made by an older pass (the S8 builds) are rebuilt once with this pass's room sets. Raise it
         /// when a redesign has to reach assets a build already made. 3: the Training Set's chunks as one row (S9 smoke).
+        /// 4: look pass 3 (camps with a fire and tents, solid props against the walls, Godrick's hall, motion).
         /// </summary>
-        public const int Version = 3;
+        public const int Version = 4;
 
         /// <summary>A floor's calm tiles: one plain colour, a few sparse marks, optionally a checker or a stitched second floor.</summary>
         private class Calm
@@ -342,9 +343,29 @@ namespace Game.Art.EditorTools
         private static readonly Color Moss = C(0.33f, 0.45f, 0.24f);
         private static readonly Color Wood = C(0.5f, 0.38f, 0.26f);
 
+        private static readonly Color Canvas = C(0.62f, 0.56f, 0.42f);
+        private static readonly Color FireCore = C(1f, 0.95f, 0.72f);
+
+        /// <summary>
+        /// A camp against a wall. Look pass 3: the pass-2 camp was a big brown "firelight" disc that read as a stain on the
+        /// grass. Now: two tents on the wall row with a pack between them, and one row out a fire you can see (flames over
+        /// their logs with a pale hot core, and a warm light pool instead of a painted one) between two stumps to sit on.
+        /// (x, y) is the middle of the tents' row; dy (+1 or -1) points away from the wall. In a group the core sits at the
+        /// fire's own height (groups flip their rows on the north wall; a fine offset would flip with them).
+        /// </summary>
+        private static IEnumerable<Piece> Camp(float x, float y, float dy, bool inGroup)
+        {
+            yield return K("Tent", 6, 20, Canvas, x - 1.2f, y);
+            yield return K("Tent", 7, 20, Canvas, x + 1.2f, y);
+            yield return K("Pack", 47, 5, Wood, x, y, 0.6f, 0.6f);
+            yield return K("Campfire", 14, 10, Gold, x, y + 1.15f * dy, light: true, lightRadius: 4.2f);
+            yield return K("Fire core", 15, 10, FireCore, x, y + 1.15f * dy + (inGroup ? 0f : 0.12f), 0.38f, 0.38f, order: 1);
+            yield return K("Seat stump", 18, 6, Wood, x - 1.1f, y + 1.35f * dy, 0.55f, 0.55f);
+            yield return K("Seat stump", 18, 6, Wood, x + 1.1f, y + 1.35f * dy, 0.55f, 0.55f);
+        }
+
         private static void Limpgrave()
         {
-            Color warm = C(1f, 0.72f, 0.32f, 0.16f);
             var landmark = new List<Piece>
             {
                 // The Site of Lace (start room; the site itself is at (-3.5, 2), placed by MelindaGuide): a ruined
@@ -356,15 +377,13 @@ namespace Game.Art.EditorTools
                 K("Golden leaves", 30, 12, Gold, -4.5f, 0.5f, 0.6f, 0.6f, light: true),
                 K("Tree", 4, 2, Moss, 5.5f, 3.5f),
                 K("Tree", 0, 1, Moss, 4.5f, 3.5f),
-                K("Tree", 4, 1, Moss, 5.5f, -3.5f),
+                K("Tree", 4, 1, Moss, -5.5f, -2.5f),
                 K("Ruin block", 19, 11, Stone, -5.5f, -3.5f, 0.9f, 0.9f),
                 K("Ruin block", 20, 11, DarkStone, -4.5f, -3.5f, 0.8f, 0.8f),
-                K("Flowers", 16, 6, Gold, 3.5f, -3.5f, 0.7f, 0.7f),
-                K("Firelight", 11, 1, warm, 4f, -1.5f, 2.6f, 2.6f, flat: true),
-                K("Campfire", 14, 10, Gold, 4.5f, -1.5f, light: true),
-                K("Log", 10, 15, Wood, 3.5f, -1.5f, 0.7f, 0.7f),
-                K("Tent", 8, 20, Wood, 2.5f, -0.5f),
+                K("Flowers", 16, 6, Gold, -3.5f, -3.5f, 0.7f, 0.7f),
             };
+            // The camp in the south-east corner, clear of every doorway.
+            landmark.AddRange(Camp(4.1f, -3.5f, 1f, inGroup: false));
             Make(2, 1, "Limgrave", wall: new List<Prop>
                 {
                     P("Broken arch", 12, 11, Stone, 3),
@@ -395,13 +414,8 @@ namespace Game.Art.EditorTools
                 wallTint: Color.white, decalsPer100: 2.5f, coverShare: 1f, coverBacking: C(0.2f, 0.19f, 0.17f),
                 groups: new List<Group>
                 {
-                    // Campfire camps: a warm patch of light in the grass.
-                    G("Campfire camp", 3, false,
-                        K("Firelight", 11, 1, warm, 0f, 0f, 2.6f, 2.6f, flat: true),
-                        K("Campfire", 14, 10, Gold, 0f, 0f, light: true),
-                        K("Log", 10, 15, Wood, -1f, 0f, 0.7f, 0.7f),
-                        K("Tent", 8, 20, Wood, 1f, 1f),
-                        K("Pack", 47, 5, Wood, 1f, -0.8f, 0.6f, 0.6f)),
+                    // Campfire camps against a wall: tents, a fire you can see, stumps to sit on.
+                    G("Campfire camp", 3, true, new List<Piece>(Camp(0f, 0f, 1f, inGroup: true)).ToArray()),
                     // Ruins: a broken arch with fallen blocks.
                     G("Broken arch ruin", 2, false,
                         K("Broken arch", 12, 11, Stone, 0f, 0.5f, 1.4f, 1.4f),

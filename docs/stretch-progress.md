@@ -190,9 +190,18 @@ when something looks bad, replace or redesign it, never just make it smaller or 
 - The S8 Look / Dressing / Atmosphere assets are rebuilt once by the next build (`builderVersion` 2), so values tuned
   on them since S8 build 2 would be replaced (none were). New contracts: none (Scripts/Core untouched).
 
-**Next:** the user builds `Builds/Unprompted-S9` and runs the smoke with screenshots to `Builds/screens-S9`
-(`smoke-S9.log`): expect 0 failed checks; review `landmark_L*`, `rooms_L*`, `level3_*`, `hub`, `title`, `ending_walk`,
-`dialogue`. Then commit the build-generated assets here and merge the S8 stack in order (#154 -> #165).
+**S9 build (done):** 1 failed check, 0 errors, 66 screenshots; generated assets committed. *L3-2 0 groups placed*:
+`RoomDressing.PlaceGroup` flipped along-wall offsets the wrong way (into the wall), so a group with a piece off its row
+never fitted (the Training Set's Cyberjunk chunk, also Cyberjunk's neon signs and food stalls; others hid it). Fixed;
+a picked group that doesn't fit falls back to the floor's other groups; the Training Set chunks are one row of 5 (the
+6-wide, 2-row chunk had no room beside the Core's doors and spawns). `FloorDressingBuilder.Version` 3 rebuilds the
+dressing assets once. New smoke check: every group fits in some room (dry run, `RoomDressing.GroupFits`).
+`landmark_L3-2` and `rooms_L3-2` otherwise looked right.
+
+**Next (S10):** the user builds `Builds/Unprompted-S10` and runs the smoke with screenshots to `Builds/screens-S10`
+(`smoke-S10.log`): expect 0 failed checks; review `landmark_L3-2`, `rooms_L3-2`, `rooms_L1-*` (neon signs and food
+stalls now place too), then the rest of the look pass 2 shots. Then commit the build-generated assets here and merge
+the S8 stack in order (#154 -> #165).
 
 ---
 

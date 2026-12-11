@@ -104,7 +104,26 @@ namespace Game.Tools
             if (data.floorBase != null)
                 CalmFloor(tag, data, dressing, generator);
             if (data.groups.Count > 0 && data.groupsPerRoom > 0f)
-                check(dressing.GroupsPlaced > 0, $"{tag} maps: {dressing.GroupsPlaced} groups placed ({string.Join(", ", data.groups.ConvertAll(g => g.name))})");
+            {
+                check(dressing.GroupsPlaced > 0, $"{tag} maps: {dressing.GroupsPlaced} groups placed, {dressing.GroupsMissed} slots where none fitted " +
+                                                 $"({string.Join(", ", data.groups.ConvertAll(g => g.name))})");
+                // S9: a group that can never stand anywhere (an along-wall piece landing in the wall) only showed as "0 placed"
+                // when the dice picked nothing else. Every group has to fit in at least one room it may go in.
+                var never = new System.Collections.Generic.List<string>();
+                foreach (FloorDressingData.Group g in data.groups)
+                {
+                    bool fits = false;
+                    foreach (Room room in generator.AllRooms)
+                        if (room != null && !(room == dressing.LandmarkRoom && data.landmarkOnly) && dressing.GroupFits(room, g))
+                        {
+                            fits = true;
+                            break;
+                        }
+                    if (!fits)
+                        never.Add(g.name);
+                }
+                check(never.Count == 0, $"{tag} maps: every group fits in some room ({(never.Count == 0 ? $"all {data.groups.Count}" : "never: " + string.Join(", ", never))})");
+            }
 
             if (data.landmarkRoom != FloorDressingData.Where.None)
                 check(dressing.LandmarkRoom != null && dressing.LandmarkPieces >= Mathf.Min(3, data.landmark.Count),

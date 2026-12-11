@@ -76,9 +76,9 @@ namespace Game.Art.EditorTools
 
         /// <summary>
         /// Look pass 2: assets made by an older pass (the S8 builds) are rebuilt once with this pass's room sets. Raise it
-        /// when a redesign has to reach assets a build already made.
+        /// when a redesign has to reach assets a build already made. 3: the Training Set's chunks as one row (S9 smoke).
         /// </summary>
-        public const int Version = 2;
+        public const int Version = 3;
 
         /// <summary>A floor's calm tiles: one plain colour, a few sparse marks, optionally a checker or a stitched second floor.</summary>
         private class Calm
@@ -672,17 +672,20 @@ namespace Game.Art.EditorTools
                 groups: new List<Group>
                 {
                     // A chunk of Cyberjunk (neon wall, the BAR sign) stitched to a chunk of castle brick, a glitch seam between.
+                    // One row of 5 against the wall (S9: a 6-wide chunk with a second row inward never found room next to
+                    // the doors and enemy spawns of the Core's rooms): the BAR sign is lit on the neon wall itself.
                     G("Cyberjunk next to castle", 2, true,
-                        K("Neon wall", 5, 13, l1Wall, -2f, 0f), K("Neon wall", 5, 13, l1Wall, -1f, 0f), K("Neon wall", 5, 13, l1Wall, 0f, 0f),
-                        K("BAR sign B", 36, 18, NeonYellow, -2f, 1f, 0.8f, 0.8f, light: true), K("BAR sign A", 35, 18, NeonYellow, -1f, 1f, 0.8f, 0.8f),
-                        K("BAR sign R", 39, 19, NeonYellow, 0f, 1f, 0.8f, 0.8f),
-                        K("Glitch seam", 12, 12, glitch, 1f, 0f), K("Glitch seam", 12, 12, C(1f, 0.85f, 0.35f), 1f, 1f),
-                        K("Castle brick", 10, 17, l2Wall, 2f, 0f), K("Castle brick", 10, 17, l2Wall, 3f, 0f),
-                        K("Copied banner", 17, 7, Gold, 2.5f, 1f)),
+                        K("Neon wall", 5, 13, l1Wall, -2f, 0f), K("Neon wall", 5, 13, l1Wall, -1f, 0f),
+                        K("BAR sign B", 36, 18, NeonYellow, -2.25f, 0f, 0.5f, 0.5f, light: true, order: 1),
+                        K("BAR sign A", 35, 18, NeonYellow, -1.75f, 0f, 0.5f, 0.5f, order: 1),
+                        K("BAR sign R", 39, 19, NeonYellow, -1.25f, 0f, 0.5f, 0.5f, order: 1),
+                        K("Glitch seam", 12, 12, glitch, 0f, 0f),
+                        K("Castle brick", 10, 17, l2Wall, 1f, 0f), K("Castle brick", 10, 17, l2Wall, 2f, 0f),
+                        K("Copied banner", 17, 7, Gold, 1.5f, 0f, 0.7f, 0.7f, order: 1)),
                     G("Street next to castle", 1, true,
-                        K("Copied vending machine", 23, 10, NeonYellow, -1f, 0f, light: true), K("Neon wall", 5, 13, l1Wall, 0f, 0f),
-                        K("Glitch seam", 12, 12, glitch, 1f, 0f),
-                        K("Castle brick", 10, 17, l2Wall, 2f, 0f), K("Copied torch", 4, 15, Gold, 3f, 0f, light: true)),
+                        K("Copied vending machine", 23, 10, NeonYellow, -2f, 0f, light: true), K("Neon wall", 5, 13, l1Wall, -1f, 0f),
+                        K("Glitch seam", 12, 12, glitch, 0f, 0f),
+                        K("Castle brick", 10, 17, l2Wall, 1f, 0f), K("Copied torch", 4, 15, Gold, 2f, 0f, light: true)),
                 }, groupsPerRoom: 1.2f);
         }
 

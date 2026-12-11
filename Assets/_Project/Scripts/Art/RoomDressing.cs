@@ -63,6 +63,8 @@ namespace Game.Art
         public int VariantTiles { get; private set; }
         /// <summary>Groups (camps, stalls, ramparts) placed on this floor.</summary>
         public int GroupsPlaced { get; private set; }
+        /// <summary>Group slots where no group of the floor fitted at all (smoke diagnostics).</summary>
+        public int GroupsMissed { get; private set; }
         public Room LandmarkRoom { get; private set; }
         public int LandmarkPieces { get; private set; }
         public bool Dressed { get; private set; }
@@ -117,7 +119,7 @@ namespace Game.Art
             counts.Clear();
             alarms.Clear();
             alarmLamps.Clear();
-            FloorTiles = VariantTiles = GroupsPlaced = 0;
+            FloorTiles = VariantTiles = GroupsPlaced = GroupsMissed = 0;
             LandmarkRoom = null;
             LandmarkPieces = 0;
             Current = generator != null && generator.Floor != null ? Find(generator.Floor.LevelNumber, generator.Floor.FloorNumber) : null;
@@ -220,7 +222,21 @@ namespace Game.Art
             {
                 int want = Mathf.FloorToInt(Current.groupsPerRoom) + (random.NextDouble() < Current.groupsPerRoom % 1f ? 1 : 0);
                 for (int g = 0; g < want; g++)
-                    placed += PlaceGroup(room, root, grid, Pick(Current.groups, random), blocked, taken, random, ref lights);
+                {
+                    // The picked group, else the floor's others in turn: a room with no space for one still gets one that fits.
+                    FloorDressingData.Group first = Pick(Current.groups, random);
+                    int n = PlaceGroup(room, root, grid, first, blocked, taken, random, ref lights);
+                    int start = random.Next(Current.groups.Count);
+                    for (int k = 0; n == 0 && k < Current.groups.Count; k++)
+                    {
+                        FloorDressingData.Group other = Current.groups[(start + k) % Current.groups.Count];
+                        if (other != first)
+                            n = PlaceGroup(room, root, grid, other, blocked, taken, random, ref lights);
+                    }
+                    if (n == 0)
+                        GroupsMissed++;
+                    placed += n;
+                }
             }
             // Decals on the tiles.
             placed += Scatter(root, grid, Current.decals, Mathf.RoundToInt(area * Current.decalsPer100), decalSpacing,
@@ -387,14 +403,16 @@ namespace Game.Art
         /// is tried. Returns the pieces placed.
         /// </summary>
         private int PlaceGroup(Room room, Transform root, Grid grid, FloorDressingData.Group group, System.Func<Vector2, bool> blocked,
-            List<Vector2> taken, System.Random random, ref int lights)
+            List<Vector2> taken, System.Random random, ref int lights, bool dryRun = false, int attempts = 30)
         {
             if (group == null || group.pieces.Count == 0)
                 return 0;
-            for (int attempt = 0; attempt < 30; attempt++)
+            for (int attempt = 0; attempt < attempts; attempt++)
             {
                 bool south = random.Next(2) == 0;
-                float flipY = group.alongWall && south ? -1f : 1f;
+                // y offsets point away from the wall: down from the north wall, up from the south one (S9 smoke: this was
+                // the other way round, so any along-wall group with a piece off its row landed in the wall and never fit).
+                float flipY = group.alongWall && !south ? -1f : 1f;
                 Vector2 centre = group.alongWall
                     ? new Vector2(random.Next(grid.MinX + 2, grid.MaxX - 1) + 0.5f, (south ? grid.MinY + 1 : grid.MaxY - 1) + 0.5f)
                     : new Vector2(random.Next(grid.MinX + 3, grid.MaxX - 2) + 0.5f, random.Next(grid.MinY + 3, grid.MaxY - 2) + 0.5f);
@@ -412,6 +430,8 @@ namespace Game.Art
                 }
                 if (!fits)
                     continue;
+                if (dryRun)
+                    return group.pieces.Count;
                 int n = 0;
                 foreach (FloorDressingData.Piece piece in group.pieces)
                 {
@@ -432,6 +452,19 @@ namespace Game.Art
                 return n;
             }
             return 0;
+        }
+
+        /// <summary>
+        /// Smoke: could this group stand somewhere in the room (an empty room's rules: doors, spawns, walls)? A dry run with
+        /// many tries; places nothing.
+        /// </summary>
+        public bool GroupFits(Room room, FloorDressingData.Group group)
+        {
+            if (room == null || group == null)
+                return false;
+            int lights = 0;
+            return PlaceGroup(room, null, GridOf(room), group, Blocked(room), new List<Vector2>(), new System.Random(17), ref lights,
+                dryRun: true, attempts: 400) > 0;
         }
 
         private static FloorDressingData.Group Pick(List<FloorDressingData.Group> pool, System.Random random)

@@ -247,6 +247,7 @@ MonoBehaviour:
       lightRadius: 0
       order: 0
       motion: 0
+    everyFloor: 1
   - name: Vending machines
     weight: 1
     alongWall: 1
@@ -295,6 +296,7 @@ MonoBehaviour:
       lightRadius: 0
       order: 0
       motion: 0
+    everyFloor: 0
   - name: Security desk
     weight: 1
     alongWall: 1
@@ -332,6 +334,7 @@ MonoBehaviour:
       lightRadius: 0
       order: 1
       motion: 0
+    everyFloor: 0
   groupsPerRoom: 1.2
   floorTint: {r: 1, g: 1, b: 1, a: 1}
   wallTint: {r: 1, g: 1, b: 1, a: 1}

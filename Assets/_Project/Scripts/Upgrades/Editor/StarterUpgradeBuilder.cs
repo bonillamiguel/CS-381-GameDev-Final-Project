@@ -161,15 +161,19 @@ namespace Game.Upgrades.EditorTools
             "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks. A second copy: up to 10.";
 
         // S19: bosses find you again almost at once, ASSIST never loses you, and chained dashes give less of both effects
-        // (PlayerUpgradeEffects' diminishing returns). Two lines on the card at most.
+        // (PlayerUpgradeEffects' diminishing returns). Two lines on the card with room to spare in any fallback font
+        // (~125 characters at most: Cascadia Mono / Courier New fit ~72 a line).
         private const string SandwichvistanDescription =
             "Dashing slows time to half speed for 1.5 s, less if chained. You don't slow down.";
         private const string SandwichvistanDescriptionBefore = "Dashing slows time to half speed for 1.5 s. You don't slow down.";
         private const string BloodhoundDescription =
-            "After a dash, enemies lose track of you for 1 s (bosses briefly, ASSIST never); less if chained. " +
-            "+0.5 dash distance per copy; extra copies +0.5 s.";
+            "After a dash, enemies lose track of you for 1 s (bosses briefly, ASSIST never); less if chained. +0.5 dash distance. Stacks.";
         private const string BloodhoundDescriptionBefore =
             "After a dash, enemies lose track of you for 1 s. +0.5 dash distance. Each extra copy: +0.5 s, +0.5 distance.";
+        /// <summary>The first S19 text (1991d8b, never shipped in a build: three lines in a wide fallback font).</summary>
+        private const string BloodhoundDescriptionS19a =
+            "After a dash, enemies lose track of you for 1 s (bosses briefly, ASSIST never); less if chained. " +
+            "+0.5 dash distance per copy; extra copies +0.5 s.";
 
         /// <summary>
         /// S12 fix 4: power creep. The S11 run held 31 upgrades with crit, Lucky Dice and homing stacked; the damage
@@ -192,8 +196,9 @@ namespace Game.Upgrades.EditorTools
                 ("description", KetchupDescriptionBefore, KetchupDescription));
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_Sandwichvistan.asset"),
                 ("description", SandwichvistanDescriptionBefore, SandwichvistanDescription));
-            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_BloodhoundsShuffle.asset"),
-                ("description", BloodhoundDescriptionBefore, BloodhoundDescription));
+            var bloodhound = AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_BloodhoundsShuffle.asset");
+            EditorAssetUtil.Migrate(bloodhound, ("description", BloodhoundDescriptionBefore, BloodhoundDescription));
+            EditorAssetUtil.Migrate(bloodhound, ("description", BloodhoundDescriptionS19a, BloodhoundDescription));
         }
 
         /// <summary>One-time migration: an existing fragment asset still showing its old line gets the script v2 one.</summary>

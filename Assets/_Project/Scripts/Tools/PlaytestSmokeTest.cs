@@ -1249,6 +1249,10 @@ namespace Game.Tools
             {
                 Played(bank.swing, "melee swing");
                 Played(bank.dash, "dash");
+                // Final (#166): the swing is the RPG Audio pack's two knife slices.
+                bool knives = bank.swing.clips.Length == 2 && bank.swing.clips.All(c => c != null && c.name.StartsWith("knifeSlice"));
+                Check(knives, $"{tag} the melee swing is the RPG Audio knife slices " +
+                      $"({string.Join(", ", bank.swing.clips.Select(c => c != null ? c.name : "none"))})");
             }
             Played(bank.roomCleared, "room cleared");
             Played(bank.upgradePicked, "upgrade picked");

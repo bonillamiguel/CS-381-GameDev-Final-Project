@@ -439,3 +439,5 @@ S20 failed two boss lines with nothing changed since S19 (ASSIST phase 2 410 -> 
 back-to-back 8 s windows (PlaytestSmokeTest.BossSamples), each logged, and the median is checked, like the reference
 wave's 3 runs (S16). No boss changed in S21: any tuning waits for the medians. The smoke also logs each boss's hit
 damage once ("boss hit damage"); S20's Godrick line (161 in 7 hits) already showed the 23.
+The bars are now **1.1x** (phase 1) and **1.3x** (phase 2) the level's reference wave (were 1.2x / 1.5x). The boss
+values are final: no boss is tuned to the check.

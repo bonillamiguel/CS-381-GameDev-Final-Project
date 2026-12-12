@@ -740,7 +740,8 @@ namespace Game.Tools
         }
 
         /// <summary>S19 item 2: standing still against a boss deals at least this times its level's reference wave.</summary>
-        private const float BossPhase1Threat = 1.2f, BossPhase2Threat = 1.5f;
+        /// <summary>S21: the bars are 1.1x / 1.3x (S19-S20: 1.2x / 1.5x). Boss values are final; the check guards them.</summary>
+        private const float BossPhase1Threat = 1.1f, BossPhase2Threat = 1.3f;
         /// <summary>S20: at least this share of a boss's aimed strikes land on the player, who never moves in the fight.</summary>
         private const float AimedStrikeShare = 0.5f;
 

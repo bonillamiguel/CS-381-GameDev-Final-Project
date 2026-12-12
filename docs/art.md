@@ -27,6 +27,23 @@ at a whole multiple of the reference resolution (4x at 1920 x 1080) and is stret
 same size at every resolution. Pixel Snapping is on. The HUD and every menu are Screen Space Overlay canvases, drawn on
 top at full resolution, so the HUD is unaffected. The Opening and Ending scenes keep their plain camera.
 
+## Lighting and post-processing (S8)
+
+Each level has a look asset, `Data/Art/Look/LevelLook_L1..L3` (`LevelLookData`, made create-only by
+`LevelLookBuilder`: tune it in the Inspector). `LevelLighting` (in each level scene, object "Lighting") applies it at
+runtime: the global 2D light's colour and intensity, a point light parented to the player, coloured accent lights in
+each room's corners (cycling the look's colours; optional neon flicker), and a global Volume whose profile (bloom,
+vignette, colour adjustments) is built from the look. The level camera renders post-processing.
+
+| Level | Global light | Accents | Post |
+| --- | --- | --- | --- |
+| 1 Cyberjunk | cold blue, 0.75 | magenta / cyan, flickering | bloom 1.2, purple-black vignette, +contrast, +saturation |
+| 2 Elden Necklace | warm gold, 0.8 | gold / ember | bloom 0.8, brown vignette, warm filter |
+| 3 the Core | pale blue-white, 0.85 | pale blue | bloom 1.0, strong vignette, desaturated (-25), high contrast |
+
+Readability: the player's sprites and every telegraph use URP's `Sprite-Unlit-Default` material (lights never darken
+them; `Telegraph.DefaultMaterial` is set by the lighting), and the player carries the strongest light.
+
 ## Readability rules
 
 | Rule | How |

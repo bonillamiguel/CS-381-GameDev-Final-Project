@@ -332,6 +332,7 @@ namespace Game.Tools
                 meta?.CheckNoTutorial();
             }
             floors.FirstFloor(tag, generator);
+            new LookSmokeChecks(Check, Log).Lighting(tag, level, generator); // S8 item 8
             if (level == 1)
                 heatChecks.PlayerFilter(tag);
             var story = new StorySmokeChecks(Check, Log);

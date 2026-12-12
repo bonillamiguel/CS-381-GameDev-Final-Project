@@ -16,8 +16,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | #157 | done |
 | 5 | Fragments as traces of real people | `s8-5-fragments` | #158 | done |
 | 6 | Forced Core | `s8-6-forced-core` | #159 | done |
-| 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | in progress |
-| 8 | Lighting and post-processing | `s8-8-lighting` | | |
+| 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | #160 | done |
+| 8 | Lighting and post-processing | `s8-8-lighting` | | in progress |
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | | |
 | 11 | Game feel | `s8-11-game-feel` | | |
@@ -89,6 +89,13 @@ and they are committed afterwards on the top branch.
    The frog game's title screen is shown (UI); the tiny playable frog level (stretch) is skipped. Art keys
    `ending.box`, `ending.reader`, `epilogue.employee`, `epilogue.dragon`, `frog.frog`. Smoke: `MetaSmokeFlow.Ending`
    + `Epilogue`.
+8. **Lighting.** `LevelLookData` (Art; `Data/Art/Look/LevelLook_L1..L3`, create-only via `LevelLookBuilder`, built
+   after `ArtApplier.ApplyAll`): global light, player light, room accent lights (L1 flickers), bloom, vignette, colour
+   adjustments. `LevelLighting` (Art, "Lighting" object in each level scene with a global Volume; profile built at
+   runtime). Level cameras render post-processing (`UniversalAdditionalCameraData`). Player sprites and telegraphs use
+   `Sprite-Unlit-Default` (`Telegraph.DefaultMaterial`, static, set by the lighting). `PlaytestSceneBuilder
+   .CreateGlobalLight` / `AddLighting` are public so story scenes can reuse them (item 12). Smoke:
+   `LookSmokeChecks.Lighting` per level. Tune after the screenshots.
 
 ---
 

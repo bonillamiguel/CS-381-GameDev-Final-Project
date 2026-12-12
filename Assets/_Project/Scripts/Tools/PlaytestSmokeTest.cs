@@ -167,11 +167,16 @@ namespace Game.Tools
 
         private void HandleLog(string message, string stack, LogType type)
         {
+            watchdog?.Saw(message); // S17: [Smoke] lines are progress
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
                 errors++;
         }
 
         private PauseWatchSmokeChecks pauseWatch;
+        /// <summary>S17: fails and recovers (then ends the run) when no [Smoke] line comes for a minute (SmokeWatchdog).</summary>
+        private SmokeWatchdog watchdog;
+        /// <summary>S17: what the run is doing, for the watchdog's message.</summary>
+        private string currentStep = "start";
 
         private IEnumerator Start()
         {
@@ -179,6 +184,8 @@ namespace Game.Tools
             StorySmokeChecks.StartRecording(); // every line and card as it comes on screen (script v2 checks)
             pauseWatch = new PauseWatchSmokeChecks(Check, Log); // the game is never left paused with nothing on screen
             StartCoroutine(pauseWatch.Run());
+            watchdog = new SmokeWatchdog(Check, () => currentStep, GiveUp); // S17: a stuck step fails instead of hanging the run
+            StartCoroutine(watchdog.Run());
             Check(Application.runInBackground, "the smoke run keeps going when its window is minimized or unfocused (runInBackground)");
             Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
                 $"{LaunchFlags.UnlockAllFlag} is only on when the build was started with it ({LaunchFlags.UnlockAll})");
@@ -190,6 +197,7 @@ namespace Game.Tools
                 Finish();
                 yield break;
             }
+            currentStep = "title screen: Java, Python, C++ and LeetGrind checks";
             yield return JavaSmokeChecks.Run(Check, Log); // on the title screen, before the run
             var catalog = FindAnyObjectByType<Game.LeetGrind.ProblemCatalog>();
             Game.LeetGrind.CodingProblem threeSum = catalog != null ? catalog.Find(JavaSmokeChecks.ThreeSumId) : null;
@@ -207,6 +215,7 @@ namespace Game.Tools
 
             // Meta flow: new game -> every opening branch -> first morning at work -> first evening (Hub) -> a run that dies
             // -> work day -> Hub (credits kept) -> shop -> a quit run -> work day (Core line) -> a skipped work day.
+            currentStep = "meta flow: new game, opening, death run, shop, quit run, Hub";
             meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);
             yield return meta.NewGameAndOpening();
             yield return meta.DeathRun(ClearOneRoom);
@@ -229,15 +238,18 @@ namespace Game.Tools
                 // Each level is three floors: two room floors (left through their exit), then the boss floor.
                 // Floor 1: wait for it (the previous level's boss loads it), then the full set of checks, ending at the exit.
                 bool ok = false;
+                currentStep = $"L{level}-1: waiting for the floor";
                 yield return WaitForFloor(level, 1, result => ok = result);
                 if (!ok)
                     break;
                 yield return new WaitForSecondsRealtime(1.5f);
+                currentStep = $"L{level}-1: floor checks";
                 yield return PlayLevel(level, result => ok = result);
                 if (!ok)
                     break;
 
                 // Floor 2: the run carries on in the same scene, the room count carries on from floor 1.
+                currentStep = $"L{level}-2: second floor";
                 yield return WaitForFloor(level, 2, result => ok = result);
                 if (!ok)
                     break;
@@ -257,6 +269,7 @@ namespace Game.Tools
                     break;
 
                 // Floor 3: the antechamber, then the boss.
+                currentStep = $"L{level}-3: boss floor";
                 yield return WaitForFloor(level, 3, result => ok = result);
                 if (!ok)
                     break;
@@ -266,6 +279,7 @@ namespace Game.Tools
                     break;
             }
 
+            currentStep = "after the run: victory screen, summaries, ending, level select";
             float end = Time.realtimeSinceStartup + 10f;
             while (runResult == null && Time.realtimeSinceStartup < end)
                 yield return null;
@@ -2826,8 +2840,18 @@ namespace Game.Tools
         /// <summary>Off the main path: fragment (Reward) and shop rooms.</summary>
         private static bool IsSideRoom(Room room) => room.Type == RoomType.Reward || room.Type == RoomType.Shop;
 
+        /// <summary>S17: the watchdog's last resort: still stuck after recovering, so the run ends here (summary, quit).</summary>
+        private void GiveUp()
+        {
+            StopAllCoroutines();
+            GamePause.ResetAll();
+            Finish();
+        }
+
         private void Finish()
         {
+            watchdog?.Stop();
+            Log($"watchdog stepped in {watchdog?.Fired ?? 0} times");
             pauseWatch?.Summary();
             var stuck = new List<string>();
             foreach (KeyValuePair<string, int> e in EnemyNavigator.StuckFallbacksByEnemy)

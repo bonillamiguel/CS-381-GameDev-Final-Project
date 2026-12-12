@@ -2,12 +2,18 @@
 
 **Unprompted** is a top-down 2D roguelite shooter for Windows, built in Unity 6 for CS 381 (Game Development).
 
-You play a software engineer who dives into the archive of an AI called **ASSIST**, which is full of parody games.
-Fight your way through three levels:
+It's 2241. One company, **Prompt**, runs nearly everything through one AI, **ASSIST**, which lives in everyone's
+implant, and nobody makes anything on their own anymore. You play **Daniel Cho**, Employee 4471, a "software
+engineer" whose real job is tagging old files in Prompt's Archive Division before they're deleted. One morning he
+finds an archive of games people made for fun and copies it home. At night he dives into it:
 
 1. **Cyberjunk 2177**: a sci-fi parody
 2. **Elden Necklace**: a fantasy parody
-3. **The Core**: where ASSIST lives
+3. **The Core**: where ASSIST lives. You don't choose to go here: when you beat Elden Necklace's boss, ASSIST pulls
+   you in.
+
+The game runs on days: work by day, the archive by night. Every run is one night, and every death means he wakes
+up, goes to work, and comes home to try again. The longer it goes on, the less polite ASSIST gets at work.
 
 ## Play it
 
@@ -20,13 +26,15 @@ To make your own build from the project, see [Building](#building).
 
 1. **Title screen.** `new_game()` starts the story (it asks first if there's a save to wipe); `continue()` picks up
    where you left off.
-2. **Opening.** It's late, and he's grinding a coding problem (Three Sum) in a Java editor. Write a solution and press
-   **Submit**, or press `Esc` to give up: the story goes on either way, and reacts to how it went. Then ASSIST
-   arrives.
-3. **Hub (his apartment).** Walk with `WASD`. Press `E` at the **desk** to start a run (or reread Employee 4472's
-   notes you've found, or switch on **Heat** modifiers: harder runs for more credits), at the **terminal** to spend credits on permanent upgrades, or at the **LeetGrind
-   workstation** (bottom left) to solve coding problems for credits (each pays once, the first time it's solved).
-4. **A run.** Each level is three floors: two floors of rooms joined by doors, each ending in an exit (the stairs) to
+2. **Opening (night, his apartment).** It's late, and he's grinding a coding problem (Three Sum) in the code
+   editor. Write a solution and press **Submit**, or press `Esc` to give up: the story goes on either way, and
+   reacts to how it went.
+3. **Morning at work.** At his desk in the Archive Division he finds the archive of games, and copies it.
+4. **Hub (his apartment, evening).** Walk with `WASD`. Press `E` at the **desk** to start a run (or reread Employee
+   4472's notes you've found, or open `heat.config();`: see [Heat](#heat)), at the **terminal** to spend credits on
+   permanent upgrades, or at the **LeetGrind workstation** (bottom left) to solve coding problems for credits (each
+   pays once, the first time it's solved).
+5. **A run (one night).** Each level is three floors: two floors of rooms joined by doors, each ending in an exit (the stairs) to
    the next floor, then a short boss floor. The icon over a door shows what's behind it (a fight, an imagination
    fragment, the exit, or the boss). Doors lock until every wave in the room is dead.
    - After a fight, pick **1 of 3 upgrades** (`1` `2` `3` or click; `R` rerolls the offer while you have rerolls left). `Tab` shows your build.
@@ -35,11 +43,31 @@ To make your own build from the project, see [Building](#building).
    - A **shop room** (the `$` door) sells two upgrades and a heal for credits. A gold **crown** door is an **elite
      room**: more enemies and waves, more credits, and an extra upgrade pick.
    - Beat the level's **boss** to move on to the next level. Your upgrades, HP and weapons carry over.
-5. **Death** sends you back to the Hub. You keep the **credits** you earned (per room cleared and per boss), and each
-   boss you beat unlocks its next level at the desk. A run that starts at a later level gets free upgrade picks.
-6. Beat ASSIST in Level 3 to see the ending.
+   - In Elden Necklace, Melinda offers to guide you. She's the only voice in the game that asks first.
+   - Beating Godrick, Elden Necklace's boss, doesn't end the night: the screen tears and ASSIST forces you into
+     **the Core**. There's no quitting to the Hub in there. In the fight with ASSIST, a vitals timer gives you about three minutes
+     before your heart gives out.
+6. **Death** ends the night: he sleeps, has a short scene at work the next day, and comes home to the Hub. You keep
+   the **credits** you earned (per room cleared and per boss). Beating Cyberjunk 2177's boss lets the desk start a
+   run at Elden Necklace (with free upgrade picks). The desk never offers the Core: you only get there through
+   Godrick.
+7. Beat ASSIST in the Core to see the ending, the credits, and an epilogue after them.
 
-The first room of your first run teaches the controls. `Esc` pauses (resume, your build, controls, settings, quit to the Hub or the Title).
+The first room of your first run teaches the controls. `Esc` pauses (resume, your build, controls, settings, quit to
+the Hub or the Title).
+
+### Heat
+
+`heat.config();` on the Hub desk switches on optional modifiers that make every run harder and pay more credits. Each
+one stays on (it's saved) until you switch it off, and the total credits bonus is capped at +130%.
+
+| Modifier | Effect | Credits |
+| -------- | ------ | ------- |
+| Bloated Weights | Enemies and bosses have 40% more HP | +25% |
+| Strict Mode | You take 40% more damage | +30% |
+| Extra Epoch | One more wave in every combat room | +25% |
+| Memory Leak | 35% less max HP | +30% |
+| Throttled | +1 s dash cooldown | +20% |
 
 ## Controls
 
@@ -60,7 +88,7 @@ Mouse and keyboard, or a gamepad (see below).
 | Pause         | `Esc`        |
 | Pick an upgrade | `1` / `2` / `3` or click; `R` rerolls |
 | Dialogue      | `Space`, `Enter` or click |
-| Java editor   | `Esc` closes it |
+| Code editor   | `Esc` closes it |
 | Hub           | `E` at the desk, the terminal or the LeetGrind workstation |
 
 **Gamepad** (Xbox layout; any gamepad the Input System knows works, e.g. a DualShock or DualSense):
@@ -76,7 +104,7 @@ Mouse and keyboard, or a gamepad (see below).
 | Build screen / pause | `View` / `Start` |
 | Menus         | Stick or d-pad to move, `A` to pick, `B` to go back; `Y` rerolls the upgrades |
 | Dialogue      | `A`          |
-| Java editor   | `B` closes it (typing code needs a keyboard) |
+| Code editor   | `B` closes it (typing code needs a keyboard) |
 
 The game switches between the two as you use them: on-screen key labels like `[E]` become `[Y]`, and the tutorial
 and controls lists show the gamepad's buttons. The same lists are on the title screen and in the pause menu.
@@ -122,7 +150,8 @@ build with `-unlockAll`:
 .\Unprompted.exe -unlockAll
 ```
 
-The desk in the Hub then offers all three levels. Your save isn't changed (start without the flag and the levels you
+The desk in the Hub then offers all three levels, including the Core (normally reached only by beating Godrick).
+Your save isn't changed (start without the flag and the levels you
 haven't unlocked are locked again), and the flag does nothing in the Unity Editor.
 
 ## Setup
@@ -264,8 +293,11 @@ From the command line (Unity closed):
 ```
 
 **Smoke test.** `Unprompted.exe -batchmode -nographics -smoketest -logFile smoke.log` plays the whole game by itself
-(title to ending, about 9 minutes) and ends with `done: 0 failed checks, 0 errors/exceptions logged` when everything
-works. Details in [`docs/playtest-scene.md`](docs/playtest-scene.md).
+(title to ending, epilogue and credits included, about 15–20 minutes) and ends with
+`done: 0 failed checks, 0 errors/exceptions logged` when everything works. A watchdog fails any step that goes quiet
+for 60 seconds, so a stuck run can't hang forever. Add `-smokeshots <folder>` (and run it windowed, without
+`-nographics`) to save screenshots of every scene, level and boss phase. Details in
+[`docs/playtest-scene.md`](docs/playtest-scene.md).
 
 ## How we work
 
@@ -289,12 +321,13 @@ The same credits as the in-game roll (`credits` in [`docs/story.md`](docs/story.
 
 | Name     | In the game |
 | -------- | ----------- |
-| Harrison | Built the game with Claude Code: code, story, temporary art and audio setup |
+| Harrison | Story, design, programming and art direction |
 | Miguel   | Core contracts (PR #1), player movement (#71), dash (#72), the first weapon system (#74) |
 | Qizhang  | Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo (#128) |
 | Santiago | Level 1 and 2 music picks (#75), playtest mode removal (#130), final audio mix and credits (#53) |
 
-The devlogs ([`docs/devlog`](docs/devlog)) say who did what, PR by PR.
+The devlogs ([`docs/devlog`](docs/devlog)) say who did what, PR by PR. Harrison wrote his parts with Claude Code
+(an AI coding assistant), as the devlogs note.
 
 ### Third-party assets and licenses
 

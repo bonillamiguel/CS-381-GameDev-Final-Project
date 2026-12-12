@@ -622,6 +622,7 @@ namespace Game.Tools
                 Check(bossCopiedCount >= 1, $"{tag} ASSIST copied the player's upgrades ({bossCopiedCount})");
                 Check(vitalsRunning && vitalsFirst > 0f && vitalsLast < vitalsFirst,
                     $"{tag} vitals timer running and counting down ({vitalsFirst:0.0} -> {vitalsLast:0.0})");
+                yield return CheckVitalsRealTime(tag);
                 CheckAssistCopies(tag, (AssistBoss)boss, health);
             }
             int beatsBefore = audioManager != null ? audioManager.HeartbeatsPlayed : 0;
@@ -654,6 +655,33 @@ namespace Game.Tools
                 Check(dialoguesSeen.Contains(outro), $"{tag} the beat after the boss (`{outro}`) plays before the next level");
             }
             done(true);
+        }
+
+        /// <summary>
+        /// S19 item 1: the vitals timer is his real heartbeat. In slow motion (time x0.5, as Sandwichvistan does) it and the
+        /// run clock still count real seconds (only the time the game isn't paused: a line can pause it meanwhile).
+        /// </summary>
+        private IEnumerator CheckVitalsRealTime(string tag)
+        {
+            var vitals = FindAnyObjectByType<Game.Bosses.VitalsTimer>();
+            if (vitals == null || !vitals.Running)
+            {
+                Check(false, $"{tag} a running vitals timer to check in slow motion");
+                yield break;
+            }
+            float vitalsBefore = vitals.SecondsLeft, runBefore = RunStats.Current.Seconds, unpaused = 0f;
+            GamePause.SetNormalTimeScale(0.5f);
+            float until = Time.realtimeSinceStartup + 2f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                unpaused += GamePause.RealDeltaTime;
+            }
+            GamePause.SetNormalTimeScale(1f);
+            float used = vitalsBefore - vitals.SecondsLeft, run = RunStats.Current.Seconds - runBefore;
+            Check(unpaused > 0.5f && Mathf.Abs(used - unpaused) < 0.3f && Mathf.Abs(run - unpaused) < 0.3f,
+                $"{tag} in slow motion (time x0.5) the vitals timer and the run clock count real time: {used:0.00} s of vitals " +
+                $"and {run:0.00} s of run time in {unpaused:0.00} real s (game time would be {unpaused * 0.5f:0.00})");
         }
 
         /// <summary>

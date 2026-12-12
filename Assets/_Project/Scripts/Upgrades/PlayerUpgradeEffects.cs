@@ -61,7 +61,7 @@ namespace Game.Upgrades
         private Coroutine slowMotion;
         private Coroutine hidden;
         private float slowMotionEnd, slowMotionLength;   // real time (Time.unscaledTime)
-        private float hiddenEnd, hiddenLength;           // game time (Time.time), like PlayerLocator.HideFor
+        private float hiddenEnd, hiddenLength;           // real time (Time.unscaledTime), like PlayerLocator.HideFor (S19)
         private readonly AbilityStatusSender slowTimeStatus = new AbilityStatusSender();
         private readonly AbilityStatusSender hiddenStatus = new AbilityStatusSender();
 
@@ -223,9 +223,9 @@ namespace Game.Upgrades
         private IEnumerator Hidden(float seconds)
         {
             hiddenLength = seconds;
-            hiddenEnd = Time.time + seconds;
+            hiddenEnd = Time.unscaledTime + seconds;
             SetAlpha(hiddenAlpha);
-            yield return new WaitForSeconds(seconds);
+            yield return new WaitForSecondsRealtime(seconds);
             SetAlpha(1f);
             hidden = null;
         }
@@ -237,7 +237,7 @@ namespace Game.Upgrades
             SendDashEffect(slowTimeStatus, slowTimeLabel, UpgradeEffect.DashSlowTime,
                            slowMotion != null ? Mathf.Max(0f, slowMotionEnd - Time.unscaledTime) : 0f, slowMotionLength);
             SendDashEffect(hiddenStatus, hiddenLabel, UpgradeEffect.DashHidden,
-                           hidden != null ? Mathf.Max(0f, hiddenEnd - Time.time) : 0f, hiddenLength);
+                           hidden != null ? Mathf.Max(0f, hiddenEnd - Time.unscaledTime) : 0f, hiddenLength);
         }
 
         private void SendDashEffect(AbilityStatusSender sender, string label, UpgradeEffect effect, float activeLeft, float activeLength)

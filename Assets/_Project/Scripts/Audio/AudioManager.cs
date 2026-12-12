@@ -216,7 +216,7 @@ namespace Game.Audio
         {
             if (!heartbeatOn && untilDub < 0f)
                 return;
-            float dt = Time.deltaTime; // game time: no beats while paused
+            float dt = GamePause.RealDeltaTime; // S19: real time like the vitals timer (slow motion doesn't slow it); none while paused
             if (untilDub >= 0f)
             {
                 untilDub -= dt;

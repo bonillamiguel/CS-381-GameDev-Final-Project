@@ -27,6 +27,12 @@ namespace Game.Meta
         private static readonly HashSet<object> InputLocks = new HashSet<object>();
 
         public static bool IsPaused => Pausers.Count > 0;
+        /// <summary>
+        /// S19: real seconds this frame, 0 while paused. Slow motion and hit-stop don't slow it: for what runs on the
+        /// player's real time (ASSIST's vitals timer and its heartbeat, the run clock). Capped like Time.deltaTime.
+        /// </summary>
+        public static float RealDeltaTime => IsPaused ? 0f : Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+
         /// <summary>Time scale while not paused: 1, or less during slow motion.</summary>
         public static float NormalTimeScale { get; private set; } = 1f;
         public static bool PlayerInputLocked => Pausers.Count > 0 || InputLocks.Count > 0;

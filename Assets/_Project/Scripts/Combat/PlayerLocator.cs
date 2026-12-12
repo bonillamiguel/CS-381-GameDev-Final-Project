@@ -16,13 +16,16 @@ namespace Game.Combat
         public static bool PlayerAlive => Player != null && (PlayerHealth == null || !PlayerHealth.IsDead);
         /// <summary>Alive and not hidden: enemies only target the player when this is true.</summary>
         public static bool PlayerTargetable => PlayerAlive && !PlayerHidden;
-        /// <summary>True for a moment after HideFor (e.g. the Bloodhound's Shuffle upgrade): enemies lose track.</summary>
-        public static bool PlayerHidden => Time.time < hiddenUntil;
+        /// <summary>
+        /// True for a moment after HideFor (e.g. the Bloodhound's Shuffle upgrade): enemies lose track. S19: real seconds
+        /// (Time.unscaledTime), so slow motion doesn't stretch it.
+        /// </summary>
+        public static bool PlayerHidden => Time.unscaledTime < hiddenUntil;
 
         private static float hiddenUntil = -1f;
 
-        /// <summary>Enemies lose track of the player for this many seconds (they stop and wait).</summary>
-        public static void HideFor(float seconds) => hiddenUntil = Mathf.Max(hiddenUntil, Time.time + seconds);
+        /// <summary>Enemies lose track of the player for this many real seconds (they stop and wait).</summary>
+        public static void HideFor(float seconds) => hiddenUntil = Mathf.Max(hiddenUntil, Time.unscaledTime + seconds);
 
         // After GameEvents clears its listeners (SubsystemRegistration), before the first scene loads.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]

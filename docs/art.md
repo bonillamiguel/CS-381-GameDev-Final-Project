@@ -71,6 +71,22 @@ at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame
 | 3-2 Training Set | Cyberjunk and Elden tiles, walls and props stitched together | exit: a wall of every archived game's title screen |
 | 3-3 ASSIST | faint circuit traces only (the arena stays white and empty) | none |
 
+## Atmosphere (S8)
+
+Each floor has `Data/Art/Atmosphere/Atmosphere_L{level}-{floor}` (`FloorAtmosphereData`, create-only via
+`FloorAtmosphereBuilder`), played by `Atmosphere` (object "Atmosphere" in each level scene; runs after the camera
+moves). Sprite particles live in a box around the camera and wrap (paused with the game); backdrops are parallax rows
+drawn behind the rooms, and each room gets a backing in the void colour so they never show through the floor tiles'
+gaps.
+
+| Floor | Particles | Other | Backdrop |
+| --- | --- | --- | --- |
+| 1-1 / 1-2 / 1-3 | rain (150 / 60 indoors / 190 on the roof) | the dressing's neon lights cut out now and then | the data-center skyline with amber lights, two layers |
+| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree on the horizon over a forest line |
+| 3-1 Data Lake | floating letters (nameless words), just over the floor | ripples in the room on screen | the white void (faint frames) |
+| 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
+| 3-3 ASSIST | a few pale letters | | the white void |
+
 ## Readability rules
 
 | Rule | How |

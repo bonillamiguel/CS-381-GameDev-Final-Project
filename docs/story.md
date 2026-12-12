@@ -237,7 +237,8 @@ Levels 2 and 3, which keep `level-2-intro` and `level-3-intro`. A floor with no 
 
 Daniel's speaker label is **4471**. Archived dialogue (the games' own characters) uses the character's name in capitals.
 Special speakers are not shown as a name: **card** (a full-screen card), **title** (a game's title card, `NAME |
-tagline`) and **system** (system text in the dialogue box).
+tagline`), **system** (system text in the dialogue box) and **choice** (`A | B`: buttons; the pick decides what
+follows, e.g. Melinda's "Allow.").
 
 ### Level 1: Cyberjunk 2177
 
@@ -303,21 +304,62 @@ Stormfail Castle (floor 2 of 3).
 - **ASSIST:** Those messages are from strangers. You can't trust them.
 
 ### `floor-2-3-outro`
-Godrick is down.
+Godrick is down (he didn't allow Melinda this run). Before he can leave a message, the screen tears.
 - **GODRICK:** They were... all... mine...
 - **4471:** I want to leave one too.
 
-### `elden-messages`
-The messages on the ground in Elden Necklace (`GroundMessages`): one line each, speaker = the player who left it. Four
-per floor, read with E; none repeats within a run (16 lines, at most 9 placed a run).
-- **left by moss_wizard:** rest here. the next room hates you.
+### `floor-2-3-outro-melinda`
+Godrick is down, and he allowed Melinda this run (`MelindaGuide` swaps this in for `floor-2-3-outro`).
+- **GODRICK:** They were... all... mine...
+- **MELINDA:** You did that yourself. Remember that.
+- **4471:** I want to leave one too.
+
+### `melinda-meet`
+At the Site of Lace in Limpgrave's landing room, a woman in a hood is waiting (`MelindaGuide`, when he comes near).
+Either choice works; she waits either way. "Allow." lasts for the run.
+- **MELINDA:** I can guide you, Smudged. If you'll allow it.
+- **choice:** Allow. | Not yet.
+- **4471:** ...She asked.
+- **ASSIST:** I don't need to ask. I already know what's best for you.
+
+### `melinda-2-2`
+Only if he allowed her: at the start of Stormfail Castle, after its intro.
+- **MELINDA:** The castle ahead was built by a lord who took what he could not earn.
+
+### `melinda-2-3`
+Only if he allowed her: at the start of Godrick's floor.
+- **MELINDA:** Whatever happens beyond this door, you chose to walk through it.
+
+### `elden-first-message`
+The first message on the ground he reads in a run (`GroundMessages`).
+- **4471:** They left notes. For each other.
+
+### `elden-fixed-messages`
+Messages that are always placed, never random (`GroundMessages`, one line each): Stormfail Castle's landing room
+(line 1), the room after the one it warns about (line 2, 4472's), and by Godrick's door (line 3, no dialogue: he just
+reads it).
 - **left by Ser_Clank:** shield up before the door. trust me.
+- **left by 4472:** keep going.
+- **left by someone:** you can do this. we all did.
+
+### `elden-it-was-right`
+After the room the Stormfail Castle message warned about is cleared (if he read it).
+- **4471:** ...It was right.
+
+### `elden-4472-message`
+After reading 4472's "keep going.", only once he has found note 4 (where 4472 says they left it). Otherwise he just
+reads it.
+- **4471:** ...4472.
+
+### `elden-messages`
+The messages on the ground in Elden Necklace (`GroundMessages`): one line each, speaker = the player who left it. Up
+to four per floor at random, read with E; none repeats within a run (13 lines). Ser_Clank's message is a fixed one
+now (`elden-fixed-messages`); the two joke messages are cut.
+- **left by moss_wizard:** rest here. the next room hates you.
 - **left by quietkestrel:** if anyone still plays this: hello. you're not alone.
 - **left by dadplays:** my daughter beat the knight before I did. proud. annoyed.
-- **left by xX_Tarnish_Xx:** it's a trap. it's always a trap. go anyway.
 - **left by lanternfish:** jars explode. don't hug the jars.
 - **left by Old_Ruth:** servers close tomorrow. thank you, everyone. it was fun.
-- **left by grassguy:** touch grass. there is grass here. it counts.
 - **left by nightshift_nadia:** played this every night after work. it made the work bearable.
 - **left by bonfire_bob:** look up. no, the other up.
 - **left by p4tience:** you will die a lot. that's the game. that's the point.
@@ -378,10 +420,21 @@ On entering the Level 1 boss room (Adam Smashed).
 - **ASSIST:** That one's dangerous. You can just log off.
 - **4471:** In a minute.
 
+### `boss-adam-phase2`
+Adam Smashed at half HP stops to install a new implant (`StoryTriggers`, when his second phase starts).
+- **ADAM SMASHED:** Hold on. Firmware update.
+- **JOHNNY SILVERWARE:** He's more machine than man. Always was.
+- **ASSIST:** He has excellent uptime.
+
 ### `boss-godrick`
 On entering the Level 2 boss room (Godrick the Glued).
 - **GODRICK:** Kneel, Smudged! Every bead and every arm in this hall is mine!
 - **ASSIST:** This file is corrupted. Please close it.
+
+### `boss-godrick-phase2`
+Godrick at half HP glues a dragon's head onto his arm (`StoryTriggers`, when his second phase starts).
+- **GODRICK:** Behold, Smudged! I am made of the greatest!
+- **ASSIST:** ...He has the right idea.
 
 ### `boss-assist`
 On entering the Level 3 boss room (ASSIST itself). The vitals timer starts and the heartbeat begins.

@@ -54,6 +54,9 @@ Every line the game plays is in **`docs/story.md`** (the script; imported into `
 | `shop-buy-<upgrade id>` (his line), `shop-first-purchase` (ASSIST, first purchase ever) | `UpgradeShopScreen` after buying a permanent upgrade |
 | `level-2-intro`, `level-3-intro` | `StoryTriggers` (Level 2 / 3 scene) when the floor starts |
 | `boss-adam`, `boss-godrick`, `boss-assist` | `StoryTriggers` the first time the player enters the boss room |
+| `boss-<boss>-phase2` | `StoryTriggers` when the level's boss starts its second phase (Boss Phase 2) |
+| `melinda-*`, `floor-2-3-outro-melinda` | `MelindaGuide` (Level 2): the meeting with its choice, her floor lines, the outro swap |
+| `elden-first-message`, `elden-fixed-messages`, `elden-it-was-right`, `elden-4472-message` | `GroundMessages` (Level 2) |
 | `suspicion-tier-1..3` | `SuspicionTracker` when the run's suspicion reaches each tier |
 | `ending-*`, `credits` | `EndingSequence` (Ending scene) |
 

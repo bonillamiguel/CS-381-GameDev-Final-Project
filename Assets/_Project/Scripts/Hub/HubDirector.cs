@@ -13,7 +13,9 @@ namespace Game.Hub
     /// LeetGrind workstation opens the coding problems.
     /// While he stands at one, the prompt shows and the interact key (Player/Interact, E) uses it.
     /// Arriving (script v2): the first evening plays once (the copy to the old laptop); after a work day, the "Evening."
-    /// card. The Hub itself stays quiet: ASSIST's escalation happens at work (WorkplaceSequence).
+    /// card. The Hub itself stays quiet: ASSIST's escalation happens at work (WorkplaceSequence); at home it says one
+    /// line an evening at most (after a LeetGrind solve, or about a new thing in the apartment), each once.
+    /// Things in the apartment (ApartmentObject) show as the story moves on; E plays his line about each once.
     /// Shows the credits from the save.
     /// </summary>
     public class HubDirector : MonoBehaviour
@@ -49,10 +51,28 @@ namespace Game.Hub
         [Tooltip("After every later work day: the \"Evening.\" card.")]
         [SerializeField] private DialogueData evening;
 
+        [Header("The apartment (docs/story.md)")]
+        [SerializeField] private List<ApartmentObject> apartment = new List<ApartmentObject>();
+        [Tooltip("ASSIST, once, after he solves a LeetGrind problem at home.")]
+        [SerializeField] private DialogueData assistLeetGrind;
+
         private InputAction interact;
 
         /// <summary>The conversation played on arriving (null if none).</summary>
         public DialogueData ArrivalLine { get; private set; }
+        /// <summary>ASSIST's line at home this evening (null if none yet): one at most.</summary>
+        public DialogueData AssistHomeLine { get; private set; }
+        public IReadOnlyList<ApartmentObject> Apartment => apartment;
+        private DialogueData pendingAssist;
+        private bool solvedThisEvening;
+
+        public ApartmentObject Thing(string id)
+        {
+            foreach (ApartmentObject a in apartment)
+                if (a != null && a.Id == id)
+                    return a;
+            return null;
+        }
         public UpgradeShopScreen Shop => shop;
         public HubInteractable Desk => desk;
         public HubInteractable Terminal => terminal;
@@ -151,6 +171,10 @@ namespace Game.Hub
             if (terminal != null) terminal.Used += HandleUsed;
             if (leetGrind != null) leetGrind.Used += HandleUsed;
             if (deskMenu != null) deskMenu.StartRunChosen += UseDesk;
+            if (leetGrindScreen != null) leetGrindScreen.Solved += HandleSolved;
+            foreach (ApartmentObject a in apartment)
+                if (a != null && a.Interactable != null)
+                    a.Interactable.Used += HandleUsed;
         }
 
         private void OnDisable()
@@ -160,7 +184,13 @@ namespace Game.Hub
             if (terminal != null) terminal.Used -= HandleUsed;
             if (leetGrind != null) leetGrind.Used -= HandleUsed;
             if (deskMenu != null) deskMenu.StartRunChosen -= UseDesk;
+            if (leetGrindScreen != null) leetGrindScreen.Solved -= HandleSolved;
+            foreach (ApartmentObject a in apartment)
+                if (a != null && a.Interactable != null)
+                    a.Interactable.Used -= HandleUsed;
         }
+
+        private void HandleSolved(Game.LeetGrind.CodingProblem problem, int paid) => solvedThisEvening = true;
 
         private void Start()
         {
@@ -180,8 +210,34 @@ namespace Game.Hub
             }
             DayCycle.ArrivingFromWork = false;
             SaveSystem.Save();
+            foreach (ApartmentObject a in apartment)
+                if (a != null)
+                    a.Refresh();
+            // ASSIST about a new thing in the apartment (the dragon drawing), after the arrival line.
+            foreach (ApartmentObject a in apartment)
+                if (a != null && a.Available && a.AssistLine != null && !save.HasAssistHomeSeen(a.AssistLine.Id))
+                {
+                    pendingAssist = a.AssistLine;
+                    break;
+                }
             if (runner != null && ArrivalLine != null)
                 runner.Play(ArrivalLine);
+        }
+
+        /// <summary>Plays ASSIST's line at home once nothing else is going on (one an evening, each once per save).</summary>
+        private void UpdateAssistAtHome()
+        {
+            if (AssistHomeLine != null || runner == null)
+                return;
+            if (pendingAssist == null && solvedThisEvening && assistLeetGrind != null && !SaveSystem.Data.HasAssistHomeSeen(assistLeetGrind.Id))
+                pendingAssist = assistLeetGrind;
+            if (pendingAssist == null || runner.IsPlaying || GamePause.IsPaused || (leetGrindScreen != null && leetGrindScreen.InUse))
+                return;
+            AssistHomeLine = pendingAssist;
+            pendingAssist = null;
+            SaveSystem.Data.AddAssistHomeSeen(AssistHomeLine.Id);
+            SaveSystem.Save();
+            runner.Play(AssistHomeLine);
         }
 
         private void HandleCredits(int total, int delta) => ShowCredits();
@@ -196,8 +252,9 @@ namespace Game.Hub
         {
             if (LevelSelectOpen && Game.Controls.MenuInput.BackPressed)
                 CloseLevelSelect();
+            UpdateAssistAtHome();
             HubInteractable near = Nearby();
-            bool show = near != null && !GamePause.IsPaused;
+            bool show = near != null && !GamePause.IsPaused && (runner == null || !runner.IsPlaying);
             if (promptPanel != null && promptPanel.activeSelf != show)
                 promptPanel.SetActive(show);
             if (show && promptText != null)
@@ -206,9 +263,33 @@ namespace Game.Hub
                 near.Use();
         }
 
-        private HubInteractable Nearby() =>
-            desk != null && desk.PlayerInRange ? desk : terminal != null && terminal.PlayerInRange ? terminal
-            : leetGrind != null && leetGrind.PlayerInRange ? leetGrind : null;
+        /// <summary>The closest thing he's in range of (the dice sit on the desk, the drawing on the fridge).</summary>
+        private HubInteractable Nearby()
+        {
+            HubInteractable best = null;
+            void Consider(HubInteractable h)
+            {
+                if (h != null && h.isActiveAndEnabled && h.PlayerInRange && (best == null || h.DistanceToPlayer < best.DistanceToPlayer))
+                    best = h;
+            }
+            Consider(desk);
+            Consider(terminal);
+            Consider(leetGrind);
+            foreach (ApartmentObject a in apartment)
+                if (a != null && a.Usable)
+                    Consider(a.Interactable);
+            return best;
+        }
+
+        /// <summary>E on a thing in the apartment: his line about it, once.</summary>
+        public bool UseThing(ApartmentObject thing)
+        {
+            if (thing == null || !thing.Usable || thing.Line == null || runner == null || runner.IsPlaying || GamePause.IsPaused)
+                return false;
+            thing.MarkSeen();
+            runner.Play(thing.Line);
+            return true;
+        }
 
         private void HandleUsed(HubInteractable used)
         {
@@ -222,6 +303,13 @@ namespace Game.Hub
                 shop.Open();
             else if (used == leetGrind && leetGrindScreen != null)
                 leetGrindScreen.Open();
+            else
+                foreach (ApartmentObject a in apartment)
+                    if (a != null && used == a.Interactable)
+                    {
+                        UseThing(a);
+                        break;
+                    }
         }
 
         /// <summary>start_run() at the desk: a run at Level 1, or the level select once a boss has been beaten.</summary>

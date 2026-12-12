@@ -224,6 +224,7 @@ namespace Game.Tools.EditorTools
             Prop("DeskScreen", "hub.monitor", new Vector2(-4.8f, 2.9f), 1.2f, 1);
             HubInteractable terminal = Interactable("Terminal", "hub.terminal", new Vector2(4.8f, 2.6f), 2f, "[E] terminal.upgrades();");
             HubInteractable leetGrind = Interactable("LeetGrindStation", "hub.monitor", new Vector2(-5.2f, -2.2f), 1.6f, "[E] leetgrind.open();");
+            List<ApartmentObject> apartment = BuildApartment();
 
             // Him.
             GameObject him = Prop("Him", "player.body", new Vector2(0f, -1.5f), 1f, SortingOrders.Player);
@@ -266,7 +267,8 @@ namespace Game.Tools.EditorTools
                 ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
                 ("firstEvening", StoryImporter.Get("hub-first-evening")),
-                ("evening", StoryImporter.Get("hub-evening")));
+                ("evening", StoryImporter.Get("hub-evening")),
+                ("apartment", apartment), ("assistLeetGrind", StoryImporter.Get("hub-assist-leetgrind")));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, HubScenePath);
         }
@@ -623,6 +625,65 @@ namespace Game.Tools.EditorTools
         {
             GameObject wall = Tiled(name, "hub.wall", position, size, SortingOrders.Walls);
             wall.AddComponent<BoxCollider2D>().size = size;
+        }
+
+        /// <summary>
+        /// Things in the apartment (docs/script-v2.md): each shows once its condition is met; E plays his line once.
+        /// Ids are saved (SaveData.apartmentSeen): keep them.
+        /// </summary>
+        private static List<ApartmentObject> BuildApartment()
+        {
+            var list = new List<ApartmentObject>();
+            // The window: no sprite of its own (the window strip and skyline are above); a zone under it.
+            list.Add(Thing("Window", null, new Vector2(0f, 3.5f), 1f, 0, "window", "[E] window.look();", "hub-window", solid: false,
+                zone: new Vector2(3f, 1.4f)));
+            ApartmentObject reopened = Thing("LaptopOpen", "hub.laptop.open", new Vector2(-2.2f, -3.3f), 0.9f, -4, "laptop-frog",
+                "[E] laptop.open();", "hub-laptop-frog", solid: true);
+            SetCondition(reopened, ApartmentObject.Appears.AfterReachingLevel, level: 2);
+            ApartmentObject laptop = Thing("Laptop", "hub.laptop", new Vector2(-2.2f, -3.3f), 0.9f, -4, "laptop",
+                "[E] laptop.look();", "hub-laptop", solid: true);
+            EditorAssetUtil.Set(laptop, ("replacedBy", reopened));
+            list.Add(laptop);
+            list.Add(reopened);
+            list.Add(Thing("Fridge", "hub.fridge", new Vector2(6.2f, 0.9f), 1.5f, -4, "fridge", "[E] fridge.look();", "hub-fridge", solid: true));
+            ApartmentObject drawing = Thing("FridgeDrawing", "hub.drawing", new Vector2(6.2f, 1.05f), 0.55f, -3, "drawing",
+                "[E] drawing.look();", "hub-drawing", solid: false, assist: "hub-assist-dragon");
+            SetCondition(drawing, ApartmentObject.Appears.AfterFragment, fragment: "fridge-drawing");
+            list.Add(drawing);
+            ApartmentObject dice = Thing("Dice", "hub.dice", new Vector2(-4.1f, 2.55f), 0.45f, 2, "dice", "[E] dice.roll();", "hub-dice", solid: false);
+            SetCondition(dice, ApartmentObject.Appears.AfterFragment, fragment: "lucky-dice");
+            list.Add(dice);
+            return list;
+        }
+
+        private static ApartmentObject Thing(string name, string key, Vector2 position, float scale, int order, string id, string prompt,
+                                             string line, bool solid, Vector2? zone = null, string assist = null)
+        {
+            GameObject go = key != null ? Prop(name, key, position, scale, order) : new GameObject(name);
+            if (key == null)
+                go.transform.position = position;
+            if (solid)
+                go.AddComponent<BoxCollider2D>().size = Vector2.one;
+            var trigger = new GameObject("UseZone");
+            trigger.transform.SetParent(go.transform, false);
+            var box = trigger.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = zone ?? Vector2.one * (1f + 2.4f / scale);
+            var interactable = trigger.AddComponent<HubInteractable>();
+            EditorAssetUtil.Set(interactable, ("prompt", prompt));
+            var thing = go.AddComponent<ApartmentObject>();
+            EditorAssetUtil.Set(thing, ("id", id), ("interactable", interactable), ("line", StoryImporter.Get(line)),
+                ("assistLine", assist != null ? StoryImporter.Get(assist) : null));
+            return thing;
+        }
+
+        private static void SetCondition(ApartmentObject thing, ApartmentObject.Appears appears, int level = 2, string fragment = "")
+        {
+            var so = new SerializedObject(thing);
+            so.FindProperty("appears").enumValueIndex = (int)appears;
+            so.FindProperty("level").intValue = level;
+            so.FindProperty("fragmentEntryId").stringValue = fragment;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static HubInteractable Interactable(string name, string key, Vector2 position, float scale, string prompt)

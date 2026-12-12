@@ -199,6 +199,42 @@ namespace Game.Tools
                 "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
             yield return Screenshot("hub");
+            yield return Apartment(firstEvening: true);
+        }
+
+        /// <summary>
+        /// Things in the apartment: the window, the old laptop and the fridge are always there; the dragon drawing and the
+        /// dice after their fragments were picked; the laptop opened again (frog game) after reaching Elden Necklace.
+        /// The first evening uses the window (its line plays once); after the full run, the reopened laptop.
+        /// </summary>
+        public IEnumerator Apartment(bool firstEvening)
+        {
+            HubDirector hub = Hub;
+            if (hub == null)
+                yield break;
+            SaveData save = SaveSystem.Data;
+            bool Shown(string id) => hub.Thing(id) != null && hub.Thing(id).gameObject.activeSelf;
+            bool reached2 = save.furthestLevel >= 2;
+            check(Shown("window") && Shown("fridge") && Shown("laptop") != reached2 && Shown("laptop-frog") == reached2 &&
+                  Shown("drawing") == save.HasBestiary("fridge-drawing") && Shown("dice") == save.HasBestiary("lucky-dice"),
+                $"apartment: window, fridge; laptop {(reached2 ? "opened again (reached Elden Necklace)" : "closed")}; drawing " +
+                $"{Shown("drawing")}, dice {Shown("dice")} (fragments picked: {save.HasBestiary("fridge-drawing")}, {save.HasBestiary("lucky-dice")})");
+            string id = firstEvening ? "window" : "laptop-frog";
+            string line = firstEvening ? "hub-window" : "hub-laptop-frog";
+            ApartmentObject thing = hub.Thing(id);
+            if (thing == null || !thing.Usable)
+            {
+                check(thing != null && thing.Seen, $"apartment: {id} can be used (or was already)");
+                yield break;
+            }
+            yield return WaitFor(() => !GamePause.IsPaused && UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying, 8f);
+            thing.Interactable.Use();
+            yield return WaitFor(() => dialogues.Contains(line), 3f);
+            if (!firstEvening)
+                yield return Screenshot("hub_laptop_frog");
+            yield return WaitFor(() => !GamePause.IsPaused, 8f);
+            check(dialogues.Contains(line) && thing.Seen && !thing.Usable && save.HasApartmentSeen(id),
+                $"apartment: E on the {id} plays `{line}` once (saved; no prompt after)");
         }
 
         /// <summary>
@@ -507,6 +543,7 @@ namespace Game.Tools
             yield return WaitScene(HubScene);
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
             HubDirector hub = Hub;
+            yield return Apartment(firstEvening: false);
             yield return DeskNotes(hub);
             hub.UseDesk();
             check(hub.LevelSelectOpen && hub.LevelChoices == 3, $"the desk opens the level select with 3 levels ({hub.LevelChoices})");
@@ -611,7 +648,16 @@ namespace Game.Tools
             check(menu != null && menu.CanOpen, "Hub: Esc can open the menu");
             if (menu == null)
                 yield break;
+            HubDirector home = Hub;
+            DialogueData assistBefore = home != null ? home.AssistHomeLine : null;
             yield return new LeetGrindSmokeChecks(check, log).Terminal(Hub); // stretch #7
+            // ASSIST at home after a LeetGrind solve (once; one ASSIST line an evening at most).
+            yield return WaitFor(() => home != null && home.AssistHomeLine != null, 3f);
+            yield return WaitFor(() => UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner r && !r.IsPlaying && !GamePause.IsPaused, 8f);
+            check(home != null && (assistBefore != null ? home.AssistHomeLine == assistBefore
+                                                        : home.AssistHomeLine != null && home.AssistHomeLine.Id == "hub-assist-leetgrind" &&
+                                                          SaveSystem.Data.HasAssistHomeSeen("hub-assist-leetgrind")),
+                $"Hub: after a LeetGrind solve ASSIST offers to do them (unless it already spoke this evening: {assistBefore?.Id}; now {home?.AssistHomeLine?.Id})");
             yield return new BestiarySmokeChecks(check, log).Hub(menu, Hub?.DeskMenu); // stretch #6
             yield return WaitFor(() => menu.CanOpen, 3f);
             check(menu.Open() && menu.IsOpen && Time.timeScale == 0f, "Hub: Esc opens the menu (paused)");

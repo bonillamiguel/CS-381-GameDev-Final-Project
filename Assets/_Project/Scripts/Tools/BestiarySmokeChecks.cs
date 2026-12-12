@@ -63,18 +63,19 @@ namespace Game.Tools
                 $"({names.Count}{(missing.Count > 0 ? "; missing: " + string.Join(", ", missing) : "")})");
 
             var incomplete = data.Entries.Where(e => e == null || e.Sprite == null || string.IsNullOrEmpty(e.ArchivedFrom) ||
-                string.IsNullOrEmpty(e.InspiredBy) || string.IsNullOrEmpty(e.AssistNote) || string.IsNullOrEmpty(e.PlayerNote))
+                string.IsNullOrEmpty(e.SecondField) || string.IsNullOrEmpty(e.AssistNote) || string.IsNullOrEmpty(e.PlayerNote))
                 .Select(e => e != null ? e.Id : "null").ToList();
-            check(incomplete.Count == 0, $"{tag} every entry has a sprite, archived from, inspired by, ASSIST's and his note" +
+            check(incomplete.Count == 0, $"{tag} every entry has a sprite, archived from, inspired by (fragments: reminds him of), " +
+                "ASSIST's and his note" +
                 (incomplete.Count > 0 ? " (missing: " + string.Join(", ", incomplete) + ")" : ""));
             // S5 playtest: archived_from and inspired_by are shown inside double quotes, so they can't contain any.
-            var nested = data.Entries.Where(e => e != null && ((e.ArchivedFrom ?? "").Contains("\"") || (e.InspiredBy ?? "").Contains("\"")))
+            var nested = data.Entries.Where(e => e != null && ((e.ArchivedFrom ?? "").Contains("\"") || (e.SecondField ?? "").Contains("\"")))
                 .Select(e => e.Id).ToList();
             check(nested.Count == 0, $"{tag} no double quotes inside a quoted archived_from / inspired_by" +
                 (nested.Count > 0 ? " (" + string.Join(", ", nested) + ")" : ""));
             // Script v2: the game itself only uses the parody names.
             var real = data.Entries.Where(e => e != null && StorySmokeChecks.HasRealName(
-                    $"{e.ArchivedFrom} {e.InspiredBy} {e.AssistNote} {e.PlayerNote}"))
+                    $"{e.ArchivedFrom} {e.SecondField} {e.AssistNote} {e.PlayerNote}"))
                 .Select(e => e.Id).ToList();
             check(real.Count == 0, $"{tag} archive.index never names a real game (parody names only)" +
                 (real.Count > 0 ? " (" + string.Join(", ", real) + ")" : ""));

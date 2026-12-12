@@ -599,34 +599,52 @@ thing, in words, never by the real game's name), `ASSIST` (its note) and `4471` 
 - **4471:** It learned to talk from the games it locked away. It still sounds like nobody.
 
 ### `bestiary-speedrunners-notes`
-- **archived from:** not archived: his own memory
-- **inspired by:** the routes speedrunners write down and give away for free
+Fragments are traces real people left inside the archived games' files, found in their unindexed corners (the
+fragment rooms). Instead of "inspired by", a fragment's entry says what it reminds him of.
+- **archived from:** a speedrunner's route file, given away for free
+- **reminds him of:** a friend who wrote a route for his frog game, just for fun
 - **ASSIST:** Unauthorized optimization. Unpaid.
-- **4471:** Someone spent a thousand hours so I could save four seconds.
+- **4471:** Every skip has a note next to it. Like they wanted someone to read it.
 
 ### `bestiary-lucky-dice`
-- **archived from:** not archived: his own memory
-- **inspired by:** board games at the kitchen table
+- **archived from:** a dice-roll mod a player made so their grandpa could play
+- **reminds him of:** board games at his own grandpa's table
 - **ASSIST:** Randomness is a defect.
-- **4471:** Grandpa always rolled sixes. He said it was skill.
+- **4471:** Somebody made a whole mod so their grandpa could play. That's the whole mod.
 
 ### `bestiary-fridge-drawing`
-- **archived from:** not archived: his own memory
-- **inspired by:** the first thing anyone ever draws
+- **archived from:** a six-legged dragon a kid drew of the game, scanned into the files by their mom
+- **reminds him of:** the dragon he drew at seven, which his mom kept on the fridge
 - **ASSIST:** Low resolution. Disproportionate emotional value.
-- **4471:** A dragon with six legs. Mom kept it for twenty years.
+- **4471:** Six legs. Mine had six legs too. Nobody told us dragons have four.
 
 ### `bestiary-cold-pizza`
-- **archived from:** not archived: his own memory
-- **inspired by:** every game jam that ever ran past midnight
+- **archived from:** a developer's comment left in the code: // 3am. cold pizza. ship it.
+- **reminds him of:** the college game jam where he made his frog game
 - **ASSIST:** Nutritionally indefensible.
-- **4471:** The best things I ever made, I made at 3 A.M. with cold pizza.
+- **4471:** Somebody shipped this at 3 A.M. and left a note about the pizza.
 
 ### `bestiary-hand-drawn-map`
-- **archived from:** not archived: his own memory
-- **inspired by:** graph-paper maps of old dungeon crawlers
+- **archived from:** a player's scanned paper map, with a coffee stain on the boss room
+- **reminds him of:** the maps he drew of games as a kid
 - **ASSIST:** I have a map. It is better.
-- **4471:** Mine has a coffee stain where the boss is.
+- **4471:** They drew every room by hand. For fun.
+
+### `fragment-speedrunners-notes`
+His line when he takes the fragment (`FragmentLines`, after the fragment screen closes).
+- **4471:** Someone spent a thousand hours on this. For nothing. For fun.
+
+### `fragment-lucky-dice`
+- **4471:** My grandpa cheated at dice. Always "rolled sixes".
+
+### `fragment-fridge-drawing`
+- **4471:** I used to draw like this.
+
+### `fragment-cold-pizza`
+- **4471:** ...We used to say that. At game jams.
+
+### `fragment-hand-drawn-map`
+- **4471:** Coffee stain on the boss. Same as mine were.
 
 ### `bestiary-elite`
 Shared by every elite (gold ring, more HP and damage; from suspicion tier 2).

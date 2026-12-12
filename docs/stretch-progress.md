@@ -13,8 +13,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 1 | World and names | `s8-1-world-names` | #154 | done |
 | 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | #155 | done |
 | 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | #156 | done |
-| 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | | in progress |
-| 5 | Fragments as traces of real people | `s8-5-fragments` | | |
+| 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | #157 | done |
+| 5 | Fragments as traces of real people | `s8-5-fragments` | | in progress |
 | 6 | Forced Core | `s8-6-forced-core` | | |
 | 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | |
 | 8 | Lighting and post-processing | `s8-8-lighting` | | |
@@ -70,6 +70,10 @@ and they are committed afterwards on the top branch.
    right." after the next combat room clears; 4472's "keep going." two rooms in, "...4472." only with note 4; "you can
    do this. we all did." by Godrick's door), first-message line; the two joke messages cut, Ser_Clank's moved to the
    fixed set. Level 3's phase-2 line is left for item 6. Art keys `l2.melinda`, `l2.lace`. Smoke: `EldenSmokeChecks`.
+5. **Fragments.** Bestiary fragments: "archived from" = the trace, new "reminds him of" field (`BestiaryEntryData
+   .RemindsHimOf` / `SecondField`, screen `fragmentBodyFormat`), area "unindexed files". Fragment card lines
+   (codeLine) from the script, migrated once on existing assets (`StarterUpgradeBuilder.MoveFragmentLines`). His pickup
+   line: `FragmentLines` (Story, on StoryTriggers' object) on `GameEvents.FragmentCollected`. Smoke: L1 pick plays it.
 
 ---
 

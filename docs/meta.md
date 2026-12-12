@@ -137,8 +137,12 @@ flask (E), build screen (Tab), pause (Esc). Doing the last one, or leaving the r
 `archive.index` lists every enemy (with the summoners' minions and Adam's turret), elite, boss and imagination fragment:
 one `BestiaryEntryData` each (`Data/Meta/Bestiary/`, listed in `Data/Meta/Bestiary.asset`, made by `BestiaryBuilder`):
 sprite and tint from the art library, name, area, and four lines of text from docs/story.md (`bestiary-<id>`):
-**archived from** (the parody game), **inspired by** (the real game or thing, in words), **ASSIST's note** and **his
-note**. Elites show their base enemy's first two lines and the shared `bestiary-elite` notes.
+**archived from** (the parody game), **inspired by** (the real game or thing, in words, never its name), **ASSIST's
+note** and **his note**. Elites show their base enemy's first two lines and the shared `bestiary-elite` notes.
+Fragments (script v2) are traces real people left in the archived games' files: **archived from** says what the trace
+is, and **reminds him of** (shown as `reminds_him_of`) takes the place of "inspired by"; their area is "unindexed
+files". Taking one in a run plays his line for it (`fragment-<id>`, `FragmentLines` in each level scene), and the
+fragment card's line says what the trace is (`StarterUpgradeBuilder.FragmentTrace`).
 
 - **Unlocking**: the `BestiaryTracker` in each level scene unlocks an entry the first time the run meets it, through
   GameEvents: an enemy, elite or boss when the player hits it, it hits the player or it dies; a fragment when it's taken.

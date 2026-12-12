@@ -10,6 +10,8 @@ namespace Game.Meta
     /// DialogueData (docs/story.md, `bestiary-&lt;id&gt;`) with one line per field, by speaker:
     ///   "archived from" the parody game it was archived from, "inspired by" the real game it's inspired by (in words),
     ///   "ASSIST" ASSIST's note, "4471" his note.
+    /// A fragment (a trace a real person left in the archive's files) has "archived from" (what it is in the archive)
+    /// and "reminds him of" (what it reminds him of from his own life) instead of "inspired by".
     /// An elite shows its base entry's "archived from" / "inspired by" and the shared elite notes. Unlocked (and saved)
     /// the first time the run meets one whose name is Unlock Key (BestiaryTracker).
     /// </summary>
@@ -18,6 +20,7 @@ namespace Game.Meta
     {
         public const string ArchivedFromSpeaker = "archived from";
         public const string InspiredBySpeaker = "inspired by";
+        public const string RemindsHimOfSpeaker = "reminds him of";
         public const string AssistSpeaker = "ASSIST";
         public const string PlayerSpeaker = "4471";
 
@@ -46,6 +49,10 @@ namespace Game.Meta
 
         public string ArchivedFrom => eliteOf != null ? eliteOf.ArchivedFrom : Line(ArchivedFromSpeaker);
         public string InspiredBy => eliteOf != null ? eliteOf.InspiredBy : Line(InspiredBySpeaker);
+        /// <summary>Fragments: what it reminds him of.</summary>
+        public string RemindsHimOf => Line(RemindsHimOfSpeaker);
+        /// <summary>The second field shown: "reminds him of" for a fragment, else "inspired by".</summary>
+        public string SecondField => kind == BestiaryKind.Fragment ? RemindsHimOf : InspiredBy;
         public string AssistNote => Line(AssistSpeaker);
         public string PlayerNote => Line(PlayerSpeaker);
 

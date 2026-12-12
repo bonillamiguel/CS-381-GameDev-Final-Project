@@ -54,6 +54,13 @@ namespace Game.Bosses.EditorTools
         private const float GodrickHealth = 3800f, GodrickHealthBefore = 950f, GodrickHealthS12 = 5400f, GodrickHealthS13 = 4400f;
         private const float AssistHealth = 1500f, AssistHealthBefore = 1100f, AssistHealthS12 = 5600f;
         private const float VitalsSecondsBefore = 180f;
+        // S19 item 2 (the S18 playtest: no boss landed a hit; standing still 8 s, Godrick dealt 52 and ASSIST 42 against
+        // their level's reference waves of 140 and 201): each boss must be the most dangerous thing on its floor. Mostly
+        // patterns (GodrickBoss, AssistBoss, AdamSmashedBoss: S19), and their hits brought level with the level's own
+        // enemies (L2's are x1.5, L3's x2 by the enemy mix): Godrick 14 -> 20, ASSIST 13 -> 22 per hit. HP unchanged,
+        // so the time-to-kill targets hold.
+        private const float GodrickDamage = 20f, GodrickDamageS18 = 14f;
+        private const float AssistDamage = 22f, AssistDamageS18 = 13f;
 
         [MenuItem("Tools/Playtest/Create Boss Assets")]
         private static void BuildMenu()
@@ -89,7 +96,18 @@ namespace Game.Bosses.EditorTools
                 EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("maxHealth", before, AssistHealth));
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<VitalsTimerData>(VitalsPath),
                 ("durationSeconds", VitalsSecondsBefore, VitalsSeconds));
+            // S19 item 2: the bosses' hits and the pattern numbers the prefabs already hold (new fields need nothing).
+            EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("attackDamage", GodrickDamageS18, GodrickDamage));
+            EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("attackDamage", AssistDamageS18, AssistDamage));
+            EditorAssetUtil.Migrate(BossPrefab<GodrickBoss>("Boss_GodrickTheGlued"),
+                ("necklaceDuration", 7f, 9f), ("necklaceFireInterval", 2f, 1.6f), ("necklaceDamageMultiplier", 0.7f, 1f),
+                ("fireDamageMultiplier", 0.35f, 0.5f));
+            EditorAssetUtil.Migrate(BossPrefab<AssistBoss>("Boss_Assist"), ("volleyInterval", 0.12f, 0.32f));
         }
+
+        /// <summary>S19: a boss prefab's component (its fields are migrated like data: only while they hold the old value).</summary>
+        private static T BossPrefab<T>(string prefab) where T : Component =>
+            AssetDatabase.LoadAssetAtPath<T>($"{EnemyAssetBuilder.PrefabFolder}/{prefab}.prefab");
 
         private static EnemyData BossData(string file) =>
             AssetDatabase.LoadAssetAtPath<EnemyData>($"{EnemyAssetBuilder.DataFolder}/{file}.asset");
@@ -108,7 +126,7 @@ namespace Game.Bosses.EditorTools
                 ("moveSpeed", 1.9f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 14f),
-                ("attackDamage", 14f),
+                ("attackDamage", GodrickDamage),
                 ("attackRange", 30f),
                 ("attackCooldown", 0.8f), // was 1.0: fewer attacks than Adam Smashed (docs/difficulty.md, #35)
                 ("telegraphTime", 0.9f),
@@ -147,7 +165,7 @@ namespace Game.Bosses.EditorTools
                 ("moveSpeed", 2f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 12f),
-                ("attackDamage", 13f),
+                ("attackDamage", AssistDamage),
                 ("attackRange", 30f),
                 ("attackCooldown", 0.85f), // was 1.1: fewer attacks than Adam Smashed (docs/difficulty.md, #35)
                 ("telegraphTime", 0.9f),

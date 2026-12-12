@@ -383,3 +383,23 @@ three runs came out identical (140 / 140 / 140), so S15's swings were most likel
 
 Being held changes the measurement a little: before, a hit's knockback moved him away and a melee enemy had to walk
 back. The S17 smoke's numbers are the new baseline; enemies are not retuned.
+
+# S19: bosses are the most dangerous thing on their floor
+
+S18 playtest (skilled, all Heat): no boss landed a hit. Smoke, standing still 8 s in phase 1: Adam 150, Godrick 29-52,
+ASSIST 21-42, against reference waves of 76 / 140 / 201. New smoke checks: standing still costs at least **1.2x** the
+level's reference wave in phase 1 and **1.5x** in phase 2 (`boss threat, phase N`).
+
+Mostly patterns (each runs on `StrikeField`: red circles that follow the player and lock just before they land, so a
+step aside dodges them and standing still never does):
+
+| Boss | Phase 1 | Phase 2 | Keeping away |
+| --- | --- | --- | --- |
+| Adam Smashed | unchanged | + mortar barrage (shells on him and over the arena) | mortar: 3 shells that follow him |
+| Godrick | necklaces are his first move; every axe slam is followed by a second swing | necklaces always up and faster, 3 swings, each slam sends a shockwave ring, glue rain | glue lob: 3 blobs (5 in phase 2) |
+| ASSIST | the cursor (it's in your implant): a click at the player every 1.1 s; the token ring's gap is never where he stands; volleys spaced 0.32 s | cursor every 0.9 s, gridlock (lanes across the arena, one through him) | relocate: blinks next to him and fires a fan |
+
+Numbers: their hits brought level with the level's own enemies (the enemy mix makes L2's x1.5, L3's x2): Godrick 14 ->
+20, ASSIST 13 -> 22; Godrick's necklaces 7 -> 9 s, a shot every 1.6 s (was 2), full damage (was x0.7); fire x0.5 (was
+x0.35). HP unchanged, so the time-to-kill targets (BALANCE rows) hold. Model (standing still, 0.6 s i-frames): Godrick
+~193 / ~228 (1.38x / 1.63x), ASSIST with the smoke run's build ~277 / ~324 (1.38x / 1.61x); Adam measured 150 (2x).

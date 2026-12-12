@@ -17,8 +17,15 @@ namespace Game.Bosses
     ///                     the player or ASSIST); then solid walls appear for wallDuration and close that part of the
     ///                     arena off (they block bullets both ways). Phase 2: two lines at once (a cross). One set
     ///                     at a time.
-    ///   Token ring:       a red circle grows around it, then a ring of bullets with a gap aimed at the player
-    ///                     (the gap is the safe spot).
+    ///   Token ring:       a red circle grows around it, then a ring of bullets with a gap (the safe spot). S19: the
+    ///                     gap is never where the player stands (ringGapOffset away from them): standing still is hit.
+    /// S19 (the S18 playtest: it never landed a hit, he kited it from across the room):
+    ///   The cursor:       it's in your implant. All fight long a red circle follows the player and clicks every
+    ///                     cursorInterval (faster in phase 2): it stops following cursorLock before the click, so a
+    ///                     step aside dodges it and standing still never does (StrikeField).
+    ///   Relocate:         when the player keeps away (farther than relocateRange), a red circle marks a spot near
+    ///                     them, it blinks there and fires a fan at once.
+    ///   Gridlock:         phase 2: red lanes across the whole arena, one through the player; then they all fire.
     /// It copies your build (S12 fix 2):
     ///   When the fight starts, its max HP and damage scale with the player's build (BuildPower): HP x
     ///   ((1 + (offense - 1) x hpPowerShare) ^ hpPowerExponent + upgrades x hpPerUpgrade), damage x
@@ -48,7 +55,9 @@ namespace Game.Bosses
             Fan,        // suspicion tier 2+: a wide fan aimed at the player
             DoubleRing, // suspicion tier 3+: two offset rings, each with a gap
             Dash,       // S12: copied a dash upgrade
-            Slam        // S12: copied a melee upgrade
+            Slam,       // S12: copied a melee upgrade
+            Relocate,   // S19: the player keeps away
+            Gridlock    // S19: phase 2
         }
 
         /// <summary>S12: what a copied upgrade changes about ASSIST's attacks.</summary>
@@ -72,7 +81,7 @@ namespace Game.Bosses
         [Tooltip("1 = aims exactly where the player will be if they keep moving the same way.")]
         [SerializeField, Range(0f, 1.5f)] private float leadFactor = 1f;
         [SerializeField, Min(1)] private int volleyShots = 3;
-        [SerializeField, Min(0f)] private float volleyInterval = 0.12f;
+        [SerializeField, Min(0f)] private float volleyInterval = 0.32f; // S19: 0.12 -> 0.32, so a volley is more than one hit
         [SerializeField, Range(0f, 30f)] private float volleySpread = 5f;
         [SerializeField, Min(0.1f)] private float aimLineLength = 14f;
 
@@ -92,8 +101,10 @@ namespace Game.Bosses
         [SerializeField, Min(0.1f)] private float ringTelegraph = 0.9f;
         [SerializeField, Min(0.1f)] private float ringTelegraphRadius = 2.8f;
         [SerializeField, Min(4)] private int ringBullets = 22;
-        [Tooltip("Degrees left open around the direction of the player.")]
+        [Tooltip("Degrees left open (the safe gap).")]
         [SerializeField, Range(0f, 120f)] private float ringGap = 40f;
+        [Tooltip("S19: how far (degrees, either side, random in this range) the gap is from the direction of the player.")]
+        [SerializeField] private Vector2 ringGapOffset = new Vector2(100f, 170f);
         [SerializeField, Min(0.1f)] private float ringBulletSpeed = 7f;
 
         [Header("Phase 2: copy the player's upgrades")]
@@ -146,6 +157,36 @@ namespace Game.Bosses
         [SerializeField] private Color slamFlashColor = new Color(0.4f, 0.9f, 1f, 0.7f);
         [SerializeField] private Color fragmentFailColor = new Color(1f, 0.3f, 0.35f, 0.8f);
 
+        [Header("S19: the cursor (it's in your implant)")]
+        [SerializeField, Min(0.3f)] private float cursorInterval = 1.1f;
+        [SerializeField, Min(0.3f)] private float phase2CursorInterval = 0.9f;
+        [Tooltip("Seconds from the circle appearing to the click.")]
+        [SerializeField, Min(0.3f)] private float cursorDelay = 1f;
+        [Tooltip("The circle stops following the player this long before it clicks.")]
+        [SerializeField, Min(0.1f)] private float cursorLock = 0.4f;
+        [SerializeField, Min(0.3f)] private float cursorRadius = 1f;
+        [SerializeField, Min(0f)] private float cursorDamageMultiplier = 1f;
+        [SerializeField, Min(0f)] private float cursorKnockback = 3f;
+        [SerializeField] private Color cursorFlashColor = new Color(1f, 0.35f, 0.35f, 0.7f);
+
+        [Header("S19: relocate (punishes keeping away)")]
+        [Tooltip("Chosen (twice as likely) when the player is farther than this.")]
+        [SerializeField, Min(0f)] private float relocateRange = 8f;
+        [SerializeField, Min(0.1f)] private float relocateTelegraph = 0.8f;
+        [Tooltip("How far from the player it reappears.")]
+        [SerializeField, Min(1f)] private float relocateDistance = 4.5f;
+        [SerializeField] private Color relocateFlashColor = new Color(0.4f, 0.8f, 1f, 0.7f);
+
+        [Header("S19: gridlock (phase 2)")]
+        [SerializeField, Min(0.1f)] private float gridTelegraph = 1.1f;
+        [SerializeField, Min(0.3f)] private float gridLaneWidth = 1.6f;
+        [Tooltip("Centre to centre: the safe strips between lanes are this minus the lane width.")]
+        [SerializeField, Min(1f)] private float gridLaneSpacing = 3.6f;
+        [SerializeField, Min(1)] private int gridMaxLanes = 8;
+        [SerializeField, Min(0f)] private float gridDamageMultiplier = 1.2f;
+        [SerializeField, Min(0f)] private float gridKnockback = 4f;
+        [SerializeField] private Color gridFlashColor = new Color(1f, 0.3f, 0.3f, 0.6f);
+
         [Header("Suspicion (#36): one extra pattern per tier reached")]
         [SerializeField, Min(0)] private int patternsPerTier = 1;
         [SerializeField, Min(1)] private int spiralShots = 20;
@@ -170,6 +211,20 @@ namespace Game.Bosses
         private readonly List<Telegraph> wallLines = new List<Telegraph>();
         private readonly List<(Vector2 from, Vector2 to)> plannedWalls = new List<(Vector2, Vector2)>();
         private readonly List<ArenaWall> walls = new List<ArenaWall>();
+        private readonly List<Telegraph> gridLines = new List<Telegraph>();
+        private readonly List<float> lanes = new List<float>();
+        private bool gridVertical;
+        private Vector2 relocateTo;
+        private StrikeField cursor;
+        private float nextCursor;
+
+        /// <summary>S19: the cursor's clicks (smoke test, diagnostics).</summary>
+        public StrikeField Cursor => cursor;
+        /// <summary>S19, smoke test: relocations and gridlocks done.</summary>
+        public int Relocations { get; private set; }
+        public int Gridlocks { get; private set; }
+        /// <summary>The boss's clock (S19 item 3 may run it on the player's clock).</summary>
+        private float Now => Time.time;
 
         // Buffs copied from the player in phase 2 (damage starts at the build's DamageScale).
         private float damageMultiplier = 1f;
@@ -213,6 +268,31 @@ namespace Game.Bosses
             area = CreateAreaTelegraph("Ring");
             for (int i = 0; i < 4; i++)
                 wallLines.Add(CreateLineTelegraph($"Wall {i}"));
+            for (int i = 0; i < gridMaxLanes; i++)
+                gridLines.Add(CreateLineTelegraph($"Lane {i}"));
+            cursor = new StrikeField(() => CreateAreaTelegraph("Cursor"),
+                (at, radius, damage, knockback) => DamagePlayerInRadius(at, radius, damage, knockback, throughWalls: true),
+                (at, radius) => Flash(at, radius, cursorFlashColor, 0.15f),
+                () => HasTarget ? TargetPosition : (Vector2?)null, () => Now);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (Health.IsDead)
+                return;
+            UpdateCursor();
+            cursor.Update();
+        }
+
+        /// <summary>S19: a click every cursorInterval while it fights (not while waking up or during the phase change).</summary>
+        private void UpdateCursor()
+        {
+            if (!HasTarget || CurrentState == State.Idle || (Gate != null && Gate.Locked) || Now < nextCursor)
+                return;
+            nextCursor = Now + (InPhase2 ? phase2CursorInterval : cursorInterval);
+            cursor.Add(TargetPosition, cursorRadius, cursorDelay, data.AttackDamage * damageMultiplier * cursorDamageMultiplier,
+                       cursorKnockback, cursorDelay - cursorLock);
         }
 
         protected override float MoveSpeed => base.MoveSpeed * speedMultiplier;
@@ -258,6 +338,8 @@ namespace Game.Bosses
                     case Attack.Walls: return PhaseTelegraph(wallTelegraph);
                     case Attack.Dash: return PhaseTelegraph(dashTelegraph);
                     case Attack.Slam: return PhaseTelegraph(slamTelegraph);
+                    case Attack.Relocate: return PhaseTelegraph(relocateTelegraph);
+                    case Attack.Gridlock: return PhaseTelegraph(gridTelegraph);
                     default: return PhaseTelegraph(ringTelegraph);
                 }
             }
@@ -281,6 +363,14 @@ namespace Game.Bosses
                 options.Add(Attack.Slam);
                 options.Add(Attack.Slam);
             }
+            // S19: keeping away brings it to you; phase 2 adds the gridlock.
+            if (HasTarget && DistanceToTarget > relocateRange)
+            {
+                options.Add(Attack.Relocate);
+                options.Add(Attack.Relocate);
+            }
+            if (InPhase2)
+                options.Add(Attack.Gridlock);
             return PickDifferent(options, last);
         }
 
@@ -298,6 +388,10 @@ namespace Game.Bosses
                 aimDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
                 dashLength = DashLength(aimDirection);
             }
+            else if (current == Attack.Relocate)
+                relocateTo = RelocateSpot();
+            else if (current == Attack.Gridlock)
+                PlanGrid();
         }
 
         protected override void OnTelegraphUpdate(float progress)
@@ -347,6 +441,20 @@ namespace Game.Bosses
                     area.Progress = progress;
                     area.ShowArea(Position, slamRadius * Mathf.Lerp(0.4f, 1f, progress));
                     break;
+
+                case Attack.Relocate:
+                    area.Progress = progress;
+                    area.ShowArea(relocateTo, Mathf.Lerp(0.5f, 1.4f, progress));
+                    break;
+
+                case Attack.Gridlock:
+                    for (int i = 0; i < lanes.Count && i < gridLines.Count; i++)
+                    {
+                        (Vector2 from, Vector2 to) = Lane(lanes[i]);
+                        gridLines[i].Progress = progress;
+                        gridLines[i].ShowLine(from, to, gridLaneWidth);
+                    }
+                    break;
             }
         }
 
@@ -355,6 +463,8 @@ namespace Game.Bosses
             aimLine.Hide();
             area.Hide();
             foreach (Telegraph t in wallLines)
+                t.Hide();
+            foreach (Telegraph t in gridLines)
                 t.Hide();
         }
 
@@ -379,11 +489,12 @@ namespace Game.Bosses
                 case Attack.TokenRing:
                 {
                     float baseAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+                    float gapAngle = GapAngle(baseAngle);
                     for (int i = 0; i < ringBullets; i++)
                     {
                         float angle = baseAngle + 360f * i / ringBullets;
-                        if (Mathf.Abs(Mathf.DeltaAngle(angle, baseAngle)) < ringGap * 0.5f)
-                            continue; // the safe gap, aimed at the player
+                        if (Mathf.Abs(Mathf.DeltaAngle(angle, gapAngle)) < ringGap * 0.5f)
+                            continue; // the safe gap, away from where the player stands (S19)
                         var dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
                         Shoot(dir, ringBulletSpeed);
                     }
@@ -397,23 +508,34 @@ namespace Game.Bosses
                     break;
 
                 case Attack.Fan:
-                    for (int i = 0; i < fanShots; i++)
-                    {
-                        float spread = fanShots > 1 ? Mathf.Lerp(-fanSpread * 0.5f, fanSpread * 0.5f, (float)i / (fanShots - 1)) : 0f;
-                        Shoot(Quaternion.Euler(0f, 0f, spread) * aimDirection, bulletSpeed * 0.8f);
-                    }
+                    FireFan();
+                    break;
+
+                case Attack.Relocate:
+                    Flash(Position, 1.6f, relocateFlashColor, 0.25f);
+                    Body.position = relocateTo;
+                    transform.position = relocateTo;
+                    Flash(relocateTo, 1.6f, relocateFlashColor, 0.25f);
+                    aimDirection = DirectionToTarget != Vector2.zero ? DirectionToTarget : aimDirection;
+                    FireFan();
+                    Relocations++;
+                    break;
+
+                case Attack.Gridlock:
+                    FireGrid();
                     break;
 
                 case Attack.DoubleRing:
                 {
                     float baseAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+                    float gapAngle = GapAngle(baseAngle);
                     for (int ring = 0; ring < 2; ring++)
                     {
                         float offset = ring * 180f / ringBullets;
                         for (int i = 0; i < ringBullets; i++)
                         {
                             float angle = baseAngle + offset + 360f * i / ringBullets;
-                            if (Mathf.Abs(Mathf.DeltaAngle(angle, baseAngle + ring * 90f)) < ringGap * 0.5f)
+                            if (Mathf.Abs(Mathf.DeltaAngle(angle, gapAngle + ring * 90f)) < ringGap * 0.5f)
                                 continue; // each ring keeps a gap
                             var dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
                             Shoot(dir, ringBulletSpeed * (ring == 0 ? 1f : secondRingSpeed));
@@ -517,6 +639,75 @@ namespace Game.Bosses
                 shot.SetHoming(copiedHoming); // copied Smart-ish Link: they curve toward the player
                 HomingShots++;
             }
+        }
+
+        /// <summary>S19: the ring's safe gap: ringGapOffset degrees to one side of the player, never where they stand.</summary>
+        private float GapAngle(float towardPlayer) =>
+            towardPlayer + (Random.value < 0.5f ? 1f : -1f) * Random.Range(ringGapOffset.x, Mathf.Max(ringGapOffset.x, ringGapOffset.y));
+
+        private void FireFan()
+        {
+            for (int i = 0; i < fanShots; i++)
+            {
+                float spread = fanShots > 1 ? Mathf.Lerp(-fanSpread * 0.5f, fanSpread * 0.5f, (float)i / (fanShots - 1)) : 0f;
+                Shoot(Quaternion.Euler(0f, 0f, spread) * aimDirection, bulletSpeed * 0.8f);
+            }
+        }
+
+        /// <summary>S19: a free spot relocateDistance from the player, on ASSIST's side of them (give or take 70 degrees).</summary>
+        private Vector2 RelocateSpot()
+        {
+            Vector2 away = Position - TargetPosition;
+            away = away.sqrMagnitude > 0.0001f ? away.normalized : Vector2.up;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                Vector2 dir = Quaternion.Euler(0f, 0f, Random.Range(-70f, 70f)) * away;
+                Vector2 spot = ClampToArena(TargetPosition + dir * relocateDistance, 1.5f);
+                if (IsFree(spot, 1.1f, transform) && Vector2.Distance(spot, TargetPosition) > 2.5f)
+                    return spot;
+            }
+            return ClampToArena(TargetPosition + away * relocateDistance, 1.5f);
+        }
+
+        /// <summary>S19: lanes every gridLaneSpacing across the arena, one through the player's spot.</summary>
+        private void PlanGrid()
+        {
+            lanes.Clear();
+            gridVertical = Random.value < 0.5f;
+            Bounds b = ArenaBounds();
+            float min = (gridVertical ? b.min.x : b.min.y) + 1f, max = (gridVertical ? b.max.x : b.max.y) - 1f;
+            float player = gridVertical ? TargetPosition.x : TargetPosition.y;
+            float first = player - Mathf.Floor((player - min) / gridLaneSpacing) * gridLaneSpacing;
+            for (float c = first; c <= max && lanes.Count < gridLines.Count; c += gridLaneSpacing)
+                lanes.Add(c);
+        }
+
+        private (Vector2 from, Vector2 to) Lane(float across)
+        {
+            Bounds b = ArenaBounds();
+            return gridVertical
+                ? (new Vector2(across, b.min.y + 1f), new Vector2(across, b.max.y - 1f))
+                : (new Vector2(b.min.x + 1f, across), new Vector2(b.max.x - 1f, across));
+        }
+
+        /// <summary>S19: every lane fires; the player is hit if inside one.</summary>
+        private void FireGrid()
+        {
+            Gridlocks++;
+            foreach (float c in lanes)
+            {
+                (Vector2 from, Vector2 to) = Lane(c);
+                float length = Vector2.Distance(from, to);
+                for (float d = 0f; d <= length; d += 3f)
+                    Flash(Vector2.Lerp(from, to, length > 0f ? d / length : 0f), gridLaneWidth * 0.6f, gridFlashColor, 0.15f);
+            }
+            ScreenShake.Shake(0.2f, 0.2f);
+            if (!HasTarget)
+                return;
+            float across = gridVertical ? TargetPosition.x : TargetPosition.y;
+            if (lanes.Exists(c => Mathf.Abs(across - c) <= gridLaneWidth * 0.5f))
+                DamagePlayerInRadius(TargetPosition, 1f, data.AttackDamage * damageMultiplier * gridDamageMultiplier, gridKnockback,
+                                     throughWalls: true);
         }
 
         /// <summary>Toward where the player will be when a bullet gets there, if they keep moving the same way.</summary>
@@ -778,6 +969,7 @@ namespace Game.Bosses
 
         protected override void OnBossDeath()
         {
+            cursor.Clear();
             foreach (ArenaWall wall in walls)
                 if (wall != null)
                     Destroy(wall.gameObject);

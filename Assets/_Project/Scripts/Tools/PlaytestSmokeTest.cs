@@ -605,7 +605,9 @@ namespace Game.Tools
             CheckEnemyArt(tag);
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 1); // look pass 3 item 6
             yield return Screenshot($"level{level}_boss");
-            yield return MeasurePressure($"{tag} boss phase 1");
+            float phase1Damage = 0f;
+            yield return MeasurePressure($"{tag} boss phase 1", d => phase1Damage = d);
+            CheckBossThreat(tag, level, 1, phase1Damage, boss);
             RunBalanceSim(tag, level, boss);
 
             var health = boss.GetComponent<Health>();
@@ -633,6 +635,9 @@ namespace Game.Tools
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 3);
             if (boss is AssistBoss && audioManager != null)
                 CheckHeartbeat(tag, audioManager.HeartbeatsPlayed - beatsBefore);
+            float phase2Damage = 0f;
+            yield return MeasurePressure($"{tag} boss phase 2", d => phase2Damage = d);
+            CheckBossThreat(tag, level, 2, phase2Damage, boss);
             if (boss is AssistBoss copier)
             {
                 yield return AssistBehaviourChecks(tag, copier);
@@ -655,6 +660,26 @@ namespace Game.Tools
                 Check(dialoguesSeen.Contains(outro), $"{tag} the beat after the boss (`{outro}`) plays before the next level");
             }
             done(true);
+        }
+
+        /// <summary>S19 item 2: standing still against a boss deals at least this times its level's reference wave.</summary>
+        private const float BossPhase1Threat = 1.2f, BossPhase2Threat = 1.5f;
+
+        /// <summary>
+        /// S19 item 2: each boss is the most dangerous thing on its floor. Standing still for PressureSeconds in phase 1 deals
+        /// at least BossPhase1Threat x the level's reference first wave (ReferencePressure), in phase 2 BossPhase2Threat x.
+        /// Logs what its S19 patterns did meanwhile (strikes landed / hit).
+        /// </summary>
+        private void CheckBossThreat(string tag, int level, int phase, float damage, EnemyBase boss)
+        {
+            float ratio = phase == 1 ? BossPhase1Threat : BossPhase2Threat;
+            bool measured = standingStill.TryGetValue(level, out float reference) && reference > 0f;
+            Game.Bosses.StrikeField strikes = boss is AssistBoss a ? a.Cursor : boss is Game.Bosses.GodrickBoss g ? g.Blobs
+                : boss is Game.Bosses.AdamSmashedBoss adam ? adam.Shells : null;
+            string patterns = strikes != null ? $"; its strikes so far: {strikes.Landed} landed, {strikes.Hits} hit" : "";
+            Check(measured && damage >= reference * ratio,
+                $"{tag} boss threat, phase {phase}: standing still {PressureSeconds:0} s costs {damage:0}, at least {ratio:0.0}x the " +
+                $"level's reference wave ({(measured ? $"{reference:0} -> {reference * ratio:0}; x{damage / reference:0.00}" : "not measured")}){patterns}");
         }
 
         /// <summary>
@@ -786,7 +811,8 @@ namespace Game.Tools
             }
             assist.CopyFrom(copies);
             int dashes = assist.Dashes, homing = assist.HomingShots, sides = assist.SideShots;
-            yield return MetaSmokeFlow.WaitFor(() => assist == null || (assist.Dashes > dashes && assist.HomingShots > homing && assist.SideShots > sides), 14f);
+            // S19: 25 s (was 14): its phase 2 has more attacks to pick from now (gridlock, relocate), so a dash comes up less often.
+            yield return MetaSmokeFlow.WaitFor(() => assist == null || (assist.Dashes > dashes && assist.HomingShots > homing && assist.SideShots > sides), 25f);
             if (assist == null)
                 yield break;
             Check(assist.Dashes > dashes, $"{tag} ASSIST dashes after copying a dash upgrade ({assist.Dashes - dashes})");

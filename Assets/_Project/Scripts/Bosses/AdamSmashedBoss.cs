@@ -15,8 +15,12 @@ namespace Game.Bosses
     ///            every finalChargeShotInterval.
     ///   Turret:  red circle on the floor, then a turret (a RangedEnemy that can't move) appears there.
     ///   Radial:  phase 2 only. A red circle grows around the boss, then a ring of bullets in every direction.
-    /// Phase 2 starts at phase2Threshold (50%) HP: red tint, faster telegraphs and cooldowns, and Radial joins the
-    /// rotation. It can't be skipped (S12, PhaseGate): hits stop at the threshold, and he is invulnerable while his
+    ///   Mortar (S19): when the player keeps away (farther than mortarRange), or at any range in phase 2. A short wind-up,
+    ///            then shells: red circles that follow the player and lock just before they land, one after another
+    ///            (StrikeField: standing still is always hit, moving after the lock never is). Phase 2 adds more shells
+    ///            and a barrage over random spots of the arena.
+    /// Phase 2 starts at phase2Threshold (50%) HP: red tint, faster telegraphs and cooldowns, and Radial and the Mortar
+    /// barrage join the rotation. It can't be skipped (S12, PhaseGate): hits stop at the threshold, and he is invulnerable while his
     /// phase-2 line plays and for phaseChangeInvincibility seconds after.
     /// On death: removes its turrets, raises GameEvents.BossDefeated and RoomCleared for its room.
     /// </summary>
@@ -27,7 +31,8 @@ namespace Game.Bosses
             Shotgun,
             Charge,
             Turret,
-            Radial
+            Radial,
+            Mortar
         }
 
         [Header("Shotgun")]
@@ -68,6 +73,24 @@ namespace Game.Bosses
         [SerializeField, Min(0.1f)] private float radialTelegraph = 1f;
         [SerializeField, Min(0f)] private float radialTelegraphRadius = 3f;
 
+        [Header("Mortar (S19): punishes keeping away")]
+        [Tooltip("Chosen (twice as likely) when the player is farther than this; in phase 2 at any range too.")]
+        [SerializeField, Min(0f)] private float mortarRange = 7f;
+        [SerializeField, Min(1)] private int mortarShells = 3;
+        [SerializeField, Min(1)] private int phase2MortarShells = 4;
+        [Tooltip("Phase 2: shells that also land at random spots of the arena (the barrage).")]
+        [SerializeField, Min(0)] private int phase2ScatterShells = 6;
+        [SerializeField, Min(0.1f)] private float mortarTelegraph = 0.6f;
+        [Tooltip("Seconds from firing to the first shell landing.")]
+        [SerializeField, Min(0.3f)] private float mortarDelay = 1.1f;
+        [Tooltip("A shell's circle stops following the player this long before it lands.")]
+        [SerializeField, Min(0.1f)] private float mortarLock = 0.45f;
+        [Tooltip("Seconds between shells landing.")]
+        [SerializeField, Min(0f)] private float mortarSpacing = 0.4f;
+        [SerializeField, Min(0.3f)] private float mortarRadius = 1.4f;
+        [SerializeField, Min(0f)] private float mortarDamageMultiplier = 1f;
+        [SerializeField, Min(0f)] private float mortarKnockback = 6f;
+
         [Header("Phase 2")]
         [SerializeField, Range(0f, 1f)] private float phase2Threshold = 0.5f;
         [SerializeField, Range(0.1f, 1f)] private float phase2TelegraphMultiplier = 0.75f;
@@ -104,6 +127,10 @@ namespace Game.Bosses
         private float chargeAimStart, chargeAimEnd;
         private float nextChargeShot;
         private Vector2 turretSpot;
+        private StrikeField shells;
+
+        /// <summary>S19: the mortar's shells (smoke test, diagnostics).</summary>
+        public StrikeField Shells => shells;
 
         private bool IsFinalCharge => chargeIndex >= chargeCount - 1;
 
@@ -123,6 +150,17 @@ namespace Game.Bosses
             area = CreateAreaTelegraph("Area");
             bodySprite = GetComponentInChildren<SpriteRenderer>();
             gate = new PhaseGate(Health, () => phase2, () => phase2Threshold);
+            shells = new StrikeField(() => CreateAreaTelegraph("Shell"),
+                (at, radius, damage, knockback) => DamagePlayerInRadius(at, radius, damage, knockback, throughWalls: true),
+                (at, radius) => ScreenShake.Shake(0.12f, 0.12f),
+                () => HasTarget ? TargetPosition : (Vector2?)null, () => Time.time);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (!Health.IsDead)
+                shells.Update();
         }
 
         protected override void OnEnable()
@@ -158,6 +196,7 @@ namespace Game.Bosses
                     case Attack.Shotgun: t = shotgunTelegraph; break;
                     case Attack.Charge: t = chargeTelegraph; break;
                     case Attack.Turret: t = turretTelegraph; break;
+                    case Attack.Mortar: t = mortarTelegraph; break;
                     default: t = radialTelegraph; break;
                 }
                 return phase2 ? t * phase2TelegraphMultiplier : t;
@@ -177,6 +216,12 @@ namespace Game.Bosses
                 options.Add(Attack.Radial);
                 options.Add(Attack.Radial); // more likely once it's angry
             }
+            // S19: keeping away (the skilled S18 playtest kited him) brings the mortar; phase 2 uses it at any range.
+            bool far = HasTarget && DistanceToTarget > mortarRange;
+            if (far || phase2)
+                options.Add(Attack.Mortar);
+            if (far)
+                options.Add(Attack.Mortar);
             if (last.HasValue && options.Exists(a => a != last.Value))
                 options.RemoveAll(a => a == last.Value); // never the same attack twice in a row
             return options[Random.Range(0, options.Count)];
@@ -234,6 +279,11 @@ namespace Game.Bosses
                     area.Progress = progress;
                     area.ShowArea(Position, radialTelegraphRadius * Mathf.Lerp(0.3f, 1f, progress));
                     break;
+
+                case Attack.Mortar:
+                    area.Progress = progress;
+                    area.ShowArea(Position, Mathf.Lerp(0.4f, 1.2f, progress)); // the launcher winding up
+                    break;
             }
         }
 
@@ -266,6 +316,10 @@ namespace Game.Bosses
 
                 case Attack.Turret:
                     SpawnTurret(turretSpot);
+                    break;
+
+                case Attack.Mortar:
+                    FireMortar();
                     break;
 
                 case Attack.Radial:
@@ -366,8 +420,34 @@ namespace Game.Bosses
             ScreenShake.Shake(phaseChangeShake, 0.4f);
         }
 
+        /// <summary>
+        /// S19: shells at the player, one after another (each follows the player until mortarLock before it lands), and in
+        /// phase 2 a barrage over random spots of the arena too.
+        /// </summary>
+        private void FireMortar()
+        {
+            if (!HasTarget)
+                return;
+            float damage = data.AttackDamage * mortarDamageMultiplier;
+            int count = phase2 ? phase2MortarShells : mortarShells;
+            for (int i = 0; i < count; i++)
+            {
+                float delay = mortarDelay + i * mortarSpacing;
+                shells.Add(TargetPosition, mortarRadius, delay, damage, mortarKnockback, delay - mortarLock);
+            }
+            if (!phase2 || HomeRoom == null || !HomeRoom.TryGetComponent(out Game.Dungeon.Room room))
+                return;
+            Bounds b = room.WorldBounds;
+            for (int i = 0; i < phase2ScatterShells; i++)
+            {
+                var spot = new Vector2(Random.Range(b.min.x + 2f, b.max.x - 2f), Random.Range(b.min.y + 2f, b.max.y - 2f));
+                shells.Add(spot, mortarRadius, mortarDelay + Random.Range(0f, count * mortarSpacing), damage, mortarKnockback);
+            }
+        }
+
         protected override void OnDeath(DamageInfo killingBlow)
         {
+            shells.Clear();
             foreach (GameObject turret in turrets)
                 if (turret != null)
                     Destroy(turret);

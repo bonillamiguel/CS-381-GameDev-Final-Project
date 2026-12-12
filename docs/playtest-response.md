@@ -1,17 +1,39 @@
 # Playtest response: what we heard, what we changed, and why
 
-Unprompted got feedback from six sources between Dec 1 and Dec 12. For each one below: what we saw, what we changed
+## Summary
+
+- **Enemies got stuck on walls** (the class playtest). We rewrote how enemies find their way to you, so every enemy now
+  walks around walls and pillars, and we test it in every room.
+- **The game was far too easy, and got easier as it went.** Bosses now last much longer, the final boss copies your
+  build, later levels have fewer but deadlier enemies, and upgrades stack less. The optional Heat modifiers became a
+  real challenge for skilled players.
+- **Bosses never landed a hit on a skilled player.** Each boss got new attacks that track you and lock in just before
+  they land, so you have to keep moving. Each boss is now as dangerous as its level's enemies or more.
+- **The story explained itself instead of letting you feel it.** We rewrote every line: Daniel says less, ASSIST is
+  friendly and quietly menacing, and the final level became something ASSIST forces you into. There is a new ending
+  and epilogue.
+- **The game didn't look good.** Each level got its own lighting, decorated rooms with a landmark per floor, weather
+  and particles, hit effects, and redesigned story scenes. The player and the red attack warnings stay the clearest
+  things on screen.
+- **A new player could miss the controls and the way into the game.** A one-time controls card now appears before the
+  first fight, and a line in the apartment points to the desk where runs start.
+
+## Sources
+
+Unprompted got feedback from eight sources between Dec 1 and Dec 12. For each one below: what we saw, what we changed
 (with the PR), and why. A table at the end lists the suggestions we chose not to act on. The numbers come from the smoke
 test's measurements; the details of every balance pass are in [`difficulty.md`](difficulty.md).
 
-| # | Source | Date | Who played | Recorded in |
+| # | Source | Date | Who | Recorded in |
 | --- | --- | --- | --- | --- |
 | 1 | Class playtest | Dec 1 | Classmates, playtest build (fresh save, Level 1 and its boss) | [`feedback-log.md`](feedback-log.md), #129, [Devlog 4](devlog/devlog-4.md) |
 | 2 | #128's balance changes | Dec 1 | Qizhang, from the same playtest | PR #128, [`difficulty.md`](difficulty.md) |
 | 3 | S5 playtest | Dec 9 | Harrison, the stretch-goal build | [`stretch-progress.md`](stretch-progress.md) "S5 build, smoke and playtest" |
-| 4 | Story review | Dec 9 | The team, rereading every line | [`script-v2.md`](script-v2.md) |
-| 5 | S11 playthrough | Dec 10 | Harrison, new save, all five Heat modifiers | [`difficulty.md`](difficulty.md) "S12 balance pass" |
-| 6 | S18 playtest | Dec 11 | Harrison, skilled run, all Heat | [`difficulty.md`](difficulty.md) "S19" |
+| 4 | Story review | Dec 9 | Harrison, rereading every line | [`script-v2.md`](script-v2.md) |
+| 5 | Look review | Dec 9-10 | Harrison, reviewing screenshots of every scene, level and boss | [`stretch-progress.md`](stretch-progress.md) "Look pass 2" and "Look pass 3", [`art.md`](art.md) |
+| 6 | S11 playthrough | Dec 10 | Harrison, new save, all five Heat modifiers | [`difficulty.md`](difficulty.md) "S12 balance pass" |
+| 7 | S18 playtest | Dec 11 | Harrison, skilled run, all Heat | [`difficulty.md`](difficulty.md) "S19" |
+| 8 | Instructions review | Dec 12 | Harrison, tracing a new save from the title to the first fight | PR #169, [`ui.md`](ui.md) "First-run help" |
 
 ## 1. Dec 1 class playtest: enemies stuck on walls
 
@@ -64,7 +86,7 @@ but not the committed assets.
   bosses put about half of Adam's pressure on the player. Only Godrick's and ASSIST's attack cooldowns changed
   (1.0 → 0.8 s and 1.1 → 0.85 s).
 
-**Looking back.** The S11 playthrough (section 5) showed #128 was right about Adam: he died in about 20 seconds. S12
+**Looking back.** The S11 playthrough (section 6) showed #128 was right about Adam: he died in about 20 seconds. S12
 and S13 took him to 2200 HP, further than #128's 1300, with a balance model behind each number. Junk Drone and exploder
 speeds are still the shipped values.
 
@@ -83,7 +105,7 @@ Harrison played the stretch-goal stack (PRs #142-#153) before it was merged. Six
 
 ## 4. Story review (Dec 9): script v2
 
-**What we saw.** After the stretch goals we reread every line in the game:
+**What we saw.** After the stretch goals Harrison reread every line in the game:
 
 - Almost every line was a punchline.
 - Daniel said the theme out loud instead of letting the player feel it.
@@ -113,7 +135,57 @@ The rewrite then went into the game, one PR per part:
 **Why.** We wanted the player to work out the theme from the world and from what ASSIST *does*, said in the same
 friendly tone, rather than be told it. Making the Core forced is the story: ASSIST decides, not you.
 
-## 5. S11 playthrough (Dec 10): too easy, and the curve ran backwards
+## 5. Look review (Dec 9-10): the game didn't look good
+
+**What we saw.** Harrison reviewed screenshots of every scene, level and boss:
+
+- The rooms were flat and empty: bare floors and walls with nothing in them.
+- Much of the art still read as placeholder.
+- Nothing was lit, so the three levels had no mood of their own.
+
+**What we changed.** First one pass per area, one PR each:
+
+| Area | What changed | PR |
+| --- | --- | --- |
+| Lighting and post-processing | Each level has its own mood: Cyberjunk is a neon night with strong bloom, Elden Necklace a warm gold dusk, the Core cold and desaturated. Rooms get accent lights. | #161 |
+| Room sets and landmark rooms | Every room is dressed with props, decals and cover sprites. Every floor has a landmark room: the neon bar, the penthouse, the helipad, Godrick's courtyard, the Training Set's wall of title screens. | #162 |
+| Atmosphere | Cyberjunk rain, Elden Necklace embers and leaves, floating words and ripples in the Data Lake, glitches in the Training Set, parallax backdrops. | #163 |
+| Game feel | Death bursts in the enemy's colour, hit sparks, muzzle flash, dash afterimages, scene fades, a camera that leads where you move, smoother screen shake. | #164 |
+| Story scenes and UI | Lights and floating motes in the office, the Hub, the lobby, the walk-out and the epilogue; dialogue colours per speaker; a skyline behind the title. | #165 |
+
+Then two more passes after reviewing the new screenshots (both in #165):
+
+- **Look pass 2.**
+  - **Calm floors.** One plain tile in the floor's colour, about a third as bright as the walls, with a few sparse
+    variants, so the floor no longer competes with what stands on it.
+  - **Each level redrawn.** Elden Necklace: grass, ruins, camps, and the golden tree rebuilt as a silhouette. The
+    Core: dark line art on off-white, with less bloom. Cyberjunk: puddles with neon reflections, signs and food stalls.
+  - **One skyline** shared by the title, the Opening, the walk-out and the apartment window.
+  - **The apartment:** plank floor, rug and warm lamps.
+- **Look pass 3.**
+  - **The golden tree** moved far back, behind a line of hills.
+  - **Data Lake clutter cleared.** Whole words drift instead of single letters, soft rings replace dotted ripples, and
+    the words stay outside the rooms, so at most a few float near the player.
+  - **Props:** solid ones only along walls.
+  - **Godrick's throne hall** faces the entrance.
+  - **Characters** got a walk cycle, breathing, facing, shadows and a spawn-in.
+  - **Bosses got presence:** Adam is bigger, with a glowing implant in phase 2; Godrick has a glued-on dragon head;
+    ASSIST pulses and glitches as it loses HP.
+  - **Rewards** pop in with coins, "+N" and sparkles, plus a chime.
+- **The new Opening (Dec 11, #165).** The last flat placeholder became Daniel's room at night: a desk with the monitor's
+  glow, a curtained window onto the skyline, lamps, a bookshelf, a bed, and a clock at 11:48.
+
+**Why.** Every pass kept to the same readability rules:
+
+- **The player, bullets and attack warnings are always the clearest things on screen.** The player and every telegraph
+  are unlit, so lighting never dims them. Every telegraph is the same red. On the Core's pale floor, enemy bullets got a
+  dark outline.
+- **Decoration only.** No new colliders, and the decoration uses its own random seed, so gameplay and balance are
+  untouched.
+- **Redesign what looks bad** instead of making it smaller or fainter.
+- **All of it is data** (one asset per level, floor or place), so it can be tuned in the Inspector without code.
+
+## 6. S11 playthrough (Dec 10): too easy, and the curve ran backwards
 
 **What we saw.** A new save with all five Heat modifiers on.
 
@@ -139,7 +211,8 @@ friendly tone, rather than be told it. Making the Core forced is the story: ASSI
   calibrated to the S11 kill times.
 
 **Why.** The S11 run was a skilled player's, so we didn't tune the base game to it. **No Heat is tuned for an average
-player**: a first run usually ends in Elden Necklace or the Core. **Full Heat is the challenge for skilled players.**
+player.** The target we tuned the balance model to is that a first run usually ends in Elden Necklace or the Core. That
+is a design goal: no playtest after these changes measured it. **Full Heat is the challenge for skilled players.**
 
 **Measuring the curve (S12-S17).** Each pass was measured by the smoke test before and after:
 
@@ -160,7 +233,7 @@ player**: a first run usually ends in Elden Necklace or the Core. **Full Heat is
 - The balance model's mid-build boss kill times with no Heat: Adam **54 s**, Godrick **61 s**, ASSIST **124 s**,
   with 41 s left on the vitals timer.
 
-## 6. S18 playtest (Dec 11): bosses never hit
+## 7. S18 playtest (Dec 11): bosses never hit
 
 **What we saw.**
 
@@ -199,6 +272,30 @@ locks before it lands is readable, punishes standing still, and rewards moving.
 All but one aimed strike landed on the standing player (ASSIST's phase 2: 56 of 57). Godrick's phase 1 swings by about 30%
 between runs with no change to him: 1.32x in S21, 0.99x in one final run, 1.09x in the last. So the boss threat is now
 a `BALANCE` report with a warning under the target, not a pass/fail check.
+
+## 8. Instructions review (Dec 12): could a new player learn the controls?
+
+**What we saw.** Harrison traced a new save from the title screen to the first fight, listing every place the game
+teaches its controls:
+
+- **The tutorial could be skipped by accident.** The first room teaches the controls one prompt at a time, but the room
+  never locks, and leaving it ends the tutorial for good. A new player could walk into the first fight having seen only
+  "move", never dash, special, swap or the flask.
+- **Nothing pointed to the desk.** In the apartment, the desk is where every run starts, but its prompt only appeared
+  once you were standing next to it.
+
+**What we changed (PR #169).**
+
+- **A first-run controls card.** On the first run it opens in Level 1's first room, after the opening dialogue, and
+  pauses the game. It lists move, aim, shoot, dash, special, swap, flask and pause, and says where the full list is.
+  Any confirm or back key closes it (keyboard or gamepad). It shows once per save; the tutorial prompts still follow it.
+- **A desk line in the apartment.** "// the archive is on your desk. [E] desk.open();" sits under the credits until the
+  desk has been opened once, with `[Y]` on a gamepad.
+- The pause menu already listed every control, for keyboard and gamepad, so it didn't change.
+
+**Why.** A card can't be walked past, so nobody reaches a fight without the basics. Showing it once, with any key to
+close it, costs returning players nothing. The prompts still teach by doing. The desk line answers the first question
+a new player has in the apartment, then goes away for good. Both texts are in data, with gamepad versions.
 
 ## Suggestions we chose not to act on
 

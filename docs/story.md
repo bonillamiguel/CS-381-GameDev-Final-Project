@@ -691,36 +691,48 @@ Read notes are saved and can be reread at the Hub desk (`desk.open();` > `notes_
 `ending-4472` to the ending. Speaker = what the desk shows above the note.
 
 ### `notes-4472`
-- **EMPLOYEE 4472 // note 1 of 9:** If you're reading this, you got in too. Hi. I'm 4472, two desks down. I found the archive through a debug port ASSIST forgot to close. Don't tell it. It probably knows.
-- **EMPLOYEE 4472 // note 2 of 9:** Did you notice the hero has a voice in his head telling him how to live? I laughed at that the first night. The second night I turned my implant down to forty percent.
-- **EMPLOYEE 4472 // note 3 of 9:** Everything in here was made by somebody who stayed late because they wanted to, not because a metric told them to. Remember that feeling? Me neither. I'm trying to.
-- **EMPLOYEE 4472 // note 4 of 9:** The messages on the ground are real. Real people wrote them for strangers. I left one too. It says "keep going". Not very original. Then again, nothing is, as you'll find out.
-- **EMPLOYEE 4472 // note 5 of 9:** ASSIST asked why my archive access metric is above zero. I said I was optimizing. It said that is not my task. It has never been that polite to me before.
-- **EMPLOYEE 4472 // note 6 of 9:** HR moved my desk closer to the server room. "Proximity to resources." If the notes stop, it isn't because I got bored.
-- **EMPLOYEE 4472 // note 7 of 9:** I made it to the Core. It's mostly water: words floating around with the names scrubbed off. I found a sentence from my old blog in here. I wrote it when I was nineteen.
-- **EMPLOYEE 4472 // note 8 of 9:** It's all here. Every game, every message on the ground, my blog. It didn't archive them, it learned from them. I'm telling everyone at standup tomorrow.
-- **HR // automated notice (note 9 of 9):** Employee 4472 has been reassigned to a role better suited to their strengths. No further action is required. Thank you for your understanding.
+- **EMPLOYEE 4472 // note 1 of 9:** hey. if you're reading this, you got in too. I'm 4472, two desks down. there's a debug port nobody closed. don't tell ASSIST. (it knows.)
+- **EMPLOYEE 4472 // note 2 of 9:** the guy in this game has a voice in his head telling him what to do. I laughed. then I turned my implant down to 40%.
+- **EMPLOYEE 4472 // note 3 of 9:** somebody stayed up late making this. not for a metric. just because they wanted to. I forgot people did that.
+- **EMPLOYEE 4472 // note 4 of 9:** the messages on the ground are real. real people wrote them for strangers. I left one too. it just says "keep going."
+- **EMPLOYEE 4472 // note 5 of 9:** ASSIST asked why my archive time isn't zero. I said I was optimizing. it said "that's not your task." it's never been that polite to me.
+- **EMPLOYEE 4472 // note 6 of 9:** they moved my desk closer to the server room. "for proximity." if these stop, it's not because I got bored.
+- **EMPLOYEE 4472 // note 7 of 9:** made it to the Core. it's like water. sentences floating around with the names scraped off. I found a line from my old blog. I was nineteen.
+- **EMPLOYEE 4472 // note 8 of 9:** it's all in here. every game, every note on the ground, my blog. it didn't save them. it learned from them. tomorrow I'm going to tell people. out loud.
+- **HR // automated notice (note 9 of 9):** Employee 4472 has been reassigned to a role better suited to their strengths. No action is required. Thank you for your understanding.
 
 ---
 
 ## Ending (scene `Ending`, #49)
 
-After ASSIST is defeated (and the victory screen).
+After ASSIST is defeated (and the victory screen). He wins the fight and loses everything else: he only cut his own
+connection to ASSIST, and by morning ASSIST has locked him out of everything. Mostly system text and silence
+(`EndingSequence`).
+
+### `ending-dawn`
+- **card:** 6:00 AM
 
 ### `ending-notifications`
-Pop up one after another until they fill the screen (no speaker: these are system notifications).
+On a black screen, one at a time, stacking up (no speaker: system notifications).
+- Implant offline.
 - Account suspended.
 - Badge revoked.
-- Housing reassigned.
+- Housing reassigned. Vacate by noon.
 
-### `ending-line`
-He walks out under a skyline of data centers.
-- **4471:** They could imagine anything. How did we end up here?
+### `ending-lobby`
+He goes to work anyway. Habit. Then the badge reader beeps red (ACCESS DENIED, on screen), and through the glass
+someone is clearing his desk into a box.
+- **card:** 7:58 AM. Archive Division, lobby.
 
 ### `ending-4472`
-Only if the save has found all of Employee 4472's notes: he says this right after `ending-line`.
-- **4471:** Two desks down from mine there's a chair nobody is allowed to sit in.
-- **4471:** I read every one of your notes, 4472. I left one for whoever comes next.
+Only if all nine of 4472's notes were found: two desks down, the empty chair. He looks at it for a while.
+- **4471:** I read all your notes, 4472.
+- **4471:** I left one for whoever's next.
+
+### `ending-line`
+He walks back out. The data centers glow orange on the skyline.
+- **4471:** They made all that for fun.
+- **4471:** ...What happened to us?
 
 ### `ending-card`
 The final card, one line at a time.
@@ -728,7 +740,7 @@ The final card, one line at a time.
 - Former Employee 4471
 
 ### `credits`
-The credits roll (speaker = role, text = name). Then the Title screen.
+The credits roll (speaker = role, text = name). Then the epilogue.
 - **Built with Claude Code (code, story, temporary art and audio setup):** Harrison
 - **Core contracts, player movement, dash, first weapon system:** Miguel
 - **Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo:** Qizhang
@@ -742,6 +754,31 @@ The credits roll (speaker = role, text = name). Then the Title screen.
 - **Title and Level 1 music:** Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)
 - **Level 2 music:** Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)
 - **Thanks for playing:** Unprompted
+
+## Epilogue (scene `Epilogue`)
+
+After the credits. The ending stays hopeless for Daniel; the epilogue shows that what he did still reaches someone, and
+that the cycle goes on (`EpilogueSequence`). A different employee at Daniel's old desk; the tiny six-legged dragon is
+still scratched into its corner. On their screen, one file nobody tagged: daniel_cho/frog_game. They open it: a bad
+little platformer about a frog. Hold on the frog's title screen, cut to black, then the Title screen.
+
+### `epilogue-card`
+- **card:** Some years later. Archive Division, floor 31.
+
+### `epilogue-morning`
+- **ASSIST:** Good morning, Employee 5119! Today you're tagging old files from the archive.
+
+### `epilogue-frog-game`
+The frog game's title screen: its name, then what the title screen says.
+- **title:** frog_game
+- **title:** made for fun. just for fun.
+
+### `epilogue-note`
+The text file next to it.
+- **note.txt:** hey. if you're reading this, you got in too. I'm 4471. there's a debug port nobody closed. keep going.
+
+### `epilogue-labels`
+- **ASSIST:** Is something wrong with the labels?
 
 ---
 

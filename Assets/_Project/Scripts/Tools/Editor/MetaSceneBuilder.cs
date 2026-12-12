@@ -34,6 +34,7 @@ namespace Game.Tools.EditorTools
         public const string HubScenePath = PlaytestSceneBuilder.ScenesFolder + "/Hub.unity";
         public const string WorkplaceScenePath = PlaytestSceneBuilder.ScenesFolder + "/Workplace.unity";
         public const string EndingScenePath = PlaytestSceneBuilder.ScenesFolder + "/Ending.unity";
+        public const string EpilogueScenePath = PlaytestSceneBuilder.ScenesFolder + "/Epilogue.unity";
 
         private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
         private static readonly Color DataCenterGlow = new Color(1f, 0.55f, 0.18f);   // orange glow outside
@@ -104,35 +105,15 @@ namespace Game.Tools.EditorTools
             Camera(ArtApplier.TintOf("work.void"), 5.5f, pixelPerfect: true);
             Light();
 
-            // The office: carpet, a wall of windows (pale sky, the data centers by day), rows of identical desks.
-            var size = new Vector2(16f, 9f);
-            Tiled("Floor", "work.floor", new Vector2(0f, -0.5f), size, -10);
-            Shape("Sky", PlaceholderShape.Square, new Vector2(0f, 4.3f), new Vector2(size.x, 1.6f), ArtApplier.TintOf("work.sky"), SortingOrders.Walls);
-            for (int i = 0; i < 9; i++)
-                Prop($"DataCenter{i}", "work.skyline", new Vector2(-7.2f + i * 1.8f, 4.0f + (i % 3) * 0.12f), 0.9f, SortingOrders.Walls + 1);
-            Tiled("Windows", "work.window", new Vector2(0f, 4.3f), new Vector2(size.x, 1.6f), SortingOrders.Walls + 2);
-            Tiled("WallBottom", "work.wall", new Vector2(0f, -5.4f), new Vector2(size.x + 2f, 1f), SortingOrders.Walls);
-            Tiled("WallLeft", "work.wall", new Vector2(-8.5f, -0.5f), new Vector2(1f, size.y), SortingOrders.Walls);
-            Tiled("WallRight", "work.wall", new Vector2(8.5f, -0.5f), new Vector2(1f, size.y), SortingOrders.Walls);
-            Prop("WallScreen", "work.screen", new Vector2(6.6f, 3.0f), 1.3f, SortingOrders.Walls + 3);
-            Prop("PlantLeft", "work.plant", new Vector2(-7.4f, 3.0f), 1.1f, 2);
-            Prop("PlantRight", "work.plant", new Vector2(7.4f, -4.2f), 1.1f, 2);
-            for (int i = 0; i < 3; i++)
-                Prop($"Cabinet{i}", "work.cabinet", new Vector2(-7.4f, -0.6f - i * 1.1f), 1f, 1);
-
-            GameObject emptyChair = null;
+            List<GameObject> chairs = Office(Vector2.zero, "");
+            GameObject emptyChair = chairs[EmptyDesk]; // two desks down from his: nobody sits here
             for (int i = 0; i < Desks.Length; i++)
             {
-                Vector2 at = Desks[i];
-                Prop($"Desk{i}", "work.desk", at, 1.6f, 0);
-                Prop($"Monitor{i}", "work.monitor", at + new Vector2(0f, 0.45f), 0.9f, 1);
-                GameObject chair = Prop($"Chair{i}", "work.chair", at + new Vector2(0f, -0.85f), 0.9f, 1);
+                Vector2 at = Desks[i] + new Vector2(0f, -0.75f);
                 if (i == HisDesk)
-                    Prop("Him", "player.body", at + new Vector2(0f, -0.75f), 1f, 3);
-                else if (i == EmptyDesk)
-                    emptyChair = chair; // two desks down from his: nobody sits here
-                else
-                    Prop($"Coworker{i}", "work.coworker", at + new Vector2(0f, -0.75f), 1f, 3);
+                    Prop("Him", "player.body", at, 1f, 3);
+                else if (i != EmptyDesk)
+                    Prop($"Coworker{i}", "work.coworker", at, 1f, 3);
             }
 
             UiFactory.EventSystem();
@@ -169,6 +150,37 @@ namespace Game.Tools.EditorTools
                 ("emptyChairCard", StoryImporter.Get("work-empty-chair")));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, WorkplaceScenePath);
+        }
+
+        /// <summary>
+        /// The office of Archive Division, floor 31, around origin: carpet, a wall of windows (pale sky, the data centers by
+        /// day), rows of identical desks with monitors and chairs. Returns the chairs, desk by desk (Desks).
+        /// </summary>
+        private static List<GameObject> Office(Vector2 origin, string prefix)
+        {
+            var size = new Vector2(16f, 9f);
+            Tiled(prefix + "Floor", "work.floor", origin + new Vector2(0f, -0.5f), size, -10);
+            Shape(prefix + "Sky", PlaceholderShape.Square, origin + new Vector2(0f, 4.3f), new Vector2(size.x, 1.6f), ArtApplier.TintOf("work.sky"), SortingOrders.Walls);
+            for (int i = 0; i < 9; i++)
+                Prop($"{prefix}DataCenter{i}", "work.skyline", origin + new Vector2(-7.2f + i * 1.8f, 4.0f + (i % 3) * 0.12f), 0.9f, SortingOrders.Walls + 1);
+            Tiled(prefix + "Windows", "work.window", origin + new Vector2(0f, 4.3f), new Vector2(size.x, 1.6f), SortingOrders.Walls + 2);
+            Tiled(prefix + "WallBottom", "work.wall", origin + new Vector2(0f, -5.4f), new Vector2(size.x + 2f, 1f), SortingOrders.Walls);
+            Tiled(prefix + "WallLeft", "work.wall", origin + new Vector2(-8.5f, -0.5f), new Vector2(1f, size.y), SortingOrders.Walls);
+            Tiled(prefix + "WallRight", "work.wall", origin + new Vector2(8.5f, -0.5f), new Vector2(1f, size.y), SortingOrders.Walls);
+            Prop(prefix + "WallScreen", "work.screen", origin + new Vector2(6.6f, 3.0f), 1.3f, SortingOrders.Walls + 3);
+            Prop(prefix + "PlantLeft", "work.plant", origin + new Vector2(-7.4f, 3.0f), 1.1f, 2);
+            Prop(prefix + "PlantRight", "work.plant", origin + new Vector2(7.4f, -4.2f), 1.1f, 2);
+            for (int i = 0; i < 3; i++)
+                Prop($"{prefix}Cabinet{i}", "work.cabinet", origin + new Vector2(-7.4f, -0.6f - i * 1.1f), 1f, 1);
+            var chairs = new List<GameObject>();
+            for (int i = 0; i < Desks.Length; i++)
+            {
+                Vector2 at = origin + Desks[i];
+                Prop($"{prefix}Desk{i}", "work.desk", at, 1.6f, 0);
+                Prop($"{prefix}Monitor{i}", "work.monitor", at + new Vector2(0f, 0.45f), 0.9f, 1);
+                chairs.Add(Prop($"{prefix}Chair{i}", "work.chair", at + new Vector2(0f, -0.85f), 0.9f, 1));
+            }
+            return chairs;
         }
 
         /// <summary>
@@ -501,7 +513,7 @@ namespace Game.Tools.EditorTools
             Camera(new Color(0.06f, 0.04f, 0.06f), 5f, cameraY: EndingCameraY);
             Light();
 
-            // Outside: a skyline of data centers with their orange glow, the street he walks along.
+            // The street: a skyline of data centers with their orange glow, the street he walks back out along.
             Shape("Glow", PlaceholderShape.Square, new Vector2(0f, -0.4f), new Vector2(20f, 2.6f), DataCenterGlow * new Color(1f, 1f, 1f, 0.55f), -6);
             for (int i = 0; i < 9; i++)
                 Shape($"DataCenter{i}", PlaceholderShape.Square, new Vector2(-8f + i * 2f, 0.3f + (i % 3) * 0.35f),
@@ -512,22 +524,58 @@ namespace Game.Tools.EditorTools
             Shape("Street", PlaceholderShape.Square, new Vector2(0f, -3.6f), new Vector2(20f, 2.2f), new Color(0.14f, 0.12f, 0.12f), -3);
             GameObject him = Prop("Him", "player.body", new Vector2(-6f, -2.5f), 1f, 3);
 
+            // The lobby of Archive Division (LobbyOrigin): the badge gate in front, a glass wall, his row of desks behind it.
+            Vector2 lobby = LobbyOrigin;
+            Tiled("LobbyFloor", "work.floor", lobby + new Vector2(0f, -2.2f), new Vector2(18f, 6f), -10);
+            Tiled("OfficeFloor", "work.floor", lobby + new Vector2(0f, 3.1f), new Vector2(18f, 5f), -10);
+            Shape("Glass", PlaceholderShape.Square, lobby + new Vector2(0f, 0.75f), new Vector2(18f, 0.5f), new Color(0.6f, 0.85f, 1f, 0.35f), SortingOrders.Walls + 4);
+            Tiled("GlassFrames", "work.window", lobby + new Vector2(0f, 0.75f), new Vector2(18f, 0.5f), SortingOrders.Walls + 5);
+            GameObject emptyChair = null;
+            GameObject clearer = null;
+            float[] rowX = { -5.4f, -2.7f, 0f, 2.7f, 5.4f };
+            for (int i = 0; i < rowX.Length; i++)
+            {
+                Vector2 at = lobby + new Vector2(rowX[i], 2.6f);
+                Prop($"LobbyDesk{i}", "work.desk", at, 1.6f, 0);
+                Prop($"LobbyMonitor{i}", "work.monitor", at + new Vector2(0f, 0.45f), 0.9f, 1);
+                GameObject chair = Prop($"LobbyChair{i}", "work.chair", at + new Vector2(0f, -0.85f), 0.9f, 1);
+                if (i == 2) // his desk: someone clearing it into a box
+                {
+                    Prop("Box", "ending.box", at + new Vector2(-0.8f, -0.6f), 0.9f, 2);
+                    clearer = Prop("Clearer", "work.coworker", at + new Vector2(0.75f, -0.7f), 1f, 3);
+                }
+                else if (i == 4)
+                    emptyChair = chair; // two desks down from his
+                else
+                    Prop($"LobbyCoworker{i}", "work.coworker", at + new Vector2(0f, -0.75f), 1f, 3);
+            }
+            Prop("BadgeReader", "ending.reader", lobby + new Vector2(0.6f, -0.6f), 0.8f, 2);
+            GameObject readerLight = Shape("ReaderLight", PlaceholderShape.Square, lobby + new Vector2(0.6f, -0.25f), new Vector2(0.18f, 0.12f),
+                new Color(0.4f, 0.9f, 0.5f), 4);
+            Prop("HimAtTheGate", "player.body", lobby + new Vector2(-0.6f, -1.2f), 1f, 3);
+
             UiFactory.EventSystem();
             SoundBankBuilder.AddToScene(playMusic: false); // button clicks, dialogue blip (quiet story scenes: no music)
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
 
-            Canvas canvas = UiFactory.Canvas("EndingUi", 20, theme);
             var center = new Vector2(0.5f, 0.5f);
-            RectTransform area = UiFactory.Fill(canvas.transform, "Notifications", 40f);
-            RectTransform template = UiFactory.Rect(area, "Notification", center, center, center, Vector2.zero, new Vector2(560f, 84f));
+            // Under the dialogue box (its cards show over this): the black screen with the notifications, ACCESS DENIED.
+            Canvas under = UiFactory.Canvas("EndingUnder", Game.Story.EditorTools.DialogueUiBuilder.SortingOrder - 5, theme);
+            RectTransform blackout = UiFactory.Fill(under.transform, "Blackout");
+            UiFactory.Image(blackout, Color.black, raycast: true);
+            RectTransform area = UiFactory.Fill(blackout, "Notifications", 40f);
+            RectTransform template = UiFactory.Rect(area, "Notification", center, center, center, Vector2.zero, new Vector2(640f, 84f));
             UiFactory.Image(template, theme.background);
             RectTransform stripe = UiFactory.Rect(template, "Stripe", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero, new Vector2(8f, 0f));
             UiFactory.Image(stripe, theme.danger);
             UiFactory.Label(UiFactory.Rect(template, "From", new Vector2(0f, 1f), Vector2.one, new Vector2(0f, 1f), new Vector2(24f, -6f),
-                new Vector2(-30f, 26f)), "HR // automated notice", theme.smallSize - 4, theme.dimText, TextAnchor.UpperLeft);
+                new Vector2(-30f, 26f)), "Prompt // automated notice", theme.smallSize - 4, theme.dimText, TextAnchor.UpperLeft);
             UiFactory.Label(UiFactory.Rect(template, "Text", Vector2.zero, Vector2.one, center, new Vector2(12f, -8f), new Vector2(-48f, -30f)),
                 "", theme.bodySize, theme.text, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text denied = UiFactory.Label(UiFactory.Rect(under.transform, "AccessDenied", center, center, center, new Vector2(0f, 60f),
+                new Vector2(900f, 120f)), "ACCESS DENIED", theme.titleSize - 30, theme.danger, TextAnchor.MiddleCenter, FontStyle.Bold);
 
+            Canvas canvas = UiFactory.Canvas("EndingUi", 20, theme);
             RectTransform card = UiFactory.Fill(canvas.transform, "Card");
             UiFactory.Image(card, Color.black, raycast: true);
             Text cardName = UiFactory.Label(UiFactory.Rect(card, "Name", center, center, center, new Vector2(0f, 50f), new Vector2(1600f, 140f)),
@@ -545,22 +593,136 @@ namespace Game.Tools.EditorTools
             var ending = new GameObject("EndingSequence").AddComponent<EndingSequence>();
             EditorAssetUtil.Set(ending,
                 ("progression", progression), ("runner", runner),
+                ("dawn", StoryImporter.Get("ending-dawn")),
                 ("notifications", StoryImporter.Get("ending-notifications")),
+                ("lobbyCard", StoryImporter.Get("ending-lobby")),
                 ("line", StoryImporter.Get("ending-line")),
                 ("card", StoryImporter.Get("ending-card")),
                 ("credits", StoryImporter.Get("credits")),
                 ("notes", StoryImporter.Get("notes-4472")),
                 ("allNotesLine", StoryImporter.Get("ending-4472")),
-                ("notificationTemplate", template), ("notificationArea", area),
+                ("cameraRig", Object.FindAnyObjectByType<UnityEngine.Camera>().transform),
+                ("lobbyView", lobby), ("streetView", new Vector2(0f, EndingCameraY)),
+                ("blackout", blackout.gameObject), ("notificationTemplate", template), ("notificationArea", area),
+                ("accessDenied", denied.gameObject), ("readerLight", readerLight.GetComponent<SpriteRenderer>()), ("deniedColor", theme.danger),
+                ("clearer", clearer.transform), ("emptyChair", emptyChair),
                 ("him", him.transform), ("walkFrom", new Vector2(-6f, -2.5f)), ("walkTo", new Vector2(7f, -2.5f)),
                 ("cardRoot", card.gameObject), ("cardName", cardName), ("cardTitle", cardTitle),
                 ("creditsRoot", creditsRoot.gameObject), ("creditsScroll", scroll), ("creditsText", creditsText),
                 ("creditsRoleColor", UiTheme.Hex(theme.comment)));
             template.gameObject.SetActive(false);
+            denied.gameObject.SetActive(false);
+            emptyChair.SetActive(false);
             card.gameObject.SetActive(false);
             creditsRoot.gameObject.SetActive(false);
 
             BuildChurnGuard.SaveSceneIfChanged(scene, EndingScenePath);
+        }
+
+        /// <summary>Where the ending's lobby is built (world units; the camera moves there).</summary>
+        private static readonly Vector2 LobbyOrigin = new Vector2(0f, 30f);
+
+        // ---------- Epilogue ----------
+
+        /// <summary>
+        /// The epilogue (script v2): some years later, Employee 5119 at his old desk (the dragon still scratched into its
+        /// corner); their screen (the files to tag, daniel_cho/frog_game), the frog game's title screen and his note.
+        /// </summary>
+        public static void BuildEpilogue()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            UiTheme theme = UiFactory.Theme();
+            ProgressionData progression = MetaAssetBuilder.Load();
+            Camera(ArtApplier.TintOf("work.void"), 5.5f, pixelPerfect: true);
+            Light();
+
+            Office(Vector2.zero, "");
+            for (int i = 0; i < Desks.Length; i++)
+            {
+                Vector2 at = Desks[i] + new Vector2(0f, -0.75f);
+                if (i == HisDesk)
+                {
+                    Prop("Employee5119", "epilogue.employee", at, 1f, 3);
+                    Prop("DragonScratch", "epilogue.dragon", Desks[i] + new Vector2(0.55f, 0.15f), 0.35f, 2); // tiny, in the desk's corner
+                }
+                else if (i != EmptyDesk)
+                    Prop($"Coworker{i}", "work.coworker", at, 1f, 3);
+            }
+
+            UiFactory.EventSystem();
+            SoundBankBuilder.AddToScene(playMusic: false);
+            DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
+            Canvas canvas = UiFactory.Canvas("EpilogueUi", Game.Story.EditorTools.DialogueUiBuilder.SortingOrder - 5, theme);
+            var center = new Vector2(0.5f, 0.5f);
+
+            // Their screen: the archive's files to tag.
+            RectTransform files = UiFactory.Rect(canvas.transform, "Files", center, center, center, new Vector2(0f, 150f), new Vector2(980f, 420f));
+            UiFactory.Image(files, theme.background);
+            UiFactory.Label(UiFactory.Rect(files, "Header", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -16f),
+                new Vector2(-40f, 44f)), "// archive: tag old files", theme.smallSize, theme.comment, TextAnchor.MiddleLeft);
+            string[] rows =
+            {
+                "archive/cyberjunk_2177/          [tagged: training]",
+                "archive/elden_necklace/          [tagged: training]",
+                "archive/messages_ground/         [tagged: training]",
+                "daniel_cho/frog_game/            [ untagged ]",
+            };
+            Graphic untagged = null;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                RectTransform row = UiFactory.Rect(files, $"Row{i}", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
+                    new Vector2(0f, -80f - i * 70f), new Vector2(-40f, 58f));
+                Image back = UiFactory.Image(row, i == rows.Length - 1 ? theme.panelHover : theme.panel);
+                UiFactory.Label((Transform)row, "Text", rows[i], theme.bodySize, i == rows.Length - 1 ? theme.text : theme.dimText, TextAnchor.MiddleLeft, inset: 18f);
+                if (i == rows.Length - 1)
+                    untagged = back;
+            }
+            files.gameObject.SetActive(false);
+
+            // The frog game's title screen (a bad little platformer), and the text file next to it.
+            RectTransform frogTitle = UiFactory.Rect(canvas.transform, "FrogTitle", center, center, center, new Vector2(-180f, 140f), new Vector2(980f, 560f));
+            UiFactory.Image(frogTitle, new Color(0.08f, 0.16f, 0.1f, 1f));
+            RectTransform ground = UiFactory.Rect(frogTitle, "Ground", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 70f));
+            UiFactory.Image(ground, new Color(0.25f, 0.45f, 0.2f, 1f));
+            RectTransform frog = UiFactory.Rect(frogTitle, "Frog", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 70f), new Vector2(120f, 120f));
+            Image frogImage = UiFactory.Image(frog, ArtApplier.TintOf("frog.frog"));
+            frogImage.sprite = ArtApplier.SpriteOf("frog.frog");
+            frogImage.preserveAspect = true;
+            Text frogName = UiFactory.Label(UiFactory.Rect(frogTitle, "Name", center, center, center, new Vector2(0f, 150f), new Vector2(940f, 120f)),
+                "", theme.titleSize - 30, new Color(0.7f, 1f, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text frogTagline = UiFactory.Label(UiFactory.Rect(frogTitle, "Tagline", center, center, center, new Vector2(0f, 50f), new Vector2(940f, 60f)),
+                "", theme.headingSize, theme.text, TextAnchor.MiddleCenter);
+            frogTitle.gameObject.SetActive(false);
+            RectTransform noteWindow = UiFactory.Rect(canvas.transform, "Note", center, center, center, new Vector2(560f, 60f), new Vector2(560f, 340f));
+            UiFactory.Image(noteWindow, theme.background);
+            UiFactory.Label(UiFactory.Rect(noteWindow, "Tab", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -10f),
+                new Vector2(-30f, 40f)), "note.txt", theme.smallSize, theme.comment, TextAnchor.MiddleLeft);
+            Text noteText = UiFactory.Label(UiFactory.Rect(noteWindow, "Text", Vector2.zero, Vector2.one, center, new Vector2(0f, -20f), new Vector2(-40f, -80f)),
+                "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
+            noteWindow.gameObject.SetActive(false);
+
+            Canvas top = UiFactory.Canvas("EpilogueBlack", 30, theme);
+            RectTransform black = UiFactory.Fill(top.transform, "Black");
+            UiFactory.Image(black, Color.black);
+            var blackGroup = black.gameObject.AddComponent<CanvasGroup>();
+            blackGroup.alpha = 0f;
+            blackGroup.blocksRaycasts = false;
+
+            var epilogue = new GameObject("EpilogueSequence").AddComponent<EpilogueSequence>();
+            EditorAssetUtil.Set(epilogue,
+                ("progression", progression), ("runner", runner),
+                ("card", StoryImporter.Get("epilogue-card")),
+                ("morning", StoryImporter.Get("epilogue-morning")),
+                ("labels", StoryImporter.Get("epilogue-labels")),
+                ("frogGame", StoryImporter.Get("epilogue-frog-game")),
+                ("note", StoryImporter.Get("epilogue-note")),
+                ("files", files.gameObject), ("untaggedRow", untagged),
+                ("frogTitle", frogTitle.gameObject), ("frogName", frogName), ("frogTagline", frogTagline),
+                ("noteWindow", noteWindow.gameObject), ("noteText", noteText), ("frog", frog),
+                ("blackout", blackGroup));
+
+            BuildChurnGuard.SaveSceneIfChanged(scene, EpilogueScenePath);
         }
 
         // ---------- Helpers ----------

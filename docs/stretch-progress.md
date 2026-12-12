@@ -15,8 +15,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | #156 | done |
 | 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | #157 | done |
 | 5 | Fragments as traces of real people | `s8-5-fragments` | #158 | done |
-| 6 | Forced Core | `s8-6-forced-core` | | in progress |
-| 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | |
+| 6 | Forced Core | `s8-6-forced-core` | #159 | done |
+| 7 | Ending, lobby, epilogue, frog game | `s8-7-ending` | | in progress |
 | 8 | Lighting and post-processing | `s8-8-lighting` | | |
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | | |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | | |
@@ -82,6 +82,13 @@ and they are committed afterwards on the top branch.
    stops on the system line (`AudioManager.StopMusic`, new), debug-port panel uploads the frog game on his last line.
    Smoke: `CoreHijack`, `CoreLogoutDisabled` (also with -unlockAll), phase-2 fragment line, upload, death line, level
    select = 2 levels (a level-select run now starts at Level 2).
+7. **Ending.** `EndingSequence` rewritten: Dawn, Notifications (4, stacked, on a black under-canvas so runner cards
+   show over it), Lobby (camera moves to `LobbyOrigin` (0, 30): glass wall, ACCESS DENIED, clearer + box at his desk,
+   empty chair only with 9 notes), WalkOut, Card, Credits â†’ Epilogue. New `EpilogueSequence` + `Epilogue` scene
+   (`MetaSceneBuilder.BuildEpilogue`, office shared with Workplace via `Office()`), `ProgressionData.EpilogueScene`.
+   The frog game's title screen is shown (UI); the tiny playable frog level (stretch) is skipped. Art keys
+   `ending.box`, `ending.reader`, `epilogue.employee`, `epilogue.dragon`, `frog.frog`. Smoke: `MetaSmokeFlow.Ending`
+   + `Epilogue`.
 
 ---
 

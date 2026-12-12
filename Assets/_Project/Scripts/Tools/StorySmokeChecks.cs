@@ -203,8 +203,17 @@ namespace Game.Tools
                 lines.Add(r.FirstLine);
                 inStart |= r.transform.parent == generator.StartRoom.transform;
             }
-            check(messages.Placed.Count >= 3 && lines.Count == messages.Placed.Count && inStart,
-                $"{tag} {messages.Placed.Count} messages on the floor, each a different one, one in the start room");
+            // S18: says which part failed. 3+ (fewer only when the floor has fewer than 2 combat rooms), all different, one in
+            // the start room; the combat rooms that had no free spot are named (GroundMessages.RoomsWithoutSpot).
+            int combatRooms = 0;
+            foreach (Room room in generator.Rooms)
+                if (room != null && room.Type == RoomType.Combat && room.EnemySpawnPoints.Count > 0)
+                    combatRooms++;
+            int wanted = Mathf.Min(3, 1 + combatRooms);
+            check(messages.Placed.Count >= wanted && lines.Count == messages.Placed.Count && inStart,
+                $"{tag} {messages.Placed.Count} messages on the floor (want {wanted}+: the start room and {combatRooms} combat rooms), " +
+                $"{lines.Count} different lines (want all different), {(inStart ? "one" : "none")} in the start room; combat rooms " +
+                $"with no free spot: {(messages.RoomsWithoutSpot.Count > 0 ? string.Join(", ", messages.RoomsWithoutSpot) : "none")}");
 
             Readable message = null;
             foreach (Readable r in messages.Placed)

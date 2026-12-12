@@ -100,6 +100,9 @@ namespace Game.Story
         public IReadOnlyList<int> PlacedLines => mine;
         /// <summary>The lines earlier floors of this run showed (none of them is on this floor).</summary>
         public IReadOnlyCollection<int> EarlierThisRun => earlier;
+        /// <summary>S18: combat rooms of this floor with no spawn point free of other readables (no message there).</summary>
+        public IReadOnlyList<string> RoomsWithoutSpot => roomsWithoutSpot;
+        private readonly List<string> roomsWithoutSpot = new List<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnPlay()
@@ -150,6 +153,7 @@ namespace Game.Story
             foreach (int line in mine)
                 seenThisRun.Remove(line); // this floor placed again: its own lines are free
             mine.Clear();
+            roomsWithoutSpot.Clear();
             earlier.Clear();
             earlier.UnionWith(seenThisRun);
             if (generator == null || prefab == null || messages == null || messages.Lines.Count == 0)
@@ -165,9 +169,15 @@ namespace Game.Story
             {
                 if (room == null || room.Type != RoomType.Combat || room.EnemySpawnPoints.Count == 0)
                     continue;
-                Transform point = room.EnemySpawnPoints[Random.Range(0, room.EnemySpawnPoints.Count)];
-                if (point != null && !Readable.AnyWithin(room.transform, point.position, spacing))
+                // S18: the room's spawn points in a random order, the first one clear of other readables. One random point
+                // used to be all it tried: next to 4472's note, the room got no message (S17: 2 on a floor with room for 3).
+                var points = new List<Transform>(room.EnemySpawnPoints);
+                Shuffle(points);
+                Transform point = points.Find(p => p != null && !Readable.AnyWithin(room.transform, p.position, spacing));
+                if (point != null)
                     others.Add((room, point.position));
+                else
+                    roomsWithoutSpot.Add(room.name);
             }
             Shuffle(others);
             spots.AddRange(others);

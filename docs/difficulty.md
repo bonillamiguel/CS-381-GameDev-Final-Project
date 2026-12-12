@@ -411,3 +411,11 @@ A hide (PlayerLocator.HideFor) still loses every normal enemy for its whole leng
 When ASSIST copies Sandwichvistan or Kerenzik-off it ignores the slow: its timers, movement and bullets run on
 PlayerClock (AssistBoss.IgnoresSlowMotion). Smoke: "boss loses track ... only briefly", "ASSIST never loses track",
 "ASSIST copying Sandwichvistan ignores the slow".
+
+## Dash stacking: diminishing returns (S19 item 4)
+
+Sandwichvistan's slow motion and Bloodhound's Shuffle's hide each remember how many real seconds they ran in the last
+12 s (PlayerUpgradeEffects.dashEffectWindow). Up to 3 s of that a dash gets the full length; from 3 to 5 s the length
+shrinks in a line to nothing; anything under 0.15 s isn't started. A running effect is never cut short. Model: dashing
+every 5 s keeps the full 1.5 s; chaining dashes (any rate) covers ~40-45% of a fight at most (before: up to 100%).
+Smoke: "dash chain" log line plus three checks (first dash full, later ones under half, at most 50% covered in 12 s).

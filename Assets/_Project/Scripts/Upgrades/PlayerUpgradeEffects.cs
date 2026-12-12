@@ -26,6 +26,11 @@ namespace Game.Upgrades
     ///                                       and the player's bullets run on PlayerClock.
     ///   DashHidden (Bloodhound's Shuffle):  enemies lose track of the player for Effect Duration s, plus Effect
     ///                                       Value s for each extra copy (PlayerLocator.HideFor); the player fades out.
+    ///   S19 item 4, diminishing returns: each of the two keeps its own record of how many real seconds it was active in
+    ///   the last dashEffectWindow s. Up to dashEffectFreeSeconds of that, a dash gets the full length; past it the
+    ///   length shrinks in a straight line to nothing at dashEffectMaxSeconds (below dashEffectMinimum s: nothing). So
+    ///   dashing every few seconds keeps the full effect, but chaining dashes (3 charges, a fast cooldown) can't keep the
+    ///   world slowed or the player hidden for most of a fight (~40% at most).
     /// HUD: both dash effects go out on GameEvents.PlayerAbilityChanged (labels below) once owned: "active 1.2s"
     /// while running, otherwise "ready" when a dash charge is ready, or the seconds until the next dash charge.
     /// </summary>
@@ -44,6 +49,16 @@ namespace Game.Upgrades
 
         [Header("Hidden (Bloodhound's Shuffle)")]
         [SerializeField, Range(0f, 1f)] private float hiddenAlpha = 0.35f;
+
+        [Header("S19: diminishing returns (Sandwichvistan, Bloodhound's Shuffle)")]
+        [Tooltip("Real seconds of history: how long each effect was active in this window decides the next one's length.")]
+        [SerializeField, Min(1f)] private float dashEffectWindow = 12f;
+        [Tooltip("Active seconds in the window before dashes get shorter effects.")]
+        [SerializeField, Min(0f)] private float dashEffectFreeSeconds = 3f;
+        [Tooltip("Active seconds in the window at which a dash gets no effect at all (shrinks in a line from the free seconds).")]
+        [SerializeField, Min(0f)] private float dashEffectMaxSeconds = 5f;
+        [Tooltip("A shortened effect below this many seconds isn't started.")]
+        [SerializeField, Min(0f)] private float dashEffectMinimum = 0.15f;
 
         [Header("HUD labels")]
         [SerializeField] private string slowTimeLabel = "sandwichvistan";
@@ -64,6 +79,55 @@ namespace Game.Upgrades
         private float hiddenEnd, hiddenLength;           // real time (Time.unscaledTime), like PlayerLocator.HideFor (S19)
         private readonly AbilityStatusSender slowTimeStatus = new AbilityStatusSender();
         private readonly AbilityStatusSender hiddenStatus = new AbilityStatusSender();
+        private readonly DashEffectHistory slowHistory = new DashEffectHistory();
+        private readonly DashEffectHistory hiddenHistory = new DashEffectHistory();
+
+        /// <summary>S19 item 4, smoke test: the last dash's slow motion / hide, asked for and given (real seconds).</summary>
+        public float LastSlowWanted { get; private set; }
+        public float LastSlowGranted { get; private set; }
+        public float LastHideWanted { get; private set; }
+        public float LastHideGranted { get; private set; }
+
+        /// <summary>S19 item 4, smoke test: forgets the recent slow motion and hides, so the next dash gets full effects.</summary>
+        public void ForgetRecentDashEffects()
+        {
+            slowHistory.Clear();
+            hiddenHistory.Clear();
+        }
+
+        /// <summary>
+        /// S19 item 4: when one dash effect was active (real time), merged into spans. Grant says how long the next one
+        /// may run, from the active seconds in the last window.
+        /// </summary>
+        private sealed class DashEffectHistory
+        {
+            private readonly List<Vector2> spans = new List<Vector2>(); // x = start, y = end (Time.unscaledTime)
+
+            public void Clear() => spans.Clear();
+
+            public float Grant(float wanted, float now, float window, float free, float max, float minimum)
+            {
+                float from = now - window;
+                spans.RemoveAll(s => s.y <= from);
+                float recent = 0f;
+                foreach (Vector2 s in spans)
+                    recent += Mathf.Max(0f, s.y - Mathf.Max(s.x, from)); // includes what's still to run of the current one
+                float share = recent <= free ? 1f : Mathf.Clamp01((max - recent) / Mathf.Max(0.01f, max - free));
+                float granted = wanted * share;
+                if (granted < minimum)
+                    return 0f;
+                float end = now + granted;
+                int last = spans.Count - 1;
+                if (last >= 0 && spans[last].y >= now)
+                    spans[last] = new Vector2(spans[last].x, Mathf.Max(spans[last].y, end));
+                else
+                    spans.Add(new Vector2(now, end));
+                return granted;
+            }
+
+            /// <summary>Real time the effect runs until (0 = not running).</summary>
+            public float EndsAt(float now) => spans.Count > 0 && spans[spans.Count - 1].y > now ? spans[spans.Count - 1].y : 0f;
+        }
 
         private void Awake()
         {
@@ -186,18 +250,34 @@ namespace Game.Upgrades
                 foreach (UpgradeData u in RunStats.Current.Upgrades)
                     if (u != null && u.Effect == UpgradeEffect.DashSlowTime)
                         strongest = Mathf.Min(strongest, u.EffectValue);
-                if (slowMotion != null)
-                    StopCoroutine(slowMotion);
-                slowMotion = StartCoroutine(SlowMotion(strongest, slowSeconds));
+                // S19 item 4: shorter the more of the recent window it was already running; never cuts a running one short.
+                float now = Time.unscaledTime;
+                LastSlowWanted = slowSeconds;
+                LastSlowGranted = slowHistory.Grant(slowSeconds, now, dashEffectWindow, dashEffectFreeSeconds,
+                                                    dashEffectMaxSeconds, dashEffectMinimum);
+                if (LastSlowGranted > 0f)
+                {
+                    if (slowMotion != null)
+                        StopCoroutine(slowMotion);
+                    slowMotion = StartCoroutine(SlowMotion(strongest, slowHistory.EndsAt(now) - now));
+                }
             }
 
             float hideSeconds = HiddenSeconds();
             if (hideSeconds > 0f)
             {
-                PlayerLocator.HideFor(hideSeconds);
-                if (hidden != null)
-                    StopCoroutine(hidden);
-                hidden = StartCoroutine(Hidden(hideSeconds));
+                float now = Time.unscaledTime;
+                LastHideWanted = hideSeconds;
+                LastHideGranted = hiddenHistory.Grant(hideSeconds, now, dashEffectWindow, dashEffectFreeSeconds,
+                                                      dashEffectMaxSeconds, dashEffectMinimum);
+                if (LastHideGranted > 0f)
+                {
+                    float seconds = hiddenHistory.EndsAt(now) - now;
+                    PlayerLocator.HideFor(seconds);
+                    if (hidden != null)
+                        StopCoroutine(hidden);
+                    hidden = StartCoroutine(Hidden(seconds));
+                }
             }
         }
 

@@ -1667,6 +1667,74 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(2f);
             Check(Mathf.Approximately(GamePause.NormalTimeScale, 1f) && !PlayerLocator.PlayerHidden,
                 $"{tag} slow motion and hiding wore off");
+            yield return TestDashEffectReturns(tag, dash, player.GetComponent<PlayerUpgradeEffects>());
+        }
+
+        /// <summary>S19 item 4: how long the dash chain runs, and the most of it slow motion / hiding may cover.</summary>
+        private const float DashChainSeconds = 12f, DashChainMaxShare = 0.5f;
+
+        /// <summary>
+        /// S19 item 4: chaining dashes (Sandwichvistan + Bloodhound's Shuffle) has diminishing returns. The player is
+        /// frozen in place and dashes whenever a charge is ready for DashChainSeconds: the first dash gets the full slow
+        /// and hide, later ones get less, and neither covers more than DashChainMaxShare of the time.
+        /// </summary>
+        private IEnumerator TestDashEffectReturns(string tag, PlayerDash dash, PlayerUpgradeEffects effects)
+        {
+            GameObject player = PlayerLocator.Player;
+            if (dash == null || effects == null || player == null || !player.TryGetComponent(out Rigidbody2D body))
+            {
+                Check(false, $"{tag} a player with a dash and upgrade effects for the diminishing-returns check");
+                yield break;
+            }
+            RigidbodyConstraints2D constraints = body.constraints;
+            body.linearVelocity = Vector2.zero;
+            body.constraints = RigidbodyConstraints2D.FreezeAll; // dashing, but going nowhere (no room triggers)
+            effects.ForgetRecentDashEffects();
+            var slows = new List<float>();
+            var hides = new List<float>();
+            float firstSlowWanted = 0f, firstHideWanted = 0f, slowTime = 0f, hiddenTime = 0f, total = 0f;
+            float until = Time.realtimeSinceStartup + DashChainSeconds;
+            while (Time.realtimeSinceStartup < until && player != null)
+            {
+                if (!dash.IsDashing && dash.ChargesReady > 0 && dash.TryDash())
+                {
+                    if (slows.Count == 0)
+                    {
+                        firstSlowWanted = effects.LastSlowWanted;
+                        firstHideWanted = effects.LastHideWanted;
+                    }
+                    slows.Add(effects.LastSlowGranted);
+                    hides.Add(effects.LastHideGranted);
+                }
+                yield return null;
+                float dt = Time.unscaledDeltaTime;
+                total += dt;
+                if (GamePause.NormalTimeScale < 1f)
+                    slowTime += dt;
+                if (PlayerLocator.PlayerHidden)
+                    hiddenTime += dt;
+            }
+            if (body != null)
+            {
+                body.constraints = constraints;
+                body.linearVelocity = Vector2.zero;
+            }
+            string Grants(List<float> g) => string.Join(", ", g.Select(x => x.ToString("0.00")));
+            Log($"{tag} dash chain ({slows.Count} dashes in {total:0.0} s): slow motion given {Grants(slows)} s (wanted " +
+                $"{firstSlowWanted:0.00}); hide given {Grants(hides)} s (wanted {firstHideWanted:0.00})");
+            Check(slows.Count >= 4 && slows[0] >= firstSlowWanted - 0.01f && hides[0] >= firstHideWanted - 0.01f,
+                $"{tag} the first dash of a chain gets the full slow motion and hide ({slows.Count} dashes; " +
+                $"{(slows.Count > 0 ? slows[0] : 0f):0.00} of {firstSlowWanted:0.00} s, {(hides.Count > 0 ? hides[0] : 0f):0.00} of {firstHideWanted:0.00} s)");
+            Check(slows.Count >= 4 && slows.Min() < firstSlowWanted * 0.5f && hides.Min() < firstHideWanted * 0.5f,
+                $"{tag} chained dashes get diminishing returns (shortest slow {(slows.Count > 0 ? slows.Min() : 0f):0.00} s, " +
+                $"shortest hide {(hides.Count > 0 ? hides.Min() : 0f):0.00} s; want under half the full length)");
+            Check(total > 1f && slowTime <= total * DashChainMaxShare && hiddenTime <= total * DashChainMaxShare,
+                $"{tag} dash chaining can't cover most of a fight: slowed {slowTime:0.0} s and hidden {hiddenTime:0.0} s of " +
+                $"{total:0.0} s (at most {DashChainMaxShare:P0})");
+            float wait = Time.realtimeSinceStartup + 3f;
+            while ((GamePause.NormalTimeScale < 1f || PlayerLocator.PlayerHidden) && Time.realtimeSinceStartup < wait)
+                yield return null;
+            effects.ForgetRecentDashEffects(); // later checks (the fire-rate test) start with full effects
         }
 
         // ---------- Playtest fixes ----------
@@ -1842,6 +1910,8 @@ namespace Game.Tools
             float deadline = Time.realtimeSinceStartup + 5f;
             while (dash.ChargesReady <= 0 && Time.realtimeSinceStartup < deadline)
                 yield return null;
+            if (player.TryGetComponent(out PlayerUpgradeEffects effects))
+                effects.ForgetRecentDashEffects(); // S19 item 4: a full-length slow
             dash.TryDash();
             yield return null;
             float timeScale = GamePause.NormalTimeScale;

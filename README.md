@@ -53,8 +53,9 @@ To make your own build from the project, see [Building](#building).
    Godrick.
 7. Beat ASSIST in the Core to see the ending, the credits, and an epilogue after them.
 
-The first room of your first run teaches the controls. `Esc` pauses (resume, your build, controls, settings, quit to
-the Hub or the Title).
+Until you first open the desk, a line under your credits in the Hub tells you to go to it. Your first run opens
+with a controls card (the basics, once), and its first room teaches the controls one prompt at a time. `Esc` pauses
+(resume, your build, controls, settings, quit to the Hub or the Title).
 
 ### Heat
 
@@ -304,7 +305,8 @@ for 60 seconds, so a stuck run can't hang forever. Add `-smokeshots <folder>` (a
 1. **Issue.** Every piece of work starts as a GitHub issue that uses the Task or Bug template. Label it (`area:*`, `type:*`, `priority:*`) and add it to a milestone.
 2. **Branch.** Create a branch from `main` named `<issue number>-<short-name>`, for example `12-player-dash`.
 3. **Pull request.** Open a PR using the template. Put `Closes #<issue>` in the description and work through the definition-of-done checklist.
-4. **Review and play-test.** At least one other person reviews the code **and plays the build** before merging. Play-test notes go in [`docs/feedback-log.md`](docs/feedback-log.md).
+4. **Review and play-test.** At least one other person reviews the code **and plays the build** before merging. Play-test notes go in [`docs/feedback-log.md`](docs/feedback-log.md). What we changed after each play-test, and
+   why (and what we chose not to change): [`docs/playtest-response.md`](docs/playtest-response.md).
 
 Other conventions:
 

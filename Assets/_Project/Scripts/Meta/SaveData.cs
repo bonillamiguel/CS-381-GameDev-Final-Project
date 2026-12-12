@@ -31,6 +31,10 @@ namespace Game.Meta
         // Flags
         public bool openingSeen;
         public bool tutorialDone;
+        /// <summary>S22: the first-run controls card (ControlsCard) was shown and closed.</summary>
+        public bool controlsCardSeen;
+        /// <summary>S22: the desk menu has been opened once, so the Hub's "go to the desk" line (DeskHint) is gone.</summary>
+        public bool deskOpened;
         public bool firstHubReturnSeen;
         public bool gameBeaten;
         /// <summary>ASSIST has commented on the first permanent upgrade ever bought.</summary>

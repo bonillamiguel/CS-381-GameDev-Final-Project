@@ -37,6 +37,8 @@ namespace Game.Hub
 
         /// <summary>start_run() was picked (the menu has closed).</summary>
         public event Action StartRunChosen;
+        /// <summary>S22: the menu opened (DeskHint listens: the first time ends the Hub's "go to the desk" line).</summary>
+        public event Action Opened;
 
         public bool IsOpen => root != null && root.activeSelf;
         public bool NotesOpen => notesScreen != null && notesScreen.IsOpen;
@@ -75,6 +77,7 @@ namespace Game.Hub
             root.SetActive(true);
             GamePause.Pause(this);
             Select(startRunButton);
+            Opened?.Invoke();
             return true;
         }
 

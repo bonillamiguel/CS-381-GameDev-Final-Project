@@ -302,6 +302,22 @@ left). Generated assets committed in `1b976de`.
 **Next (S14 build):** expect 0 failed checks; read `DIFFICULTY time to die standing still by level` (model: ~10 /
 ~5.9 / ~4.9 s) and each level's one-at-a-time line (hits and touches per enemy). Then commit the build-generated assets.
 
+**S22: first-run help and the rubric docs (branch `s22-first-run-help`, after v1.0).** An audit of where the game
+teaches its controls found that a new player could walk out of Level 1's start room after the first tutorial prompt
+(start rooms never lock, and leaving ends the tutorial for good), so they could reach a fight having seen only "move".
+
+| # | Change |
+| --- | --- |
+| 1 | `ControlsCard` (UI, Level 1): once per save, on the tutorial run, after the opening beat; paused; `controls-card` / `controls-card-gamepad` in docs/story.md; closes with Space / Enter / click / Esc or A / B / Start; `SaveData.controlsCardSeen` |
+| 2 | `DeskHint` (Hub): "// the archive is on your desk. [E] desk.open();" under the credits until the desk menu is opened once (`hub-desk-hint` / `-gamepad`; `SaveData.deskOpened`; `DeskMenu.Opened`, new event) |
+| 3 | Smoke: the card (opens after `floor-1-1-intro`, keyboard and gamepad text, B closes it, flag saved, not on the next run); the desk line (first evening, [Y] / [E], gone after desk.open()) |
+| 4 | docs/playtest-response.md (linked from the README and the feedback log); docs/ui.md |
+
+- Shared contracts (Scripts/Core): untouched. Additive elsewhere: two `SaveData` flags, `DeskMenu.Opened`,
+  `MetaSmokeFlow.DeathRun`'s optional gamepad argument. No game values changed.
+- The S22 build regenerates the four new dialogue assets, `Level1_Cyberjunk.unity` and `Hub.unity`, and the `.meta`
+  files of `ControlsCard.cs` and `DeskHint.cs`: commit those on the branch (not `Assets/Settings`).
+
 ---
 
 # Stretch goals: progress (merged)

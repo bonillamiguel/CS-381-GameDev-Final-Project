@@ -469,6 +469,9 @@ namespace Game.Tools.EditorTools
                 vertical: true, TextAnchor.UpperLeft, theme);
             Text credits = UiFactory.LayoutLabel(creditsPanel, "CreditsText", "credits = 0;", theme.bodySize, theme.function, TextAnchor.UpperLeft);
             UiFactory.LayoutLabel(creditsPanel, "Hint", "// WASD to move, E to use, Esc for menu", theme.smallSize, theme.comment, TextAnchor.UpperLeft);
+            // S22: the objective line until the desk is opened once (DeskHint, text from docs/story.md).
+            Text deskHintText = UiFactory.LayoutLabel(creditsPanel, "DeskHint", "", theme.smallSize, theme.function, TextAnchor.UpperLeft);
+            deskHintText.gameObject.SetActive(false);
             RectTransform promptPanel = UiFactory.Panel(canvas.transform, "PromptPanel", new Vector2(0.5f, 0f), new Vector2(0f, 60f),
                 vertical: false, TextAnchor.MiddleCenter, theme);
             Text prompt = UiFactory.LayoutLabel(promptPanel, "PromptText", "[E] use", theme.bodySize, theme.text, TextAnchor.MiddleCenter);
@@ -494,6 +497,9 @@ namespace Game.Tools.EditorTools
                 ("firstEvening", StoryImporter.Get("hub-first-evening")),
                 ("evening", StoryImporter.Get("hub-evening")),
                 ("apartment", apartment), ("assistLeetGrind", StoryImporter.Get("hub-assist-leetgrind")));
+            var deskHint = canvas.gameObject.AddComponent<DeskHint>(); // S22
+            EditorAssetUtil.Set(deskHint, ("hint", StoryImporter.Get("hub-desk-hint")),
+                ("gamepadHint", StoryImporter.Get("hub-desk-hint-gamepad")), ("hintText", deskHintText), ("deskMenu", deskMenu));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, HubScenePath);
         }

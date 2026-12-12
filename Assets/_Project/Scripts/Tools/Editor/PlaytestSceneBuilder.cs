@@ -288,8 +288,10 @@ namespace Game.Tools.EditorTools
             // Story beats (#48): each floor's intro, boss intro and outro come from the floor itself (FloorData, docs/story.md).
             var story = new GameObject("StoryTriggers").AddComponent<Game.Story.StoryTriggers>();
             // The boss's line when its second phase starts (docs/story.md, `boss-<boss>-phase2`).
-            string phase2 = level.Number == 1 ? "boss-adam-phase2" : level.Number == 2 ? "boss-godrick-phase2" : null;
-            EditorAssetUtil.Set(story, ("runner", runner), ("bossPhase2", phase2 != null ? StoryImporter.Get(phase2) : null));
+            string phase2 = level.Number == 1 ? "boss-adam-phase2" : level.Number == 2 ? "boss-godrick-phase2" : "boss-assist-phase2";
+            EditorAssetUtil.Set(story, ("runner", runner), ("bossPhase2", StoryImporter.Get(phase2)));
+            if (level.Number == 3)
+                BuildCoreSequence(story, runner);
             // His line when he takes a fragment (a trace a real person left in the files; docs/story.md, `fragment-*`).
             var fragmentLines = story.gameObject.AddComponent<Game.Story.FragmentLines>();
             var pickupLines = new List<Game.Story.FragmentLines.Entry>();
@@ -346,6 +348,59 @@ namespace Game.Tools.EditorTools
                     floor = 3, spot = Game.Story.GroundMessages.Spot.BossDoor, line = 2,
                 },
             };
+
+        /// <summary>
+        /// The Core's sequence (CoreSequence, on the StoryTriggers' object): the screen tear during the hijack, ASSIST's
+        /// phase 2 with a fragment that won't run, the debug-port upload of his frog game after ASSIST.
+        /// </summary>
+        private static void BuildCoreSequence(Game.Story.StoryTriggers story, Game.Story.DialogueRunner runner)
+        {
+            UiTheme theme = UiFactory.Theme();
+            // Under the dialogue box, over everything else.
+            Canvas canvas = UiFactory.Canvas("CoreTear", DialogueUiBuilder.SortingOrder - 1, theme);
+            RectTransform tear = UiFactory.Fill(canvas.transform, "Tear");
+            UiFactory.Image(tear, new Color(0.02f, 0.02f, 0.04f, 1f), raycast: true);
+            var group = tear.gameObject.AddComponent<CanvasGroup>();
+            var bars = new List<RectTransform>();
+            Color[] barColors = { theme.danger, theme.keyword, theme.text, theme.comment };
+            for (int i = 0; i < 9; i++)
+            {
+                float y = -480f + i * 120f + (i % 3) * 17f;
+                RectTransform bar = UiFactory.Rect(tear, $"Bar{i}", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, y), new Vector2(1500f + (i % 4) * 260f, 10f + (i % 3) * 14f));
+                Color c = barColors[i % barColors.Length];
+                UiFactory.Image(bar, new Color(c.r, c.g, c.b, 0.55f));
+                bars.Add(bar);
+            }
+            tear.gameObject.SetActive(false);
+
+            // The debug port: a small terminal panel, top centre.
+            var top = new Vector2(0.5f, 1f);
+            RectTransform upload = UiFactory.Rect(canvas.transform, "DebugPort", top, top, top, new Vector2(0f, -120f), new Vector2(760f, 170f));
+            UiFactory.Image(upload, theme.background, raycast: false);
+            UiFactory.Label(UiFactory.Rect(upload, "Header", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -14f),
+                new Vector2(-40f, 40f)), "// debug_port: open", theme.smallSize, theme.comment, TextAnchor.MiddleLeft);
+            UiFactory.Label(UiFactory.Rect(upload, "File", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -56f),
+                new Vector2(-40f, 40f)), "cp ~/old_laptop/frog_game /archive/ + note.txt", theme.bodySize, theme.text, TextAnchor.MiddleLeft);
+            RectTransform track = UiFactory.Rect(upload, "Track", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 34f), new Vector2(-40f, 18f));
+            UiFactory.Image(track, theme.panel);
+            RectTransform fill = UiFactory.Fill(track, "Fill");
+            UiFactory.Image(fill, theme.win);
+            fill.anchorMax = new Vector2(0f, 1f);
+            UnityEngine.UI.Text done = UiFactory.Label(UiFactory.Rect(upload, "Done", Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -14f),
+                new Vector2(200f, 40f)), "done.", theme.smallSize, theme.win, TextAnchor.MiddleRight);
+            done.gameObject.SetActive(false);
+            upload.gameObject.SetActive(false);
+
+            var core = story.gameObject.AddComponent<Game.Story.CoreSequence>();
+            EditorAssetUtil.Set(core,
+                ("runner", runner), ("audioManager", Object.FindAnyObjectByType<Game.Audio.AudioManager>()),
+                ("hijack", StoryImporter.Get("level-3-intro")), ("tear", group), ("tearBars", bars),
+                ("phase2", StoryImporter.Get("boss-assist-phase2")), ("phase2WithFragment", StoryImporter.Get("boss-assist-phase2-fragment")),
+                ("outro", StoryImporter.Get("floor-3-3-outro")),
+                ("upload", upload.gameObject), ("uploadFill", fill), ("uploadDone", done.gameObject));
+        }
 
         /// <summary>Melinda at the Site of Lace in Limpgrave's landing room (MelindaGuide, on the StoryTriggers' object).</summary>
         private static void BuildMelinda(Game.Story.StoryTriggers story, Game.Story.DialogueRunner runner, FloorGenerator generator)

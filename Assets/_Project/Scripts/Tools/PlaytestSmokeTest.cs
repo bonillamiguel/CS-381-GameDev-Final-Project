@@ -264,6 +264,12 @@ namespace Game.Tools
                 $"{LevelCount * 2} room floors left through their exit ({RunStats.Current.FloorsCleared})");
             yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
             Check(dialoguesSeen.Contains("floor-3-3-outro"), "the beat after ASSIST plays before the victory screen");
+            var core = FindAnyObjectByType<Game.Story.CoreSequence>();
+            yield return MetaSmokeFlow.WaitFor(() => core != null && core.UploadDone, 6f);
+            Check(core != null && core.HumStopped && core.UploadShown && core.UploadDone,
+                $"after ASSIST: the hum stops, the debug port opens and his frog game uploads (hum stopped {core?.HumStopped}, " +
+                $"upload {core?.UploadShown}/{core?.UploadDone})");
+            yield return Screenshot("core_debug_port");
             CheckProblemAfterRun();
             new StorySmokeChecks(Check, Log).NoRealNames("run");
             new BestiarySmokeChecks(Check, Log).AfterRun();
@@ -275,6 +281,24 @@ namespace Game.Tools
             // Level select: the bosses beaten unlocked Levels 2 and 3.
             yield return meta.LevelSelect();
             Finish();
+        }
+
+        /// <summary>
+        /// The forced Core's first floor: the hijack (the screen tore and the music cut out until the card), "logout
+        /// disabled", the music back, and quit_to_hub() disabled.
+        /// </summary>
+        private IEnumerator CoreHijack(string tag)
+        {
+            var core = FindAnyObjectByType<Game.Story.CoreSequence>();
+            yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("level-3-intro") && core != null && !core.Tearing, 10f);
+            bool logout = Game.Tools.StorySmokeChecks.Shown.Exists(l => l.Id == "level-3-intro" && l.System && l.Text == "logout disabled.");
+            bool redirected = Game.Tools.StorySmokeChecks.Shown.Exists(l => l.Id == "level-3-intro" && l.System && l.Text.Contains("/core"));
+            Check(core != null && core.TearShown && core.MusicCut && !core.Tearing && logout && redirected,
+                $"{tag} the hijack: the screen tore and the music cut out, session redirected to /core, logout disabled " +
+                $"(tear {core?.TearShown}, cut {core?.MusicCut})");
+            var audio = FindAnyObjectByType<AudioManager>();
+            Check(audio != null && audio.MusicPlaying, $"{tag} after the hijack's card the Core's hum is back");
+            yield return meta.CoreLogoutDisabled(tag);
         }
 
         /// <summary>Waits for the given floor of the given level to start (the previous floor's exit or boss loads it).</summary>
@@ -321,6 +345,8 @@ namespace Game.Tools
             {
                 story.SystemText("L1-3");
             }
+            if (level == 3)
+                yield return CoreHijack(tag);
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
             if (level == 2)
             {
@@ -519,7 +545,9 @@ namespace Game.Tools
             health.TakeDamage(new DamageInfo(health.Max * (1f - threshold + 0.05f), Team.Player));
             yield return new WaitForSecondsRealtime(0.5f);
             Check(phased == null || phased.InPhase2, $"{tag} boss phase 2 below {threshold:P0} HP");
-            string phase2Line = level == 1 ? "boss-adam-phase2" : level == 2 ? "boss-godrick-phase2" : null;
+            // The Core: a fragment was taken in Level 1, so ASSIST's copy of it won't run.
+            string phase2Line = level == 1 ? "boss-adam-phase2" : level == 2 ? "boss-godrick-phase2" :
+                RunStats.Current.FragmentsCollected > 0 ? "boss-assist-phase2-fragment" : "boss-assist-phase2";
             if (phase2Line != null)
             {
                 yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains(phase2Line), 3f);

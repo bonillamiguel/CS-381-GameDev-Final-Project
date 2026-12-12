@@ -33,7 +33,11 @@ namespace Game.UI
         [SerializeField] private string vitalsTitle = "Unhandled exception: VitalsExpired";
         [SerializeField] private string vitalsSubtitle = "// ASSIST: \"You were away from your desk for too long. I finished it for you.\"";
         [SerializeField] private string winTitle = "Build succeeded.";
-        [SerializeField] private string winSubtitle = "// ASSIST defeated. The archive is quiet. For now.";
+        [SerializeField] private string winSubtitle = "// connection to ASSIST lost.";
+        [Tooltip("ASSIST's line on dying, one per level (docs/story.md, `death-lines`); the vitals timer running out is a " +
+                 "death in the Core. Without it, Death / Vitals Subtitle.")]
+        [SerializeField] private DialogueData deathLines;
+        [SerializeField] private string deathLineFormat = "// {0}: \"{1}\"";
         [SerializeField] private Color deathColor = new Color(1f, 0.3f, 0.3f);
         [SerializeField] private Color winColor = new Color(0.45f, 0.9f, 0.5f);
         [SerializeField] private Color keyColor = new Color(0.34f, 0.61f, 0.84f);
@@ -105,11 +109,23 @@ namespace Game.UI
             bool timedOut = !won && vitalsExpired;
             titleText.text = won ? winTitle : timedOut ? vitalsTitle : deathTitle;
             titleText.color = won ? winColor : deathColor;
-            subtitleText.text = won ? winSubtitle : timedOut ? vitalsSubtitle : deathSubtitle;
+            subtitleText.text = won ? winSubtitle : DeathLine(timedOut);
             statsText.text = StatsText(RunStats.Current);
             root.SetActive(true);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
+        }
+
+        public string ShownSubtitle => subtitleText != null ? subtitleText.text : "";
+
+        /// <summary>ASSIST's line for where he died (the level reached; the vitals timer only runs in the Core).</summary>
+        private string DeathLine(bool timedOut)
+        {
+            if (deathLines == null || deathLines.Lines.Count == 0)
+                return timedOut ? vitalsSubtitle : deathSubtitle;
+            int index = timedOut ? deathLines.Lines.Count - 1 : Mathf.Clamp(RunStats.Current.LevelReached - 1, 0, deathLines.Lines.Count - 1);
+            DialogueLine line = deathLines.Lines[index];
+            return string.Format(deathLineFormat, line.speaker, line.text);
         }
 
         private string StatsText(RunStats stats)

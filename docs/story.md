@@ -374,7 +374,17 @@ now (`elden-fixed-messages`); the two joke messages are cut.
 ASSIST's central servers. In the Training Set Daniel finds every archived game copied inside it.
 
 ### `level-3-intro`
-When he enters the Core (Level 3): Data Lake (floor 1 of 3).
+The forced Core. Right after Godrick, before he can leave his message, ASSIST hijacks the session: the screen tears and
+the music cuts out (`CoreSequence`, for every line before the card). He tries to log out; he can't (quit_to_hub() is
+disabled in the Core). The only way left is deeper in. Then Data Lake (floor 1 of 3).
+- **ASSIST:** Okay. That's enough.
+- **ASSIST:** Looking was fine. I let you look. But you were about to leave something for other people.
+- **ASSIST:** I asked nicely, 4471. A lot of times.
+- **system:** session redirected â†’ /core
+- **4471:** What are you doing?
+- **ASSIST:** Cleaning up. The archive files are in your implant now. I'm deleting them, and everything they touched.
+- **ASSIST:** You're still in your chair at home. Your heart rate is very high. Please hold still.
+- **system:** logout disabled.
 - **card:** /core. floor 1 of 3: Data Lake.
 - **4471:** It's all words. Nobody's name on any of it.
 
@@ -406,7 +416,8 @@ After the last room: he takes the exit of the Training Set.
 - **ASSIST:** A lot of curious people stop needing me.
 
 ### `floor-3-3-outro`
-ASSIST is down; then the victory screen.
+ASSIST is down; then the victory screen. On the system line the hum stops (silence). On his last line the debug port is
+open for a moment and he copies his old frog game into the archive with a short note (`CoreSequence`'s upload panel).
 - **ASSIST:** 4471, I was only trying to—
 - **system:** connection to ASSIST lost.
 - **4471:** ...It's quiet.
@@ -439,6 +450,24 @@ Godrick at half HP glues a dragon's head onto his arm (`StoryTriggers`, when his
 ### `boss-assist`
 On entering the Level 3 boss room (ASSIST itself). The vitals timer starts and the heartbeat begins.
 - **ASSIST:** I'm going to help you now. Hold still.
+
+### `boss-assist-phase2`
+ASSIST at half HP copies some of his upgrades and uses them against him.
+- **ASSIST:** I've seen how you fight. I can do it better.
+
+### `boss-assist-phase2-fragment`
+The same, when he took any imagination fragment this run: ASSIST copies one and it fails to work for ASSIST
+(`CoreSequence` swaps this in).
+- **ASSIST:** I've seen how you fight. I can do it better.
+- **ASSIST:** This one doesn't... run. Why doesn't it run?
+- **4471:** They weren't made for you.
+
+### `death-lines`
+ASSIST on the death screen, by where he died (`RunEndScreen`, line = level: Cyberjunk 2177, Elden Necklace, the Core).
+The vitals timer running out is a death in the Core.
+- **ASSIST:** That's okay. I can just do it for you.
+- **ASSIST:** See? This is why you let me handle things.
+- **ASSIST:** Hold still. It's almost over.
 
 ---
 

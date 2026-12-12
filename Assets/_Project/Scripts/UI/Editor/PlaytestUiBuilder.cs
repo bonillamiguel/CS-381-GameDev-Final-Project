@@ -652,7 +652,8 @@ namespace Game.UI.EditorTools
                 ("winColor", theme.win),
                 ("keyColor", theme.keyword),
                 ("commentColor", theme.comment),
-                ("suspicion", Game.Meta.EditorTools.MetaAssetBuilder.Suspicion()));
+                ("suspicion", Game.Meta.EditorTools.MetaAssetBuilder.Suspicion()),
+                ("deathLines", Game.Story.EditorTools.StoryImporter.Get("death-lines")));
             screen.gameObject.SetActive(false);
             return component;
         }

@@ -108,6 +108,7 @@ MonoBehaviour:
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
   worldPixels: 0
+  allAround: 0
 --- !u!1 &1527833748719282695
 GameObject:
   m_ObjectHideFlags: 0
@@ -311,6 +312,8 @@ MonoBehaviour:
   phase2TelegraphMultiplier: 0.8
   phase2CooldownMultiplier: 0.75
   phaseChangeInvincibility: 1.2
+  phaseLineWait: 1
+  loseTrackSeconds: 0.3
   phase2Tint: {r: 0.45, g: 0.08, b: 0.12, a: 1}
   phaseChangeShake: 0.45
   keepDistance: 6
@@ -323,7 +326,7 @@ MonoBehaviour:
   bulletSpeed: 13
   leadFactor: 1
   volleyShots: 3
-  volleyInterval: 0.12
+  volleyInterval: 0.32
   volleySpread: 5
   aimLineLength: 14
   wallTelegraph: 1.2
@@ -338,10 +341,55 @@ MonoBehaviour:
   ringTelegraphRadius: 2.8
   ringBullets: 22
   ringGap: 40
+  ringGapOffset: {x: 100, y: 170}
   ringBulletSpeed: 7
-  copyCount: 3
+  upgradesPerCopy: 7
+  maxCopies: 4
   healPerMaxHp: 4
+  healPerCharge: 0.1
   bulletLifetime: 3
+  hpPowerShare: 1
+  hpPowerExponent: 1.4
+  hpPerUpgrade: 0
+  maxHealthScale: 10
+  damagePerUpgrade: 0.02
+  maxDamageScale: 1.6
+  dashTelegraph: 0.55
+  dashDistance: 7
+  dashSpeed: 22
+  dashWidth: 1.4
+  dashHitRadius: 1.7
+  dashDamageMultiplier: 1.3
+  dashKnockback: 9
+  copiedHoming: 0.3
+  multishotSpread: 14
+  multishotDamage: 0.6
+  slamTelegraph: 0.8
+  slamRadius: 3.4
+  slamReach: 2.5
+  slamDamageMultiplier: 1.5
+  slamKnockback: 12
+  slamFlashColor: {r: 0.4, g: 0.9, b: 1, a: 0.7}
+  fragmentFailColor: {r: 1, g: 0.3, b: 0.35, a: 0.8}
+  cursorInterval: 1.1
+  phase2CursorInterval: 0.9
+  cursorDelay: 1
+  cursorLock: 0.4
+  cursorRadius: 1
+  cursorDamageMultiplier: 1
+  cursorKnockback: 3
+  cursorFlashColor: {r: 1, g: 0.35, b: 0.35, a: 0.7}
+  relocateRange: 8
+  relocateTelegraph: 0.8
+  relocateDistance: 4.5
+  relocateFlashColor: {r: 0.4, g: 0.8, b: 1, a: 0.7}
+  gridTelegraph: 1.1
+  gridLaneWidth: 1.6
+  gridLaneSpacing: 3.6
+  gridMaxLanes: 8
+  gridDamageMultiplier: 1.2
+  gridKnockback: 4
+  gridFlashColor: {r: 1, g: 0.3, b: 0.3, a: 0.6}
   patternsPerTier: 1
   spiralShots: 20
   spiralInterval: 0.06

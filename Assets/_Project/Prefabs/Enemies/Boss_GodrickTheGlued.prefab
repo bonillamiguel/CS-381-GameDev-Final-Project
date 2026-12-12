@@ -108,6 +108,7 @@ MonoBehaviour:
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
   worldPixels: 0
+  allAround: 0
 --- !u!1 &1877741067494810796
 GameObject:
   m_ObjectHideFlags: 0
@@ -355,6 +356,8 @@ MonoBehaviour:
   phase2TelegraphMultiplier: 0.8
   phase2CooldownMultiplier: 0.75
   phaseChangeInvincibility: 1.2
+  phaseLineWait: 1
+  loseTrackSeconds: 0.3
   phase2Tint: {r: 1, g: 0.5, b: 0.4, a: 1}
   phaseChangeShake: 0.45
   keepDistance: 3.5
@@ -375,14 +378,14 @@ MonoBehaviour:
   sweepFlashColor: {r: 1, g: 1, b: 1, a: 0.6}
   necklaceCount: 4
   necklaceTelegraph: 0.8
-  necklaceDuration: 7
+  necklaceDuration: 9
   orbitRadius: 2.8
   orbitSpeed: 70
-  necklaceFireInterval: 2
+  necklaceFireInterval: 1.6
   necklaceAimTime: 0.5
   necklaceBullet: {fileID: 2592198241686516661, guid: 1dda9f1652e9aeb42a0d32e89aa758c2, type: 3}
   necklaceBulletSpeed: 9
-  necklaceDamageMultiplier: 0.7
+  necklaceDamageMultiplier: 1
   necklaceSprite: {fileID: 1006982135, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
   necklaceColor: {r: 1, g: 0.85, b: 0.35, a: 1}
   necklaceSize: 0.7
@@ -395,8 +398,35 @@ MonoBehaviour:
   breathRate: 26
   fireProjectile: {fileID: 6603267751007389410, guid: 51d2aeaedb860244e9c9cdb937706168, type: 3}
   fireSpeed: 10
-  fireDamageMultiplier: 0.35
+  fireDamageMultiplier: 0.5
   bulletLifetime: 3
+  slamFollowUps: 1
+  phase2SlamFollowUps: 2
+  followUpInterval: 0.75
+  followUpLock: 0.4
+  shockwaveBullets: 12
+  shockwaveSpeed: 6
+  shockwaveDamageMultiplier: 0.8
+  lobRange: 6.5
+  lobBlobs: 3
+  phase2LobBlobs: 5
+  lobTelegraph: 0.6
+  lobDelay: 1
+  lobLock: 0.45
+  lobSpacing: 0.35
+  lobRadius: 1.3
+  lobDamageMultiplier: 1
+  lobKnockback: 5
+  glueFlashColor: {r: 0.95, g: 0.95, b: 0.85, a: 0.75}
+  rainTelegraph: 0.8
+  rainScatter: 8
+  rainOnPlayer: 2
+  rainDelay: 1
+  rainSpread: 0.8
+  rainRadius: 1.5
+  rainDamageMultiplier: 1
+  phase2NecklacesAlways: 1
+  phase2NecklaceIntervalMultiplier: 0.75
 --- !u!114 &8326055630674008438
 MonoBehaviour:
   m_ObjectHideFlags: 0

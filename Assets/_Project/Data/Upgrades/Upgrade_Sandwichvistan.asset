@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Upgrade_Sandwichvistan
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Sandwichvistan
-  description: Dashing slows time to half speed for 1.5 s. You don't slow down.
+  description: Dashing slows time to half speed for 1.5 s, less if chained. You don't slow down.
   codeLine: if (dashed) Time.scale = 0.5f;
   icon: {fileID: 0}
   pool: 0

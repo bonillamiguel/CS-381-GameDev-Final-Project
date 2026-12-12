@@ -19,7 +19,7 @@ MonoBehaviour:
   moveSpeed: 1.9
   knockbackResistance: 1
   contactDamage: 14
-  attackDamage: 14
+  attackDamage: 20
   attackRange: 30
   attackCooldown: 0.8
   telegraphTime: 0.9

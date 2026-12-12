@@ -18,4 +18,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5a6fa86d819a4e74f850a243bba57af9, type: 2}
   - {fileID: 11400000, guid: 50e7b655112fd8448854213e7514ed49, type: 2}
   - {fileID: 11400000, guid: 28541a482d3e1f84a888889a09d411fd, type: 2}
-  maxCreditsBonus: 1
+  maxCreditsBonus: 1.3

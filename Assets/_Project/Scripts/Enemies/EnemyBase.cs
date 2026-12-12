@@ -15,7 +15,8 @@ namespace Game.Enemies
     /// Stats come from EnemyData (max HP, speed, damage, range, knockback resistance).
     /// Getting hit knocks the enemy back (DamageInfo.Knockback x knockbackScale x (1 - resistance)) and
     /// raises GameEvents.EnemyDamaged; dying raises GameEvents.EnemyKilled and destroys the object.
-    /// Touching the player deals EnemyData.ContactDamage.
+    /// Touching the player deals EnemyData.ContactDamage, except while winding up or striking (Telegraph, Attack; S14):
+    /// the telegraphed hit is the threat, and a touch just before it would give the player i-frames that swallow it.
     ///
     /// Pathing (ChaseDirection): enemies follow the active room's flow field (EnemyNavigator, tuned in
     /// EnemyNavigationData): straight at the player with a clear line of sight, else toward the neighbouring node
@@ -84,6 +85,19 @@ namespace Game.Enemies
         public State CurrentState { get; private set; } = State.Idle;
         /// <summary>The room that spawned this enemy (set by the wave spawner). Can be null.</summary>
         public GameObject HomeRoom { get; private set; }
+        /// <summary>
+        /// S12: multiplies every hit this enemy deals (contact, area, projectiles). The wave spawner sets it from the level's
+        /// enemy mix (later levels: fewer, more dangerous enemies); 1 = its EnemyData numbers.
+        /// </summary>
+        public float DamageMultiplier { get; private set; } = 1f;
+        /// <summary>S14: one touch's damage (EnemyData.ContactDamage x DamageMultiplier) and the seconds between touches.</summary>
+        public float ContactHitDamage => data != null ? data.ContactDamage * DamageMultiplier : 0f;
+        public float ContactInterval => contactInterval;
+
+        /// <summary>S14: is this hit one of this enemy's touches (its contact damage and knockback)?</summary>
+        public bool IsContactHit(DamageInfo info) =>
+            info.Source == gameObject && Mathf.Abs(info.Amount - ContactHitDamage) < 0.001f &&
+            Mathf.Abs(info.Knockback - contactKnockback) < 0.001f;
 
         private float stateTimer;
         private float cooldownTimer;
@@ -134,6 +148,18 @@ namespace Game.Enemies
         /// keep the EnemyPathfinder A* path.
         /// </summary>
         protected virtual bool UsesFlowField => true;
+
+        /// <summary>
+        /// S19 item 3: how many real seconds a hidden player (Bloodhound's Shuffle, PlayerLocator.HideFor) stays lost to
+        /// this enemy. Everything but the bosses: the whole hide. Bosses: a moment (BossBase.loseTrackSeconds); ASSIST: never.
+        /// </summary>
+        protected virtual float LoseTrackSeconds => float.PositiveInfinity;
+
+        /// <summary>
+        /// S19 item 3: how fast this enemy's state timers, cooldowns and movement run against game time. 1 for everything
+        /// but ASSIST after it copies a slow-time upgrade (then PlayerClock.Multiplier: slow motion doesn't slow it).
+        /// </summary>
+        protected virtual float ClockMultiplier => 1f;
 
         /// <summary>Called once when the enemy dies, before EnemyKilled is raised.</summary>
         protected virtual void OnDeath(DamageInfo killingBlow) { }
@@ -205,9 +231,12 @@ namespace Game.Enemies
             if (Health.IsDead || data == null)
                 return;
 
-            Target = PlayerLocator.PlayerTargetable ? PlayerLocator.PlayerTransform : null; // hidden = no target
-            stateTimer -= Time.deltaTime;
-            cooldownTimer -= Time.deltaTime;
+            // Hidden = no target, for LoseTrackSeconds of the hide (S19: bosses only briefly, ASSIST never).
+            bool lost = PlayerLocator.PlayerHidden && PlayerLocator.HiddenFor < LoseTrackSeconds;
+            Target = PlayerLocator.PlayerAlive && !lost ? PlayerLocator.PlayerTransform : null;
+            float dt = Time.deltaTime * ClockMultiplier;
+            stateTimer -= dt;
+            cooldownTimer -= dt;
 
             switch (CurrentState)
             {
@@ -254,8 +283,8 @@ namespace Game.Enemies
 
             if (knockbackTimer > 0f)
             {
-                knockbackTimer -= Time.fixedDeltaTime;
-                Body.linearVelocity = knockbackVelocity * Mathf.Clamp01(knockbackTimer / knockbackTime);
+                knockbackTimer -= Time.fixedDeltaTime * ClockMultiplier;
+                Body.linearVelocity = knockbackVelocity * Mathf.Clamp01(knockbackTimer / knockbackTime) * ClockMultiplier;
                 trackingProgress = false; // being knocked about isn't being stuck
                 return;
             }
@@ -265,9 +294,9 @@ namespace Game.Enemies
                 case State.Chase:
                     navigatedThisStep = false;
                     Vector2 velocity = HasTarget ? ChaseVelocity() : Vector2.zero;
-                    Body.linearVelocity = UsesFlowField && HasTarget ? Steer(velocity) : velocity;
+                    Body.linearVelocity = (UsesFlowField && HasTarget ? Steer(velocity) : velocity) * ClockMultiplier;
                     break;
-                case State.Attack: Body.linearVelocity = AttackVelocity(); trackingProgress = false; break;
+                case State.Attack: Body.linearVelocity = AttackVelocity() * ClockMultiplier; trackingProgress = false; break;
                 default: Body.linearVelocity = Vector2.zero; trackingProgress = false; break;
             }
         }
@@ -336,11 +365,13 @@ namespace Game.Enemies
         {
             if (Health.IsDead || data == null || data.ContactDamage <= 0f || Time.time < nextContactTime)
                 return;
+            if (CurrentState == State.Telegraph || CurrentState == State.Attack)
+                return; // S14: its telegraphed hit is the threat now
             var target = collision.collider.GetComponentInParent<IDamageable>();
             if (target == null || target.IsDead || target.Team != Team.Player)
                 return;
             Vector2 dir = ((Vector2)collision.collider.transform.position - Body.position).normalized;
-            if (target.TakeDamage(new DamageInfo(data.ContactDamage, Team.Enemy, gameObject, dir, contactKnockback)))
+            if (target.TakeDamage(new DamageInfo(data.ContactDamage * DamageMultiplier, Team.Enemy, gameObject, dir, contactKnockback)))
                 nextContactTime = Time.time + contactInterval;
         }
 
@@ -413,7 +444,12 @@ namespace Game.Enemies
 
         public void SetHomeRoom(GameObject room) => HomeRoom = room;
 
+        /// <summary>S12: see DamageMultiplier.</summary>
+        public void SetDamageMultiplier(float multiplier) => DamageMultiplier = Mathf.Max(0f, multiplier);
+
         protected bool HasTarget => Target != null;
+        /// <summary>S19 item 3, smoke test: it knows where the player is (false while it has lost track or no player).</summary>
+        public bool TracksPlayer => HasTarget;
         protected Vector2 Position => Body != null ? Body.position : (Vector2)transform.position;
         protected Vector2 TargetPosition => Target != null ? (Vector2)Target.position : Position;
         protected float DistanceToTarget => Vector2.Distance(Position, TargetPosition);
@@ -534,18 +570,22 @@ namespace Game.Enemies
             if (target == null)
                 return false;
             Vector2 dir = (TargetPosition - center).sqrMagnitude > 0.0001f ? (TargetPosition - center).normalized : DirectionToTarget;
-            return target.TakeDamage(new DamageInfo(damage, Team.Enemy, gameObject, dir, knockback));
+            return target.TakeDamage(new DamageInfo(damage * DamageMultiplier, Team.Enemy, gameObject, dir, knockback));
         }
 
-        /// <summary>Fires a pooled projectile of this enemy's team.</summary>
-        protected void FireProjectile(Projectile prefab, Vector2 from, Vector2 direction, float speed, float damage,
-                                      float lifetime, float knockback = 2f)
+        /// <summary>Fires a pooled projectile of this enemy's team. Returns it (null without a prefab), e.g. to make it home.</summary>
+        protected Projectile FireProjectile(Projectile prefab, Vector2 from, Vector2 direction, float speed, float damage,
+                                            float lifetime, float knockback = 2f)
         {
             if (prefab == null)
-                return;
+                return null;
             Projectile shot = ProjectilePool.Spawn(prefab, from);
-            var hit = new DamageInfo(damage, Team.Enemy, gameObject, direction, knockback);
+            if (shot == null)
+                return null;
+            var hit = new DamageInfo(damage * DamageMultiplier, Team.Enemy, gameObject, direction, knockback);
             shot.Launch(hit, direction.normalized * speed, lifetime);
+
+            return shot;
         }
 
         protected virtual void OnDrawGizmosSelected()

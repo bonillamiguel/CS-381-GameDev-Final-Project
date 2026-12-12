@@ -24,6 +24,8 @@ namespace Game.Player
 
         [Header("Combo finisher")]
         [SerializeField, Min(1f)] private float finisherDamageMultiplier = 1.75f;
+        public float FinisherDamageMultiplier => finisherDamageMultiplier;
+
         [SerializeField, Min(1f)] private float finisherKnockbackMultiplier = 2.5f;
         [Tooltip("The finisher's recovery is this many times a normal swing interval.")]
         [SerializeField, Min(1f)] private float finisherRecoveryMultiplier = 1.6f;

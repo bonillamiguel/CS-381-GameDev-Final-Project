@@ -15,8 +15,8 @@ MonoBehaviour:
   id: opening-gave-up
   lines:
   - speaker: 4471
-    text: Tomorrow, then.
+    text: Tomorrow.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: Excellent choice. Leave the thinking to me.
+    text: Good call. You have an early start.
     portrait: {fileID: 0}

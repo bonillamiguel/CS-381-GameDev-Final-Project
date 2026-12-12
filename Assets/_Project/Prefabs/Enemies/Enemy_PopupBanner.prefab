@@ -259,6 +259,7 @@ GameObject:
   - component: {fileID: 6774197147383771700}
   - component: {fileID: 5844320664564366653}
   - component: {fileID: 4925993880780470392}
+  - component: {fileID: 1931457143516759801}
   m_Layer: 0
   m_Name: Enemy_PopupBanner
   m_TagString: Untagged
@@ -398,6 +399,8 @@ MonoBehaviour:
   trackFraction: 0.7
   aimLineWidth: 0.12
   facingVisual: {fileID: 4521291867195715041}
+  leadFraction: 0
+  maxLead: 4
   distanceBand: 1.5
   strafeSpeedFraction: 0.5
   strafeSwitchTime: 1.5
@@ -418,3 +421,31 @@ MonoBehaviour:
   - {fileID: 6186507970058798163}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashTime: 0.08
+--- !u!114 &1931457143516759801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8041878430177024663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcaf1ef3809a4e8f855eb985a176d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.CharacterLook
+  body: {fileID: 6186507970058798163}
+  walkCycle: 1
+  stepsPerUnit: 2.4
+  walkSpeed: 0.35
+  breathTime: 1.6
+  faceMovement: 1
+  shadowSprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.35}
+  shadowWidth: 0.8
+  shadowFlatness: 0.32
+  shadowOrder: 2
+  spawnIn: 1
+  spawnTime: 0.45
+  dropHeight: 0.6
+  ringSprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  beamSprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}

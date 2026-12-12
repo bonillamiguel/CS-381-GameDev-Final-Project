@@ -70,6 +70,11 @@ namespace Game.Story
 
         [Header("Choices")]
         [Tooltip("Holds the option buttons; shown only on a `choice` line.")]
+        [Header("Speaker colours (S8)")]
+        [SerializeField] private SpeakerStyleData speakerStyles;
+        [SerializeField] private Image boxImage;
+        [SerializeField] private Image stripeImage;
+
         [SerializeField] private GameObject choiceRoot;
         [SerializeField] private System.Collections.Generic.List<Button> choiceButtons = new System.Collections.Generic.List<Button>();
 
@@ -259,6 +264,7 @@ namespace Game.Story
 
             if (speakerText != null)
                 speakerText.text = IsSpecialSpeaker(speaker) ? "" : speaker;
+            ApplyStyle(speaker);
             if (lineText != null)
                 lineText.color = speaker == SystemSpeaker ? systemColor : lineColor;
             bool hasPortrait = line != null && line.portrait != null;
@@ -273,6 +279,30 @@ namespace Game.Story
                 textBlock.offsetMin = new Vector2(hasPortrait ? textLeftWithPortrait : textLeftWithoutPortrait, textBlock.offsetMin.y);
             Refresh();
             LineShown?.Invoke(this);
+        }
+
+        private bool stylesSaved;
+        private Color baseBox, baseStripe, baseName;
+
+        public SpeakerStyleData SpeakerStyles => speakerStyles;
+
+        /// <summary>The box's colour for the line on screen (smoke).</summary>
+        public Color BoxColor => boxImage != null ? boxImage.color : Color.clear;
+        public Color StripeColor => stripeImage != null ? stripeImage.color : Color.clear;
+
+        private void ApplyStyle(string speaker)
+        {
+            if (!stylesSaved)
+            {
+                stylesSaved = true;
+                baseBox = boxImage != null ? boxImage.color : Color.clear;
+                baseStripe = stripeImage != null ? stripeImage.color : Color.clear;
+                baseName = speakerText != null ? speakerText.color : Color.white;
+            }
+            SpeakerStyleData.Style style = speakerStyles != null ? speakerStyles.For(speaker) : null;
+            if (boxImage != null) boxImage.color = style != null ? style.box : baseBox;
+            if (stripeImage != null) stripeImage.color = style != null ? style.stripe : baseStripe;
+            if (speakerText != null) speakerText.color = style != null ? style.name : baseName;
         }
 
         private static string[] SplitOptions(string text)

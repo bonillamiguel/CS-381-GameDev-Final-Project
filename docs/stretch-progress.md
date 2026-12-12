@@ -20,8 +20,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 | 8 | Lighting and post-processing | `s8-8-lighting` | #161 | done |
 | 9 | Maps: room sets, landmarks, props | `s8-9-maps` | #162 | done |
 | 10 | Atmosphere: weather, particles, parallax | `s8-10-atmosphere` | #163 | done |
-| 11 | Game feel | `s8-11-game-feel` | | in progress |
-| 12 | Story scenes and UI look | `s8-12-scenes-ui` | | |
+| 11 | Game feel | `s8-11-game-feel` | #164 | done |
+| 12 | Story scenes and UI look | `s8-12-scenes-ui` | #165 | done (S9 reviewed; look pass 3, S10-S11 fixes, the S12 balance pass, the S13 and S14 fixes done; waiting for the S14 build) |
 
 Design decisions (keep to them when resuming):
 
@@ -29,9 +29,12 @@ Design decisions (keep to them when resuming):
   (a game's title card: `NAME | tagline`), `system` (system text in the box, terminal style), `choice` (`A | B`
   buttons; the pick is `DialogueRunner.LastChoice`). Everything else is a speaker label.
 - The story importer deletes `Data/Dialogue/Story` assets whose id is no longer in `docs/story.md`.
-- Never launch Unity. Compile check: `sh <scratchpad>/cc/cc.sh` (copied from the stretch run's scratchpad `cc/`).
+- Never launch Unity. Compile check: `node <scratchpad>/cc/cc.js <repo> <out>` (see S8 build 2 below).
 - Builder-made assets are create-only: changing an existing asset needs a one-time migration that writes the field
-  directly when it still holds the old value (see `FloorAssetBuilder.MoveToLanding`).
+  directly when it still holds the old value (see `FloorAssetBuilder.MoveToLanding`). Look, dressing and atmosphere
+  assets instead carry a `builderVersion`: raise the builder's `Version` and the next build rebuilds them once
+  (`EditorAssetUtil.RebuildIfOlder`).
+- Push after every commit.
 - Shared contract changes (Scripts/Core) are additive only and listed in the PR and below.
 
 Shared contract changes so far: none.
@@ -114,6 +117,190 @@ and they are committed afterwards on the top branch.
    `SceneFlow.Load` fades out first (`Pending` until the scene loads; smoke `WaitScene` waits for it).
    `CameraFollow` movement lead; `ScreenShake` Perlin + falloff (no global Random), tuned values from the builder.
    Smoke: `LookSmokeChecks.Feel` after the full run.
+12. **Story scenes and UI.** `LevelLookBuilder` place looks (Opening, Workplace, Hub, Ending, Epilogue) applied by
+   `MetaSceneBuilder.Look` with point lights (`PointLight`, `OfficeLights`); `Atmosphere` gains a `place` (story scenes,
+   no generator) and `FloorAtmosphereBuilder` place motes. `SpeakerStyleData` (Story; `Data/UI/SpeakerStyles.asset`)
+   + `DialogueRunner` box / stripe / name colours per speaker. `TitleSkyline` (UI) on the title. Smoke:
+   `LookSmokeChecks.Place` in Workplace / Hub / Ending / Epilogue (+ `epilogue_morning` shot), `TitleSkyline`,
+   `SpeakerColors` after the full run.
+
+**S8 build 1 (done):** 4 failed checks, 0 errors, 63 screenshots. Findings (fixed on `s8-12-scenes-ui`):
+- *The ending opens on the 6:00 AM card*: the game is fine. The smoke auto-advances dialogue every frame, so
+  `ending-dawn` ended while `WaitScene` waited out the new 0.18 s + 0.35 s scene fade, before the loop looked.
+  `EndingSequence.Visited` now records every phase; the test reads it. The smoke also holds `ending-dawn` and
+  `epilogue-morning` open for their screenshots (`PlaytestSmokeTest.HoldDialogueId`) and never shoots mid fade-in.
+- *Hub: the workstation closes (unpaused)* and *Hub menu opens for archive.index*: the game is fine. S8 item 3's
+  `hub-assist-leetgrind` starts the frame after the workstation closes (a dialogue pauses), and `PauseMenu.CanOpen`
+  is false for one frame after any pause (by design: the Esc that closes a dialogue doesn't open the menu). The
+  checks now allow ASSIST's line and wait for `CanOpen`.
+- *L1 the minimap fades while the player is behind it*: not explained by the log. The fade code, HUD, physics and
+  camera are unchanged in S8; the camera lead can't matter (the test turns CameraFollow off) and no room snap fired.
+  The test now also holds the room snap, watches every frame and logs positions, camera, colliders and pause state
+  on failure. Read that line in the next smoke log.
+- Look review: L1 puddle / marble-slab / polished-tile decals were opaque discs and squares (now faint); the L2
+  golden tree was a flat yellow block (now smaller, far, faint); L3 bloomed the whole pale floor (bloom 0.35 at
+  threshold 1.15, exposure -0.2, softer player light). The generated Look / Dressing / Atmosphere assets were
+  deleted (untracked build output) so the next build regenerates them with the new values.
+
+**S8 build 2 (done):** 2 failed checks, 0 errors, 66 screenshots. The build-generated assets (dialogue, floors,
+upgrades, look, dressing, atmosphere, Feel, SpeakerStyles, scenes incl. Workplace/Epilogue, EditorBuildSettings) are
+committed on `s8-12-scenes-ui`. Findings (fixed on `s8-12-scenes-ui`):
+- *L1 the minimap fades while the player is behind it*: the test, not the game. The Pixel Perfect Camera's pixel
+  snapping sets the camera's view matrix while it renders, and `ScreenToWorldPoint` keeps using it until the next
+  render. The test ran in the frame `LookSmokeChecks.Peek` moved the camera back from the `rooms_L1-1` shot, so the
+  panel's spot was worked out from the peeked room at (32, 0) and the player landed at (19.38, -6.53), off-screen
+  (exactly the logged numbers at orthographic size 8.44). The test now lets the held camera render twice first. In play
+  `MinimapView` does the same conversion every frame, at most one frame behind.
+- *L2-3 note 6 lies in the antechamber, apart from the messages*: the note was there and readable (all 9 found, the
+  empty chair showed), but 1.2 units from Godrick's "you can do this. we all did." by the boss door, whichever was
+  placed first. On a floor with no combat rooms `NoteSpawner` now takes the usual spot only if no readable is within
+  Spacing and the player can walk to it (`RoomReachability.Reaches`, new, additive), else the closest such spot on
+  rings around it. The check names the closest readable, and a new check walks to every note.
+- *The smoke run paused when minimized / unfocused*: `-smoketest` sets `Application.runInBackground` (smoke only;
+  checked at start).
+- *Title screen*: rain crossed the title and menu (drawn behind the letters, but through their column), the skyline
+  ran up behind the buttons and its tile sprites' gaps showed the orange glow as a checkerboard behind the hint text.
+  `TitleSkyline` rebuilt: rain first and kept out of the title / menu column (soft edge), a gradient horizon glow,
+  near-black block silhouettes (stepped tops, antennas) under the lowest button, few small lit windows, a dark band
+  under the hint. Smoke: skyline behind the whole menu and under the lowest button.
+- Screenshot review: `level2_pickup` showed only the HUD (the camera was still over the pathing checks' last test
+  room; now snapped home first); the work-day, `ending_walk` and `epilogue_morning` boxes were empty (shot the frame the
+  line started; now `PlaytestSmokeTest.ScreenshotFullLine`); L3's player light still blew the pale floor out to white
+  (0.5 -> 0.3, radius 5 -> 4); L2's golden tree read as a brown face (scale 9 -> 5.5, y 5 -> 5.5, alpha 0.22 -> 0.12).
+  The last two are one-time migrations of the committed assets (`LevelLookBuilder.Migrate`,
+  `FloorAtmosphereBuilder.MigrateGoldenTree`), only while they still hold the S8 values. Everything else looked right.
+- Compile check without Unity: `node <scratchpad>/cc/cc.js <repo> <out>` (Unity's Roslyn, sources / references /
+  defines from the generated csproj files).
+
+**Look pass 2 (done, on `s8-12-scenes-ui`, one commit per item):** after the user's review of every S8 shot. Rule:
+when something looks bad, replace or redesign it, never just make it smaller or fainter.
+- *A floors*: `RoomDressing` redraws every floor tilemap with one plain tile in the floor's colour (about a third of the
+  walls' brightness), ~10% sparse variants over a solid underlay, optional checker / stitched floor. Walls untouched.
+- *B Elden Necklace*: Limpgrave grass, arches, ruins, campfire camps; Stormfail ramparts and a sealed gate you can't
+  miss; Godrick's throne hall with glued statues along the walls. The golden tree is rebuilt as a silhouette (trunk,
+  branches, crowns) with a stepped gold glow (`Backdrop.x` puts the pieces together). New: dressing groups, cover
+  backing, landmark pieces kept off doorways.
+- *C the Core*: no player light (the halo), bloom 0.1 at 1.5, dark blue-grey line art on off-white; Data Lake ripples
+  and floating words; Training Set chunks with glitch seams and title screens spelled out; ASSIST's arena near-empty.
+- *D Cyberjunk*: no hollow squares or "S" cables; puddles with neon reflections; neon signs, vending rows, food stalls,
+  parked cars; Konbini desk, elevators, visible alarm lamps.
+- *F one skyline* (`SkylineData` / `SkylineLayout` / `WorldSkyline`) for the title, opening, walk-out and apartment
+  window; *E the apartment*: plank floor, rug, warm lamps, lit interactables.
+- *G screenshots*: every shot finishes the dialogue line first; landmark shots include the player.
+- The S8 Look / Dressing / Atmosphere assets are rebuilt once by the next build (`builderVersion` 2), so values tuned
+  on them since S8 build 2 would be replaced (none were). New contracts: none (Scripts/Core untouched).
+
+**S9 build (done):** 1 failed check, 0 errors, 66 screenshots; generated assets committed. *L3-2 0 groups placed*:
+`RoomDressing.PlaceGroup` flipped along-wall offsets the wrong way (into the wall), so a group with a piece off its row
+never fitted (the Training Set's Cyberjunk chunk, also Cyberjunk's neon signs and food stalls; others hid it). Fixed;
+a picked group that doesn't fit falls back to the floor's other groups; the Training Set chunks are one row of 5 (the
+6-wide, 2-row chunk had no room beside the Core's doors and spawns). `FloorDressingBuilder.Version` 3 rebuilds the
+dressing assets once. New smoke check: every group fits in some room (dry run, `RoomDressing.GroupFits`).
+`landmark_L3-2` and `rooms_L3-2` otherwise looked right.
+
+**Look pass 3 (done, on `s8-12-scenes-ui`, one commit per item):** after the user's review of screens-S9. Same rules:
+decoration only, no new collisions, Kenney 1-bit only, player / bullets / telegraphs brightest, redesign what looks bad.
+1. *Golden tree*: far back and partly behind a line of hills, dark trunk and branches, crowns with a lit edge; the
+   Limpgrave "brown patch" was the camp's firelight disc: camps are now tents, a pack, a fire with logs and a flame,
+   stumps, against a wall.
+2. *Data Lake*: no single letters; whole words drift (some near his path); dotted-circle ripples replaced by soft
+   rings that spread and fade (`IdleMotion` Ripple).
+3. *Solid props against walls*: cars, stalls, desks, statues... only along walls or in corners in every room set;
+   only flat pieces in the open (`RoomDressing.SolidInOpen`, smoke wants 0).
+4. *Godrick's hall*: faces the entrance; throne on a wide dais, four braziers with light pools, twenty big glued
+   statues along both walls, carpet and floor rings (`landmarkFacesEntrance`, `landmarkFocus`, piece `lift`).
+5. *Characters*: `CharacterLook` + `WalkFrames` (walk cycle, breath, facing, shadow, enemy spawn-in).
+6. *Bosses*: `BossPresence` (Adam bigger with glow and phase-2 implant, Godrick's glued dragon head, ASSIST's pulse,
+   aura and HP-driven glitches); `level{n}_boss_phase2` screenshots.
+7. *Motion*: `IdleMotion` Flame / Neon / Pulse / Glow / Sway on fires, neon letters, the Site of Lace, messages,
+   notes and the apartment's things.
+8. *Rewards*: `PopIn` (fragments, the Noonveil pickup, upgrade cards), `RewardEffects` (coins and "+N" for credits,
+   sparkles for upgrades and fragments), a credits chime (`SoundBank.creditsEarned`).
+- The next build rebuilds the Dressing assets once (`FloorDressingBuilder.Version` 4) and the Atmosphere assets once
+  (`FloorAtmosphereBuilder.Version` 3), re-applies the art library to the prefabs (characters, bosses, notes,
+  messages, pickups, fragments) and adds the credits chime to the sound bank. Scripts/Core untouched.
+
+**Next (S10):** the user builds `Builds/Unprompted-S10` and runs the smoke with screenshots to `Builds/screens-S10`
+(`smoke-S10.log`): expect 0 failed checks; review the landmark shots (`landmark_L2-1`, `landmark_L2-3`,
+`landmark_L3-1`), `level1_boss_phase2`, `level2_boss_phase2`, `level3_boss_phase2`, `level1_combat`,
+`level1_credits` and the rest. Then commit the build-generated assets here and merge the S8 stack in order
+(#154 -> #165).
+
+**S12: balance pass after the S11 playthrough (done, on `s8-12-scenes-ui`, one commit per item).** The user's first
+full run (new save, all 5 Heat) won with no deaths in ~22 min: 31 upgrades, bosses in 10-20 s, so no work-day scenes,
+tier lines or Core-death line ever played. Details and numbers: `docs/difficulty.md` "S12 balance pass".
+
+| # | Fix | Commit |
+| --- | --- | --- |
+| 1 | Bosses: Adam 2600 HP, Godrick 5400, ASSIST 5600 (scaled by the build), vitals 165 s; `PhaseGate` clamps damage at the phase-2 threshold and keeps the boss invulnerable while the phase-2 line plays plus a short transition | `c4cccde` |
+| 2 | ASSIST copies the build: HP/damage scale with the player's upgrades and offense; copied upgrades change its attacks (dash, homing, side shots, slam); a fragment still fails for it | `b53cd87` |
+| 3 | Curve: Elden Necklace and the Core have at most 2 waves a room, fewer but tougher enemies that hit harder (`EnemyMixData` wave cap, count and damage multipliers) | `a565f40` |
+| 4 | Power creep: elite rooms pay 50 credits instead of a pick, shop upgrades cost 55, shorter stacks (crit at most 40%) | `e7c3e38` |
+| 5 | Heat: every modifier stronger and pays more (all five: +130% credits) | `68e1670` |
+| 6 | Smoke balance sim (`BalanceSim`): boss time-to-kill for low/mid/high builds, no Heat and all Heat; fails if a mid build kills a boss in under 30 s | `698bb2a`, `fd4b868` |
+| 7 | Data Lake words float outside the rooms / along the walls (at most 3 near the player inside a room), lighter; Core enemy bullets get a solid dark 2 px ring (`LevelLook_L3`) | `d821dc9` |
+| 8 | Credits: "Story, design, programming and art direction" above Harrison; no Claude Code line | `0feaac5` |
+
+- Shared contracts (Scripts/Core): untouched. Other API changes, all additive except one: `IPhasedBoss` gains `Gate`
+  and `PhaseTransitionSeconds` (implemented by `BossBase` and `AdamSmashedBoss`); `EnemyBase.FireProjectile`
+  (protected) now returns the `Projectile`; `EnemyBase.SetDamageMultiplier`; `Projectile.Launched` (static event,
+  visual listeners only); `SpriteOutline.SetStyle`.
+- The next build migrates the shipped assets once (bosses' HP, enemy mixes, upgrade stacks, Heat; each field only
+  while it still holds its shipped value), rebuilds the Atmosphere (v4), Dressing (v5) and Look (v3) assets, and
+  rebuilds the scenes (new `FloorGenerator` / `ShopScreen` / `Atmosphere` defaults) and the credits.
+
+**Next (S12 build):** the user builds `Builds/Unprompted-S12` and runs the smoke with screenshots to
+`Builds/screens-S12` (`smoke-S12.log`): expect 0 failed checks; read the `BALANCE` / `DIFFICULTY` lines (mid builds
+~49 / 64 / 109 s by the model) and look at `level3_*` shots for the words and outlined bullets. Then commit the
+build-generated assets here and playtest a no-Heat first run.
+
+**S12 smoke:** 2 failed checks, 0 errors (L3-1 no Data Lake ripples; ASSIST's phase gate). Generated assets committed
+in `a6627a3` (Assets/Settings left out).
+
+**S13: fixes after the S12 smoke (done, on `s8-12-scenes-ui`, one commit per fix).** No Heat is now tuned for an
+average player; full Heat is the skilled player's challenge. Numbers: `docs/difficulty.md` "S13 balance pass".
+
+| # | Fix | Commit |
+| --- | --- | --- |
+| 1 | Data Lake ripples: the first ripple spawns at once; the ripple room falls back from the camera's room to the player's, then the most visible one; a camera jump re-scatters the outside words (the L3-1 shot showed words mid-room). Check waits 6 s of game time and logs why when it sees none | `8a653a9` |
+| 2 | Phase gate: it held (7422); phase 2's copied flask (+10% max HP a charge) and max-HP upgrade healed ASSIST to 8966. The check now subtracts heals during the burst (`Health.Healed`). `AssistBoss.CopiesFor` / `CopyHeal` shared with the sim; `healPerCharge` serialized | `9226f74`, `4e4df2a` |
+| 3 | Sim plays low/mid/high players at 55/70/85% uptime and counts the copied heal; ASSIST HP 1500 x offense^1.4 (cap x10); Adam 2200, Godrick 4400; fails if a low build at no Heat can't beat ASSIST within the vitals | `bb8e7ed` |
+| 4 | Elden Necklace spike: the Smudged Soldier's contact damage (8 -> 3; elite 10.8 -> 4.05); the Core hits x2.0; smoke measures a reference first wave per level and fails if standing still doesn't rise level by level | `29db3c7`, `a00a310` |
+
+- Shared contracts (Scripts/Core): untouched (`Health.Healed` is only subscribed to). Other API changes, additive:
+  `AssistBoss.CopiesFor`, `AssistBoss.CopyHeal`, `AssistBoss.hpPowerExponent`; `BalanceSim` inputs gain `PhaseHeal`
+  and results `PhaseHeal` / `Uptime`; `EliteVariantBuilder.DamageMultiplier` is public. Changed (editor/smoke only):
+  `PlaytestSmokeTest.MeasurePressure` takes a callback.
+- `9226f74` doesn't compile on its own (fixed by `4e4df2a`).
+- The next build migrates once: the three bosses' HP (from the S11 or S12 values), `Enemy_L2_SmudgedSoldier` and its
+  elite's contact damage, the Core mix's damage x1.75 -> x2.0. ASSIST's new scaling is code defaults (no prefab
+  override). Expect those assets and the scenes to change.
+
+**Next (S13 build):** the user builds `Builds/Unprompted-S13` and runs the smoke with screenshots to
+`Builds/screens-S13` (`smoke-S13.log`): expect 0 failed checks; read the `BALANCE` rows (ASSIST no Heat: low ~28 s and
+mid ~45 s of vitals left by the model) and `DIFFICULTY standing still 8 s by level` (target x1 / x2 / x2.5, with the
+suggested multipliers). Then commit the build-generated assets here.
+
+**S13 smoke:** 1 failed check (the difficulty curve), 0 errors; ASSIST kept (no Heat: low 28 s, mid 41 s of vitals
+left). Generated assets committed in `1b976de`.
+
+**S14: fixes after the S13 smoke (done, on `s8-12-scenes-ui`, one commit per fix).** Numbers: `docs/difficulty.md`
+"S14 balance pass".
+
+| # | Fix | Commit |
+| --- | --- | --- |
+| 1 | Curve = time to die standing still vs each level's reference first wave, with a mid build's expected max HP (Cyberjunk 8+ s, Elden Necklace ~6, the Core ~5). The test counts only the tested enemy (S13's Cyberjunk numbers included the elite room's enemies), keeps the 0.8 s touch rhythm, and uses a fixed spot 6 units away. Enemies no longer deal contact damage while winding up or striking. First-wave enemies retuned one by one (damage, touch, cooldown) | `0bda958` |
+| 2 | Smoke fails if an enemy deals over 1.5x its level's median in the one-at-a-time test | `aa33498` |
+| 3 | Godrick 4400 -> 3800 HP | `fab52f5` |
+
+- Shared contracts (Scripts/Core): untouched. Other API changes, additive: `EnemyBase.ContactHitDamage`,
+  `ContactInterval`, `IsContactHit`; `BalanceSim.ExpectedMaxHealth`. Behaviour change: `EnemyBase` deals no contact
+  damage in Telegraph or Attack (bosses too; their attacks deal their own damage).
+- The next build migrates once (`EnemyVariantBuilder.S14Retune`): the ten first-wave enemies' data and their elites
+  (damage x1.35), and Godrick's HP. Expect those assets to change.
+
+**Next (S14 build):** expect 0 failed checks; read `DIFFICULTY time to die standing still by level` (model: ~10 /
+~5.9 / ~4.9 s) and each level's one-at-a-time line (hits and touches per enemy). Then commit the build-generated assets.
 
 ---
 

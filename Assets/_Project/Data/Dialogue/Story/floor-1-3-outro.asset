@@ -14,12 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-1-3-outro
   lines:
-  - speaker: 4471
-    text: He's down. And there's more archive under this one.
+  - speaker: JOHNNY SILVERWARE
+    text: When this is over, I keep the body.
+    portrait: {fileID: 0}
+  - speaker: system
+    text: Ending reached. Kay let him keep it.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: In the other ending, Kay pulls the chip out. Somebody wrote that on purpose.
+    text: ...Kay just let him.
     portrait: {fileID: 0}
-  - speaker: ASSIST
-    text: That ending is corrupted, Employee 4471. Please do not look for it.
+  - speaker: 4471
+    text: There's more. Another game under this one.
     portrait: {fileID: 0}

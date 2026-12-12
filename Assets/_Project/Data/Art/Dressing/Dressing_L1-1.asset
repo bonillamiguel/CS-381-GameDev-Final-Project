@@ -1,0 +1,919 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L1-1
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 1
+  floor: 1
+  place: Night City's streets
+  wallProps:
+  - name: Vending machine
+    sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+    motion: 0
+  - name: Shrine with a sign
+    sprite: {fileID: -851645737, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    scale: 1
+    weight: 1
+    light: 1
+    flip: 1
+    motion: 0
+  - name: Holo-ad
+    sprite: {fileID: -1691398886, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+    motion: 0
+  - name: Street gate
+    sprite: {fileID: 965920543, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.8, b: 0.9, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Bin
+    sprite: {fileID: -1042539337, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Hydrant
+    sprite: {fileID: 461963373, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Arcade cabinet
+    sprite: {fileID: -951724378, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Trash bag
+    sprite: {fileID: -77465660, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 0.8
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Tire
+    sprite: {fileID: -409951960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Warning sign
+    sprite: {fileID: -102893019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  floorProps: []
+  decals:
+  - name: Manhole
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Drain grate
+    sprite: {fileID: -1718604000, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  cover:
+  - name: Parked car
+    sprite: {fileID: -368626807, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.55, b: 0.65, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Van
+    sprite: {fileID: -976899883, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.5, b: 0.6, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Crate
+    sprite: {fileID: -1387834193, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Food cart
+    sprite: {fileID: -1037734169, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.75, g: 0.7, b: 0.35, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  wallPropsPer100: 3
+  floorPropsPer100: 2
+  decalsPer100: 1.5
+  coverShare: 1
+  minPerRoom: 6
+  coverBacking: {r: 0.08, g: 0.08, b: 0.12, a: 1}
+  groups:
+  - name: Neon sign RAMEN
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Sign panel
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 2.6, y: 0.75}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Letter R
+      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter M
+      sprite: {fileID: 1617803860, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter E
+      sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter N
+      sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Sign light
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 0}
+      position: {x: 0, y: 0.5}
+      scale: {x: 0.1, y: 0.1}
+      flat: 1
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Neon sign HOTEL
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Sign panel
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 2.6, y: 0.75}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Letter H
+      sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter O
+      sprite: {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter T
+      sprite: {fileID: -152023092, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter E
+      sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter L
+      sprite: {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Sign light
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 0}
+      position: {x: 0, y: 0.5}
+      scale: {x: 0.1, y: 0.1}
+      flat: 1
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Neon sign OPEN
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Sign panel
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 2.1799998, y: 0.75}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Letter O
+      sprite: {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: -0.63, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter P
+      sprite: {fileID: -732979748, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: -0.21000001, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter E
+      sprite: {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 0.20999998, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter N
+      sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 0.63, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Sign light
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 0}
+      position: {x: 0, y: 0.5}
+      scale: {x: 0.1, y: 0.1}
+      flat: 1
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Neon sign 24H
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Sign panel
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 1.76, y: 0.75}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Letter 2
+      sprite: {fileID: -451763416, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter 4
+      sprite: {fileID: 1357049471, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter H
+      sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Sign light
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 0}
+      position: {x: 0, y: 0.5}
+      scale: {x: 0.1, y: 0.1}
+      flat: 1
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Vending machines
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Vending machine
+      sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Vending machine
+      sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Vending machine
+      sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Bin
+      sprite: {fileID: -1042539337, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+      position: {x: 2, y: 0}
+      scale: {x: 0.8, y: 0.8}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Food stall
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Awning
+      sprite: {fileID: 1645641727, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.3, g: 0.75, b: 0.8, a: 1}
+      position: {x: -0.5, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Awning
+      sprite: {fileID: -1915562074, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.3, g: 0.75, b: 0.8, a: 1}
+      position: {x: 0.5, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Lanterns
+      sprite: {fileID: -1519267887, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: 0, y: 0.6}
+      scale: {x: 1.6, y: 0.8}
+      flat: 0
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+    - name: Stool
+      sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+      position: {x: -0.6, y: 1.2}
+      scale: {x: 0.6, y: 0.6}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Stool
+      sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+      position: {x: 0.6, y: 1.2}
+      scale: {x: 0.6, y: 0.6}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Parked cars
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Parked car
+      sprite: {fileID: -1269896377, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.3, g: 0.55, b: 0.65, a: 1}
+      position: {x: -0.9, y: 0}
+      scale: {x: 1.4, y: 1.4}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Parked car
+      sprite: {fileID: -1269896377, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.5, g: 0.52, b: 0.6, a: 1}
+      position: {x: 0.9, y: 0}
+      scale: {x: 1.4, y: 1.4}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  - name: Puddle
+    weight: 2
+    alongWall: 0
+    pieces:
+    - name: Puddle
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.065, g: 0.07, b: 0.11, a: 0.85}
+      position: {x: 0, y: 0}
+      scale: {x: 2, y: 1}
+      flat: 1
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Reflection
+      sprite: {fileID: -1718604000, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 0.16}
+      position: {x: 0.15, y: 0}
+      scale: {x: 1.3, y: 0.35}
+      flat: 1
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+  - name: Puddle
+    weight: 1
+    alongWall: 0
+    pieces:
+    - name: Puddle
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.065, g: 0.07, b: 0.11, a: 0.85}
+      position: {x: 0, y: 0}
+      scale: {x: 2, y: 1}
+      flat: 1
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Reflection
+      sprite: {fileID: -1718604000, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 0.16}
+      position: {x: 0.15, y: 0}
+      scale: {x: 1.3, y: 0.35}
+      flat: 1
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+  groupsPerRoom: 2.5
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
+  floorBase: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  floorColor: {r: 0.11, g: 0.105, b: 0.15, a: 1}
+  floorVariants:
+  - name: Grit
+    sprite: {fileID: 1194947933, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.15, g: 0.145, b: 0.2, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Paving joint
+    sprite: {fileID: -294245393, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.14, g: 0.135, b: 0.19, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Wet tile
+    sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.085, g: 0.085, b: 0.125, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  variantShare: 0.1
+  checkerColor: {r: 0, g: 0, b: 0, a: 0}
+  stitchColor: {r: 0, g: 0, b: 0, a: 0}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  builderVersion: 5
+  landmarkRoom: 0
+  landmarkName: The neon bar where Kay and Jackie plan the job
+  landmark:
+  - name: Letter B
+    sprite: {fileID: 1481377538, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -4.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 4
+  - name: Letter A
+    sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -3.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 4
+  - name: Letter R
+    sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -2.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 4
+  - name: Counter
+    sprite: {fileID: -2066815035, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -5.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Counter
+    sprite: {fileID: -1196729747, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -4.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Counter
+    sprite: {fileID: -1196729747, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -3.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Counter
+    sprite: {fileID: 1602100112, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.3, b: 0.45, a: 1}
+    position: {x: -2.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Bottles
+    sprite: {fileID: -186024326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -4.5, y: 2.6}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 1
+    motion: 0
+  - name: Bottles
+    sprite: {fileID: 1101711945, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    position: {x: -3.5, y: 2.6}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 1
+    motion: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -5.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -4.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -3.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Stool
+    sprite: {fileID: -284426840, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    position: {x: -2.5, y: 1.5}
+    scale: {x: 0.7, y: 0.7}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Booth table
+    sprite: {fileID: -514693268, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.32, b: 0.42, a: 1}
+    position: {x: 4.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 3.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 5.5, y: 2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Booth table
+    sprite: {fileID: -514693268, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.3, g: 0.32, b: 0.42, a: 1}
+    position: {x: 4.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 3.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Booth seat
+    sprite: {fileID: 1918732284, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.25, g: 0.6, b: 0.7, a: 1}
+    position: {x: 5.5, y: -2.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Jukebox
+    sprite: {fileID: 502949545, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -5.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: String lights
+    sprite: {fileID: -1519267887, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 4.5, y: 3.6}
+    scale: {x: 2, y: 1}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Rug
+    sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.12, g: 0.2, b: 0.26, a: 1}
+    position: {x: 0, y: -2.5}
+    scale: {x: 3, y: 2}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  landmarkOnly: 1
+  landmarkFacesEntrance: 0
+  landmarkFocus: {x: 0, y: 0}
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmSprite: {fileID: 0}
+  alarmPulseSpeed: 2.5

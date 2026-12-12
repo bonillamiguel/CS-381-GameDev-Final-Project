@@ -15,5 +15,8 @@ MonoBehaviour:
   id: ending-line
   lines:
   - speaker: 4471
-    text: They could imagine anything. How did we end up here?
+    text: They made all that for fun.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: ...What happened to us?
     portrait: {fileID: 0}

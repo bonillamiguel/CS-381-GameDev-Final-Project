@@ -32,10 +32,10 @@ namespace Game.Story.EditorTools
 
             var bottom = new Vector2(0.5f, 0f);
             RectTransform box = UiFactory.Rect(screen, "Box", bottom, bottom, bottom, new Vector2(0f, BottomMargin), BoxSize);
-            UiFactory.Image(box, theme.background, raycast: true);
+            Image boxImage = UiFactory.Image(box, theme.background, raycast: true);
             RectTransform stripe = UiFactory.Rect(box, "Stripe", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero,
                 new Vector2(8f, 0f));
-            UiFactory.Image(stripe, theme.keyword);
+            Image stripeImage = UiFactory.Image(stripe, theme.keyword);
 
             // Portrait (left), hidden for lines without one.
             var left = new Vector2(0f, 0.5f);
@@ -100,6 +100,7 @@ namespace Game.Story.EditorTools
                 ("cardText", cardText), ("cardTitle", cardTitle),
                 ("systemColor", theme.comment), ("lineColor", theme.text),
                 ("choiceRoot", choices.gameObject), ("choiceButtons", choiceButtons),
+                ("speakerStyles", SpeakerStyleBuilder.Build()), ("boxImage", boxImage), ("stripeImage", stripeImage),
                 ("debugDialogue", AssetDatabase.LoadAssetAtPath<DialogueData>(PlaceholderPath)));
             screen.gameObject.SetActive(false);
             return runner;

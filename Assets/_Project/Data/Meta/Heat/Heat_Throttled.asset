@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.HeatModifierData
   id: heat-throttled
   displayName: Throttled
-  codeLine: dash.cooldown += 0.5;
-  description: The dash takes half a second longer to come back.
-  creditsBonus: 0.1
+  codeLine: dash.cooldown += 1;
+  description: The dash takes a full second longer to come back.
+  creditsBonus: 0.2
   effect: 3
-  value: 0.5
+  value: 1
   stat: 11
   modifierType: 0

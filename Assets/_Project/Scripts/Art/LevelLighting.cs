@@ -11,7 +11,8 @@ namespace Game.Art
     /// Applies a LevelLookData to the scene (S8): the global 2D light, a light that follows the player, coloured accent
     /// lights in every room of the floor (when there's a FloorGenerator), and a global post-processing volume (bloom,
     /// vignette, colour adjustments) built from the look at runtime. The player's and the telegraphs' sprites use the
-    /// unlit material when the look says so.
+    /// unlit material when the look says so. S12: when the look has an enemy-shot outline, every enemy bullet launched in
+    /// the scene gets it (the Core: a solid dark ring on its white floor).
     /// </summary>
     public class LevelLighting : MonoBehaviour
     {
@@ -33,6 +34,10 @@ namespace Game.Art
         public IReadOnlyList<Light2D> Accents => accents;
         public VolumeProfile Profile => profile;
         public Material UnlitMaterial => unlitMaterial;
+        /// <summary>Enemy shots restyled with the look's outline (smoke).</summary>
+        public int ShotsOutlined { get; private set; }
+
+        private bool OutlinesShots => look != null && look.enemyShotOutline.a > 0f;
 
         private void Awake()
         {
@@ -47,6 +52,8 @@ namespace Game.Art
             GameEvents.PlayerSpawned += HandlePlayerSpawned;
             if (generator != null)
                 generator.Generated += HandleGenerated;
+            if (OutlinesShots)
+                Game.Combat.Projectile.Launched += HandleShot;
         }
 
         private void OnDisable()
@@ -54,6 +61,7 @@ namespace Game.Art
             GameEvents.PlayerSpawned -= HandlePlayerSpawned;
             if (generator != null)
                 generator.Generated -= HandleGenerated;
+            Game.Combat.Projectile.Launched -= HandleShot;
             if (Game.Combat.Telegraph.DefaultMaterial == unlitMaterial)
                 Game.Combat.Telegraph.DefaultMaterial = null;
         }
@@ -97,6 +105,21 @@ namespace Game.Art
             volume.isGlobal = true;
             volume.priority = 10f;
             volume.profile = profile;
+        }
+
+        /// <summary>S12: an enemy bullet gets the look's outline (pooled shots are restyled on every launch; cheap).</summary>
+        private void HandleShot(Game.Combat.Projectile shot)
+        {
+            if (shot == null || shot.Team == Team.Player || !OutlinesShots)
+                return;
+            if (!shot.TryGetComponent(out SpriteOutline outline))
+            {
+                if (!shot.TryGetComponent(out SpriteRenderer _))
+                    return;
+                outline = shot.gameObject.AddComponent<SpriteOutline>();
+            }
+            outline.SetStyle(look.enemyShotOutline, look.enemyShotOutlinePixels, true);
+            ShotsOutlined++;
         }
 
         private void HandlePlayerSpawned(GameObject player)

@@ -15,11 +15,11 @@ MonoBehaviour:
   displayName: Godrick the Glued
   role: 5
   eliteTrait: 0
-  maxHealth: 950
+  maxHealth: 3800
   moveSpeed: 1.9
   knockbackResistance: 1
   contactDamage: 14
-  attackDamage: 14
+  attackDamage: 23
   attackRange: 30
   attackCooldown: 0.8
   telegraphTime: 0.9

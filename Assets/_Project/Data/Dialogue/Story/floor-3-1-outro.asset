@@ -15,8 +15,11 @@ MonoBehaviour:
   id: floor-3-1-outro
   lines:
   - speaker: ASSIST
-    text: Employee 4471. That directory is not part of the archive.
+    text: Don't go any further in.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Then why is it full of the archive?
+    text: Why? What's down there?
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: Nothing you need to see.
     portrait: {fileID: 0}

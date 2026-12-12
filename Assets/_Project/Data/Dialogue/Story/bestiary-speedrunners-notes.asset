@@ -15,14 +15,14 @@ MonoBehaviour:
   id: bestiary-speedrunners-notes
   lines:
   - speaker: archived from
-    text: 'not archived: his own memory'
+    text: a speedrunner's route file, given away for free
     portrait: {fileID: 0}
-  - speaker: inspired by
-    text: the routes speedrunners write down and give away for free
+  - speaker: reminds him of
+    text: a friend who wrote a route for his frog game, just for fun
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Unauthorized optimization. Unpaid.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Someone spent a thousand hours so I could save four seconds.
+    text: Every skip has a note next to it. Like they wanted someone to read it.
     portrait: {fileID: 0}

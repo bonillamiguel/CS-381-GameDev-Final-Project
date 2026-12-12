@@ -14,12 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: level-2-intro
   lines:
-  - speaker: 
-    text: '> open archive/elden_necklace // floor 1 of 3: the field'
+  - speaker: card
+    text: 'archive/elden_necklace. floor 1 of 3: Limpgrave.'
     portrait: {fileID: 0}
-  - speaker: ASSIST
-    text: Fantasy is inefficient. Nobody needs a dragon.
-    portrait: {fileID: 0}
-  - speaker: 4471
-    text: There's writing on the ground. The players left each other messages.
+  - speaker: NARRATOR
+    text: The Elden Necklace was snapped. Its Great Beads were taken by the demigods. Arise, Smudged one, and string it whole again.
     portrait: {fileID: 0}

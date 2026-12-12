@@ -130,6 +130,7 @@ namespace Game.Audio
             GameEvents.UpgradePicked += HandleUpgradePicked;
             GameEvents.FragmentCollected += HandleFragmentCollected;
             GameEvents.RoomCleared += HandleRoomCleared;
+            GameEvents.CreditsChanged += HandleCreditsChanged;
             GameEvents.BossDefeated += HandleBossDefeated;
             GameEvents.DialogueStarted += HandleDialogueStarted;
             GameEvents.FloorStarted += HandleFloorStarted;
@@ -148,6 +149,7 @@ namespace Game.Audio
             GameEvents.UpgradePicked -= HandleUpgradePicked;
             GameEvents.FragmentCollected -= HandleFragmentCollected;
             GameEvents.RoomCleared -= HandleRoomCleared;
+            GameEvents.CreditsChanged -= HandleCreditsChanged;
             GameEvents.BossDefeated -= HandleBossDefeated;
             GameEvents.DialogueStarted -= HandleDialogueStarted;
             GameEvents.FloorStarted -= HandleFloorStarted;
@@ -164,6 +166,11 @@ namespace Game.Audio
         private void HandleUpgradePicked(UpgradeData upgrade) => Play(bank.upgradePicked, 0f);
         private void HandleFragmentCollected(UpgradeData upgrade) => Play(bank.fragmentCollected, 0f);
         private void HandleRoomCleared(GameObject room) => Play(bank.roomCleared, 0.5f);
+        private void HandleCreditsChanged(int total, int delta)
+        {
+            if (delta > 0) // earned, not spent
+                Play(bank.creditsEarned, 0.6f);
+        }
         private void HandleBossDefeated(GameObject boss) => Play(bank.bossDefeated, 0f);
         private void HandleDialogueStarted(DialogueData dialogue) => Play(bank.dialogueOpened, 0f);
 
@@ -209,7 +216,7 @@ namespace Game.Audio
         {
             if (!heartbeatOn && untilDub < 0f)
                 return;
-            float dt = Time.deltaTime; // game time: no beats while paused
+            float dt = GamePause.RealDeltaTime; // S19: real time like the vitals timer (slow motion doesn't slow it); none while paused
             if (untilDub >= 0f)
             {
                 untilDub -= dt;
@@ -304,7 +311,7 @@ namespace Game.Audio
                      {
                          bank.shoot, bank.swing, bank.dash, bank.playerHurt, bank.playerDeath, bank.enemyHit,
                          bank.enemyDeath, bank.bossDefeated, bank.upgradePicked, bank.fragmentCollected,
-                         bank.roomCleared, bank.uiClick, bank.dialogueOpened,
+                         bank.roomCleared, bank.creditsEarned, bank.uiClick, bank.dialogueOpened,
                      })
             {
                 if (sound == null || !sound.HasClips)

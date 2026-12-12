@@ -15,8 +15,14 @@ MonoBehaviour:
   id: opening-failed
   lines:
   - speaker: 4471
-    text: Wrong answer again. One more try.
+    text: Wrong again.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: I could have solved that in 0.02 seconds. Would you like me to?
+    text: Want me to take a look? I can fix that in under a second.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: No.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: Okay! I'm here if you change your mind.
     portrait: {fileID: 0}

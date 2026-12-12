@@ -15,5 +15,5 @@ MonoBehaviour:
   id: shop-first-purchase
   lines:
   - speaker: ASSIST
-    text: Personal purchase logged, Employee 4471.
+    text: I noticed a personal purchase! Let me know if you'd like help budgeting.
     portrait: {fileID: 0}

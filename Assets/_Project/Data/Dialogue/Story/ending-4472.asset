@@ -15,8 +15,8 @@ MonoBehaviour:
   id: ending-4472
   lines:
   - speaker: 4471
-    text: Two desks down from mine there's a chair nobody is allowed to sit in.
+    text: I read all your notes, 4472.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: I read every one of your notes, 4472. I left one for whoever comes next.
+    text: I left one for whoever's next.
     portrait: {fileID: 0}

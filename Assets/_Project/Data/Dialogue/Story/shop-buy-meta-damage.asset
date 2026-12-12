@@ -15,5 +15,5 @@ MonoBehaviour:
   id: shop-buy-meta-damage
   lines:
   - speaker: 4471
-    text: Louder. Better.
+    text: Okay, that's loud. I love it.
     portrait: {fileID: 0}

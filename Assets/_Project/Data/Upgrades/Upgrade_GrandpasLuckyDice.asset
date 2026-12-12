@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UpgradeData
   displayName: Grandpa's Lucky Dice
   description: +5% crit chance, critical hits do +50% more.
-  codeLine: He swore the dice remembered him.
+  codeLine: A dice-roll mod a player made so their grandpa could play.
   icon: {fileID: 0}
   pool: 1
   rarity: 2

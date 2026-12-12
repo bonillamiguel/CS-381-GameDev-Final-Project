@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: Cyberpunk 2077's metal-plated corporate enforcer
+    text: a megacorp's enforcer, more metal than man
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: A model employee. Ninety percent company property.

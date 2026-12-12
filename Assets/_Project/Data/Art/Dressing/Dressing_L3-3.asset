@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L3-3
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 3
+  floor: 3
+  place: 'Original: ASSIST''s arena'
+  wallProps: []
+  floorProps: []
+  decals:
+  - name: Circuit trace
+    sprite: {fileID: 391764038, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.72, g: 0.76, b: 0.84, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+    motion: 0
+  cover: []
+  wallPropsPer100: 5
+  floorPropsPer100: 2
+  decalsPer100: 0.7
+  coverShare: 0.7
+  minPerRoom: 0
+  coverBacking: {r: 0, g: 0, b: 0, a: 0}
+  groups: []
+  groupsPerRoom: 0
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 0.5, g: 0.56, b: 0.68, a: 1}
+  floorBase: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  floorColor: {r: 0.93, g: 0.93, b: 0.94, a: 1}
+  floorVariants: []
+  variantShare: 0
+  checkerColor: {r: 0, g: 0, b: 0, a: 0}
+  stitchColor: {r: 0, g: 0, b: 0, a: 0}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  builderVersion: 5
+  landmarkRoom: 3
+  landmarkName: ASSIST's fight (the arena stays empty)
+  landmark: []
+  landmarkOnly: 1
+  landmarkFacesEntrance: 0
+  landmarkFocus: {x: 0, y: 0}
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmSprite: {fileID: 0}
+  alarmPulseSpeed: 2.5

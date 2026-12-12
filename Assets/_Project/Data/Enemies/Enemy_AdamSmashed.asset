@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Adam Smashed
   role: 5
   eliteTrait: 0
-  maxHealth: 650
+  maxHealth: 2200
   moveSpeed: 2.2
   knockbackResistance: 1
   contactDamage: 12

@@ -15,14 +15,14 @@ MonoBehaviour:
   id: bestiary-lucky-dice
   lines:
   - speaker: archived from
-    text: 'not archived: his own memory'
+    text: a dice-roll mod a player made so their grandpa could play
     portrait: {fileID: 0}
-  - speaker: inspired by
-    text: board games at the kitchen table
+  - speaker: reminds him of
+    text: board games at his own grandpa's table
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Randomness is a defect.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Grandpa always rolled sixes. He said it was skill.
+    text: Somebody made a whole mod so their grandpa could play. That's the whole mod.
     portrait: {fileID: 0}

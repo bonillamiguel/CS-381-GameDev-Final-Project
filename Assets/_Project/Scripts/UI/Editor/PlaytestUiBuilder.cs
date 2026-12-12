@@ -214,6 +214,9 @@ namespace Game.UI.EditorTools
             RectTransform card = UiFactory.Rect(window, $"Choice_{index + 1}", new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), position, new Vector2(CardWidth, CardHeight));
             Image background = UiFactory.Image(card, Color.white, raycast: true);
+            // Look pass 3: the cards pop in one after another as the screen opens (unscaled: the game is paused).
+            EditorAssetUtil.Set(card.gameObject.AddComponent<Game.Art.PopIn>(),
+                ("unscaledTime", true), ("delay", 0.07f * index), ("time", 0.3f), ("overshoot", 1.7f));
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             ColorBlock colors = button.colors;
@@ -375,14 +378,20 @@ namespace Game.UI.EditorTools
             RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
             UiFactory.Image(screen, theme.background);
             var center = new Vector2(0.5f, 0.5f);
+            // S8 item 12: the animated data-center skyline behind the menu (built at runtime by TitleSkyline).
+            RectTransform skylineRect = UiFactory.Fill(screen, "Skyline");
+            var skyline = skylineRect.gameObject.AddComponent<TitleSkyline>();
 
             UiFactory.Label(
                 UiFactory.Rect(screen, "Comment", center, center, center, new Vector2(0f, 390f), new Vector2(1400f, 50f)),
                 "// Prompt // Archive Division, floor 31 // 2241", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
-            UiFactory.Label(
+            Text titleText = UiFactory.Label(
                 UiFactory.Rect(screen, "Title", center, center, center, new Vector2(0f, 280f), new Vector2(1600f, 170f)),
                 $"<color={UiTheme.Hex(theme.function)}>Unprompted</color><color={UiTheme.Hex(theme.text)}>()</color>",
                 theme.titleSize, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
+            // S8 build 2: plain block silhouettes (the Kenney building cells had holes the horizon glow showed through).
+            EditorAssetUtil.Set(skyline, ("square", PlaceholderSprites.Get(PlaceholderShape.Square)), ("title", titleText.rectTransform),
+                ("skyline", Game.Art.EditorTools.SkylineBuilder.Load())); // look pass 2: the shared skyline
             UiFactory.Label(
                 UiFactory.Rect(screen, "Subtitle", center, center, center, new Vector2(0f, 170f), new Vector2(1400f, 50f)),
                 $"<color={UiTheme.Hex(theme.stringColor)}>\"In Prompt's world, nothing happens unprompted.\"</color>",

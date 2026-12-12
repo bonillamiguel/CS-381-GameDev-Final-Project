@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Elden Necklace
   levelNumber: 2
   floorNumber: 1
-  floorName: the field
+  floorName: Limpgrave
   sceneName: Level2_EldenNecklace
   levelCardText: Welcome to the Lands Between Meetings
   currencyName: Runes (Expired)

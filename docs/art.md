@@ -39,10 +39,16 @@ vignette, colour adjustments) is built from the look. The level camera renders p
 | --- | --- | --- | --- |
 | 1 Cyberjunk | cold blue, 0.75 | magenta / cyan, flickering | bloom 1.2, purple-black vignette, +contrast, +saturation |
 | 2 Elden Necklace | warm gold, 0.8 | gold / ember | bloom 0.8, brown vignette, warm filter |
-| 3 the Core | pale blue-white, 0.85 | pale blue | bloom 1.0, strong vignette, desaturated (-25), high contrast |
+| 3 the Core | pale blue-white, 0.95; no player light | pale blue, faint | bloom 0.1 at threshold 1.5 (nothing on the floor blooms), desaturated (-30), contrast from dark line art |
 
 Readability: the player's sprites and every telegraph use URP's `Sprite-Unlit-Default` material (lights never darken
-them; `Telegraph.DefaultMaterial` is set by the lighting), and the player carries the strongest light.
+them; `Telegraph.DefaultMaterial` is set by the lighting), and the player carries the strongest light, except in the
+Core (look pass 2): on its off-white floor any light around him read as a big white halo, so he has none there and
+stands out by colour against the pale floor.
+
+Look, dressing and atmosphere assets carry a `builderVersion`: an asset made by an older pass of its builder is rebuilt
+once (`EditorAssetUtil.RebuildIfOlder`), then it is create-only again. Look pass 2 is version 2; look pass 3 is
+dressing version 4 and atmosphere version 3.
 
 ## Room sets and landmarks (S8)
 
@@ -51,6 +57,14 @@ by `FloorDressingBuilder` from Kenney cells: tune it in the Inspector), followin
 landmarks". The room layouts stay the level's (docs/rooms.md); the dressing is what fills them on that floor, placed
 at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame after the floor is generated:
 
+- **Calm floor** (look pass 2): every floor cell is redrawn at runtime with one plain solid tile in the floor's colour
+  (about a third of the walls' brightness, so props, notes, pickups and enemies stand out; the Core is off-white under
+  dark blue-grey line art instead), with ~10% sparse variants (grit, grass, pebbles, wet tiles) over a solid underlay,
+  optionally a subtle checker (Konbini marble, Godrick flagstones) or, in the Training Set, a stitched second floor with
+  a glitch seam. Only the floor tilemap changes; the walls (which carry the collider) are never touched.
+- **Groups** (look pass 2): pieces placed together, in the open or as a row along the north / south wall: campfire
+  camps, neon signs, vending rows, food stalls, parked cars, ramparts, glued statues, floating words. Obstacle blocks
+  get a solid backing under their cover sprite, so they read as one thing.
 - **Wall props** on the tiles along the outer walls, **open props** (small, so they never read as cover) on the
   open floor, **decals** snapped to tiles (translucent: cracks, puddles, other tiles), **cover** sprites drawn over the
   obstacle blocks (which already block movement and shots), and per-floor floor / wall tile tints.
@@ -61,15 +75,35 @@ at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame
 
 | Floor | Room set | Landmark room |
 | --- | --- | --- |
-| 1-1 streets | vending machines, arcades, food stalls, holo-ads, parked cars over obstacles, puddles | start: the neon bar (BAR sign, counter, stools, booths, jukebox) |
-| 1-2 Konbini Plaza | elevators, front desks, sofas, server racks, marble slabs; pulsing red alarm lights in combat rooms | exit: the penthouse suite with the chip case |
-| 1-3 Arasnacka Tower | glass panels, company logo, scanners, turnstiles, barriers over obstacles | boss: the rooftop helipad (H, ring, edge lights) |
-| 2-1 Limpgrave | trees, broken arches, ruined walls, camps, campfires, grass, bushes over obstacles | start: the Site of Lace (glow ring, arch, pillars) |
-| 2-2 Stormfail Castle | banners, torches, barrels, crates, rubble, bones | landing: the sealed front gate and the side-path sign |
-| 2-3 Godrick | glued-on statue arms, statues, bead strings, candelabras | boss: the courtyard under the broken tower |
-| 3-1 Data Lake | water tiles and ripples, floating files, pools over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
-| 3-2 Training Set | Cyberjunk and Elden tiles, walls and props stitched together | exit: a wall of every archived game's title screen |
-| 3-3 ASSIST | faint circuit traces only (the arena stays white and empty) | none |
+| 1-1 streets | neon signs (RAMEN, HOTEL, OPEN, 24H) with small lights, vending rows, food stalls, parked cars along walls; cars, vans, crates over obstacles; puddles with neon reflections | start: the neon bar (BAR sign, counter, stools, booths, jukebox) |
+| 1-2 Konbini Plaza | subtle marble checker, front desks, elevator banks with a floor number, lounges; pulsing red alarm lamps in combat rooms | exit: the penthouse suite with the chip case |
+| 1-3 Arasnacka Tower | glass panels, company sign, scanners, turnstiles, security desks, barriers over obstacles | boss: the rooftop helipad (H, ring, edge lights) |
+| 2-1 Limpgrave | a grass field: broken arches, ruins, trees, campfire camps (two tents, a pack, a fire with logs and a flame, stumps) against a wall; boulders and ruin blocks over obstacles | start: the Site of Lace (a soft pulsing ring, arch, pillars, a camp in the corner) |
+| 2-2 Stormfail Castle | stone floor, ramparts (battlements and torches), banners, barrels, crates, rubble | landing: the sealed front gate (towers, arch, portcullis, a glowing gold seal) and the side-path sign |
+| 2-3 Godrick | statues with glued-on arms, bead strings, candelabras, banners | boss: the throne hall, turned to face the door you come in by: throne and crown on a wide dais at the far end, carpet and floor rings, four braziers with warm light pools, twenty big statues with glued arms along both walls |
+| 3-1 Data Lake | off-white water with dark ripples, words floating in their own ripples along the walls (S12, lighter), floating files, deep water over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
+| 3-2 Training Set | stitched floors with glitch seams; chunks of Cyberjunk (neon wall, BAR sign, vending machine) next to castle brick | exit: a wall of archived title screens, titles spelled out (CYBERJUNK 2177, ELDEN NECKLACE, SPACE ROCKS II, KART QUEST 64) |
+| 3-3 ASSIST | a plain white floor and dark walls, almost nothing else | none |
+
+Look pass 3: anything that looks solid (cars, stalls, desks, safes, vending machines, statues) stands against a wall or
+in a corner; only floor-level pieces (puddles, rugs, cracks, pebbles) go in the open. `RoomDressing.SolidInOpen`
+counts any that end up three or more cells from every wall (the smoke test wants none).
+
+## Motion and characters (look pass 3)
+
+- **Characters** (`CharacterLook`, added by `ArtApplier`): walk frames made at runtime from the Kenney cell
+  (`WalkFrames`: left foot up, right foot up, a one-pixel idle breath), stepped by distance walked; enemies face where
+  they walk (the player faces his aim); a soft shadow under the feet (under the telegraphs); enemies drop in through a
+  short beam with a ring on the floor.
+- **Bosses** (`BossPresence`): Adam Smashed drawn 1.3x (collider unchanged) with a glow of his own shape and a light,
+  and at "Firmware update" a spinning cyan gear implant bolted to his temple; Godrick with a warm glow and, in phase
+  2, a dragon head glued onto his arm; ASSIST with a slow pulse, a soft dark aura, and glitch flickers (sideways jumps,
+  cyan / magenta slices) that come more often as its HP drops.
+- **Idle motion** (`IdleMotion`): fires flicker with their light (campfires, braziers, torches, candelabras), neon
+  letters stutter, the Site of Lace pulses, the Data Lake's words bob and soft rings spread and fade, ground messages
+  and the apartment's things breathe a soft glow, 4472's notes and the fridge drawing sway.
+- **Rewards**: fragments, the Noonveil pickup and the upgrade cards pop in (`PopIn`); credits fly in as coins with a
+  "+N" in the sheet's digits and a chime, upgrades and fragments burst into sparkles (`RewardEffects`).
 
 ## Atmosphere (S8)
 
@@ -82,8 +116,8 @@ gaps.
 | Floor | Particles | Other | Backdrop |
 | --- | --- | --- | --- |
 | 1-1 / 1-2 / 1-3 | rain (150 / 60 indoors / 190 on the roof) | the dressing's neon lights cut out now and then | the data-center skyline with amber lights, two layers |
-| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree on the horizon over a forest line |
-| 3-1 Data Lake | floating letters (nameless words), just over the floor | ripples in the room on screen | the white void (faint frames) |
+| 2-1 / 2-2 / 2-3 | embers and falling leaves (leaves fewer, embers more, floor by floor) | | the golden tree far back, partly behind the hills: a dark trunk and branches, a canopy of round crowns with a lit gold edge, over a line of far hills and a forest line |
+| 3-1 Data Lake | whole words drifting slowly in the void around the rooms and along their walls; at most 3 near his path inside a room, lighter (S12: `Outside Rooms`, `Edge Band`, `Max In Room`) | soft rings spreading and fading (two at a time) in the room on screen | the white void (faint frames) |
 | 3-2 Training Set | copied rain, embers and letters | dressing sprites glitch (jump, flip, cyan / gold) | a pale copied skyline and golden tree |
 | 3-3 ASSIST | a few pale letters | | the white void |
 
@@ -103,6 +137,35 @@ gaps.
 Effects use the unlit material (bright under any level light) and one pool. All tunables are on the Feel asset, the
 camera components (written by the scene builder) or `SceneFader`'s fields.
 
+## Story scenes and UI (S8)
+
+- **Story places** (Opening, Workplace, Hub, Ending, Epilogue) get a look like the levels (`LevelLook_{place}`: global
+  light, post-processing), their own point lights placed by `MetaSceneBuilder` (the office's window light and monitor
+  glow, the apartment's orange window glow and screens, the data centers' orange glow on the walk-out, the badge
+  reader's red in the lobby, morning light in the epilogue) and slow motes (`Atmosphere_{place}`: office dust, warm
+  dust at home, ash on the walk-out, sunlit dust in the epilogue).
+- **The Opening (S19)**: his corner of the apartment at 11:48 PM, seen from behind his chair, in the Hub's style
+  (`MetaSceneBuilder.OpeningRoom`: Kenney cells, the Hub's brick wall and orange haze). A curtained window with the
+  shared skyline, the desk with the monitor showing code (him a silhouette against it), a desk lamp and a floor lamp,
+  a bookshelf, a poster, the bed's end and a wall clock at 11:48. Lit by the window glow, the monitor and the two
+  lamps under `LevelLook_Opening` (unchanged); warm motes (`Atmosphere_Opening`); the night overlay is now light (0.15).
+- **Dialogue box colours per speaker**: `Data/UI/SpeakerStyles.asset` (`SpeakerStyleData`, create-only via
+  `SpeakerStyleBuilder`): box, side stripe and name colour. Daniel (4471) green, ASSIST violet, system text terminal
+  green, 4472's notes and note.txt paper/amber, Cyberjunk voices cyan/pink, Elden voices stone/gold, the players'
+  messages ("left by ...") warm orange. Unlisted speakers keep the theme's colours.
+- **One skyline** (look pass 2): `Data/Art/Skyline.asset` (`SkylineData`, made by `SkylineBuilder`) is the city for the
+  title, the opening's window, the ending's walk-out and the apartment window: varied building widths and heights,
+  near-black silhouettes, sparse lit windows that blink, a soft orange gradient glow behind them. `SkylineLayout` lays
+  it out; `TitleSkyline` draws it in the UI, `WorldSkyline` in the world (scaled from reference pixels, clipped to its
+  window, unlit).
+- **Apartment** (look pass 2): one warm plank colour with seams and staggered joints instead of a repeating tile, a rug,
+  a floor lamp with a warm light by the bed, a desk lamp, a small light on every thing he can use.
+- **Title screen**: `TitleSkyline` (UI) behind the menu: a low data-center skyline of near-black block silhouettes in
+  two drifting layers (stepped tops, a few antennas), a few small lit windows that blink, a soft orange glow along the
+  horizon, rain, and a short glitch on the title every few seconds. Everything is drawn behind the menu: the buildings
+  stay under the lowest button (smoke-checked), the rain never crosses the title / menu column (**Rain Clear Zone**,
+  faded over **Rain Soft Edge**), and a dark band at the bottom keeps the hint text readable.
+
 ## Readability rules
 
 | Rule | How |
@@ -110,7 +173,7 @@ camera components (written by the scene builder) or `SceneFader`'s fields.
 | The player is the brightest, most saturated thing on screen | Neon green (`player.body`), the same in every level. Every other tint is less saturated or darker. A dark 1 px outline (`SpriteOutline`, colour `outline`) is drawn around the player, enemies and bosses, so they also read on the Core's white floor. |
 | Every enemy telegraph uses the same red | `telegraph` is written into every enemy's and boss's Telegraph Color and the WaveSpawner's spawn warnings. The smoke test checks that all live enemies share one colour. Nothing else on screen uses that red. |
 | Enemies use a hue the walls don't | Each level has one enemy hue family that its walls and floor never use: magenta/pink in Cyberjunk (cyan walls), spectral blue in Elden Necklace (gold-gray walls, gray and moss floor), dark violet in the Core (gray-blue walls). Roles differ by sprite and lightness. Bosses and turrets too. Never red (telegraphs), orange (enemy shots) or green (the player). |
-| Every projectile is outlined | A dark 1 px outline on every projectile, player and enemy (`SpriteOutline` with World Pixels on, so it stays one world pixel on tiny scaled sprites). |
+| Every projectile is outlined | A dark 1 px outline on every projectile, player and enemy (`SpriteOutline` with World Pixels on, so it stays one world pixel on tiny scaled sprites). S12: in the Core, enemy bullets get a solid near-black 2 px ring all the way round (`LevelLook_L3`'s Enemy Shot Outline; `LevelLighting` restyles every enemy shot as it launches). |
 | Player and enemy projectiles use different colours | Player: pale lime (`player.bullet`, `player.wave`), darker green on the Core's white floor (`l3.player.bullet`, `l3.player.wave`, picked per level at runtime by `PlaceTint`). Enemies: orange (`enemy.bullet` and every other enemy projectile, including ASSIST's copies of your bullets, which keep your bullet's shape). |
 | Pickups and fragments glow and bob | `GlowBob`: a bigger, translucent copy of the sprite behind it that pulses, plus a bob (weapon pickups already bob through `WeaponPickup`). Reward gold in every level. The fragment floats in the middle of each fragment room and goes away once a fragment is taken there or the player has left. |
 

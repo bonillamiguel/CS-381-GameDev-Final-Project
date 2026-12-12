@@ -15,5 +15,5 @@ MonoBehaviour:
   id: shop-buy-meta-dash
   lines:
   - speaker: 4471
-    text: Standing desk. Very productive. Totally.
+    text: I'll stand. Sometimes.
     portrait: {fileID: 0}

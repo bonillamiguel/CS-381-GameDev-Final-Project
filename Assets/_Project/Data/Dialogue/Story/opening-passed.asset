@@ -15,8 +15,11 @@ MonoBehaviour:
   id: opening-passed
   lines:
   - speaker: 4471
-    text: All tests passed. I actually did it.
+    text: ...It passed.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: Huh.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: 'Congratulations, Employee 4471. Historical note: these problems were mainly used for job interviews. Filing under Hobbies, Unproductive.'
+    text: Nice work! Next time, just ask. I can solve these instantly.
     portrait: {fileID: 0}

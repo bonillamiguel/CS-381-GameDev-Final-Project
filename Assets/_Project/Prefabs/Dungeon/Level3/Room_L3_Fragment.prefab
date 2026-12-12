@@ -2879,6 +2879,7 @@ GameObject:
   - component: {fileID: 1553333483710210564}
   - component: {fileID: 4238931682441730904}
   - component: {fileID: 7394186235855009697}
+  - component: {fileID: 4017280057485895201}
   m_Layer: 0
   m_Name: Fragment
   m_TagString: Untagged
@@ -2992,6 +2993,30 @@ MonoBehaviour:
   glowScale: 1.6
   glowPulse: 0.6
   pulseSpeed: 3
+--- !u!114 &4017280057485895201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6168440705703465414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 457e8fc3f6574269a1b3c520f6eb8cb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.PopIn
+  playOnEnable: 0
+  time: 0.4
+  overshoot: 2.2
+  delay: 0
+  unscaledTime: 1
+  ringSprite: {fileID: 185968786, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  sparkleSprite: {fileID: 751755639, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  color: {r: 1, g: 0.9, b: 0.45, a: 0.9}
+  ringSize: 2
+  sparkles: 6
+  sparkleDistance: 1
+  sortingOrder: 20
 --- !u!1 &6220248199322936991
 GameObject:
   m_ObjectHideFlags: 0

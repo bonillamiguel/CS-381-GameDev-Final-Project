@@ -15,14 +15,14 @@ MonoBehaviour:
   id: bestiary-hand-drawn-map
   lines:
   - speaker: archived from
-    text: 'not archived: his own memory'
+    text: a player's scanned paper map, with a coffee stain on the boss room
     portrait: {fileID: 0}
-  - speaker: inspired by
-    text: graph-paper maps of old dungeon crawlers
+  - speaker: reminds him of
+    text: the maps he drew of games as a kid
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: I have a map. It is better.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Mine has a coffee stain where the boss is.
+    text: They drew every room by hand. For fun.
     portrait: {fileID: 0}

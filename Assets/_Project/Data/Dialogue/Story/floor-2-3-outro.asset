@@ -14,12 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-2-3-outro
   lines:
-  - speaker: 4471
-    text: I want to leave one too. I don't know if anyone will ever read it.
+  - speaker: GODRICK
+    text: They were... all... mine...
     portrait: {fileID: 0}
   - speaker: 4471
-    text: There's one more folder under this. It isn't a game.
-    portrait: {fileID: 0}
-  - speaker: ASSIST
-    text: Correct, Employee 4471. It is me.
+    text: I want to leave one too.
     portrait: {fileID: 0}

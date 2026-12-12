@@ -45,7 +45,9 @@ namespace Game.UI
 
         [Header("Stock")]
         [SerializeField, Min(0)] private int upgradeChoices = 2;
-        [SerializeField, Min(0)] private int upgradePrice = 35;
+        [Tooltip("S12: 55 (was 35), so a run buys about one upgrade every other shop without Heat.")]
+        [SerializeField, Min(0)] private int upgradePrice = 55;
+
         [SerializeField, Min(0)] private int healPrice = 20;
         [SerializeField, Range(0f, 1f)] private float healFraction = 0.4f;
 

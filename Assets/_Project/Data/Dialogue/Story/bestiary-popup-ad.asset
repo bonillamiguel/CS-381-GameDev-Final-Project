@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the in-world ads that shout at you in Cyberpunk 2077
+    text: the ads that shout at you from every wall of a future city
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: The only content in the archive with a working business model.

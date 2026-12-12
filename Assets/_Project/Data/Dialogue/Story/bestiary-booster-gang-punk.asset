@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the chrome-crazy street gangs of Cyberpunk 2077
+    text: street gangs with more chrome than sense
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Unlicensed body modifications. Twelve of them. All expired.

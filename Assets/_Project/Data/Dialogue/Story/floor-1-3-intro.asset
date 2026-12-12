@@ -14,12 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-1-3-intro
   lines:
-  - speaker: 
-    text: '> floor 3 of 3: Adam Smashed'
+  - speaker: card
+    text: 'floor 3 of 3: Arasnacka Tower.'
     portrait: {fileID: 0}
-  - speaker: KAY (archived)
-    text: In the end I let him keep the chip. It was easier than thinking.
+  - speaker: JOHNNY SILVERWARE
+    text: You don't need to think about it, kid. I already did.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: That's the bad ending. You can tell by the music.
+    text: ...He's got someone in his head too.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: It's just a story.
     portrait: {fileID: 0}

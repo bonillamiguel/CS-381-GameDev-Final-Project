@@ -108,6 +108,7 @@ MonoBehaviour:
   color: {r: 0.03, g: 0.03, b: 0.05, a: 0.85}
   pixels: 1
   worldPixels: 0
+  allAround: 0
 --- !u!1 &1527833748719282695
 GameObject:
   m_ObjectHideFlags: 0
@@ -173,6 +174,8 @@ GameObject:
   - component: {fileID: 2248796108694664868}
   - component: {fileID: 1355436138425043543}
   - component: {fileID: 4588239342686015896}
+  - component: {fileID: 4252989741026660042}
+  - component: {fileID: 97993600410822044}
   m_Layer: 0
   m_Name: Boss_Assist
   m_TagString: Untagged
@@ -298,6 +301,9 @@ MonoBehaviour:
   corpseTime: 0
   contactInterval: 0.8
   contactKnockback: 4
+  avoidWalls: 1
+  pathRefreshInterval: 0.3
+  waypointReachedDistance: 0.35
   telegraphLineSprite: {fileID: 21300000, guid: 1eb6798bf265b6e4c88a69f7f841d8ef, type: 3}
   telegraphAreaSprite: {fileID: 21300000, guid: 9167f5676334f114789b76b4d898ed2c, type: 3}
   telegraphColor: {r: 1, g: 0.12, b: 0.12, a: 0.55}
@@ -306,6 +312,8 @@ MonoBehaviour:
   phase2TelegraphMultiplier: 0.8
   phase2CooldownMultiplier: 0.75
   phaseChangeInvincibility: 1.2
+  phaseLineWait: 1
+  loseTrackSeconds: 0.3
   phase2Tint: {r: 0.45, g: 0.08, b: 0.12, a: 1}
   phaseChangeShake: 0.45
   keepDistance: 6
@@ -318,7 +326,7 @@ MonoBehaviour:
   bulletSpeed: 13
   leadFactor: 1
   volleyShots: 3
-  volleyInterval: 0.12
+  volleyInterval: 0.32
   volleySpread: 5
   aimLineLength: 14
   wallTelegraph: 1.2
@@ -333,10 +341,55 @@ MonoBehaviour:
   ringTelegraphRadius: 2.8
   ringBullets: 22
   ringGap: 40
+  ringGapOffset: {x: 100, y: 170}
   ringBulletSpeed: 7
-  copyCount: 3
+  upgradesPerCopy: 7
+  maxCopies: 4
   healPerMaxHp: 4
+  healPerCharge: 0.1
   bulletLifetime: 3
+  hpPowerShare: 1
+  hpPowerExponent: 1.4
+  hpPerUpgrade: 0
+  maxHealthScale: 10
+  damagePerUpgrade: 0.02
+  maxDamageScale: 1.6
+  dashTelegraph: 0.55
+  dashDistance: 7
+  dashSpeed: 22
+  dashWidth: 1.4
+  dashHitRadius: 1.7
+  dashDamageMultiplier: 1.3
+  dashKnockback: 9
+  copiedHoming: 0.3
+  multishotSpread: 14
+  multishotDamage: 0.6
+  slamTelegraph: 0.8
+  slamRadius: 3.4
+  slamReach: 2.5
+  slamDamageMultiplier: 1.5
+  slamKnockback: 12
+  slamFlashColor: {r: 0.4, g: 0.9, b: 1, a: 0.7}
+  fragmentFailColor: {r: 1, g: 0.3, b: 0.35, a: 0.8}
+  cursorInterval: 1.1
+  phase2CursorInterval: 0.9
+  cursorDelay: 1
+  cursorLock: 0.4
+  cursorRadius: 1
+  cursorDamageMultiplier: 1
+  cursorKnockback: 3
+  cursorFlashColor: {r: 1, g: 0.35, b: 0.35, a: 0.7}
+  relocateRange: 8
+  relocateTelegraph: 0.8
+  relocateDistance: 4.5
+  relocateFlashColor: {r: 0.4, g: 0.8, b: 1, a: 0.7}
+  gridTelegraph: 1.1
+  gridLaneWidth: 1.6
+  gridLaneSpacing: 3.6
+  gridMaxLanes: 8
+  gridDamageMultiplier: 1.2
+  gridKnockback: 4
+  gridFlashColor: {r: 1, g: 0.3, b: 0.3, a: 0.6}
   patternsPerTier: 1
   spiralShots: 20
   spiralInterval: 0.06
@@ -377,6 +430,78 @@ MonoBehaviour:
   updateInterval: 0.1
   debugSkipKey: 104
   debugSkipTo: 10
+--- !u!114 &4252989741026660042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2587269538560676006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcaf1ef3809a4e8f855eb985a176d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.CharacterLook
+  body: {fileID: 1413422076822862181}
+  walkCycle: 0
+  stepsPerUnit: 2.4
+  walkSpeed: 0.35
+  breathTime: 1.6
+  faceMovement: 0
+  shadowSprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  shadowColor: {r: 0, g: 0, b: 0, a: 0.35}
+  shadowWidth: 0.8
+  shadowFlatness: 0.32
+  shadowOrder: 2
+  spawnIn: 0
+  spawnTime: 0.45
+  dropHeight: 0.6
+  ringSprite: {fileID: 0}
+  beamSprite: {fileID: 0}
+--- !u!114 &97993600410822044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2587269538560676006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4608fcce299e4192aed942c4e36deb48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.BossPresence
+  body: {fileID: 1413422076822862181}
+  bodyScale: 1
+  pulseAmount: 0.04
+  pulsePeriod: 3.2
+  glowColor: {r: 0, g: 0, b: 0, a: 0}
+  phase2GlowColor: {r: 0, g: 0, b: 0, a: 0}
+  glowScale: 1.2
+  phase2GlowScale: 1.35
+  lightRadius: 0
+  lightIntensity: 0.7
+  auraColor: {r: 0.06, g: 0.02, b: 0.1, a: 0.3}
+  auraScale: 1.45
+  phase2Sprite: {fileID: 0}
+  phase2Color: {r: 1, g: 1, b: 1, a: 1}
+  phase2Offset: {x: 0, y: 0}
+  phase2Size: 1
+  phase2Tilt: 0
+  phase2FlipX: 0
+  phase2Spin: 0
+  phase2LightRadius: 0
+  phase2LightColor: {r: 1, g: 1, b: 1, a: 1}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  seams: 3
+  popTime: 0.45
+  glitchSprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  glitchColorA: {r: 0.25, g: 0.9, b: 1, a: 0.85}
+  glitchColorB: {r: 1, g: 0.25, b: 0.6, a: 0.85}
+  glitchGapFull: 2.6
+  glitchGapLow: 0.25
+  glitchTime: 0.1
+  glitchShift: 0.08
 --- !u!1 &3084065251889905235
 GameObject:
   m_ObjectHideFlags: 0

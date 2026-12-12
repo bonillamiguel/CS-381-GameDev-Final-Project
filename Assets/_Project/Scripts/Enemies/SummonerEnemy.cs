@@ -142,7 +142,10 @@ namespace Game.Enemies
                 GameObject prefab = summonedCount++ % 2 == 1 && rangedMinionPrefab != null ? rangedMinionPrefab : minionPrefab;
                 GameObject minion = Instantiate(prefab, spots[i], Quaternion.identity, parent);
                 if (minion.TryGetComponent(out EnemyBase ai))
+                {
                     ai.SetHomeRoom(HomeRoom);
+                    ai.SetDamageMultiplier(DamageMultiplier); // S12: minions hit as hard as the level's other enemies
+                }
                 minions.Add(minion);
             }
             spots.Clear();

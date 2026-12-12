@@ -15,5 +15,5 @@ MonoBehaviour:
   id: shop-buy-meta-max-hp
   lines:
   - speaker: 4471
-    text: My back already thanks me.
+    text: ...Oh, that's better.
     portrait: {fileID: 0}

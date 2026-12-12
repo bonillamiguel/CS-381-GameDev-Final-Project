@@ -1,0 +1,454 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L2-2
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 2
+  floor: 2
+  place: Stormveil Castle
+  wallProps:
+  - name: Battlement
+    sprite: {fileID: 1729736358, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Banner
+    sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Torch
+    sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+    motion: 3
+  - name: Portcullis
+    sprite: {fileID: -387823757, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Barrel
+    sprite: {fileID: 991867116, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Crates
+    sprite: {fileID: -1387834193, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  floorProps:
+  - name: Rubble
+    sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 0.7
+    weight: 3
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Bones
+    sprite: {fileID: 161658433, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.8, g: 0.78, b: 0.7, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Helmet
+    sprite: {fileID: -1632593493, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    scale: 0.6
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  decals:
+  - name: Rubble
+    sprite: {fileID: -1847494102, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Moss
+    sprite: {fileID: 1194947933, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.33, g: 0.45, b: 0.24, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  cover:
+  - name: Crates
+    sprite: {fileID: -1387834193, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Barrel
+    sprite: {fileID: 991867116, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Rubble
+    sprite: {fileID: -290826613, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Wall chunk
+    sprite: {fileID: 1729736358, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  wallPropsPer100: 5
+  floorPropsPer100: 2
+  decalsPer100: 2.5
+  coverShare: 1
+  minPerRoom: 6
+  coverBacking: {r: 0.24, g: 0.23, b: 0.21, a: 1}
+  groups:
+  - name: Rampart
+    weight: 3
+    alongWall: 1
+    pieces:
+    - name: Battlement
+      sprite: {fileID: 1729736358, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+      position: {x: -1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Battlement
+      sprite: {fileID: 1729736358, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Battlement
+      sprite: {fileID: 1729736358, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+      position: {x: 1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Torch
+      sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+      position: {x: 2, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 3
+  - name: Supply corner
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Crates
+      sprite: {fileID: -1387834193, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Barrel
+      sprite: {fileID: 991867116, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+      position: {x: 1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Barrel
+      sprite: {fileID: 991867116, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+      position: {x: 0.5, y: 0.9}
+      scale: {x: 0.8, y: 0.8}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+  groupsPerRoom: 1
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 0.95, g: 0.95, b: 0.92, a: 1}
+  floorBase: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  floorColor: {r: 0.165, g: 0.16, b: 0.15, a: 1}
+  floorVariants:
+  - name: Pebble
+    sprite: {fileID: 2140035997, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.21, g: 0.2, b: 0.19, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Rubble
+    sprite: {fileID: -1847494102, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.2, g: 0.19, b: 0.18, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Grit
+    sprite: {fileID: 1194947933, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.2, g: 0.195, b: 0.185, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  variantShare: 0.1
+  checkerColor: {r: 0, g: 0, b: 0, a: 0}
+  stitchColor: {r: 0, g: 0, b: 0, a: 0}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  builderVersion: 5
+  landmarkRoom: 0
+  landmarkName: The side path next to the sealed front gate
+  landmark:
+  - name: Gate tower
+    sprite: {fileID: 1647311385, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -6, y: 3}
+    scale: {x: 1.4, y: 2.2}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Gate tower
+    sprite: {fileID: 1647311385, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -2, y: 3}
+    scale: {x: 1.4, y: 2.2}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Gate arch
+    sprite: {fileID: -1225483155, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -4, y: 3.1}
+    scale: {x: 2.8, y: 2.4}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Portcullis
+    sprite: {fileID: -387823757, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.4, b: 0.36, a: 1}
+    position: {x: -4, y: 2.9}
+    scale: {x: 2.2, y: 1.8}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Seal glow
+    sprite: {fileID: -192058095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.8, b: 0.35, a: 0.14}
+    position: {x: -4, y: 2.6}
+    scale: {x: 3.2, y: 2.6}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Golden seal
+    sprite: {fileID: -229439047, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: -4, y: 2.7}
+    scale: {x: 1.1, y: 1.1}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 1
+    motion: 0
+  - name: Rubble
+    sprite: {fileID: 1797574073, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: -5.5, y: 1.2}
+    scale: {x: 0.8, y: 0.8}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Rubble
+    sprite: {fileID: -290826613, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.38, g: 0.37, b: 0.33, a: 1}
+    position: {x: -2.6, y: 1.3}
+    scale: {x: 0.8, y: 0.8}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Banner
+    sprite: {fileID: -1785757830, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: -0.5, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Torch
+    sprite: {fileID: -49309044, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: 1, y: 3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 3
+  - name: Side path sign
+    sprite: {fileID: -31966104, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    position: {x: 4.5, y: 1.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Arrow
+    sprite: {fileID: 2010876387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.82, b: 0.38, a: 1}
+    position: {x: 5.5, y: 2.5}
+    scale: {x: 0.8, y: 0.8}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Path stones
+    sprite: {fileID: 2140035997, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: 5.5, y: -1.5}
+    scale: {x: 1, y: 1}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Path stones
+    sprite: {fileID: 2140035997, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.53, b: 0.47, a: 1}
+    position: {x: 4.5, y: -1.5}
+    scale: {x: 1, y: 1}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Crates
+    sprite: {fileID: -1387834193, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    position: {x: 5.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Barrel
+    sprite: {fileID: 991867116, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.5, g: 0.38, b: 0.26, a: 1}
+    position: {x: 4.5, y: -3.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  landmarkOnly: 1
+  landmarkFacesEntrance: 0
+  landmarkFocus: {x: 0, y: 0}
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmSprite: {fileID: 0}
+  alarmPulseSpeed: 2.5

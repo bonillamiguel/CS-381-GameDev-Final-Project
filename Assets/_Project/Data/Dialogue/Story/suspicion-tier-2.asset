@@ -15,5 +15,5 @@ MonoBehaviour:
   id: suspicion-tier-2
   lines:
   - speaker: ASSIST
-    text: Behavioral drift detected. Additional security processes have been assigned to your session.
+    text: I've added some extra security to your session. For your safety.
     portrait: {fileID: 0}

@@ -24,6 +24,11 @@ namespace Game.Story
         [SerializeField] private Vector2 noCombatSpot = new Vector2(0f, 3.5f);
         [Tooltip("Keeps the note this far from any other readable (a ground message).")]
         [SerializeField, Min(0f)] private float spacing = 2f;
+        [Tooltip("No combat rooms: how many rings of spots (Spacing x 1.1 apart) around the usual one are tried when it's " +
+                 "taken by a message or can't be walked to.")]
+        [SerializeField, Min(0)] private int nudgeRings = 3;
+        [Tooltip("The player's collider radius, for the walk-to check on that spot.")]
+        [SerializeField, Min(0.05f)] private float reachRadius = 0.45f;
         [SerializeField] private string promptText = "[E] read the note";
 
         [Header("Look (S5 playtest: not like the players' messages)")]
@@ -97,7 +102,7 @@ namespace Game.Story
                         spots.Add((room, point.position));
             }
             if (spots.Count == 0 && generator.StartRoom != null)
-                spots.Add((generator.StartRoom, (Vector2)generator.StartRoom.transform.position + noCombatSpot));
+                spots.Add((generator.StartRoom, NoCombatSpot(generator.StartRoom)));
             if (spots.Count == 0)
                 return;
 
@@ -118,6 +123,28 @@ namespace Game.Story
                     .Configure(noteTint, noteScale, glowColor, glowDiameter, glowPulse, glowPulseSpeed);
             Placed.Read += HandleRead;
             PlacedIndex = index;
+        }
+
+        /// <summary>
+        /// Where the note lies on a floor with no combat rooms (boss floors: the antechamber). The usual spot unless a
+        /// ground message is already within Spacing there (S8: Godrick's "you can do this. we all did." by the boss door
+        /// lay 1.2 units from it) or the player can't walk to it; then the closest spot around it that is clear of both.
+        /// </summary>
+        private Vector2 NoCombatSpot(Room room)
+        {
+            Vector2 centre = room.transform.position;
+            Vector2 usual = centre + noCombatSpot;
+            Physics2D.SyncTransforms(); // the rooms were placed this frame
+            float step = spacing * 1.1f;
+            for (int ring = 0; ring <= nudgeRings; ring++)
+                for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
+                {
+                    float angle = k * Mathf.PI / 4f;
+                    Vector2 at = usual + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * step * ring;
+                    if (!Readable.AnyWithin(room.transform, at, spacing) && RoomReachability.Reaches(room, at, reachRadius))
+                        return at;
+                }
+            return usual;
         }
 
         private void HandleRead(Readable readable)

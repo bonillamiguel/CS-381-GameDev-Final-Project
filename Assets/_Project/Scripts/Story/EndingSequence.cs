@@ -84,7 +84,21 @@ namespace Game.Story
         [SerializeField, Min(1f)] private float creditsSpeed = 120f;
         [SerializeField] private string creditsRoleColor = "#6A9955";
 
-        public Phase Current { get; private set; }
+        private Phase current;
+        private readonly List<Phase> visited = new List<Phase>();
+
+        public Phase Current
+        {
+            get => current;
+            private set
+            {
+                current = value;
+                if (!visited.Contains(value))
+                    visited.Add(value);
+            }
+        }
+        /// <summary>Every phase played so far, in order (smoke: a short phase can pass between two looks).</summary>
+        public IReadOnlyList<Phase> Visited => visited;
         public int NotificationsShown { get; private set; }
         public bool AccessDeniedShown { get; private set; }
         public bool EmptyChairShown => emptyChair != null && emptyChair.activeSelf;

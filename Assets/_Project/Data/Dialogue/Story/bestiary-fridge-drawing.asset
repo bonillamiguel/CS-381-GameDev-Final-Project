@@ -15,14 +15,14 @@ MonoBehaviour:
   id: bestiary-fridge-drawing
   lines:
   - speaker: archived from
-    text: 'not archived: his own memory'
+    text: a six-legged dragon a kid drew of the game, scanned into the files by their mom
     portrait: {fileID: 0}
-  - speaker: inspired by
-    text: the first thing anyone ever draws
+  - speaker: reminds him of
+    text: the dragon he drew at seven, which his mom kept on the fridge
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Low resolution. Disproportionate emotional value.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: A dragon with six legs. Mom kept it for twenty years.
+    text: Six legs. Mine had six legs too. Nobody told us dragons have four.
     portrait: {fileID: 0}

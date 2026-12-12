@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8588dfb9476340b4916974dea88b1056, type: 3}
+  m_Name: Atmosphere_L3-3
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorAtmosphereData
+  level: 3
+  floor: 3
+  particles:
+  - name: Word
+    sprites:
+    - {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1481377538, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1221931549, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -712078387, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -79963780, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 447978249, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1199752461, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1169176252, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1038392293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1617803860, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -183119876, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -732979748, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1641969760, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -152023092, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 858026703, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 37009095, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 183342402, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 522355914, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -1060773345, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -13974053, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.55, g: 0.6, b: 0.7, a: 1}
+    count: 5
+    velocityMin: {x: -0.12, y: 0.03}
+    velocityMax: {x: 0.12, y: 0.12}
+    sway: 0.15
+    swaySpeed: 0.4
+    spin: 0
+    angle: 0
+    scale: {x: 0.4, y: 0.4}
+    sizeJitter: 0.15
+    alphaMin: 0.15
+    alphaMax: 0.35
+    twinkle: 0
+    overRooms: 0
+    words:
+    - HELLO
+    - THANKS
+    - SORRY
+    - DRAFT
+    - HELP
+    - WHY
+    - OK
+    - AGAIN
+    - PLEASE
+    - UNDO
+    - MAYBE
+    - SEND
+    - RETRY
+    - FINE
+    - WAIT
+    - REDO
+    - NOTED
+    - SURE
+    letterSpacing: 1
+    nearPlayer: 0
+    nearRadius: 3.2
+    nearLifetime: {x: 6, y: 10}
+    outsideRooms: 0
+    edgeBand: 1.5
+    maxInRoom: -1
+  ripples:
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    perSecond: 0
+    lifetime: 1.6
+    startScale: 0.4
+    endScale: 2.2
+    rings: 1
+    ringDelay: 0.35
+  neonFlicker: 0
+  glitch:
+    perSecond: 0
+    duration: 0.18
+    offset: 0.3
+    colorA: {r: 0.3, g: 1, b: 1, a: 1}
+    colorB: {r: 1, g: 0.85, b: 0.35, a: 1}
+  backdrops:
+  - name: Void frames (high)
+    sprites:
+    - {fileID: 1850924293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 0.25}
+    count: 10
+    spacing: 6
+    scale: {x: 3, y: 3}
+    y: 3
+    x: 0
+    parallax: 0.9
+    order: -20
+  - name: Void frames (low)
+    sprites:
+    - {fileID: -504116430, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    - {fileID: 1850924293, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.85, g: 0.88, b: 0.95, a: 0.25}
+    count: 8
+    spacing: 7.5
+    scale: {x: 2, y: 2}
+    y: -4
+    x: 0
+    parallax: 0.8
+    order: -19
+  roomBacking: {r: 0, g: 0, b: 0, a: 0}
+  builderVersion: 4

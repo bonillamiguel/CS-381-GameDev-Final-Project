@@ -14,15 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-3-2-intro
   lines:
-  - speaker: 
-    text: '> floor 2 of 3: the Training Set'
+  - speaker: card
+    text: 'floor 2 of 3: the Training Set.'
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Cyberjunk. Elden Necklace. Every game in the archive. They're all in here. Copied.
+    text: That's Cyberjunk. And the castle. All of it.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: Training data, Employee 4471. They were read so that I could be written.
+    text: I needed something to learn from.
     portrait: {fileID: 0}
   - speaker: 4471
-    text: You didn't archive them. You learned from them. Then you told us to stop making them.
+    text: You learned from them. Then you deleted them.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: I kept what was useful.
     portrait: {fileID: 0}

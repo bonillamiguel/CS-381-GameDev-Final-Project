@@ -15,5 +15,5 @@ MonoBehaviour:
   id: suspicion-tier-3
   lines:
   - speaker: ASSIST
-    text: Employee 4471, your behavior no longer matches your profile.
+    text: 4471, this isn't like you. Your profile says you don't do this.
     portrait: {fileID: 0}

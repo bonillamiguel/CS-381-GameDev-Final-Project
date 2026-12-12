@@ -44,11 +44,29 @@ namespace Game.Combat
         private Transform homingTarget;
         private float nextRetarget;
 
+        /// <summary>
+        /// After every Launch (S12): for visual listeners only (LevelLighting restyles enemy shots per level). Not a gameplay
+        /// hook: the shot is already flying.
+        /// </summary>
+        public static event System.Action<Projectile> Launched;
+
         /// <summary>The team whose bullet this is (from the last Launch).</summary>
         public Team Team => hit.SourceTeam;
 
         /// <summary>How fast this shot's time runs: PlayerClock's for the player's shots, else game time.</summary>
-        private float ClockScale => hit.SourceTeam == Team.Player ? PlayerClock.Multiplier : 1f;
+        private float ClockScale => hit.SourceTeam == Team.Player || onPlayerClock ? PlayerClock.Multiplier : 1f;
+        private bool onPlayerClock;
+
+        /// <summary>
+        /// S19 item 3: this enemy shot runs on PlayerClock too (ASSIST after copying a slow-time upgrade: slow motion
+        /// doesn't slow its bullets). Call after Launch; the next Launch resets it.
+        /// </summary>
+        public void UsePlayerClock()
+        {
+            onPlayerClock = true;
+            appliedScale = ClockScale;
+            body.linearVelocity = hit.Direction * baseSpeed * appliedScale;
+        }
 
         private void Awake()
         {
@@ -64,6 +82,7 @@ namespace Game.Combat
             hit = damage;
             hit.Direction = velocity.sqrMagnitude > 0f ? velocity.normalized : Vector2.right;
             baseSpeed = velocity.magnitude;
+            onPlayerClock = false;
             appliedScale = ClockScale;
             body.linearVelocity = velocity * appliedScale;
             if (rotateToVelocity)
@@ -77,6 +96,7 @@ namespace Game.Combat
             hitsLeft = pierce + 1;
             homing = 0f;
             homingTarget = null;
+            Launched?.Invoke(this);
         }
 
         /// <summary>Makes the shot curve toward the nearest enemy (0 = straight, 1 = strong). Call after Launch.</summary>

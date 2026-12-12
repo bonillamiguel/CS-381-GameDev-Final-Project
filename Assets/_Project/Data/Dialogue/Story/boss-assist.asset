@@ -15,5 +15,5 @@ MonoBehaviour:
   id: boss-assist
   lines:
   - speaker: ASSIST
-    text: Employee 4471. You have reached a restricted directory. I will now assist you out of it.
+    text: I'm going to help you now. Hold still.
     portrait: {fileID: 0}

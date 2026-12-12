@@ -1,0 +1,517 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2875699e894191b740ab9c882c5fe0, type: 3}
+  m_Name: Dressing_L1-3
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Art.FloorDressingData
+  level: 1
+  floor: 3
+  place: Arasaka Tower
+  wallProps:
+  - name: Glass panel
+    sprite: {fileID: -1121617209, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.45, g: 0.75, b: 0.85, a: 0.85}
+    scale: 1
+    weight: 3
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Company logo
+    sprite: {fileID: 1808431568, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 0
+    motion: 0
+  - name: Scanner
+    sprite: {fileID: 427657138, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+    scale: 1
+    weight: 2
+    light: 1
+    flip: 1
+    motion: 0
+  - name: Turnstile
+    sprite: {fileID: 1482244960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Camera
+    sprite: {fileID: 1432209477, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Plant
+    sprite: {fileID: -1976146189, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.4, g: 0.6, b: 0.55, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Rope post
+    sprite: {fileID: 1883014326, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    scale: 0.8
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Cone
+    sprite: {fileID: -102893019, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 0.7
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  floorProps: []
+  decals:
+  - name: Stripe
+    sprite: {fileID: 19389960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  cover:
+  - name: Barrier
+    sprite: {fileID: 1482244960, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Checkpoint gate
+    sprite: {fileID: -1966578651, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Desk
+    sprite: {fileID: 1602100112, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  wallPropsPer100: 3
+  floorPropsPer100: 2
+  decalsPer100: 1
+  coverShare: 1
+  minPerRoom: 6
+  coverBacking: {r: 0.1, g: 0.1, b: 0.14, a: 1}
+  groups:
+  - name: Neon sign ARASNACKA
+    weight: 2
+    alongWall: 1
+    pieces:
+    - name: Sign panel
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 4.2799997, y: 0.75}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: -1.68, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter R
+      sprite: {fileID: -1466427762, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: -1.26, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: -0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter S
+      sprite: {fileID: -1637546382, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: -0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter N
+      sprite: {fileID: -1322011511, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 0.42, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter C
+      sprite: {fileID: 182531266, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 0.84, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter K
+      sprite: {fileID: -1042572191, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 1.26, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Letter A
+      sprite: {fileID: 345347789, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 1.68, y: 0}
+      scale: {x: 0.42, y: 0.42}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 4
+    - name: Sign light
+      sprite: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 0}
+      position: {x: 0, y: 0.5}
+      scale: {x: 0.1, y: 0.1}
+      flat: 1
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    everyFloor: 1
+  - name: Vending machines
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Vending machine
+      sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+      position: {x: -1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Vending machine
+      sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Vending machine
+      sprite: {fileID: -905446055, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.8, g: 0.9, b: 1, a: 1}
+      position: {x: 1, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Bin
+      sprite: {fileID: -1042539337, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.42, g: 0.48, b: 0.56, a: 1}
+      position: {x: 2, y: 0}
+      scale: {x: 0.8, y: 0.8}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    everyFloor: 0
+  - name: Security desk
+    weight: 1
+    alongWall: 1
+    pieces:
+    - name: Desk
+      sprite: {fileID: -2066815035, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+      position: {x: -0.5, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Desk
+      sprite: {fileID: 1602100112, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.26, g: 0.3, b: 0.38, a: 1}
+      position: {x: 0.5, y: 0}
+      scale: {x: 1, y: 1}
+      flat: 0
+      light: 0
+      lift: 0
+      lightRadius: 0
+      order: 0
+      motion: 0
+    - name: Monitor
+      sprite: {fileID: 1109494013, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+      tint: {r: 0.35, g: 0.95, b: 1, a: 1}
+      position: {x: 0, y: 0.3}
+      scale: {x: 0.6, y: 0.6}
+      flat: 0
+      light: 1
+      lift: 0
+      lightRadius: 0
+      order: 1
+      motion: 0
+    everyFloor: 0
+  groupsPerRoom: 1.2
+  floorTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
+  floorBase: {fileID: -625211127, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+  floorColor: {r: 0.12, g: 0.13, b: 0.17, a: 1}
+  floorVariants:
+  - name: Panel seam
+    sprite: {fileID: -294245393, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.16, g: 0.17, b: 0.22, a: 1}
+    scale: 1
+    weight: 2
+    light: 0
+    flip: 1
+    motion: 0
+  - name: Grit
+    sprite: {fileID: 2115714818, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.2, g: 0.21, b: 0.26, a: 1}
+    scale: 1
+    weight: 1
+    light: 0
+    flip: 1
+    motion: 0
+  variantShare: 0.08
+  checkerColor: {r: 0, g: 0, b: 0, a: 0}
+  stitchColor: {r: 0, g: 0, b: 0, a: 0}
+  seamSprite: {fileID: 0}
+  seamColor: {r: 1, g: 1, b: 1, a: 1}
+  builderVersion: 5
+  landmarkRoom: 1
+  landmarkName: The rooftop helipad
+  landmark:
+  - name: Helipad ring
+    sprite: {fileID: -1182750739, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.9, g: 0.88, b: 0.55, a: 0.5}
+    position: {x: 0, y: 0}
+    scale: {x: 7, y: 7}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Helipad H
+    sprite: {fileID: -1805488767, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.95, g: 0.92, b: 0.6, a: 0.55}
+    position: {x: 0, y: 0}
+    scale: {x: 3, y: 3}
+    flat: 1
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Wind sock
+    sprite: {fileID: 1868081340, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 12.5, y: 7.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Antenna
+    sprite: {fileID: -1661426007, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    position: {x: -12.5, y: 7.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Antenna
+    sprite: {fileID: -1661426007, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 0.78, g: 0.82, b: 0.88, a: 1}
+    position: {x: 12.5, y: -7.5}
+    scale: {x: 1, y: 1}
+    flat: 0
+    light: 0
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -12.5, y: 4.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -12.5, y: -4.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 12.5, y: 4.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 12.5, y: -4.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -4.5, y: 7.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 4.5, y: 7.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: -4.5, y: -7.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  - name: Edge light
+    sprite: {fileID: 496749508, guid: cfc5d833feb12f4468f019ab826b0632, type: 3}
+    tint: {r: 1, g: 0.88, b: 0.3, a: 1}
+    position: {x: 4.5, y: -7.5}
+    scale: {x: 0.6, y: 0.6}
+    flat: 0
+    light: 1
+    lift: 0
+    lightRadius: 0
+    order: 0
+    motion: 0
+  landmarkOnly: 0
+  landmarkFacesEntrance: 0
+  landmarkFocus: {x: 0, y: 0}
+  alarmColor: {r: 0, g: 0, b: 0, a: 0}
+  alarmSprite: {fileID: 0}
+  alarmPulseSpeed: 2.5

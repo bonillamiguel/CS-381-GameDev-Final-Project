@@ -65,6 +65,11 @@ MonoBehaviour:
     - {fileID: 8300000, guid: d318f19a47f75f6409901c8a7dc42ba1, type: 3}
     - {fileID: 8300000, guid: f1212e85bb55cc5489c3f58012e07e95, type: 3}
     volume: 0.5
+  creditsEarned:
+    clips:
+    - {fileID: 8300000, guid: 6fcde352ba0f1294c93a4de300519843, type: 3}
+    - {fileID: 8300000, guid: 99993240006cc0140b980e1c481ecfb8, type: 3}
+    volume: 0.45
   uiClick:
     clips:
     - {fileID: 8300000, guid: 83786c17b89bf334e9831d6ca1ab9bf7, type: 3}

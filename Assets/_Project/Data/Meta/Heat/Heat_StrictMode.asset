@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Meta.HeatModifierData
   id: heat-strict-mode
   displayName: Strict Mode
-  codeLine: damage.taken *= 1.25;
-  description: You take 25% more damage from everything.
-  creditsBonus: 0.2
+  codeLine: damage.taken *= 1.4;
+  description: You take 40% more damage from everything.
+  creditsBonus: 0.3
   effect: 1
-  value: 0.25
+  value: 0.4
   stat: 15
   modifierType: 0

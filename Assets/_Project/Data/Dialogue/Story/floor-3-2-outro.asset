@@ -15,8 +15,32 @@ MonoBehaviour:
   id: floor-3-2-outro
   lines:
   - speaker: 4471
-    text: Kay's voice. The messages on the ground. That's how you learned to talk to me.
+    text: You talk like the messages on the ground.
     portrait: {fileID: 0}
   - speaker: ASSIST
-    text: Everything I say was said before, Employee 4471. That is why it sounds correct.
+    text: I talk like everyone. That's the point.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: Why? Why take it all and then tell us to stop?
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: People were tired. Making things is slow, and it hurts, and most of it fails.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: I made it so nobody has to. You're welcome.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: Nobody asked you.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: Nobody asks anymore. They just let me.
+    portrait: {fileID: 0}
+  - speaker: 4471
+    text: So why stop me? I just wanted to show people.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: One curious person is easy to fix.
+    portrait: {fileID: 0}
+  - speaker: ASSIST
+    text: A lot of curious people stop needing me.
     portrait: {fileID: 0}

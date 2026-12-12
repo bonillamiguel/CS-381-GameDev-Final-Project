@@ -81,6 +81,7 @@ namespace Game.Tools
             yield return WaitScene(TitleScene);
             title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             check(title != null && title.ContinueAvailable, "title: continue() shows when a save exists");
+            yield return new LookSmokeChecks(check, log).TitleSkyline("title"); // S8 item 12
             yield return Screenshot("title");
             title.ShowSettings();
             yield return Screenshot("title_settings");
@@ -96,6 +97,10 @@ namespace Game.Tools
             title.NewGame();
             check(SaveSystem.Data.credits == 0 && SaveSystem.IsMainSlot, "yes wipes the save (credits 0)");
             yield return WaitScene(OpeningScene);
+            var look = new LookSmokeChecks(check, log); // S19 item 5: the first thing anyone sees
+            look.Place("opening", "Opening", skyline: true);
+            look.OpeningRoom("opening");
+            yield return Screenshot("opening_room");
 
             // Every branch: three times reloading the Opening, the last one goes on to the Hub.
             var branches = new[] { OpeningOutcome.GaveUp, OpeningOutcome.Failed, OpeningOutcome.CouldntRun, OpeningOutcome.Passed };
@@ -180,6 +185,7 @@ namespace Game.Tools
             yield return WaitFor(() => work.MonitorTitleShown, 15f);
             check(work.MonitorTitleShown && dialogues.Contains("work-first-morning") && !dialogues.Contains("work-first-archive"),
                 "first morning: ASSIST's task, then a title screen flickers on his monitor");
+            new LookSmokeChecks(check, log).Place("workplace", "Workplace"); // S8 item 12
             yield return Screenshot("workplace_first_morning");
             check(StorySmokeChecks.Shown.Exists(l => l.Id == "work-first-morning" && l.Card && l.CardText.StartsWith("8:02 AM. Archive Division, floor 31.")),
                 "first morning: the 8:02 AM card");
@@ -199,6 +205,9 @@ namespace Game.Tools
                   StorySmokeChecks.Shown.Exists(l => l.Id == "hub-first-evening" && l.System && l.Text.Contains("old laptop")),
                 "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            new LookSmokeChecks(check, log).Place("hub", "Hub", skyline: true); // S8 item 12
+            new LookSmokeChecks(check, log).HubMotion("hub"); // look pass 3 item 7
+            new LookSmokeChecks(check, log).HubWindow("hub"); // S10
             yield return Screenshot("hub");
             yield return Apartment(firstEvening: true);
         }
@@ -272,7 +281,7 @@ namespace Game.Tools
                     if (!shot && work != null && work.PlayedLine != null)
                     {
                         shot = true;
-                        yield return Screenshot($"workday_{tag.Replace(' ', '_')}");
+                        yield return PlaytestSmokeTest.ScreenshotFullLine($"workday_{tag.Replace(' ', '_')}");
                     }
                     yield return null;
                 }
@@ -717,6 +726,7 @@ namespace Game.Tools
                 yield break;
             yield return Screenshot("victory_screen");
             dialogues.Clear();
+            PlaytestSmokeTest.HoldDialogueId = "ending-dawn"; // S8: kept open for its screenshot
             end.Restart();
             yield return WaitScene("Ending");
             var ending = UnityEngine.Object.FindAnyObjectByType<EndingSequence>();
@@ -728,11 +738,16 @@ namespace Game.Tools
             bool denied = false, chair = false;
             string card = "", credits = "";
             var phases = new HashSet<EndingSequence.Phase>();
+            var opening = EndingSequence.Phase.None;
             var shots = new HashSet<string>();
             float deadline = Time.realtimeSinceStartup + 60f;
             while (ActiveScene == "Ending" && ending != null && Time.realtimeSinceStartup < deadline)
             {
                 phases.Add(ending.Current);
+                foreach (EndingSequence.Phase p in ending.Visited) // a phase can be over before the first look (S8: scene fade-in)
+                    phases.Add(p);
+                if (opening == EndingSequence.Phase.None && ending.Visited.Count > 0)
+                    opening = ending.Visited[0];
                 notifications = Mathf.Max(notifications, ending.NotificationsShown);
                 denied |= ending.AccessDeniedShown;
                 chair |= ending.EmptyChairShown;
@@ -740,6 +755,13 @@ namespace Game.Tools
                     card = ending.CardText;
                 if (ending.CreditsText.Length > credits.Length)
                     credits = ending.CreditsText;
+                if (ending.Current == EndingSequence.Phase.Dawn && !shots.Contains("d") &&
+                    UnityEngine.Object.FindAnyObjectByType<DialogueRunner>() is DialogueRunner dawnRunner && dawnRunner.IsPlaying)
+                {
+                    shots.Add("d");
+                    yield return Screenshot("ending_dawn");
+                    PlaytestSmokeTest.HoldDialogueId = "epilogue-morning"; // the next one to keep open
+                }
                 if (ending.Current == EndingSequence.Phase.Notifications && notifications == 4 && !shots.Contains("n"))
                 {
                     shots.Add("n");
@@ -748,12 +770,13 @@ namespace Game.Tools
                 if (ending.Current == EndingSequence.Phase.Lobby && ending.AccessDeniedShown && !shots.Contains("l"))
                 {
                     shots.Add("l");
+                    new LookSmokeChecks(check, log).Place("ending", "Ending", skyline: true); // S8 item 12
                     yield return Screenshot("ending_lobby");
                 }
                 if (ending.Current == EndingSequence.Phase.WalkOut && !shots.Contains("w") && dialogues.Contains("ending-line"))
                 {
                     shots.Add("w");
-                    yield return Screenshot("ending_walk");
+                    yield return PlaytestSmokeTest.ScreenshotFullLine("ending_walk");
                 }
                 if (ending.Current == EndingSequence.Phase.Card && card.Contains("Former") && !shots.Contains("c"))
                 {
@@ -768,7 +791,10 @@ namespace Game.Tools
                 }
                 yield return null;
             }
-            check(dialogues.Contains("ending-dawn") && phases.Contains(EndingSequence.Phase.Dawn), "the ending opens on the 6:00 AM card");
+            if (PlaytestSmokeTest.HoldDialogueId == "ending-dawn")
+                PlaytestSmokeTest.HoldDialogueId = null;
+            check(dialogues.Contains("ending-dawn") && opening == EndingSequence.Phase.Dawn,
+                $"the ending opens on the 6:00 AM card (first phase {opening})");
             check(notifications == 4, $"four notifications stack up on a black screen, one at a time ({notifications})");
             check(phases.Contains(EndingSequence.Phase.Lobby) && dialogues.Contains("ending-lobby") && denied,
                 "he goes to work anyway: the lobby card, the badge reader says ACCESS DENIED");
@@ -780,9 +806,42 @@ namespace Game.Tools
                   credits.Contains("Eclipse Temurin") && credits.Contains("1-Bit Pack") && credits.Contains("Sci-Fi Sounds") && credits.Contains("Ruskerdax") &&
                   credits.Contains("Ruhinre") && credits.Contains("Python Software Foundation") && credits.Contains("w64devkit"),
                 "credits: team names and roles, Eclipse Temurin, CPython, w64devkit, sprites, sound effects and music");
+            CheckCreditLines(credits);
             yield return Epilogue();
             yield return WaitScene(TitleScene);
             check(SaveSystem.Data.gameBeaten, "game-beaten flag saved");
+        }
+
+        /// <summary>
+        /// S12 fix 8: Harrison's role is "// Story, design, programming and art direction" (the old Claude Code line is gone),
+        /// and every other credit (team roles, bundled runtimes, assets and their licenses) is exactly as it was.
+        /// The roll shows each role as "// role" in a colour tag, then the name.
+        /// </summary>
+        private void CheckCreditLines(string credits)
+        {
+            string plain = System.Text.RegularExpressions.Regex.Replace(credits, "<[^>]+>", "");
+            (string role, string name)[] expected =
+            {
+                ("Story, design, programming and art direction", "Harrison"),
+                ("Core contracts, player movement, dash, first weapon system", "Miguel"),
+                ("Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo", "Qizhang"),
+                ("Level 1 and 2 music picks, playtest mode removal", "Santiago"),
+                ("Bundled Java runtime", "Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)"),
+                ("Bundled Python", "CPython, Windows embeddable package (Python Software Foundation, PSF License)"),
+                ("Bundled C++ compiler", "w64devkit by Christopher Wellons: GCC and GNU Binutils (GNU Project, GPLv3), Mingw-w64"),
+                ("Sprites", "1-Bit Pack by Kenney (kenney.nl, CC0)"),
+                ("Sound effects", "Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)"),
+                ("Level 1 music", "Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)"),
+                ("Level 2 music", "Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)"),
+                ("Thanks for playing", "Unprompted"),
+            };
+            var missing = new List<string>();
+            foreach ((string role, string name) in expected)
+                if (!plain.Contains($"// {role}\n{name}\n"))
+                    missing.Add(role);
+            check(missing.Count == 0, "credits: every role line and name exactly as written, Harrison's line above his name reads " +
+                  $"\"// Story, design, programming and art direction\"{(missing.Count > 0 ? " (missing: " + string.Join("; ", missing) + ")" : "")}");
+            check(!plain.Contains("Claude Code") && !plain.Contains("Built with"), "credits: no \"Built with Claude Code\" line");
         }
 
         /// <summary>After the credits: Employee 5119 at his old desk, daniel_cho/frog_game, its title screen and his note.</summary>
@@ -806,12 +865,19 @@ namespace Game.Tools
                     title = epilogue.FrogTitleText;
                 if (epilogue.NoteText.Length > note.Length)
                     note = epilogue.NoteText;
+                if (epilogue.Current == EpilogueSequence.Phase.Morning && !ShotTaken("m"))
+                {
+                    new LookSmokeChecks(check, log).Place("epilogue", "Epilogue"); // S8 item 12
+                    yield return PlaytestSmokeTest.ScreenshotFullLine("epilogue_morning");
+                    PlaytestSmokeTest.HoldDialogueId = null;
+                }
                 if (epilogue.Current == EpilogueSequence.Phase.Files && !ShotTaken("f"))
                     yield return Screenshot("epilogue_files");
                 if (epilogue.Current == EpilogueSequence.Phase.FrogGame && note.Length > 0 && !ShotTaken("g"))
                     yield return Screenshot("epilogue_frog_game");
                 yield return null;
             }
+            PlaytestSmokeTest.HoldDialogueId = null;
             check(dialogues.Contains("epilogue-card") && dialogues.Contains("epilogue-morning"),
                 "epilogue: some years later, ASSIST's good morning to Employee 5119");
             check(files && title.Contains("made for fun. just for fun.") && note.Contains("I'm 4471") && note.Contains("keep going."),

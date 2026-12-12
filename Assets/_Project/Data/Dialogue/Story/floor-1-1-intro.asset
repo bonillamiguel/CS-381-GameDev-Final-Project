@@ -14,15 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.DialogueData
   id: floor-1-1-intro
   lines:
-  - speaker: 
-    text: '> open archive/cyberjunk_2177 // floor 1 of 3: the streets'
+  - speaker: card
+    text: 'archive/cyberjunk_2177. Save file found: "Kay". 212 hours played.'
     portrait: {fileID: 0}
-  - speaker: 
-    text: '> save file found: "Kay". 212 hours played.'
+  - speaker: title
+    text: CYBERJUNK 2177 | "One merc. One chip. One dead man who won't shut up."
     portrait: {fileID: 0}
   - speaker: 4471
-    text: Someone spent two hundred hours in here.
+    text: Two hundred hours.
     portrait: {fileID: 0}
-  - speaker: ASSIST
-    text: Two hundred and twelve, Employee 4471. That is five working weeks.
+  - speaker: 4471
+    text: Somebody really loved this.
+    portrait: {fileID: 0}
+  - speaker: JACKIE BELLS
+    text: Arasnacka's moving a chip through the Konbini tomorrow. We grab it, Kay, we're legends.
     portrait: {fileID: 0}

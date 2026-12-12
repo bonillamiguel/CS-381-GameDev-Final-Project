@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Cyberjunk 2177
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the riot-shield corporate soldiers of Cyberpunk 2077
+    text: corporate soldiers behind riot shields
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Front-facing protection. Rear-facing optimism.

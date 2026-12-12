@@ -39,7 +39,29 @@ namespace Game.Bosses.EditorTools
         public static readonly Color PartitionColor = new Color(0.25f, 0.55f, 0.95f, 0.95f);
         private const float AssistSize = 2.6f;
         public const string VitalsPath = "Assets/_Project/Data/Bosses/Vitals_Assist.asset";
-        private const float VitalsSeconds = 180f; // about 3 minutes for the whole ASSIST fight
+        // S12: 2:45. A skilled mid build kills ASSIST in about 1:45 (docs/difficulty.md), so the timer is a real threat
+        // for a weaker build or a slower player, and for everyone with all Heat on.
+        private const float VitalsSeconds = 165f;
+
+        // S12 fix 1: boss HP for a typical run's upgrades with no Heat (docs/difficulty.md, S12): Adam ~45-60 s,
+        // Godrick ~60-75 s, ASSIST ~90-120 s (ASSIST's HP also scales with the player's build, S12 fix 2).
+        // Existing assets still holding the old values are moved once (MigrateBalance).
+        // S13: tuned for an average player (the balance sim's mid build at 70% uptime): Adam 2600 -> 2200, Godrick 5400 ->
+        // 4400; ASSIST's base 5600 -> 1500, its HP now growing faster with the build (AssistBoss.ScaleFor), so a low build
+        // beats it with 20+ s of vitals left and a mid one with ~45 s.
+        // S14: Godrick 4400 -> 3800 (S13 smoke: a low build needed 181 s; mid ~62 s now, still in 60-75).
+        private const float AdamHealth = 2200f, AdamHealthBefore = 650f, AdamHealthS12 = 2600f;
+        private const float GodrickHealth = 3800f, GodrickHealthBefore = 950f, GodrickHealthS12 = 5400f, GodrickHealthS13 = 4400f;
+        private const float AssistHealth = 1500f, AssistHealthBefore = 1100f, AssistHealthS12 = 5600f;
+        private const float VitalsSecondsBefore = 180f;
+        // S19 item 2 (the S18 playtest: no boss landed a hit; standing still 8 s, Godrick dealt 52 and ASSIST 42 against
+        // their level's reference waves of 140 and 201): each boss must be the most dangerous thing on its floor. Mostly
+        // patterns (GodrickBoss, AssistBoss, AdamSmashedBoss: S19), and their hits brought level with the level's own
+        // enemies (L2's are x1.5, L3's x2 by the enemy mix): Godrick 14 -> 20, ASSIST 13 -> 22 per hit. HP unchanged,
+        // so the time-to-kill targets hold.
+        // S20: Godrick 20 -> 23: S19 smoke had his phase 1 at 1.15x the level's reference wave (8 hits of 20); ~1.3x now.
+        private const float GodrickDamage = 23f, GodrickDamageS18 = 14f, GodrickDamageS19 = 20f;
+        private const float AssistDamage = 22f, AssistDamageS18 = 13f;
 
         [MenuItem("Tools/Playtest/Create Boss Assets")]
         private static void BuildMenu()
@@ -61,8 +83,40 @@ namespace Game.Bosses.EditorTools
 
         // ---------- Level 2: Godrick the Glued (#30) ----------
 
+        /// <summary>
+        /// S12 fix 1: one-time move of the shipped boss assets to the new HP and vitals time (only fields still holding
+        /// the old shipped values; Inspector tuning since is kept). S13: from the S11 or the S12 values.
+        /// </summary>
+        public static void MigrateBalance()
+        {
+            foreach (float before in new[] { AdamHealthBefore, AdamHealthS12 })
+                EditorAssetUtil.Migrate(BossData("Enemy_AdamSmashed"), ("maxHealth", before, AdamHealth));
+            foreach (float before in new[] { GodrickHealthBefore, GodrickHealthS12, GodrickHealthS13 })
+                EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("maxHealth", before, GodrickHealth));
+            foreach (float before in new[] { AssistHealthBefore, AssistHealthS12 })
+                EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("maxHealth", before, AssistHealth));
+            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<VitalsTimerData>(VitalsPath),
+                ("durationSeconds", VitalsSecondsBefore, VitalsSeconds));
+            // S19 item 2: the bosses' hits and the pattern numbers the prefabs already hold (new fields need nothing).
+            foreach (float before in new[] { GodrickDamageS18, GodrickDamageS19 })
+                EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("attackDamage", before, GodrickDamage));
+            EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("attackDamage", AssistDamageS18, AssistDamage));
+            EditorAssetUtil.Migrate(BossPrefab<GodrickBoss>("Boss_GodrickTheGlued"),
+                ("necklaceDuration", 7f, 9f), ("necklaceFireInterval", 2f, 1.6f), ("necklaceDamageMultiplier", 0.7f, 1f),
+                ("fireDamageMultiplier", 0.35f, 0.5f));
+            EditorAssetUtil.Migrate(BossPrefab<AssistBoss>("Boss_Assist"), ("volleyInterval", 0.12f, 0.32f));
+        }
+
+        /// <summary>S19: a boss prefab's component (its fields are migrated like data: only while they hold the old value).</summary>
+        private static T BossPrefab<T>(string prefab) where T : Component =>
+            AssetDatabase.LoadAssetAtPath<T>($"{EnemyAssetBuilder.PrefabFolder}/{prefab}.prefab");
+
+        private static EnemyData BossData(string file) =>
+            AssetDatabase.LoadAssetAtPath<EnemyData>($"{EnemyAssetBuilder.DataFolder}/{file}.asset");
+
         public static GameObject BuildGodrick()
         {
+            MigrateBalance();
             string folder = EnemyAssetBuilder.PrefabFolder;
             Projectile necklaceBullet = EnemyAssetBuilder.BulletVariant("Projectile_Necklace", folder, NecklaceBulletColor, Vector3.one * 0.4f);
             Projectile fire = EnemyAssetBuilder.BulletVariant("Projectile_Fire", folder, FireColor, Vector3.one * 0.5f);
@@ -70,11 +124,11 @@ namespace Game.Bosses.EditorTools
             EnemyData data = EnemyAssetBuilder.Data("Enemy_GodrickTheGlued",
                 ("displayName", "Godrick the Glued"),
                 ("role", EnemyRole.Boss),
-                ("maxHealth", 950f),
+                ("maxHealth", GodrickHealth),
                 ("moveSpeed", 1.9f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 14f),
-                ("attackDamage", 14f),
+                ("attackDamage", GodrickDamage),
                 ("attackRange", 30f),
                 ("attackCooldown", 0.8f), // was 1.0: fewer attacks than Adam Smashed (docs/difficulty.md, #35)
                 ("telegraphTime", 0.9f),
@@ -101,6 +155,7 @@ namespace Game.Bosses.EditorTools
 
         public static GameObject BuildAssist()
         {
+            MigrateBalance();
             string folder = EnemyAssetBuilder.PrefabFolder;
             Projectile bullet = EnemyAssetBuilder.BulletVariant("Projectile_Assist", folder, AssistBulletColor, Vector3.one * 0.38f);
             Projectile copiedBullet = EnemyAssetBuilder.BulletVariant("Projectile_AssistCopied", folder, CopiedBulletColor, new Vector3(0.55f, 0.3f, 1f));
@@ -108,11 +163,11 @@ namespace Game.Bosses.EditorTools
             EnemyData data = EnemyAssetBuilder.Data("Enemy_Assist",
                 ("displayName", "ASSIST"),
                 ("role", EnemyRole.Boss),
-                ("maxHealth", 1100f),
+                ("maxHealth", AssistHealth), // the base: scaled by the player's build when the fight starts (S12 fix 2)
                 ("moveSpeed", 2f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 12f),
-                ("attackDamage", 13f),
+                ("attackDamage", AssistDamage),
                 ("attackRange", 30f),
                 ("attackCooldown", 0.85f), // was 1.1: fewer attacks than Adam Smashed (docs/difficulty.md, #35)
                 ("telegraphTime", 0.9f),
@@ -179,13 +234,14 @@ namespace Game.Bosses.EditorTools
 
         public static GameObject BuildAdamSmashed()
         {
+            MigrateBalance();
             Projectile bullet = EnemyAssetBuilder.EnemyBullet();
             GameObject turret = BuildTurret(bullet);
 
             EnemyData data = EnemyAssetBuilder.Data("Enemy_AdamSmashed",
                 ("displayName", "Adam Smashed"),
                 ("role", EnemyRole.Boss),
-                ("maxHealth", 650f), // the shipped value (#128 tried 1300; Level 1 kept as it is, docs/difficulty.md)
+                ("maxHealth", AdamHealth), // S12: was 650 (a typical build killed him in ~20 s); S13: 2600 -> 2200
                 ("moveSpeed", 2.2f),
                 ("knockbackResistance", 1f),
                 ("contactDamage", 12f),

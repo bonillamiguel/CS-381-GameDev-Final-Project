@@ -169,8 +169,13 @@ namespace Game.Tools
             yield return LanguageRoundTrip(screen, index, twoSum);
 
             screen.Close();
+            bool unpaused = !screen.IsOpen && !GamePause.IsPaused;
             yield return null;
-            check(!screen.IsOpen && !GamePause.IsPaused, "Hub: the workstation closes (unpaused)");
+            // S8 item 3: after a solve ASSIST's line about LeetGrind can start the next frame (a dialogue pauses the game).
+            var runner = UnityEngine.Object.FindAnyObjectByType<Game.Story.DialogueRunner>();
+            bool onlyAssist = !GamePause.IsPaused || (runner != null && runner.IsPlaying);
+            check(unpaused && !screen.IsOpen && onlyAssist,
+                $"Hub: the workstation closes (unpaused{(GamePause.IsPaused ? "; then ASSIST's line" : "")})");
         }
 
         private static int IndexOf(LeetGrindTerminalScreen screen, string id)

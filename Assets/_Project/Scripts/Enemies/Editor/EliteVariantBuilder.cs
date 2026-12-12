@@ -17,7 +17,7 @@ namespace Game.Enemies.EditorTools
         public const string PrefabFolder = "Assets/_Project/Prefabs/Enemies/Elite";
         public const string DataFolder = "Assets/_Project/Data/Enemies/Elite";
         private const float HealthMultiplier = 1.6f;
-        private const float DamageMultiplier = 1.35f;
+        public const float DamageMultiplier = 1.35f;
         private static readonly Color MarkerColor = new Color(1f, 0.82f, 0.2f, 0.95f);
 
         public static List<GameObject> Build(IEnumerable<GameObject> pool)

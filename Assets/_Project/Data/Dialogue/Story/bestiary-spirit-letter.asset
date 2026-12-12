@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Elden Necklace
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the ghostly helpers you could call in Elden Ring
+    text: the ghostly helpers a player could call
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Undeliverable. Returned to sender. Sender is hostile.

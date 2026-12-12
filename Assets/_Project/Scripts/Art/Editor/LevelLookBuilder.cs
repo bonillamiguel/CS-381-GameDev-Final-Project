@@ -38,29 +38,67 @@ namespace Game.Art.EditorTools
                 accents: new List<Color> { C(1f, 0.75f, 0.3f), C(1f, 0.45f, 0.15f) }, accent: (0.75f, 5f, 2, 0f),
                 bloom: (0.8f, 0.9f, C(1f, 0.9f, 0.7f)), vignette: (0.35f, C(0.12f, 0.05f, 0f)),
                 grading: (0f, 8f, 5f, C(1f, 0.97f, 0.9f)));
-            Make("L3", global: (C(0.85f, 0.92f, 1f), 0.85f), player: (Color.white, 1f, 6f),
-                accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.6f, 6f, 2, 0f),
-                bloom: (1f, 0.8f, Color.white), vignette: (0.4f, C(0f, 0.02f, 0.06f)),
-                grading: (0.1f, 18f, -25f, C(0.95f, 0.98f, 1f)));
+            // Look pass 2: no player light at all (on the off-white floor any light around him read as a big white halo),
+            // and bloom only far above anything the floor reaches. The contrast comes from dark blue-grey line art on an
+            // off-white floor (FloorDressingBuilder), not from light.
+            Make("L3", global: (C(0.95f, 0.97f, 1f), 0.95f), player: (C(0.85f, 0.92f, 1f), 0f, 4f),
+                accents: new List<Color> { C(0.6f, 0.8f, 1f), C(0.85f, 0.9f, 1f) }, accent: (0.25f, 5f, 2, 0f),
+                bloom: (0.1f, 1.5f, Color.white), vignette: (0.3f, C(0.05f, 0.07f, 0.12f)),
+                grading: (0f, 18f, -30f, C(0.97f, 0.98f, 1f)), playerLight: false,
+                enemyShots: (new Color(0.02f, 0.02f, 0.05f, 1f), 2f)); // S12: a solid dark ring on the white floor (S11 playtest)
+
+            // Story places (S8 item 12): no room accents; the scene builder places their own lights.
+            var none = new List<Color>();
+            // S20: back to the shipped values. S19's dimmer ones never reached the (create-only) asset, and the S19 room
+            // already reads as night under these (screens-S19/opening_room.png).
+            Make("Opening", global: (C(0.6f, 0.65f, 0.9f), 0.75f), player: (Color.white, 0.8f, 5f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.9f, 0.85f, Color.white), vignette: (0.4f, C(0.02f, 0.02f, 0.06f)),
+                grading: (0f, 10f, -5f, Color.white));
+            // The office: flat fluorescent light, a little cold and washed out.
+            Make("Workplace", global: (C(0.88f, 0.93f, 1f), 0.92f), player: (Color.white, 0.6f, 4f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.6f, 0.9f, C(0.85f, 0.95f, 1f)), vignette: (0.3f, C(0.02f, 0.03f, 0.06f)),
+                grading: (0f, 6f, -15f, C(0.95f, 0.98f, 1f)));
+            // Home: dim, warm, the orange city glow through the window; look pass 2: a little darker, so the lamp and the
+            // lights on the things he can use make warm pools.
+            Make("Hub", global: (C(1f, 0.8f, 0.62f), 0.6f), player: (C(1f, 0.92f, 0.8f), 0.9f, 4.5f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.9f, 0.85f, C(1f, 0.85f, 0.7f)), vignette: (0.42f, C(0.08f, 0.03f, 0f)),
+                grading: (0f, 8f, 5f, C(1f, 0.95f, 0.88f)));
+            // 6 AM: cold, grey, drained.
+            Make("Ending", global: (C(0.78f, 0.82f, 0.95f), 0.85f), player: (Color.white, 0.6f, 4f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (1f, 0.8f, C(1f, 0.75f, 0.5f)), vignette: (0.45f, C(0.02f, 0.02f, 0.04f)),
+                grading: (0f, 12f, -30f, Color.white));
+            // Morning, years later: soft, a little warmer than the office used to be.
+            Make("Epilogue", global: (C(1f, 0.96f, 0.88f), 0.95f), player: (Color.white, 0.6f, 4f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.7f, 0.88f, C(1f, 0.95f, 0.85f)), vignette: (0.25f, C(0.05f, 0.04f, 0.02f)),
+                grading: (0.05f, 6f, 0f, C(1f, 0.98f, 0.94f)));
         }
+
+        /// <summary>
+        /// Look pass 2: looks made by an older pass (the S8 builds) are rebuilt once (replaces S8 build 2's field-by-field
+        /// migrations). Raise it when a redesign has to reach looks a build already made. 3: S12, the Core's enemy-shot outline.
+        /// </summary>
+        public const int Version = 3;
 
         private static void Make(string key, (Color color, float intensity) global,
             (Color color, float intensity, float radius) player, List<Color> accents,
             (float intensity, float radius, int perRoom, float flicker) accent,
             (float intensity, float threshold, Color tint) bloom, (float intensity, Color color) vignette,
-            (float exposure, float contrast, float saturation, Color filter) grading)
+            (float exposure, float contrast, float saturation, Color filter) grading, bool playerLight = true,
+            (Color color, float pixels)? enemyShots = null)
         {
+            EditorAssetUtil.RebuildIfOlder(PathFor(key), "builderVersion", Version);
             var look = EditorAssetUtil.LoadOrCreate<LevelLookData>(PathFor(key));
-            EditorAssetUtil.Set(look,
+            EditorAssetUtil.Set(look, ("builderVersion", Version),
                 ("globalColor", global.color), ("globalIntensity", global.intensity),
-                ("playerLight", true), ("playerLightColor", player.color), ("playerLightIntensity", player.intensity),
+                ("playerLight", playerLight), ("playerLightColor", player.color), ("playerLightIntensity", player.intensity),
                 ("playerLightRadius", player.radius), ("playerUnlit", true), ("telegraphsUnlit", true),
                 ("accentColors", accents), ("accentIntensity", accent.intensity), ("accentRadius", accent.radius),
                 ("accentsPerRoom", accent.perRoom), ("accentFlicker", accent.flicker),
                 ("bloomIntensity", bloom.intensity), ("bloomThreshold", bloom.threshold), ("bloomTint", bloom.tint),
                 ("vignetteIntensity", vignette.intensity), ("vignetteColor", vignette.color),
                 ("postExposure", grading.exposure), ("contrast", grading.contrast), ("saturation", grading.saturation),
-                ("colorFilter", grading.filter));
+                ("colorFilter", grading.filter),
+                ("enemyShotOutline", enemyShots?.color ?? new Color(0f, 0f, 0f, 0f)), ("enemyShotOutlinePixels", enemyShots?.pixels ?? 2f));
         }
     }
 }

@@ -67,6 +67,8 @@ namespace Game.Audio
         public Sound upgradePicked = new Sound();
         public Sound fragmentCollected = new Sound();
         public Sound roomCleared = new Sound();
+        [Tooltip("Credits earned (look pass 3): a chime as the coins fly in.")]
+        public Sound creditsEarned = new Sound();
 
         /// <summary>
         /// How the heartbeat during ASSIST's vitals timer speeds up. Each beat is a "lub" and a quieter "dub" of the

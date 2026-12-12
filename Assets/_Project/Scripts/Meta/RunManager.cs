@@ -139,7 +139,7 @@ namespace Game.Meta
         private void Update()
         {
             if (!ending)
-                Stats.Seconds += Time.deltaTime; // stops while paused
+                Stats.Seconds += GamePause.RealDeltaTime; // S19: real time (not slowed by slow motion); stops while paused
         }
 
         /// <summary>Restart button: a fresh run from the first level.</summary>

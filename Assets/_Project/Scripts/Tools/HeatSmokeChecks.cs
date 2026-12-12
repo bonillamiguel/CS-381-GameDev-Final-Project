@@ -65,6 +65,7 @@ namespace Game.Tools
                 yield break;
             }
             check(heat.ActiveCount == 0 && desk.HeatLabel.Contains("0 on"), $"heat: nothing on in a new game ('{desk.HeatLabel}')");
+            CheckEachIsFelt(heat);
 
             desk.OpenHeat();
             check(desk.HeatOpen && !desk.IsOpen, "desk: heat.config() opens over the desk menu");
@@ -77,10 +78,10 @@ namespace Game.Tools
 
             int bloated = IndexOf(heat, BloatedWeightsId);
             bool on = screen.Toggle(bloated);
-            check(on && heat.ActiveCount == 1 && Mathf.Approximately(heat.EnemyHealthMultiplier, 1.3f) &&
-                  Mathf.Approximately(heat.CreditsBonus, 0.2f) && SaveSystem.Data.HasHeat(BloatedWeightsId) && SavedOnDisk(BloatedWeightsId),
+            check(on && heat.ActiveCount == 1 && Mathf.Approximately(heat.EnemyHealthMultiplier, 1.4f) &&
+                  Mathf.Approximately(heat.CreditsBonus, 0.25f) && SaveSystem.Data.HasHeat(BloatedWeightsId) && SavedOnDisk(BloatedWeightsId),
                 $"heat: Bloated Weights on, saved, enemies x{heat.EnemyHealthMultiplier}, credits +{heat.CreditsBonus:P0} ('{screen.TotalShown}')");
-            check(screen.TotalShown.Contains("+20%"), $"heat: the screen shows the total bonus ('{screen.TotalShown}')");
+            check(screen.TotalShown.Contains("+25%"), $"heat: the screen shows the total bonus ('{screen.TotalShown}')");
 
             int leak = IndexOf(heat, MemoryLeakId);
             screen.Toggle(leak);
@@ -91,25 +92,56 @@ namespace Game.Tools
 
             int strict = IndexOf(heat, StrictModeId);
             screen.Toggle(strict);
-            check(heat.ActiveCount == 2 && Mathf.Approximately(heat.DamageTakenMultiplier, 1.25f) &&
-                  Mathf.Approximately(heat.CreditsBonus, 0.4f) && heat.WithBonus(10) == 14,
+            check(heat.ActiveCount == 2 && Mathf.Approximately(heat.DamageTakenMultiplier, 1.4f) &&
+                  Mathf.Approximately(heat.CreditsBonus, 0.55f) && heat.WithBonus(10) == 16,
                 $"heat: Strict Mode on too, damage taken x{heat.DamageTakenMultiplier}, credits +{heat.CreditsBonus:P0} (10 -> {heat.WithBonus(10)})");
 
             desk.CloseHeat();
-            check(desk.IsOpen && !desk.HeatOpen && desk.HeatLabel.Contains("2 on") && desk.HeatLabel.Contains("+40%"),
+            check(desk.IsOpen && !desk.HeatOpen && desk.HeatLabel.Contains("2 on") && desk.HeatLabel.Contains("+55%"),
                 $"desk: back from heat.config(), the desk shows it ('{desk.HeatLabel}')");
             desk.Close();
             log("heat: Bloated Weights and Strict Mode stay on for Level 1's first floor");
             yield return null;
         }
 
+        /// <summary>
+        /// S12 fix 5: every modifier clearly changes a run (S11 had all five on and barely noticed): enemies at least
+        /// +40% HP, at least +40% damage taken, at least one more wave, at least 35% less max HP, the dash at least a second
+        /// slower; and the bonuses add up to the cap.
+        /// </summary>
+        private void CheckEachIsFelt(HeatData heat)
+        {
+            var weak = new System.Collections.Generic.List<string>();
+            float bonus = 0f;
+            foreach (HeatModifierData m in heat.Modifiers)
+            {
+                bonus += m.CreditsBonus;
+                bool felt = m.Effect switch
+                {
+                    HeatEffect.EnemyHealth => m.Value >= 0.4f,
+                    HeatEffect.DamageTaken => m.Value >= 0.4f,
+                    HeatEffect.ExtraWaves => m.Value >= 1f,
+                    HeatEffect.PlayerStat when m.Stat == StatType.MaxHealth => m.Value <= -0.35f,
+                    HeatEffect.PlayerStat when m.Stat == StatType.DashCooldown => m.Value >= 1f,
+                    _ => true,
+                };
+                if (!felt)
+                    weak.Add($"{m.DisplayName} {m.Value}");
+            }
+            check(weak.Count == 0, $"heat: every modifier clearly changes a run{(weak.Count > 0 ? " (too weak: " + string.Join(", ", weak) + ")" : "")}");
+            heat.Modifiers.ToList().ForEach(m => log($"BALANCE heat {m.DisplayName}: {m.CodeLine} +{m.CreditsBonus:P0} credits"));
+            check(bonus >= 1.29f, $"heat: all five pay +{bonus:P0} credits (S12: +130%)");
+        }
+
         /// <summary>Level 1, before any upgrade: Strict Mode's damage filter is on the player.</summary>
+
         public void PlayerFilter(string tag)
         {
             Health health = PlayerLocator.PlayerHealth;
             var filter = health != null ? health.IncomingDamageFilter : null;
             float taken = filter != null ? filter(new DamageInfo(10f, Team.Enemy, null)).Amount : 10f;
-            check(Mathf.Approximately(taken, 12.5f), $"{tag} Strict Mode: a 10 damage hit lands as {taken}");
+            check(Mathf.Approximately(taken, 14f), $"{tag} Strict Mode: a 10 damage hit lands as {taken}");
+
         }
 
         /// <summary>Level 1's first combat room, first wave: every enemy the spawner placed has Bloated Weights' extra HP.</summary>

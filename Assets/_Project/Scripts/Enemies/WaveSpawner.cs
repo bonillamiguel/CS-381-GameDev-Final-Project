@@ -82,6 +82,10 @@ namespace Game.Enemies
         public int LastElitesSpawned { get; private set; }
         /// <summary>The HP multiplier of the last combat room's enemies (enemy mix times Heat), for the smoke test.</summary>
         public float LastHealthMultiplier { get; private set; } = 1f;
+        /// <summary>S12: the last combat room's own waves after the mix's cap, and its enemies' damage multiplier.</summary>
+        public int LastRoomWaves { get; private set; }
+        public float LastDamageMultiplier { get; private set; } = 1f;
+
         public int AliveCount => alive.Count;
         public EnemyMixData Mix => mix;
         /// <summary>The mix is used unless a test scene overrides the pool.</summary>
@@ -179,11 +183,17 @@ namespace Game.Enemies
             int perLaterWave = config != null ? config.ExtraEnemiesPerLaterWave : extraEnemiesPerLaterWave;
 
             room.TryGetComponent(out EliteRoom elite);
-            int waves = Random.Range(lowWaves, highWaves + 1) + (UsesMix ? mix.ExtraWaves : 0) +
+            int roomWaves = Random.Range(lowWaves, highWaves + 1);
+            if (UsesMix)
+                roomWaves = mix.CapWaves(roomWaves); // S12: fewer waves on later levels
+            int waves = roomWaves + (UsesMix ? mix.ExtraWaves : 0) +
                         (elite != null ? elite.ExtraWaves : 0) + (heat != null ? heat.ExtraWaves : 0);
             float healthMultiplier = (UsesMix ? mix.HealthMultiplier : 1f) * (heat != null ? heat.EnemyHealthMultiplier : 1f);
+            float damageMultiplier = UsesMix ? mix.DamageMultiplier : 1f;
             LastWaves = waves;
+            LastRoomWaves = roomWaves;
             LastHealthMultiplier = healthMultiplier;
+            LastDamageMultiplier = damageMultiplier;
             LastWasElite = elite != null;
             LastSpawned = 0;
             LastElitesSpawned = 0;
@@ -198,6 +208,8 @@ namespace Game.Enemies
                     yield return new WaitForSeconds(timeBetweenWaves);
 
                 int count = Random.Range(lowEnemies, highEnemies + 1) + wave * perLaterWave + bonus;
+                if (UsesMix)
+                    count = mix.ScaleCount(count); // S12: but each one more dangerous
                 if (elite != null)
                     count = Mathf.CeilToInt(count * elite.EnemyMultiplier);
                 List<Vector2> positions = PickPositions(room, count);
@@ -219,6 +231,8 @@ namespace Game.Enemies
                     GameObject enemy = Spawn(prefab, position, room);
                     LastSpawned++;
                     ScaleHealth(enemy, healthMultiplier);
+                    if (enemy != null && enemy.TryGetComponent(out EnemyBase ai))
+                        ai.SetDamageMultiplier(damageMultiplier);
                 }
 
                 // Wait for the wave to die. Destroyed enemies that never raised EnemyKilled are dropped too.

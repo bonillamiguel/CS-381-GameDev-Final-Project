@@ -12,6 +12,7 @@ namespace Game.Art
     {
         private GameObject room;
         private bool inRoom; // the player is in this fragment's room (the last RoomEntered)
+        private bool popped;
 
         private void Awake()
         {
@@ -31,7 +32,16 @@ namespace Game.Art
             GameEvents.FragmentCollected -= HandleFragmentCollected;
         }
 
-        private void HandleRoomEntered(GameObject entered) => inRoom = entered != null && entered == room;
+        private void HandleRoomEntered(GameObject entered)
+        {
+            inRoom = entered != null && entered == room;
+            // Look pass 3: it pops in the first time you walk into its room.
+            if (inRoom && !popped && TryGetComponent(out PopIn pop))
+            {
+                popped = true;
+                pop.Play();
+            }
+        }
 
         private void HandleFragmentCollected(UpgradeData _)
         {

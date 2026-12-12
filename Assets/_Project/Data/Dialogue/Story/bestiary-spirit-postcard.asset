@@ -18,7 +18,7 @@ MonoBehaviour:
     text: Elden Necklace
     portrait: {fileID: 0}
   - speaker: inspired by
-    text: the ghostly archers of Elden Ring
+    text: ghostly archers on a castle wall
     portrait: {fileID: 0}
   - speaker: ASSIST
     text: Wish you were here. It means it literally.

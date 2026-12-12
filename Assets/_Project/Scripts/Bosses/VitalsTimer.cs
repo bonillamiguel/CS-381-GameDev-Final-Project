@@ -1,5 +1,6 @@
 using Game.Combat;
 using Game.Core;
+using Game.Meta;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,8 +9,9 @@ namespace Game.Bosses
     /// <summary>
     /// The vitals timer of the final fight. Put it on the final boss's prefab (ASSIST): it starts when the boss
     /// spawns (the fight starts) and stops when the boss dies, the player dies or the object goes away.
-    /// While running it raises GameEvents.VitalsTimerChanged (the HUD shows it) a few times a second; it counts
-    /// game time, so it stops while the game is paused. At zero it raises GameEvents.VitalsExpired and does what
+    /// While running it raises GameEvents.VitalsTimerChanged (the HUD shows it) a few times a second. S19: it counts
+    /// real time (GamePause.RealDeltaTime: his real heartbeat), so slow motion (Sandwichvistan) doesn't stretch it;
+    /// it still stops while the game is paused. At zero it raises GameEvents.VitalsExpired and does what
     /// the VitalsTimerData says (kill the player, or damage over time).
     /// Editor only: F11 sets the timer to debugSkipTo seconds, to test the ending without waiting.
     /// </summary>
@@ -72,7 +74,7 @@ namespace Game.Bosses
 
             if (!expired)
             {
-                secondsLeft = Mathf.Max(0f, secondsLeft - Time.deltaTime);
+                secondsLeft = Mathf.Max(0f, secondsLeft - GamePause.RealDeltaTime);
                 if (secondsLeft <= 0f)
                     Expire();
             }
@@ -81,7 +83,7 @@ namespace Game.Bosses
                 DamagePlayerOverTime();
             }
 
-            if (Time.time >= nextUpdate)
+            if (Time.unscaledTime >= nextUpdate)
                 Send();
         }
 
@@ -100,7 +102,7 @@ namespace Game.Bosses
             Health player = PlayerLocator.PlayerHealth;
             if (player == null || player.IsDead)
                 return;
-            damageAccumulator += settings.DamagePerSecond * Time.deltaTime;
+            damageAccumulator += settings.DamagePerSecond * GamePause.RealDeltaTime;
             if (damageAccumulator < 1f)
                 return;
             float amount = Mathf.Floor(damageAccumulator);
@@ -120,7 +122,7 @@ namespace Game.Bosses
 
         private void Send()
         {
-            nextUpdate = Time.time + updateInterval;
+            nextUpdate = Time.unscaledTime + updateInterval;
             GameEvents.RaiseVitalsTimerChanged(secondsLeft, Duration, true);
         }
     }

@@ -146,6 +146,44 @@ namespace Game.Tools
             title.HideControls();
         }
 
+        /// <summary>S22: the first-run controls card with a gamepad: its text switches to the gamepad's buttons, B closes it.</summary>
+        public IEnumerator CloseControlsCard(ControlsCard card)
+        {
+            if (card == null)
+                yield break;
+            Plug();
+            yield return Press(GamepadButton.DpadDown); // switch to the gamepad (the card keeps got_it() selected)
+            yield return null;
+            string text = card.ShownText;
+            check(ControlScheme.UsingGamepad && card.IsOpen && text.Contains("left stick") && text.Contains("RT") && text.Contains("Start"),
+                "gamepad: the controls card shows the gamepad's buttons");
+            yield return Press(GamepadButton.East);
+            check(!card.IsOpen, "gamepad: B closes the controls card");
+            Unplug();
+            yield return null;
+        }
+
+        /// <summary>S22: the Hub's desk line reads [Y] with a gamepad, and [E] again once it's unplugged.</summary>
+        public IEnumerator CheckDeskHint(DeskHint hint)
+        {
+            if (hint == null)
+            {
+                check(false, "gamepad: the Hub's desk line found");
+                yield break;
+            }
+            yield return MetaSmokeFlow.WaitFor(() => !GamePause.IsPaused, 5f);
+            Plug();
+            yield return Press(GamepadButton.DpadDown); // switch to the gamepad
+            yield return null;
+            check(ControlScheme.UsingGamepad && hint.Shown && hint.ShownText.Contains("[Y] desk.open();"),
+                $"gamepad: the Hub's desk line reads [Y] ('{hint.ShownText}')");
+            Unplug();
+            yield return null;
+            yield return null;
+            check(!ControlScheme.UsingGamepad && hint.Shown && hint.ShownText.Contains("[E] desk.open();"),
+                $"gamepad: unplugged, the desk line reads [E] again ('{hint.ShownText}')");
+        }
+
         /// <summary>Hub: the desk, archive.index and the code editor, all closed with B.</summary>
         public IEnumerator Hub(HubDirector hub)
         {

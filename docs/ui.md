@@ -150,6 +150,18 @@ Note for #51: when the build screen is open, Esc closes it, so the pause menu sh
 **quit();**. **Esc** or **< back** closes the controls or settings panel. The controls text comes from `docs/story.md`; the scene builder imports it.
 Layout: `BuildTitle` in `PlaytestUiBuilder`.
 
+## First-run help (S22): the controls card and the desk line
+
+- **Controls card** (`ControlsCard`, Level 1 only, built by `BuildControlsCard` in `PlaytestUiBuilder`): on the run
+  that shows the tutorial (`TutorialPrompts.ShouldRun`: first run, from the desk, at Level 1), it opens in the start room
+  once the level's opening beat has played (or after **Wait For Intro Seconds**, 3, if none starts), pauses, and lists
+  the basics from `controls-card` / `controls-card-gamepad` in docs/story.md (switching live). Space / Enter / click /
+  Esc or A / B / Start closes it, after **Input Delay** (0.4 s) so the key that ended the dialogue doesn't. Shown once
+  per save (`SaveData.controlsCardSeen`). The tutorial prompts still run after it; every key stays in the pause menu.
+- **Desk line** (`DeskHint`, Hub, under the credits; built in `MetaSceneBuilder.BuildHub`): "// the archive is on
+  your desk. [E] desk.open();" (`hub-desk-hint`, `hub-desk-hint-gamepad`), shown whenever nothing pauses until the desk
+  menu has been opened once (`SaveData.deskOpened`, set on `DeskMenu.Opened`).
+
 ## Death and win screens (#23)
 
 `RunEndScreen` shows a `run_log.txt` window on `GameEvents.RunEnded`. The final results and available actions are
@@ -207,4 +219,5 @@ whole names (stacks as `x3`) while they fit, then `+N more`.
   gamepad label pairs, e.g. `[E]` -> `[Y]`, `[Esc]` -> `[B]`). With the gamepad in use it shows every UI label converted
   (the code editor's text is never touched). Write UI text with keyboard labels; add a pair for a new one. The
   tutorial and the controls lists have gamepad versions in docs/story.md (`tutorial-prompts-gamepad`,
-  `controls-gamepad`).
+  `controls-gamepad`), and so do the first-run controls card and the Hub's desk line (`controls-card-gamepad`,
+  `hub-desk-hint-gamepad`).

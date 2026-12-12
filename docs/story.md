@@ -847,3 +847,40 @@ The controls panel while a gamepad is in use (stretch #10; same format as `contr
 - **dialogue:** A
 - **code editor:** B closes it (typing needs a keyboard)
 - **Hub:** Y uses the desk, the terminal or the LeetGrind station
+
+### `controls-card`
+S22: the first-run controls card (`ControlsCard`): on the run that shows the tutorial, it opens in Level 1's start room
+after the opening beat, pauses, and closes with Space / Enter / click / Esc. Shown once per save (`controlsCardSeen`).
+Same format as `controls`; keep it short, the full list is in the pause menu.
+- // before you go in: the basics
+- **move:** W A S D
+- **aim:** mouse
+- **shoot:** left click (hold to keep firing)
+- **dash:** Space (you can't be hit mid-dash)
+- **special:** right click
+- **swap weapon:** Q
+- **flask:** E (heals you)
+- **pause:** Esc
+- // every key: Esc, then controls();
+
+### `controls-card-gamepad`
+The same card while a gamepad is in use; closes with A / B / Start.
+- // before you go in: the basics
+- **move:** left stick
+- **aim:** right stick
+- **shoot:** RT (hold to keep firing)
+- **dash:** A (you can't be hit mid-dash)
+- **special:** LT
+- **swap weapon:** RB
+- **flask:** Y (heals you)
+- **pause:** Start
+- // every button: Start, then controls();
+
+### `hub-desk-hint`
+S22: the Hub's objective line under the credits (`DeskHint`), shown until the desk is opened once (`deskOpened`). Only
+the first line is used.
+- // the archive is on your desk. [E] desk.open();
+
+### `hub-desk-hint-gamepad`
+The same line while a gamepad is in use.
+- // the archive is on your desk. [Y] desk.open();

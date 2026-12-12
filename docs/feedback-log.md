@@ -4,6 +4,8 @@ Record play-test feedback here: from teammates, classmates and outside testers. 
 
 When feedback turns into work, open an issue labeled `playtest-feedback` and put its number in the **Issue** column.
 
+What we changed in response to each play-test, and why, is in [`playtest-response.md`](playtest-response.md).
+
 | Date | Tester | Build / branch | Feedback | Severity | Issue | Status |
 | ---- | ------ | -------------- | -------- | -------- | ----- | ------ |
 | 2026-12-01 | Playtest | Playtest build | Enemies sometimes get stuck on walls and pillars | major | #129 | fixed |

@@ -293,7 +293,11 @@ namespace Game.Tools.EditorTools
             PlaytestUiBuilder.BuildFragmentScreen(UiFactory.Theme(), upgradeManager); // #40
             PlaytestUiBuilder.BuildShopScreen(UiFactory.Theme(), upgradeManager); // stretch #9
             if (level.Number == 1)
+            {
                 PlaytestUiBuilder.BuildTutorial(UiFactory.Theme(), StoryImporter.Get("tutorial-prompts")); // first room of the first run
+                PlaytestUiBuilder.BuildControlsCard(UiFactory.Theme(), StoryImporter.Get("controls-card"),
+                    StoryImporter.Get("controls-card-gamepad")); // S22: the basics before the first fight
+            }
             // The Java editor (F8 in the Editor opens it with Three Sum).
             JavaEditorUiBuilder.Build(UiFactory.Theme(), LeetGrindSceneSetup.DebugProblem(catalog));
             // The dialogue box (F7 in the Editor plays the placeholder conversation).

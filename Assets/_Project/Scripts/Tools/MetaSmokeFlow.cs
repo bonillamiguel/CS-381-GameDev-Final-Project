@@ -210,6 +210,8 @@ namespace Game.Tools
                   StorySmokeChecks.Shown.Exists(l => l.Id == "hub-first-evening" && l.System && l.Text.Contains("old laptop")),
                 "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
             yield return WaitFor(() => !GamePause.IsPaused, 5f);
+            yield return null;
+            CheckDeskHint("first evening", expectShown: true); // S22
             new LookSmokeChecks(check, log).Place("hub", "Hub", skyline: true); // S8 item 12
             new LookSmokeChecks(check, log).HubMotion("hub"); // look pass 3 item 7
             new LookSmokeChecks(check, log).HubWindow("hub"); // S10
@@ -328,7 +330,7 @@ namespace Game.Tools
         public HubDirector Hub => UnityEngine.Object.FindAnyObjectByType<HubDirector>();
 
         /// <summary>Hub -> desk -> Level 1: clears one combat room (credits), then dies -> Hub with the credits kept.</summary>
-        public IEnumerator DeathRun(Func<IEnumerator> clearOneRoom)
+        public IEnumerator DeathRun(Func<IEnumerator> clearOneRoom, GamepadSmokeChecks gamepad = null)
         {
             HubDirector hub = Hub;
             check(hub != null && hub.Desk != null && hub.Terminal != null && hub.Shop != null, "hub: desk, terminal and shop");
@@ -340,6 +342,7 @@ namespace Game.Tools
             yield return new WaitForSecondsRealtime(1.5f);
             check(SaveSystem.Data.runCount == runsBefore + 1 && RunStats.Current.Launched, $"desk starts a run (run count {SaveSystem.Data.runCount})");
 
+            yield return ControlsCardChecks(gamepad);
             yield return Tutorial();
             yield return clearOneRoom();
             int earned = RunStats.Current.CreditsEarned;
@@ -371,6 +374,35 @@ namespace Game.Tools
             check(SaveSystem.Data.credits == earned, $"back in the Hub with the credits kept ({SaveSystem.Data.credits})");
         }
 
+        /// <summary>
+        /// S22: the first-run controls card opens after Level 1's opening beat (paused), lists the basics for the keyboard,
+        /// switches to the gamepad's buttons, closes with B (keyboard close: Close(), as the button does), and saves its flag.
+        /// </summary>
+        private IEnumerator ControlsCardChecks(GamepadSmokeChecks gamepad)
+        {
+            var card = UnityEngine.Object.FindAnyObjectByType<ControlsCard>();
+            yield return WaitFor(() => card != null && card.IsOpen, 8f);
+            check(card != null && card.IsOpen && GamePause.IsPaused && !SaveSystem.Data.controlsCardSeen,
+                "controls card: the first run opens it in the start room, game paused");
+            if (card == null || !card.IsOpen)
+                yield break;
+            check(dialogues.Contains("floor-1-1-intro"), "controls card: opens after the level's opening beat (floor-1-1-intro)");
+            string keys = card.ShownText;
+            check(keys.Contains("W A S D") && keys.Contains("mouse") && keys.Contains("left click") && keys.Contains("Space") &&
+                  keys.Contains("right click") && keys.Contains("Q") && keys.Contains("flask") && keys.Contains("Esc") &&
+                  keys.Contains("controls();"),
+                "controls card: move, aim, shoot, dash, special, swap, flask, pause and where the full list is (keyboard)");
+            yield return Screenshot("controls_card");
+            yield return new WaitForSecondsRealtime(0.5f); // past the card's input delay
+            if (gamepad != null)
+                yield return gamepad.CloseControlsCard(card);
+            else
+                card.Close();
+            yield return null;
+            check(!card.IsOpen && !card.Pending && !GamePause.IsPaused && SaveSystem.Data.controlsCardSeen,
+                "controls card: closed, the game resumes, shown-once flag saved");
+        }
+
         /// <summary>First run, first room: every prompt in order, each gone once done; the flag is saved.</summary>
         private IEnumerator Tutorial()
         {
@@ -399,6 +431,24 @@ namespace Game.Tools
         {
             var tutorial = UnityEngine.Object.FindAnyObjectByType<TutorialPrompts>();
             check(tutorial != null && !tutorial.Running, "tutorial: not shown again on the next run");
+            var card = UnityEngine.Object.FindAnyObjectByType<ControlsCard>();
+            check(card != null && !card.IsOpen && !card.Pending, "controls card: not shown again on the next run");
+        }
+
+        /// <summary>S22: the Hub's "go to the desk" line, read with the keyboard's or the gamepad's key.</summary>
+        public static DeskHint DeskHint => UnityEngine.Object.FindAnyObjectByType<DeskHint>();
+
+        /// <param name="expectShown">The desk hasn't been opened yet (the line shows whenever nothing pauses).</param>
+        public void CheckDeskHint(string tag, bool expectShown)
+        {
+            DeskHint hint = DeskHint;
+            string keyboard = hint != null ? hint.TextFor(false) : "";
+            bool wantShown = expectShown && !GamePause.IsPaused;
+            check(hint != null && keyboard.Contains("desk.open();") && keyboard.Contains("[E]") &&
+                  hint.TextFor(true).Contains("[Y]") && hint.Shown == wantShown &&
+                  (!wantShown || hint.ShownText == keyboard) && SaveSystem.Data.deskOpened == !expectShown,
+                $"{tag}: the desk line is {(wantShown ? "shown" : expectShown ? "hidden while paused" : "gone")} " +
+                $"('{hint?.ShownText}', paused {GamePause.IsPaused}, desk opened {SaveSystem.Data.deskOpened})");
         }
 
         /// <summary>Buys the max-HP permanent upgrade at the terminal.</summary>
@@ -517,7 +567,12 @@ namespace Game.Tools
             check(desk != null, "hub: the desk has its menu");
             if (desk != null)
             {
+                // S22: the desk line stays until the desk menu opens (the death run went in through UseDesk()).
+                yield return null; // the line comes back the frame after a pause ends
+                CheckDeskHint("hub, desk never opened", expectShown: true);
                 hub.Desk.Use();
+                check(SaveSystem.Data.deskOpened && DeskHint != null && !DeskHint.Shown,
+                    "desk.open(): the desk line is gone for good (flag saved)");
                 check(desk.IsOpen && GamePause.IsPaused && desk.NotesLabel.Contains($"0 of {desk.Notes?.NoteCount}"),
                     $"desk.open(): the desk menu, paused, notes '{desk.NotesLabel}'");
                 desk.OpenNotes();

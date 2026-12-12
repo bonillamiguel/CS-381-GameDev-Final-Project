@@ -218,9 +218,11 @@ namespace Game.Tools
             currentStep = "meta flow: new game, opening, death run, shop, quit run, Hub";
             meta = new MetaSmokeFlow(Check, Log, dialoguesSeen);
             yield return meta.NewGameAndOpening();
-            yield return meta.DeathRun(ClearOneRoom);
+            yield return meta.DeathRun(ClearOneRoom, gamepad); // S22: the first-run controls card, with the gamepad too
             yield return meta.BuyUpgrade();
+            yield return gamepad.CheckDeskHint(MetaSmokeFlow.DeskHint); // S22: the Hub's desk line reads [Y] / [E]
             yield return meta.QuitToHubRun();
+            meta.CheckDeskHint("hub, after the desk was opened", expectShown: false); // S22
             yield return heatChecks.Hub(meta.Hub); // stretch #9: two Heat modifiers on for Level 1's first floor
             yield return gamepad.Hub(meta.Hub); // stretch #10: the desk, archive.index and the code editor with a gamepad
 

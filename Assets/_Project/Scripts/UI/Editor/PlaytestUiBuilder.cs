@@ -611,6 +611,35 @@ namespace Game.UI.EditorTools
             return tutorial;
         }
 
+        // ---------- First-run controls card (S22) ----------
+
+        /// <summary>A window over the dimmed game with the core controls (ControlsCard), closed with got_it().</summary>
+        public static ControlsCard BuildControlsCard(UiTheme theme, Game.Core.DialogueData card, Game.Core.DialogueData gamepadCard)
+        {
+            Canvas canvas = UiFactory.Canvas("ControlsCard", MenuOrder, theme);
+            RectTransform screen = UiFactory.Fill(canvas.transform, "Screen");
+            UiFactory.Image(screen, theme.overlay, raycast: true);
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform window = UiFactory.Rect(screen, "Window", center, center, center, Vector2.zero, new Vector2(1000f, 700f));
+            UiFactory.Image(window, theme.background, raycast: true);
+            RectTransform tabBar = UiFactory.Rect(window, "TabBar", new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(0f, 52f));
+            UiFactory.Image(tabBar, theme.panel);
+            UiFactory.Label(tabBar, "Tab", "  controls.md", theme.smallSize, theme.text, TextAnchor.MiddleLeft, inset: 12f);
+            Text text = UiFactory.Label(
+                UiFactory.Rect(window, "CardText", new Vector2(0f, 1f), Vector2.one, new Vector2(0f, 1f),
+                    new Vector2(60f, -80f), new Vector2(-120f, 480f)),
+                "", theme.bodySize, theme.text, TextAnchor.UpperLeft);
+            text.lineSpacing = 1.1f;
+            Button close = UiFactory.Button(window, "CloseButton", "> got_it();  [Space]", new Vector2(0.5f, 0f),
+                new Vector2(0f, 60f), new Vector2(420f, 64f), theme);
+            var component = canvas.gameObject.AddComponent<ControlsCard>();
+            EditorAssetUtil.Set(component, ("card", card), ("gamepadCard", gamepadCard), ("root", screen.gameObject),
+                ("cardText", text), ("closeButton", close));
+            screen.gameObject.SetActive(false);
+            return component;
+        }
+
         // ---------- Death and win screens (#23) ----------
 
         public static RunEndScreen BuildRunEndScreen(UiTheme theme, string titleScene, string restartScene = "")

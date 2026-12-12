@@ -59,7 +59,8 @@ namespace Game.Bosses.EditorTools
         // patterns (GodrickBoss, AssistBoss, AdamSmashedBoss: S19), and their hits brought level with the level's own
         // enemies (L2's are x1.5, L3's x2 by the enemy mix): Godrick 14 -> 20, ASSIST 13 -> 22 per hit. HP unchanged,
         // so the time-to-kill targets hold.
-        private const float GodrickDamage = 20f, GodrickDamageS18 = 14f;
+        // S20: Godrick 20 -> 23: S19 smoke had his phase 1 at 1.15x the level's reference wave (8 hits of 20); ~1.3x now.
+        private const float GodrickDamage = 23f, GodrickDamageS18 = 14f, GodrickDamageS19 = 20f;
         private const float AssistDamage = 22f, AssistDamageS18 = 13f;
 
         [MenuItem("Tools/Playtest/Create Boss Assets")]
@@ -97,7 +98,8 @@ namespace Game.Bosses.EditorTools
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<VitalsTimerData>(VitalsPath),
                 ("durationSeconds", VitalsSecondsBefore, VitalsSeconds));
             // S19 item 2: the bosses' hits and the pattern numbers the prefabs already hold (new fields need nothing).
-            EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("attackDamage", GodrickDamageS18, GodrickDamage));
+            foreach (float before in new[] { GodrickDamageS18, GodrickDamageS19 })
+                EditorAssetUtil.Migrate(BossData("Enemy_GodrickTheGlued"), ("attackDamage", before, GodrickDamage));
             EditorAssetUtil.Migrate(BossData("Enemy_Assist"), ("attackDamage", AssistDamageS18, AssistDamage));
             EditorAssetUtil.Migrate(BossPrefab<GodrickBoss>("Boss_GodrickTheGlued"),
                 ("necklaceDuration", 7f, 9f), ("necklaceFireInterval", 2f, 1.6f), ("necklaceDamageMultiplier", 0.7f, 1f),

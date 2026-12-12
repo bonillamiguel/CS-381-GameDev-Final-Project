@@ -148,7 +148,7 @@ camera components (written by the scene builder) or `SceneFader`'s fields.
   (`MetaSceneBuilder.OpeningRoom`: Kenney cells, the Hub's brick wall and orange haze). A curtained window with the
   shared skyline, the desk with the monitor showing code (him a silhouette against it), a desk lamp and a floor lamp,
   a bookshelf, a poster, the bed's end and a wall clock at 11:48. Lit by the window glow, the monitor and the two
-  lamps over a dim `LevelLook_Opening`; warm motes (`Atmosphere_Opening`); the night overlay is now light (0.15).
+  lamps under `LevelLook_Opening` (unchanged); warm motes (`Atmosphere_Opening`); the night overlay is now light (0.15).
 - **Dialogue box colours per speaker**: `Data/UI/SpeakerStyles.asset` (`SpeakerStyleData`, create-only via
   `SpeakerStyleBuilder`): box, side stripe and name colour. Daniel (4471) green, ASSIST violet, system text terminal
   green, 4472's notes and note.txt paper/amber, Cyberjunk voices cyan/pink, Elden voices stone/gold, the players'

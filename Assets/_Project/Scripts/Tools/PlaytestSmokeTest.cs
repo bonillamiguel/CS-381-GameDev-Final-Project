@@ -666,6 +666,8 @@ namespace Game.Tools
 
         /// <summary>S19 item 2: standing still against a boss deals at least this times its level's reference wave.</summary>
         private const float BossPhase1Threat = 1.2f, BossPhase2Threat = 1.5f;
+        /// <summary>S20: at least this share of a boss's aimed strikes land on the player, who never moves in the fight.</summary>
+        private const float AimedStrikeShare = 0.5f;
 
         /// <summary>
         /// S19 item 2: each boss is the most dangerous thing on its floor. Standing still for PressureSeconds in phase 1 deals
@@ -678,10 +680,38 @@ namespace Game.Tools
             bool measured = standingStill.TryGetValue(level, out float reference) && reference > 0f;
             Game.Bosses.StrikeField strikes = boss is AssistBoss a ? a.Cursor : boss is Game.Bosses.GodrickBoss g ? g.Blobs
                 : boss is Game.Bosses.AdamSmashedBoss adam ? adam.Shells : null;
-            string patterns = strikes != null ? $"; its strikes so far: {strikes.Landed} landed, {strikes.Hits} hit" : "";
+            // S20: Hits only counts damage that went through, and the smoke player never takes any (invulnerable, or the
+            // standing-still filter zeroes it), so it read 0 every time. AimedCaught is whether he was inside the circle.
+            string patterns = strikes != null ? $"; its strikes so far: {strikes.Landed} landed ({strikes.AimedLanded} aimed, " +
+                $"{strikes.AimedCaught} of them on the player)" : "";
             Check(measured && damage >= reference * ratio,
                 $"{tag} boss threat, phase {phase}: standing still {PressureSeconds:0} s costs {damage:0}, at least {ratio:0.0}x the " +
                 $"level's reference wave ({(measured ? $"{reference:0} -> {reference * ratio:0}; x{damage / reference:0.00}" : "not measured")}){patterns}");
+            CheckAimedStrikes(tag, phase, strikes);
+        }
+
+        /// <summary>
+        /// S20: a strike that follows the player and locks before landing always lands on a player who doesn't move. The
+        /// smoke player stands still the whole fight, so at least AimedStrikeShare of the aimed strikes so far must have
+        /// landed with him inside the circle. Phase 1 may have none yet (Adam aims his mortar only at range); by phase 2
+        /// every boss must have landed some.
+        /// </summary>
+        private void CheckAimedStrikes(string tag, int phase, Game.Bosses.StrikeField strikes)
+        {
+            if (strikes == null)
+            {
+                Check(false, $"{tag} phase {phase}: the boss has strikes to check");
+                return;
+            }
+            int landed = strikes.AimedLanded, caught = strikes.AimedCaught;
+            if (landed == 0 && phase == 1)
+            {
+                Log($"{tag} aimed strikes, phase 1: none landed yet (checked again in phase 2)");
+                return;
+            }
+            Check(landed > 0 && caught >= landed * AimedStrikeShare,
+                $"{tag} aimed strikes land on a player who stands still, phase {phase}: {caught} of {landed} " +
+                $"(want at least {AimedStrikeShare:P0}; scattered strikes not counted: {strikes.Landed - landed})");
         }
 
         /// <summary>

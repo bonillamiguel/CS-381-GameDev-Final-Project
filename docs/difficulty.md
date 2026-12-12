@@ -419,3 +419,15 @@ Sandwichvistan's slow motion and Bloodhound's Shuffle's hide each remember how m
 shrinks in a line to nothing; anything under 0.15 s isn't started. A running effect is never cut short. Model: dashing
 every 5 s keeps the full 1.5 s; chaining dashes (any rate) covers ~40-45% of a fight at most (before: up to 100%).
 Smoke: "dash chain" log line plus three checks (first dash full, later ones under half, at most 50% covered in 12 s).
+
+# S20: Godrick's phase 1, and strikes counted properly
+
+S19 smoke: Godrick's phase 1 cost 160 standing still (8 hits of 20, all necklace shots and glue blobs), 1.15x L2's
+reference wave against 1.2x needed; phase 2 sat at 1.57x against 1.5x. His hit 20 -> 23 (migrated from 14 and 20):
+~184 (1.31x) and ~253 (1.81x). HP unchanged, so the time-to-kill rows hold.
+
+Every boss threat line said "0 hit": StrikeField counted a hit only when Health.TakeDamage went through, and the smoke
+player never takes damage (invulnerable through the fight; the standing-still filter zeroes each hit after recording
+it). Not a game bug: strikes land through walls on the player's position. StrikeField now also records, for aimed
+strikes (those that track), whether the player was inside the circle when it landed; the smoke wants at least half of
+them on the player, who stands still the whole fight ("aimed strikes land on a player who stands still").

@@ -49,10 +49,11 @@ namespace Game.Art.EditorTools
 
             // Story places (S8 item 12): no room accents; the scene builder places their own lights.
             var none = new List<Color>();
-            // S19 item 5: dim, so the room's window, monitor and lamps light it (the Hub's warm night, a little bluer).
-            Make("Opening", global: (C(0.55f, 0.58f, 0.85f), 0.45f), player: (Color.white, 0.8f, 5f), accents: none,
-                accent: (0f, 1f, 0, 0f), bloom: (1f, 0.8f, C(1f, 0.9f, 0.8f)), vignette: (0.45f, C(0.02f, 0.02f, 0.06f)),
-                grading: (0f, 12f, 0f, Color.white));
+            // S20: back to the shipped values. S19's dimmer ones never reached the (create-only) asset, and the S19 room
+            // already reads as night under these (screens-S19/opening_room.png).
+            Make("Opening", global: (C(0.6f, 0.65f, 0.9f), 0.75f), player: (Color.white, 0.8f, 5f), accents: none,
+                accent: (0f, 1f, 0, 0f), bloom: (0.9f, 0.85f, Color.white), vignette: (0.4f, C(0.02f, 0.02f, 0.06f)),
+                grading: (0f, 10f, -5f, Color.white));
             // The office: flat fluorescent light, a little cold and washed out.
             Make("Workplace", global: (C(0.88f, 0.93f, 1f), 0.92f), player: (Color.white, 0.6f, 4f), accents: none,
                 accent: (0f, 1f, 0, 0f), bloom: (0.6f, 0.9f, C(0.85f, 0.95f, 1f)), vignette: (0.3f, C(0.02f, 0.03f, 0.06f)),

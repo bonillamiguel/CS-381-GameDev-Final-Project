@@ -13,6 +13,9 @@ namespace Game.Bosses
     /// full strength for landedSeconds (the impact).
     /// They run in the background (Update from the boss's Update), so the boss keeps attacking meanwhile.
     /// The circles are the boss's own area telegraphs (pooled; EnemyBase destroys them with the boss).
+    /// S20: a strike with trackSeconds > 0 is aimed (at the player); one with 0 is scattered (area denial). For aimed
+    /// ones it records whether the player stood inside the circle when it landed (AimedCaught), whether or not the hit
+    /// could do damage (i-frames, an invulnerable smoke-test player): Hits only counts damage that went through.
     /// </summary>
     public class StrikeField
     {
@@ -21,6 +24,7 @@ namespace Game.Bosses
             public Telegraph Mark;
             public Vector2 At;
             public float Radius, Start, Lands, TrackUntil, Damage, Knockback;
+            public bool Aimed;
         }
 
         private readonly Func<Telegraph> createMark;
@@ -33,9 +37,12 @@ namespace Game.Bosses
         private readonly List<(Telegraph mark, float until)> impacts = new List<(Telegraph, float)>();
         private readonly Stack<Telegraph> spare = new Stack<Telegraph>();
 
-        /// <summary>Strikes that have landed, and how many of them hit (smoke test, diagnostics).</summary>
+        /// <summary>Strikes that have landed, and how many of them did damage (smoke test, diagnostics).</summary>
         public int Landed { get; private set; }
         public int Hits { get; private set; }
+        /// <summary>S20: aimed strikes that landed, and how many landed with the player inside the circle.</summary>
+        public int AimedLanded { get; private set; }
+        public int AimedCaught { get; private set; }
         public int Pending => live.Count;
 
         /// <param name="createMark">A new area telegraph of the boss's (only called when the pool is empty).</param>
@@ -69,6 +76,7 @@ namespace Game.Bosses
                 TrackUntil = t + Mathf.Clamp(trackSeconds, 0f, delay),
                 Damage = damage,
                 Knockback = knockback,
+                Aimed = trackSeconds > 0f,
             };
             live.Add(strike);
             Show(strike, 0f);
@@ -102,6 +110,13 @@ namespace Game.Bosses
                     impacts.Add((s.Mark, t + landedSeconds));
                 }
                 Landed++;
+                if (s.Aimed)
+                {
+                    AimedLanded++;
+                    Transform player = PlayerLocator.PlayerTransform;
+                    if (player != null && Vector2.Distance(player.position, s.At) <= s.Radius)
+                        AimedCaught++;
+                }
                 if (hit(s.At, s.Radius, s.Damage, s.Knockback))
                     Hits++;
                 landed?.Invoke(s.At, s.Radius);

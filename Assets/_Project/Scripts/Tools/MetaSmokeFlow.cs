@@ -70,6 +70,11 @@ namespace Game.Tools
 
             SceneFlow.Load(TitleScene);
             yield return WaitScene(TitleScene);
+            // Final (#166): the title plays its own music, Cybershaman (SoundBankBuilder.AddToTitle).
+            var titleAudio = UnityEngine.Object.FindAnyObjectByType<AudioManager>();
+            AudioClip titleMusic = titleAudio != null ? titleAudio.CurrentMusic : null;
+            check(titleAudio != null && titleAudio.MusicPlaying && titleMusic != null && titleMusic.name.ToLowerInvariant().Contains("cybershaman"),
+                $"title: music playing ({(titleMusic != null ? titleMusic.name : "none")}, volume {(titleAudio != null ? titleAudio.CurrentMusicVolume : 0f):0.00})");
             var title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             check(title != null && !title.ContinueAvailable, "title: no save, so no continue()");
 
@@ -814,7 +819,8 @@ namespace Game.Tools
 
         /// <summary>
         /// S12 fix 8: Harrison's role is "// Story, design, programming and art direction" (the old Claude Code line is gone),
-        /// and every other credit (team roles, bundled runtimes, assets and their licenses) is exactly as it was.
+        /// and every other credit (team roles, bundled runtimes, assets and their licenses) is exactly as written. Final: with
+        /// #166's lines (Santiago's final audio mix, RPG Audio, the code editor font, Cybershaman on the title too).
         /// The roll shows each role as "// role" in a colour tag, then the name.
         /// </summary>
         private void CheckCreditLines(string credits)
@@ -825,13 +831,14 @@ namespace Game.Tools
                 ("Story, design, programming and art direction", "Harrison"),
                 ("Core contracts, player movement, dash, first weapon system", "Miguel"),
                 ("Enemy wall pathing, per-level enemy mixes, breakable tank shield, Adam Smashed's charge combo", "Qizhang"),
-                ("Level 1 and 2 music picks, playtest mode removal", "Santiago"),
+                ("Level 1 and 2 music picks, playtest mode removal, final audio mix and credits", "Santiago"),
                 ("Bundled Java runtime", "Eclipse Temurin 21 (Eclipse Adoptium, GPLv2 with Classpath Exception)"),
                 ("Bundled Python", "CPython, Windows embeddable package (Python Software Foundation, PSF License)"),
                 ("Bundled C++ compiler", "w64devkit by Christopher Wellons: GCC and GNU Binutils (GNU Project, GPLv3), Mingw-w64"),
                 ("Sprites", "1-Bit Pack by Kenney (kenney.nl, CC0)"),
-                ("Sound effects", "Impact, Interface and Sci-Fi Sounds by Kenney (kenney.nl, CC0)"),
-                ("Level 1 music", "Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)"),
+                ("Sound effects", "Impact, Interface, Sci-Fi Sounds and RPG Audio by Kenney (kenney.nl, CC0)"),
+                ("Code editor font", "Liberation Sans (Google and Red Hat, SIL Open Font License 1.1)"),
+                ("Title and Level 1 music", "Cybershaman by Ruskerdax (opengameart.org/content/cybershaman, CC0)"),
                 ("Level 2 music", "Whispers in the Fog by Ruhinre (opengameart.org/content/whispers-in-the-fog, CC0)"),
                 ("Thanks for playing", "Unprompted"),
             };

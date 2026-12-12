@@ -29,9 +29,9 @@ namespace Game.Story
         [SerializeField] private JavaEditorScreen editor;
         [SerializeField] private CodingProblem problem;
         [SerializeField] private ProgressionData progression;
-        [Tooltip("Full-screen overlay tinted for the night.")]
+        [Tooltip("Full-screen overlay tinted for the night (S19: light; the room's own lights make the night now).")]
         [SerializeField] private Image tint;
-        [SerializeField] private Color nightTint = new Color(0.02f, 0.03f, 0.12f, 0.6f);
+        [SerializeField] private Color nightTint = new Color(0.02f, 0.03f, 0.12f, 0.15f);
 
         [Header("Lines (docs/story.md)")]
         [SerializeField] private DialogueData intro;

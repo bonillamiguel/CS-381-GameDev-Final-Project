@@ -662,6 +662,29 @@ namespace Game.Tools
                 $"{(covered ? "covered by the tiled window sprite" : "thin frames only")})");
         }
 
+        /// <summary>
+        /// S19 item 5: the Opening is his apartment at night, not placeholder shapes: the window shows the city (buildings,
+        /// the glow at the horizon, sky above them), the room is lit by the window, the monitor and the lamps (4+ point
+        /// lights), it's furnished (many sprites), and the screen and lamps breathe.
+        /// </summary>
+        public void OpeningRoom(string tag)
+        {
+            WorldSkyline window = null;
+            foreach (WorldSkyline s in UnityEngine.Object.FindObjectsByType<WorldSkyline>())
+                if (s.name == "WindowSkyline")
+                    window = s;
+            int points = 0;
+            foreach (Light2D l in UnityEngine.Object.FindObjectsByType<Light2D>())
+                if (l.lightType == Light2D.LightType.Point)
+                    points++;
+            int sprites = UnityEngine.Object.FindObjectsByType<SpriteRenderer>().Length;
+            int moving = UnityEngine.Object.FindObjectsByType<IdleMotion>().Length;
+            bool city = window != null && window.Buildings > 0 && window.BottomGlow >= 0.4f && window.TallestTop <= window.Height * 0.95f;
+            check(city && points >= 4 && sprites >= 150 && moving >= 3,
+                $"{tag} room: his apartment at night - window city {(window != null ? $"{window.Buildings} buildings, glow {window.BottomGlow:0.00}, tallest {window.TallestTop:0.00} of {window.Height:0.00}" : "missing")}; " +
+                $"{points} point lights (want 4+), {sprites} sprites (want 150+), {moving} glowing things (want 3+)");
+        }
+
         /// <summary>Look pass 3 item 7: the things he can use in the apartment breathe a soft glow.</summary>
         public void HubMotion(string tag)
         {

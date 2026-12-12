@@ -38,8 +38,6 @@ namespace Game.Tools.EditorTools
 
         private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
         private static readonly Color DataCenterGlow = new Color(1f, 0.55f, 0.18f);   // orange glow outside
-        private static readonly Color DeskColor = new Color(0.45f, 0.3f, 0.2f);
-        private static readonly Color ScreenColor = new Color(0.35f, 0.6f, 0.95f);
 
         // ---------- Opening ----------
 
@@ -51,19 +49,14 @@ namespace Game.Tools.EditorTools
             Camera(NightBackground, 5f);
             Look("Opening");
 
-            // His desk at night: desk, monitor, chair, a window with the data centers far off.
-            WorldSkyline("WindowSkyline", new Vector2(0f, 1.3f), width: 7f, height: 2.6f, unitsPerPixel: 0.012f, baseOrder: -6, seed: 9); // the shared city
-
-            Shape("Desk", PlaceholderShape.Square, new Vector2(0f, -1.6f), new Vector2(6f, 0.6f), DeskColor, 0);
-            Shape("Monitor", PlaceholderShape.Square, new Vector2(0f, -0.3f), new Vector2(2.6f, 1.7f), new Color(0.15f, 0.15f, 0.17f), 1);
-            Shape("Screen", PlaceholderShape.Square, new Vector2(0f, -0.25f), new Vector2(2.3f, 1.4f), ScreenColor, 2);
-            Prop("Him", "player.body", new Vector2(0f, -3.1f), 1f, 3);
+            OpeningRoom(); // S19 item 5: his apartment at night, in the Hub's style
 
             UiFactory.EventSystem();
             SoundBankBuilder.AddToScene(playMusic: false); // button clicks, dialogue blip (quiet story scenes: no music)
             Canvas canvas = UiFactory.Canvas("OpeningUi", 5, theme);
             RectTransform tintRect = UiFactory.Fill(canvas.transform, "Tint");
-            Image tint = UiFactory.Image(tintRect, new Color(0.02f, 0.03f, 0.12f, 0.6f));
+            Image tint = UiFactory.Image(tintRect, new Color(0.02f, 0.03f, 0.12f, 0.15f)); // OpeningSequence.nightTint sets it
+            tint.raycastTarget = false;
 
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
             ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
@@ -81,6 +74,194 @@ namespace Game.Tools.EditorTools
                 ("mute", StoryImporter.Get("opening-mute")));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, OpeningScenePath);
+        }
+
+        /// <summary>
+        /// S19 item 5 (S18 playtest: "a flat blue rectangle on a brown bar"): his corner of the apartment at 11:48 PM, seen
+        /// from behind his chair, in the Hub's style (Kenney 1-bit cells, the Hub's brick wall, its orange haze and the
+        /// shared skyline). The big window with the city and the data centers' glow, curtains, the desk with the monitor
+        /// showing code, him as a silhouette against it, a desk lamp, a floor lamp, a bookshelf, a poster, the bed's end, and
+        /// a wall clock that says 11:48. Lit by the window, the monitor and the two lamps (the Opening look is dim).
+        /// </summary>
+        private static void OpeningRoom()
+        {
+            // Wall and floor.
+            Tiled("Wall", "hub.wall", new Vector2(0f, 0.6f), new Vector2(18f, 8.8f), -30);
+            Color seam = new Color(0.13f, 0.085f, 0.055f);
+            Block("Floor", new Vector2(0f, -4.4f), new Vector2(18f, 1.3f), new Color(0.2f, 0.135f, 0.09f), -26);
+            Block("FloorSeam0", new Vector2(0f, -4.15f), new Vector2(18f, 0.05f), seam, -25);
+            Block("FloorSeam1", new Vector2(0f, -4.6f), new Vector2(18f, 0.05f), seam, -25);
+            Block("Baseboard", new Vector2(0f, -3.78f), new Vector2(18f, 0.16f), new Color(0.12f, 0.08f, 0.06f), -24);
+
+            // The window: the shared city (low, with sky above it and a strong glow), wooden frames, curtains on a rod.
+            WorldSkyline("WindowSkyline", new Vector2(0f, -0.6f), width: 7.2f, height: 4.5f, unitsPerPixel: 0.008f, baseOrder: -22, seed: 9,
+                glowBoost: 2.2f, glowReach: 1.4f);
+            Color frame = new Color(0.3f, 0.21f, 0.14f);
+            Block("WindowTop", new Vector2(0f, 3.95f), new Vector2(7.6f, 0.2f), frame, -12);
+            Block("WindowSill", new Vector2(0f, -0.68f), new Vector2(8.1f, 0.22f), new Color(0.36f, 0.25f, 0.17f), -12);
+            Block("WindowSillShadow", new Vector2(0f, -0.84f), new Vector2(7.9f, 0.1f), new Color(0.1f, 0.07f, 0.05f), -12);
+            Block("WindowLeft", new Vector2(-3.7f, 1.65f), new Vector2(0.2f, 4.7f), frame, -12);
+            Block("WindowRight", new Vector2(3.7f, 1.65f), new Vector2(0.2f, 4.7f), frame, -12);
+            Block("WindowMullion", new Vector2(0f, 1.65f), new Vector2(0.1f, 4.5f), frame, -12);
+            Block("WindowTransom", new Vector2(0f, 2.7f), new Vector2(7.2f, 0.1f), frame, -12);
+            Color curtain = new Color(0.13f, 0.22f, 0.26f), fold = new Color(0.08f, 0.14f, 0.17f), brass = new Color(0.62f, 0.45f, 0.22f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                string s = side < 0 ? "Left" : "Right";
+                Block($"Curtain{s}", new Vector2(side * 4.35f, 1.5f), new Vector2(1.15f, 5.2f), curtain, -11);
+                for (int f = 0; f < 3; f++)
+                    Block($"Curtain{s}Fold{f}", new Vector2(side * (3.98f + f * 0.3f), 1.5f), new Vector2(0.06f, 5.2f), fold, -10);
+                Block($"Curtain{s}Tie", new Vector2(side * 4.3f, 0.4f), new Vector2(1.2f, 0.12f), brass, -10);
+                Block($"CurtainRodEnd{s}", new Vector2(side * 4.95f, 4.2f), new Vector2(0.18f, 0.18f), new Color(0.45f, 0.37f, 0.28f), -9);
+            }
+            Block("CurtainRod", new Vector2(0f, 4.2f), new Vector2(9.8f, 0.08f), new Color(0.4f, 0.33f, 0.25f), -9);
+
+            // Left: a bookshelf (seeded books), a plant on it, a poster.
+            Block("Shelf", new Vector2(-7.3f, -1.3f), new Vector2(1.9f, 4.9f), new Color(0.3f, 0.2f, 0.13f), -8);
+            Block("ShelfBack", new Vector2(-7.3f, -1.3f), new Vector2(1.65f, 4.7f), new Color(0.17f, 0.11f, 0.07f), -7);
+            Color[] books =
+            {
+                new Color(0.55f, 0.22f, 0.2f), new Color(0.2f, 0.35f, 0.5f), new Color(0.62f, 0.5f, 0.25f),
+                new Color(0.3f, 0.45f, 0.32f), new Color(0.45f, 0.3f, 0.5f), new Color(0.75f, 0.7f, 0.6f),
+            };
+            var random = new System.Random(46);
+            for (int shelf = 0; shelf < 4; shelf++)
+            {
+                float y = -3.55f + shelf * 1.2f;
+                Block($"ShelfBoard{shelf}", new Vector2(-7.3f, y), new Vector2(1.75f, 0.1f), new Color(0.36f, 0.25f, 0.16f), -6);
+                float x = -8.05f;
+                for (int b = 0; x < -6.75f; b++)
+                {
+                    float w = 0.12f + (float)random.NextDouble() * 0.1f, h = 0.55f + (float)random.NextDouble() * 0.35f;
+                    Block($"Book{shelf}-{b}", new Vector2(x + w / 2f, y + 0.05f + h / 2f), new Vector2(w, h), books[random.Next(books.Length)], -5);
+                    x += w + 0.02f;
+                }
+            }
+            Cell("Plant", 5, 1, new Vector2(-7.3f, 1.62f), Vector2.one * 0.9f, new Color(0.36f, 0.5f, 0.42f), -5);
+            Block("PosterFrame", new Vector2(-5.6f, 1.9f), new Vector2(1.15f, 1.55f), new Color(0.12f, 0.1f, 0.09f), -8);
+            Block("Poster", new Vector2(-5.6f, 1.9f), new Vector2(1f, 1.4f), new Color(0.24f, 0.16f, 0.32f), -7);
+            Cell("PosterArt", 2, 1, new Vector2(-5.6f, 2f), Vector2.one * 0.8f, new Color(0.95f, 0.6f, 0.3f), -6);
+            Block("PosterTitle", new Vector2(-5.6f, 1.35f), new Vector2(0.7f, 0.08f), new Color(0.95f, 0.85f, 0.6f), -6);
+
+            // Right: the wall clock at 11:48, a floor lamp, the end of the bed.
+            var clock = new Vector2(5.9f, 2.9f);
+            Cell("ClockRim", 14, 5, clock, Vector2.one * 1.05f, new Color(0.12f, 0.1f, 0.09f), -9);
+            Cell("ClockFace", 14, 5, clock, Vector2.one * 0.9f, new Color(0.85f, 0.82f, 0.75f), -8);
+            for (int t = 0; t < 12; t++)
+                Block($"ClockTick{t}", clock + Hand(t * 30f, 0.36f), Vector2.one * 0.05f, new Color(0.3f, 0.26f, 0.24f), -7);
+            Color hands = new Color(0.1f, 0.08f, 0.08f);
+            Bar("ClockHour", clock, clock + Hand((11f + 48f / 60f) * 30f, 0.2f), 0.05f, hands, -7);
+            Bar("ClockMinute", clock, clock + Hand(48f * 6f, 0.32f), 0.05f, hands, -7);
+            Color lampMetal = new Color(0.22f, 0.22f, 0.25f), shade = new Color(1f, 0.8f, 0.5f), bulb = new Color(1f, 0.95f, 0.8f);
+            Block("FloorLampBase", new Vector2(6f, -3.68f), new Vector2(0.8f, 0.1f), lampMetal, -4);
+            Block("FloorLampPole", new Vector2(6f, -1.7f), new Vector2(0.08f, 3.9f), lampMetal, -4);
+            for (int r = 0; r < 4; r++)
+                Block($"FloorLampShade{r}", new Vector2(6f, 0.75f - r * 0.16f), new Vector2(0.55f + r * 0.17f, 0.16f), shade, -3);
+            GameObject floorBulb = Block("FloorLampBulb", new Vector2(6f, 0.18f), new Vector2(0.7f, 0.04f), bulb, -2);
+            Block("BedFrame", new Vector2(8.3f, -3.3f), new Vector2(2.4f, 0.9f), new Color(0.3f, 0.2f, 0.14f), -6);
+            Block("Mattress", new Vector2(8.3f, -2.75f), new Vector2(2.4f, 0.3f), ArtApplier.TintOf("hub.bed"), -5);
+            Block("Blanket", new Vector2(8.5f, -2.7f), new Vector2(2f, 0.42f), new Color(0.2f, 0.34f, 0.4f), -4);
+            Block("Pillow", new Vector2(7.45f, -2.48f), new Vector2(0.7f, 0.25f), new Color(0.82f, 0.8f, 0.76f), -4);
+
+            // The desk.
+            Color desk = ArtApplier.TintOf("hub.desk"), deskDark = new Color(0.32f, 0.21f, 0.14f);
+            Block("DeskTop", new Vector2(0.4f, -1.35f), new Vector2(7.4f, 0.28f), desk, 0);
+            Block("DeskEdge", new Vector2(0.4f, -1.23f), new Vector2(7.4f, 0.05f), new Color(0.6f, 0.42f, 0.28f), 1);
+            Block("DeskApron", new Vector2(0.4f, -1.64f), new Vector2(7f, 0.32f), deskDark, 0);
+            Block("DeskLegLeft", new Vector2(-3.05f, -2.75f), new Vector2(0.22f, 2f), deskDark, 0);
+            Block("DeskLegRight", new Vector2(3.85f, -2.75f), new Vector2(0.22f, 2f), deskDark, 0);
+            Block("Drawers", new Vector2(3.05f, -2.6f), new Vector2(1.4f, 1.9f), new Color(0.38f, 0.25f, 0.17f), 0);
+            for (int d = 0; d < 3; d++)
+            {
+                Block($"DrawerLine{d}", new Vector2(3.05f, -1.95f - d * 0.62f), new Vector2(1.3f, 0.04f), deskDark, 1);
+                Block($"DrawerHandle{d}", new Vector2(3.05f, -2.2f - d * 0.62f), new Vector2(0.3f, 0.06f), new Color(0.7f, 0.6f, 0.45f), 1);
+            }
+
+            // The monitor: Three Sum's editor, lines of code in the editor's colours, a blinking-cursor block.
+            Color plastic = new Color(0.13f, 0.13f, 0.15f);
+            Block("MonitorBase", new Vector2(0.6f, -1.15f), new Vector2(0.9f, 0.1f), plastic, 2);
+            Block("MonitorNeck", new Vector2(0.6f, -0.95f), new Vector2(0.16f, 0.4f), plastic, 2);
+            Block("Monitor", new Vector2(0.6f, 0.05f), new Vector2(3f, 1.9f), new Color(0.1f, 0.1f, 0.12f), 2);
+            GameObject screen = Block("Screen", new Vector2(0.6f, 0.1f), new Vector2(2.7f, 1.6f), new Color(0.06f, 0.12f, 0.24f), 3);
+            Block("ScreenTitleBar", new Vector2(0.6f, 0.83f), new Vector2(2.7f, 0.14f), new Color(0.18f, 0.3f, 0.5f), 4);
+            Color[] code =
+            {
+                new Color(0.95f, 0.5f, 0.75f), new Color(0.5f, 0.8f, 1f), new Color(0.85f, 0.9f, 1f), new Color(0.5f, 0.85f, 0.55f),
+            };
+            var codeRandom = new System.Random(1148);
+            float cursorX = 0f;
+            for (int line = 0; line < 8; line++)
+            {
+                float y = 0.62f - line * 0.16f;
+                Block($"Gutter{line}", new Vector2(-0.62f, y), new Vector2(0.08f, 0.05f), new Color(0.3f, 0.38f, 0.5f), 4);
+                float x = -0.45f + (line % 3) * 0.15f; // indents
+                int segments = 1 + codeRandom.Next(3);
+                for (int seg = 0; seg < segments; seg++)
+                {
+                    float w = 0.15f + (float)codeRandom.NextDouble() * 0.45f;
+                    if (x + w > 1.85f)
+                        break;
+                    Block($"Code{line}-{seg}", new Vector2(x + w / 2f, y), new Vector2(w, 0.06f), code[codeRandom.Next(code.Length)], 4);
+                    x += w + 0.08f;
+                }
+                cursorX = x;
+            }
+            GameObject cursor = Block("Cursor", new Vector2(cursorX + 0.05f, 0.62f - 7 * 0.16f), new Vector2(0.06f, 0.12f), new Color(0.7f, 1f, 1f), 5);
+            Block("StickyNote", new Vector2(1.95f, 0.78f), new Vector2(0.24f, 0.24f), new Color(0.95f, 0.85f, 0.35f), 5);
+            Block("Keyboard", new Vector2(0.25f, -1.16f), new Vector2(1.7f, 0.1f), new Color(0.2f, 0.2f, 0.23f), 5);
+            Block("Mouse", new Vector2(1.4f, -1.17f), new Vector2(0.22f, 0.08f), new Color(0.2f, 0.2f, 0.23f), 5);
+            Color mug = new Color(0.75f, 0.3f, 0.25f);
+            Block("Mug", new Vector2(2.4f, -1.02f), new Vector2(0.26f, 0.34f), mug, 3);
+            Block("MugHandle", new Vector2(2.58f, -1f), new Vector2(0.08f, 0.16f), mug, 3);
+            for (int i = 0; i < 3; i++)
+                Block($"DeskBook{i}", new Vector2(3.35f + i * 0.03f, -1.13f + i * 0.1f), new Vector2(0.9f - i * 0.1f, 0.1f), books[(i * 2 + 1) % books.Length], 3);
+
+            // The desk lamp, bent toward the keyboard.
+            Block("DeskLampBase", new Vector2(-2.4f, -1.16f), new Vector2(0.6f, 0.1f), lampMetal, 3);
+            Bar("DeskLampArm", new Vector2(-2.4f, -1.1f), new Vector2(-2f, -0.05f), 0.07f, lampMetal, 3);
+            Bar("DeskLampArm2", new Vector2(-2f, -0.05f), new Vector2(-1.6f, 0.2f), 0.07f, lampMetal, 3);
+            for (int r = 0; r < 3; r++)
+                Block($"DeskLampShade{r}", new Vector2(-1.5f, 0.22f - r * 0.12f), new Vector2(0.22f + r * 0.16f, 0.12f), new Color(0.95f, 0.75f, 0.4f), 4);
+            GameObject deskBulb = Block("DeskLampBulb", new Vector2(-1.5f, -0.08f), new Vector2(0.5f, 0.04f), bulb, 5);
+
+            // Him from behind in his chair: a silhouette against the screen.
+            GameObject him = Prop("Him", "player.body", new Vector2(0.6f, -1.55f), 2.3f, 7);
+            him.GetComponent<SpriteRenderer>().color = new Color(0.07f, 0.06f, 0.09f);
+            Color chair = new Color(0.1f, 0.09f, 0.12f);
+            Block("ChairBack", new Vector2(0.6f, -2.55f), new Vector2(1.4f, 1.05f), chair, 8);
+            Block("ChairPost", new Vector2(0.6f, -3.3f), new Vector2(0.12f, 0.6f), chair, 8);
+            Block("ChairBase", new Vector2(0.6f, -3.62f), new Vector2(1.2f, 0.08f), chair, 8);
+            for (int w = -1; w <= 1; w++)
+                Block($"ChairWheel{w + 1}", new Vector2(0.6f + w * 0.5f, -3.72f), Vector2.one * 0.12f, chair, 8);
+
+            Block("Haze", Vector2.zero, new Vector2(18f, 10f), ArtApplier.TintOf("hub.haze"), 30); // the Hub's orange haze
+
+            // Light: the city's glow through the window, the monitor, the two lamps. The screen and bulbs breathe.
+            PointLight("WindowGlow", new Vector2(0f, 0.2f), new Color(1f, 0.55f, 0.2f), 6f, 0.9f);
+            PointLight("MonitorLight", new Vector2(0.6f, 0.1f), new Color(0.45f, 0.75f, 1f), 4.2f, 1.2f);
+            PointLight("DeskLampLight", new Vector2(-1.4f, -0.4f), new Color(1f, 0.75f, 0.45f), 3f, 1.1f);
+            PointLight("FloorLampLight", new Vector2(6f, 0f), new Color(1f, 0.7f, 0.38f), 4.5f, 0.9f);
+            ArtApplier.Idle(screen, Game.Art.IdleMotion.Kind.Glow, new Color(0.55f, 0.85f, 1f, 0.8f));
+            ArtApplier.Idle(cursor, Game.Art.IdleMotion.Kind.Pulse, Color.clear);
+            ArtApplier.Idle(deskBulb, Game.Art.IdleMotion.Kind.Glow, new Color(1f, 0.85f, 0.55f, 0.8f), 0.8f);
+            ArtApplier.Idle(floorBulb, Game.Art.IdleMotion.Kind.Glow, new Color(1f, 0.85f, 0.55f, 0.8f), 1.2f);
+        }
+
+        /// <summary>A clock hand's tip: angle in degrees clockwise from 12.</summary>
+        private static Vector2 Hand(float degrees, float length) =>
+            new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad)) * length;
+
+        /// <summary>A solid Kenney cell stretched to size (world units), tinted.</summary>
+        private static GameObject Block(string name, Vector2 position, Vector2 size, Color tint, int order) =>
+            Cell(name, 8, 5, position, size, tint, order);
+
+        /// <summary>A solid bar from one point to another, thickness units across.</summary>
+        private static GameObject Bar(string name, Vector2 from, Vector2 to, float thickness, Color tint, int order)
+        {
+            Vector2 d = to - from;
+            GameObject go = Block(name, (from + to) / 2f, new Vector2(d.magnitude, thickness), tint, order);
+            go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            return go;
         }
 
         // ---------- Workplace (script v2) ----------

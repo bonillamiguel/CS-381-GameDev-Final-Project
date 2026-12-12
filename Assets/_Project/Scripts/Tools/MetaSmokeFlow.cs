@@ -97,6 +97,10 @@ namespace Game.Tools
             title.NewGame();
             check(SaveSystem.Data.credits == 0 && SaveSystem.IsMainSlot, "yes wipes the save (credits 0)");
             yield return WaitScene(OpeningScene);
+            var look = new LookSmokeChecks(check, log); // S19 item 5: the first thing anyone sees
+            look.Place("opening", "Opening", skyline: true);
+            look.OpeningRoom("opening");
+            yield return Screenshot("opening_room");
 
             // Every branch: three times reloading the Opening, the last one goes on to the Hub.
             var branches = new[] { OpeningOutcome.GaveUp, OpeningOutcome.Failed, OpeningOutcome.CouldntRun, OpeningOutcome.Passed };

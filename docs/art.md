@@ -144,6 +144,11 @@ camera components (written by the scene builder) or `SceneFader`'s fields.
   glow, the apartment's orange window glow and screens, the data centers' orange glow on the walk-out, the badge
   reader's red in the lobby, morning light in the epilogue) and slow motes (`Atmosphere_{place}`: office dust, warm
   dust at home, ash on the walk-out, sunlit dust in the epilogue).
+- **The Opening (S19)**: his corner of the apartment at 11:48 PM, seen from behind his chair, in the Hub's style
+  (`MetaSceneBuilder.OpeningRoom`: Kenney cells, the Hub's brick wall and orange haze). A curtained window with the
+  shared skyline, the desk with the monitor showing code (him a silhouette against it), a desk lamp and a floor lamp,
+  a bookshelf, a poster, the bed's end and a wall clock at 11:48. Lit by the window glow, the monitor and the two
+  lamps over a dim `LevelLook_Opening`; warm motes (`Atmosphere_Opening`); the night overlay is now light (0.15).
 - **Dialogue box colours per speaker**: `Data/UI/SpeakerStyles.asset` (`SpeakerStyleData`, create-only via
   `SpeakerStyleBuilder`): box, side stripe and name colour. Daniel (4471) green, ASSIST violet, system text terminal
   green, 4472's notes and note.txt paper/amber, Cyberjunk voices cyan/pink, Elden voices stone/gold, the players'

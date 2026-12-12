@@ -431,3 +431,11 @@ player never takes damage (invulnerable through the fight; the standing-still fi
 it). Not a game bug: strikes land through walls on the player's position. StrikeField now also records, for aimed
 strikes (those that track), whether the player was inside the circle when it landed; the smoke wants at least half of
 them on the player, who stands still the whole fight ("aimed strikes land on a player who stands still").
+
+# S21: the boss threat check takes the median of 3 samples
+
+S20 failed two boss lines with nothing changed since S19 (ASSIST phase 2 410 -> 264; Godrick phase 1 8 hits of 20 ->
+7 of 23): bosses pick attacks at random, so one 8 s window swings by a third. Each phase is now measured as 3
+back-to-back 8 s windows (PlaytestSmokeTest.BossSamples), each logged, and the median is checked, like the reference
+wave's 3 runs (S16). No boss changed in S21: any tuning waits for the medians. The smoke also logs each boss's hit
+damage once ("boss hit damage"); S20's Godrick line (161 in 7 hits) already showed the 23.

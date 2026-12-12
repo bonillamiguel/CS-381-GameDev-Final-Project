@@ -605,8 +605,11 @@ namespace Game.Tools
             CheckEnemyArt(tag);
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 1); // look pass 3 item 6
             yield return BossScreenshot(tag, $"level{level}_boss", boss);
+            // S21: his hit damage as the build left it (confirms migrations such as Godrick 20 -> 23).
+            Log($"{tag} boss hit damage: {boss.Data.DisplayName} {boss.Data.AttackDamage:0.#} per hit (data asset), " +
+                $"damage multiplier x{boss.DamageMultiplier:0.##}");
             float phase1Damage = 0f;
-            yield return MeasurePressure($"{tag} boss phase 1", d => phase1Damage = d);
+            yield return MeasureBossPressure($"{tag} boss phase 1", d => phase1Damage = d);
             CheckBossThreat(tag, level, 1, phase1Damage, boss);
             yield return CheckLoseTrack(tag, boss);
             RunBalanceSim(tag, level, boss);
@@ -637,7 +640,7 @@ namespace Game.Tools
             if (boss is AssistBoss && audioManager != null)
                 CheckHeartbeat(tag, audioManager.HeartbeatsPlayed - beatsBefore);
             float phase2Damage = 0f;
-            yield return MeasurePressure($"{tag} boss phase 2", d => phase2Damage = d);
+            yield return MeasureBossPressure($"{tag} boss phase 2", d => phase2Damage = d);
             CheckBossThreat(tag, level, 2, phase2Damage, boss);
             if (boss is AssistBoss copier)
             {
@@ -757,7 +760,7 @@ namespace Game.Tools
             string patterns = strikes != null ? $"; its strikes so far: {strikes.Landed} landed ({strikes.AimedLanded} aimed, " +
                 $"{strikes.AimedCaught} of them on the player)" : "";
             Check(measured && damage >= reference * ratio,
-                $"{tag} boss threat, phase {phase}: standing still {PressureSeconds:0} s costs {damage:0}, at least {ratio:0.0}x the " +
+                $"{tag} boss threat, phase {phase}: standing still {PressureSeconds:0} s costs {damage:0} (median of {BossSamples}), at least {ratio:0.0}x the " +
                 $"level's reference wave ({(measured ? $"{reference:0} -> {reference * ratio:0}; x{damage / reference:0.00}" : "not measured")}){patterns}");
             CheckAimedStrikes(tag, phase, strikes);
         }
@@ -1299,6 +1302,28 @@ namespace Game.Tools
             measured?.Invoke(stood.Damage);
             Log($"DIFFICULTY {what}: {live.Count} enemies ({liveHp:0} HP: {string.Join(", ", live.Select(e => e.Data != null ? e.Data.DisplayName : e.name))}); " +
                 $"standing still for {PressureSeconds:0} s: {stood.Damage:0} damage in {stood.Hits} hits, {stood.ContactHits} of them touches (player max HP {health.Max:0})");
+        }
+
+        /// <summary>S21: standing-still samples per boss phase (the median counts), like the reference wave's ReferenceRuns.</summary>
+        private const int BossSamples = 3;
+
+        /// <summary>
+        /// S21 (S20: ASSIST's phase 2 measured 410 in S19 and 264 in S20 with nothing changed; bosses pick attacks at
+        /// random, so one 8 s window is too noisy): BossSamples back-to-back windows of PressureSeconds each, every one
+        /// logged; the median is the phase's number.
+        /// </summary>
+        private IEnumerator MeasureBossPressure(string what, System.Action<float> measured)
+        {
+            var samples = new List<float>();
+            for (int i = 0; i < BossSamples; i++)
+            {
+                float damage = 0f;
+                yield return MeasurePressure($"{what}, sample {i + 1} of {BossSamples}", d => damage = d);
+                samples.Add(damage);
+            }
+            float median = Median(samples);
+            Log($"DIFFICULTY {what}: median {median:0} of {BossSamples} samples ({string.Join(", ", samples.Select(s => s.ToString("0")))})");
+            measured(median);
         }
 
         /// <summary>What standing still cost: damage, hits, and how many of the hits were touches (contact damage).</summary>

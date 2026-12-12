@@ -57,11 +57,8 @@ combat room (`NoteSpawner`; on a boss floor, in the antechamber), read with E; f
 the ending (docs/story.md).
 **Esc** opens the Hub's menu (`PauseMenu` without `build()` and `quit_to_hub()`): `resume()`, `controls()`,
 `settings()`, `quit_to_title()`.
-Coming back from a run, ASSIST says `hub-first-return` once per save; after that its line comes from a tier
-(`HubDirector.ReturnTier`, rotating within it): **polite** (`hub-return-1..4`), **firm** (`hub-return-firm-1..3`, after
-4 runs or once a run has reached Level 2) and **threatening** (`hub-return-threat-1..3`, after 8 runs or once a run has
-reached the Core). The thresholds are on the HubDirector (set by `MetaSceneBuilder.ReturnTiers`); the furthest level is
-the save's `furthestLevel`, updated by the RunManager when a floor starts.
+Coming home, the Hub plays `hub-first-evening` once per save (save flag `firstEveningSeen`), and `hub-evening`
+("Evening.") after every work day (`DayCycle.ArrivingFromWork`).
 Buying an upgrade plays his line for that upgrade (`shop-buy-<upgrade id>`, e.g. `shop-buy-meta-max-hp`); after the
 very first purchase ever (save flag `firstPurchaseSeen`), ASSIST follows with `shop-first-purchase`.
 
@@ -76,8 +73,26 @@ Night tint -> `opening-intro` -> the Java editor opens on Three Sum -> one branc
 | `opening-gave-up` | closed with no Submit |
 | `opening-couldnt-run` | the JDK is missing, or a Run/Submit came back "could not run" |
 
-Then the "next morning" card, the tint lifts, `opening-morning`, the archive folder appears, `opening-archive`, the
-Hub. Sets `openingSeen`.
+Then `opening-mute` ("ASSIST, mute."), sets `openingSeen` and loads the Workplace.
+
+## Day cycle (`DayCycle`, `Scenes/Workplace.unity`, `WorkplaceSequence`)
+
+Every run is one night. New game: the Opening (night at home) -> the **first morning** at work (`work-first-morning`,
+then Cyberjunk's title flickers onto his monitor, `work-first-archive`: he copies the archive to his implant; sets
+`archiveFound`) -> the **first evening** at home (`hub-first-evening`) -> the Hub.
+
+After every run (death, quit_to_hub(), or sleep() on the run-end screen) he sleeps and works the next day: the
+`work-next-day` card, then one line from ASSIST, home with `hub-evening`, then the Hub. ASSIST's line comes from a tier
+(`WorkplaceSequence.TierFor`, rotating with the save's `workDays`): **polite** (`work-polite-*`), **firm**
+(`work-firm-*`, from run 4 or once a run reached Elden Necklace) and **threatening** (`work-threat-*`, from run 8 or
+once a run reached the Core). The thresholds are on the WorkplaceSequence (`MetaSceneBuilder.WorkTiers`). Before it,
+sometimes (`Detail Chance`) a small detail (`work-detail-*`; the dragon line only once a run reached Elden Necklace).
+After a death in the Core (save flag `diedInCore`, set by the RunManager) ASSIST says `work-after-core-death` instead.
+Once note 9 has been found, the next work day ends with `work-empty-chair` and the desk next to his stays empty after
+(`emptyChairCardSeen`). A work day after the first can be skipped with Esc (still counts as a day).
+
+continue() on the title picks up where the save left off (`DayCycle.ContinueScene`): the Opening, the first morning, or
+the Hub. Saves from before the day cycle that already have runs count as having found the archive.
 
 ## Level select (#42)
 

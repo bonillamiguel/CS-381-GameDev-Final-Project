@@ -104,7 +104,7 @@ namespace Game.Meta
             try
             {
                 if (File.Exists(path))
-                    return JsonUtility.FromJson<SaveData>(File.ReadAllText(path)) ?? new SaveData();
+                    return (JsonUtility.FromJson<SaveData>(File.ReadAllText(path)) ?? new SaveData()).UpgradeOlder();
             }
             catch (Exception e)
             {

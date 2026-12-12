@@ -54,6 +54,8 @@ namespace Game.Meta
         [SerializeField] private ProgressionData progression;
         [Tooltip("The Heat modifiers chosen at the Hub desk (Data/Meta/Heat): damage taken and player stats.")]
         [SerializeField] private HeatData heat;
+        [Tooltip("Dying on this level or later counts as dying in the Core (the next work day's special line).")]
+        [SerializeField, Min(1)] private int coreLevel = 3;
 
         private FloorData currentFloor;
         private GameObject player;
@@ -257,6 +259,11 @@ namespace Game.Meta
                 return;
             GamePause.LockPlayerInput(this);
             Stats.KilledBy = lastHitBy;
+            if (currentFloor != null && currentFloor.LevelNumber >= coreLevel)
+            {
+                SaveSystem.Data.diedInCore = true; // the next work day: ASSIST explains why he can try again (script v2)
+                SaveSystem.Save();
+            }
             StartCoroutine(EndRun(RunResult.Died, deathScreenDelay));
         }
 

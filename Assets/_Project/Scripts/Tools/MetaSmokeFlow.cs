@@ -151,12 +151,125 @@ namespace Game.Tools
             if (!last)
                 yield break;
 
-            yield return WaitScene(HubScene, 30f);
-            yield return new WaitForSecondsRealtime(0.5f);
+            yield return WaitFor(() => dialogues.Contains("opening-mute"), 10f);
+            check(dialogues.Contains("opening-mute") && dialogues.IndexOf("opening-mute") > dialogues.IndexOf(branchId),
+                "opening: \"ASSIST, mute.\" after the branch");
+            check(StorySmokeChecks.Shown.Exists(l => l.Id == "opening-intro" && l.Card && l.CardText == "11:48 PM"),
+                "opening: the 11:48 PM card");
+            yield return FirstMorning();
+            yield return FirstEvening();
+        }
+
+        // ---------- Day cycle (script v2) ----------
+
+        public const string WorkplaceScene = "Workplace";
+
+        public static WorkplaceSequence Work => UnityEngine.Object.FindAnyObjectByType<WorkplaceSequence>();
+
+        /// <summary>The first morning at work: the card, ASSIST's task, the title on his monitor, the copy; then home.</summary>
+        private IEnumerator FirstMorning()
+        {
+            yield return WaitScene(WorkplaceScene, 20f);
+            check(SaveSystem.Data.openingSeen && !SaveSystem.Data.archiveFound, "opening-seen flag saved; the archive isn't found yet");
+            WorkplaceSequence work = Work;
+            check(work != null && work.Current == WorkplaceSequence.Visit.FirstMorning && !work.Skippable,
+                $"workplace: the first morning (not skippable) ({work?.Current})");
+            if (work == null)
+                yield break;
+            yield return WaitFor(() => work.MonitorTitleShown, 15f);
+            check(work.MonitorTitleShown && dialogues.Contains("work-first-morning") && !dialogues.Contains("work-first-archive"),
+                "first morning: ASSIST's task, then a title screen flickers on his monitor");
+            yield return Screenshot("workplace_first_morning");
+            check(StorySmokeChecks.Shown.Exists(l => l.Id == "work-first-morning" && l.Card && l.CardText.StartsWith("8:02 AM. Archive Division, floor 31.")),
+                "first morning: the 8:02 AM card");
+            yield return WaitScene(HubScene, 20f);
+            check(dialogues.Contains("work-first-archive") && SaveSystem.Data.archiveFound &&
+                  StorySmokeChecks.Shown.Exists(l => l.Id == "work-first-archive" && l.System && l.Text.StartsWith("copying archive/")),
+                "first morning: his lines, the archive copied to his implant (system text), then home; archive-found saved");
+        }
+
+        /// <summary>The first evening at home: 7:15 PM, the copy to the old laptop, "Just one."</summary>
+        private IEnumerator FirstEvening()
+        {
+            yield return WaitFor(() => dialogues.Contains("hub-first-evening"), 5f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            check(Hub != null && Hub.ArrivalLine != null && Hub.ArrivalLine.Id == "hub-first-evening" && SaveSystem.Data.firstEveningSeen &&
+                  StorySmokeChecks.Shown.Exists(l => l.Id == "hub-first-evening" && l.Card && l.CardText == "7:15 PM") &&
+                  StorySmokeChecks.Shown.Exists(l => l.Id == "hub-first-evening" && l.System && l.Text.Contains("old laptop")),
+                "first evening: the 7:15 PM card, the copy to the old laptop, his lines; flag saved");
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
             yield return Screenshot("hub");
-            check(dialogues.Contains("opening-morning") && dialogues.Contains("opening-archive"),
-                "opening: the next morning, ASSIST's line, the archive, then the Hub");
-            check(SaveSystem.Data.openingSeen, "opening-seen flag saved");
+        }
+
+        /// <summary>
+        /// A work day after a run: the next-day card, then ASSIST's line from the expected tier (or the Core line), then
+        /// home with the "Evening." card. Optionally skips it (a work day seen before).
+        /// </summary>
+        public IEnumerator WorkDay(string tag, string expectedTier, bool skip = false, bool expectCoreLine = false, bool expectEmptyChair = false)
+        {
+            int daysBefore = SaveSystem.Data.workDays;
+            yield return WaitScene(WorkplaceScene, 20f);
+            WorkplaceSequence work = Work;
+            check(work != null && work.Current == WorkplaceSequence.Visit.WorkDay && work.Skippable == (daysBefore > 0),
+                $"{tag}: a work day ({work?.Current}), skippable only after the first ({work?.Skippable}, {daysBefore} before)");
+            if (work == null)
+                yield break;
+            bool chairAtStart = work.EmptyChairShown;
+            check(chairAtStart == !SaveSystem.Data.emptyChairCardSeen, $"{tag}: the empty chair is there until its card has played ({chairAtStart})");
+            if (skip)
+            {
+                yield return new WaitForSecondsRealtime(0.3f);
+                work.Skip();
+                yield return WaitScene(HubScene, 10f);
+                check(SaveSystem.Data.workDays == daysBefore + 1, $"{tag}: skip goes home and still counts the day ({SaveSystem.Data.workDays})");
+            }
+            else
+            {
+                bool shot = false;
+                bool chairLast = chairAtStart;
+                float end = Time.realtimeSinceStartup + 25f;
+                while (ActiveScene == WorkplaceScene && Time.realtimeSinceStartup < end)
+                {
+                    if (work != null)
+                        chairLast = work.EmptyChairShown;
+                    if (!shot && work != null && work.PlayedLine != null)
+                    {
+                        shot = true;
+                        yield return Screenshot($"workday_{tag.Replace(' ', '_')}");
+                    }
+                    yield return null;
+                }
+                yield return WaitScene(HubScene, 10f);
+                bool nextDay = StorySmokeChecks.Shown.Exists(l => l.Id == "work-next-day" && l.Card && l.CardText == "The next day.");
+                if (expectCoreLine)
+                    check(nextDay && work.PlayedLine != null && work.PlayedLine.Id == "work-after-core-death" && !SaveSystem.Data.diedInCore,
+                        $"{tag}: after a death in the Core, ASSIST's special line instead of a tier line ({work.PlayedLine?.Id})");
+                else
+                    check(nextDay && work.PlayedTier == expectedTier && work.PlayedLine != null && work.PlayedLine.Id.StartsWith($"work-{TierPrefix(expectedTier)}-"),
+                        $"{tag}: the next-day card, then ASSIST's {expectedTier} line ({work.PlayedTier}: {work.PlayedLine?.Id}; " +
+                        $"{SaveSystem.Data.runCount} runs, furthest level {SaveSystem.Data.furthestLevel})");
+                if (work.PlayedDetail != null)
+                    log($"{tag}: small detail `{work.PlayedDetail.Id}`");
+                check(work.PlayedEmptyChair == expectEmptyChair && (!expectEmptyChair || (SaveSystem.Data.emptyChairCardSeen && chairAtStart && !chairLast)),
+                    $"{tag}: the empty-chair card {(expectEmptyChair ? "plays (note 9 found) and the chair is gone after it" : "doesn't play")} " +
+                    $"({work.PlayedEmptyChair}, chair {chairAtStart} -> {chairLast})");
+            }
+            yield return WaitFor(() => dialogues.Contains("hub-evening"), 5f);
+            check(Hub != null && Hub.ArrivalLine != null && Hub.ArrivalLine.Id == "hub-evening", $"{tag}: home, \"Evening.\"");
+            yield return WaitFor(() => !GamePause.IsPaused, 5f);
+        }
+
+        private static string TierPrefix(string tier) => tier == "threatening" ? "threat" : tier;
+
+        /// <summary>The tiers: polite for runs 1-3, firm from run 4 or Elden Necklace, threatening from run 8 or the Core.</summary>
+        private void CheckWorkTiers(WorkplaceSequence work)
+        {
+            if (work == null)
+                return;
+            string Tier(int runs, int level) => work.TierFor(runs, level)?.name ?? "";
+            check(Tier(1, 1) == "polite" && Tier(3, 1) == "polite" && Tier(4, 1) == "firm" && Tier(1, 2) == "firm" &&
+                  Tier(7, 2) == "firm" && Tier(8, 1) == "threatening" && Tier(1, 3) == "threatening",
+                "work tiers: polite runs 1-3, firm from run 4 or Elden Necklace, threatening from run 8 or the Core");
         }
 
         // ---------- Hub, death run, shop ----------
@@ -200,11 +313,9 @@ namespace Game.Tools
                 allStats &= stats.Contains(key);
             check(allStats && stats.Contains($"+{earned}"), "death screen: time, rooms, kills, damage dealt, upgrades, fragments, suspicion, credits earned, killed by");
             yield return Screenshot("death_screen");
-            end.Restart();
-            yield return WaitScene(HubScene);
-            yield return WaitFor(() => dialogues.Contains("hub-first-return"), 3f);
+            end.Restart(); // sleep(): the next work day, then home
+            yield return WorkDay("work day 1", "polite");
             check(SaveSystem.Data.credits == earned, $"back in the Hub with the credits kept ({SaveSystem.Data.credits})");
-            check(dialogues.Contains("hub-first-return") && SaveSystem.Data.firstHubReturnSeen, "ASSIST's first-return line plays once");
         }
 
         /// <summary>First run, first room: every prompt in order, each gone once done; the flag is saved.</summary>
@@ -341,7 +452,7 @@ namespace Game.Tools
             check(!GamePause.IsPaused, "game resumes after the build screen");
         }
 
-        /// <summary>A run left through the pause menu: quit_to_hub() goes back to the Hub (a rotating ASSIST line plays).</summary>
+        /// <summary>A run left through the pause menu: quit_to_hub() is a night over: the next work day, then home.</summary>
         public IEnumerator QuitToHubRun()
         {
             HubDirector hub = Hub;
@@ -368,26 +479,17 @@ namespace Game.Tools
             var menu = UnityEngine.Object.FindAnyObjectByType<PauseMenu>();
             dialogues.Clear();
             check(menu != null && menu.Open(), "pause menu opens in a new run");
+            // As if the last run had died in the Core: this work day plays ASSIST's special line instead.
+            SaveSystem.Data.diedInCore = true;
             menu?.QuitToHub();
-            yield return WaitScene(HubScene);
-            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("hub-return-")), 3f);
-            check(RunStats.Current.Result == RunResult.Quit && dialogues.Exists(d => d.StartsWith("hub-return-")),
-                $"quit_to_hub(): back in the Hub, a later-return line plays ({string.Join(",", dialogues)})");
-            CheckReturnTiers(Hub, "polite", 1);
-        }
+            check(RunStats.Current.Result == RunResult.Quit, "quit_to_hub(): the run ends as quit");
+            yield return WaitScene(WorkplaceScene, 10f);
+            CheckWorkTiers(Work);
+            yield return WorkDay("work day 2", "polite", expectCoreLine: true);
 
-        /// <summary>ASSIST's Hub-return line comes from the tier the save qualifies for (runs, furthest level).</summary>
-        private void CheckReturnTiers(HubDirector hub, string expected, int furthest)
-        {
-            if (hub == null)
-                return;
-            SaveData save = SaveSystem.Data;
-            check(save.furthestLevel == furthest && hub.ArrivalTier == expected,
-                $"ASSIST's return line is {expected} ('{hub.ArrivalTier}': {save.runCount} runs, furthest level {save.furthestLevel})");
-            string Tier(int runs, int level) => hub.TierFor(runs, level)?.name ?? "";
-            check(Tier(0, 0) == "polite" && Tier(3, 1) == "polite" && Tier(4, 1) == "firm" && Tier(1, 2) == "firm" &&
-                  Tier(8, 1) == "threatening" && Tier(1, 3) == "threatening",
-                "return tiers: polite, firm at 4 runs or Level 2, threatening at 8 runs or the Core");
+            // A work day seen before can be skipped (straight from the Hub: no run needed for this one).
+            DayCycle.EndOfRun(null);
+            yield return WorkDay("work day 3 (skipped)", "polite", skip: true);
         }
 
         /// <summary>
@@ -443,11 +545,8 @@ namespace Game.Tools
             menu?.Open();
             dialogues.Clear();
             menu?.QuitToHub();
-            yield return WaitScene(HubScene);
-            // A run has reached the Core, so ASSIST threatens now.
-            yield return WaitFor(() => dialogues.Exists(d => d.StartsWith("hub-return-")), 3f);
-            check(dialogues.Exists(d => d.StartsWith("hub-return-threat-")), $"back after reaching the Core: ASSIST threatens ({string.Join(",", dialogues)})");
-            CheckReturnTiers(Hub, "threatening", 3);
+            // A run has reached the Core, so ASSIST threatens at work now; note 9 was found, so the chair is gone.
+            yield return WorkDay("work day after the Core", "threatening", expectEmptyChair: true);
             yield return HubMenu();
         }
 

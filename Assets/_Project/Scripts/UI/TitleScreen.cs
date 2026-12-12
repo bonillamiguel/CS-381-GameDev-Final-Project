@@ -104,7 +104,7 @@ namespace Game.UI
         {
             SaveSystem.UseSlot(SaveSystem.MainSlot);
             RunStats.StartNew(); // nothing from an earlier session counts as "coming back from a run"
-            SceneFlow.Load(SaveSystem.Data.openingSeen ? progression.HubScene : progression.OpeningScene);
+            SceneFlow.Load(DayCycle.ContinueScene(progression, SaveSystem.Data)); // the opening, the first morning, or home
         }
 
         /// <summary>Shows the "wipe the save?" prompt, or starts straight away if there's no save to lose.</summary>

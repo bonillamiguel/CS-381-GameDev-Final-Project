@@ -144,6 +144,13 @@ namespace Game.Story
             return true;
         }
 
+        /// <summary>Closes the conversation now (e.g. a skipped scene). DialogueEnded is still raised.</summary>
+        public void Stop()
+        {
+            if (IsPlaying)
+                End();
+        }
+
         /// <summary>The advance press: finishes the line being typed, else goes to the next line (or ends).</summary>
         public void Advance()
         {

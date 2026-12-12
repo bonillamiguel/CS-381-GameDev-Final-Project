@@ -10,8 +10,8 @@ stays `4471`; archived voices are `JACKIE BELLS`, `JOHNNY SILVERWARE`, `ADAM SMA
 
 | # | Item | Branch | PR | Status |
 | --- | --- | --- | --- | --- |
-| 1 | World and names | `s8-1-world-names` | | in progress |
-| 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | | |
+| 1 | World and names | `s8-1-world-names` | #154 | done |
+| 2 | Opening and day cycle (Workplace scene, work days) | `s8-2-day-cycle` | | in progress |
 | 3 | Hub objects, ASSIST at home, purchase lines | `s8-3-hub` | | |
 | 4 | Levels 1-2 beats, Melinda, 4472's message | `s8-4-levels-1-2` | | |
 | 5 | Fragments as traces of real people | `s8-5-fragments` | | |
@@ -47,6 +47,15 @@ and they are committed afterwards on the top branch.
    save-file and title cards are `card` / `title` lines. The bestiary's "inspired by" lines no longer name the real
    games. Title screen: "Prompt // Archive Division, floor 31 // 2241". Smoke: script beat map per floor, cards in
    order, system text, floor names, no retired or real names.
+2. **Opening and day cycle.** Opening ends with "ASSIST, mute." and goes to the new Workplace scene (built by
+   `MetaSceneBuilder.BuildWorkplace`: office, rows of desks, floor 31, skyline windows; art keys `work.*`). First
+   morning: the archive title on his monitor, copied to his implant; first evening at home copies it to the old laptop.
+   Every run end (death, quit, sleep()) -> `DayCycle.EndOfRun` -> a work day (tier lines by runs/furthest level,
+   details, Core-death line, empty-chair card after note 9, Esc skips) -> `hub-evening`. Old Hub-return tiers and
+   opening morning/archive lines are gone. Save: `archiveFound`, `firstEveningSeen`, `workDays`, `lastWorkDetail`,
+   `diedInCore`, `emptyChairCardSeen` (older saves with runs upgrade to archive found). Smoke: MetaSmokeFlow covers
+   the opening card and mute, first morning/evening, work days 1-3 (polite, Core line, skip), tiers, and the
+   threatening day with the empty chair after the full run.
 
 ---
 

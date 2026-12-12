@@ -23,14 +23,16 @@ namespace Game.Tools.EditorTools
 {
     /// <summary>
     /// Builds the story / meta scenes for Build Playable Scenes, from placeholder shapes:
-    ///   Opening.unity  night at his desk, the Java editor, the branch lines, the morning, the archive (OpeningSequence);
-    ///   Hub.unity      his apartment: walk (WASD), desk starts a run, terminal sells permanent upgrades (HubDirector).
+    ///   Opening.unity    night at his desk, the Java editor, the branch lines, "ASSIST, mute." (OpeningSequence);
+    ///   Workplace.unity  Archive Division, floor 31: the first morning and the work days (WorkplaceSequence);
+    ///   Hub.unity        his apartment: walk (WASD), desk starts a run, terminal sells permanent upgrades (HubDirector).
     /// Lines come from docs/story.md (StoryImporter). Numbers are layout only; tunables live on the components / assets.
     /// </summary>
     public static class MetaSceneBuilder
     {
         public const string OpeningScenePath = PlaytestSceneBuilder.ScenesFolder + "/Opening.unity";
         public const string HubScenePath = PlaytestSceneBuilder.ScenesFolder + "/Hub.unity";
+        public const string WorkplaceScenePath = PlaytestSceneBuilder.ScenesFolder + "/Workplace.unity";
         public const string EndingScenePath = PlaytestSceneBuilder.ScenesFolder + "/Ending.unity";
 
         private static readonly Color NightBackground = new Color(0.04f, 0.04f, 0.08f);
@@ -66,20 +68,6 @@ namespace Game.Tools.EditorTools
             RectTransform tintRect = UiFactory.Fill(canvas.transform, "Tint");
             Image tint = UiFactory.Image(tintRect, new Color(0.02f, 0.03f, 0.12f, 0.6f));
 
-            var center = new Vector2(0.5f, 0.5f);
-            RectTransform archive = UiFactory.Rect(canvas.transform, "ArchiveIcon", center, center, center, new Vector2(0f, 120f), new Vector2(460f, 120f));
-            UiFactory.Image(archive, theme.hudBacking);
-            RectTransform folder = UiFactory.Rect(archive, "Folder", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(20f, 0f), new Vector2(80f, 64f));
-            UiFactory.Image(folder, theme.function);
-            UiFactory.Label(UiFactory.Rect(archive, "Label", Vector2.zero, Vector2.one, center, new Vector2(50f, 0f), new Vector2(-120f, 0f)),
-                "archive/  <color=#6A9955>// 3 items</color>", theme.bodySize, theme.text, TextAnchor.MiddleLeft);
-
-            Canvas cardCanvas = UiFactory.Canvas("Card", 30, theme);
-            RectTransform card = UiFactory.Fill(cardCanvas.transform, "Card");
-            UiFactory.Image(card, Color.black, raycast: true);
-            Text cardText = UiFactory.Label(card, "Text", "", theme.headingSize, theme.text, TextAnchor.MiddleCenter);
-
             DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
             ProblemCatalog catalog = LeetGrindSceneSetup.AddCatalog();
             CodingProblem threeSum = LeetGrindSceneSetup.DebugProblem(catalog);
@@ -87,21 +75,124 @@ namespace Game.Tools.EditorTools
 
             var opening = new GameObject("OpeningSequence").AddComponent<OpeningSequence>();
             EditorAssetUtil.Set(opening,
-                ("runner", runner), ("editor", editor), ("problem", threeSum), ("progression", progression),
-                ("tint", tint), ("card", card.gameObject), ("cardText", cardText), ("archiveIcon", archive.gameObject),
+                ("runner", runner), ("editor", editor), ("problem", threeSum), ("progression", progression), ("tint", tint),
                 ("intro", StoryImporter.Get("opening-intro")),
                 ("passed", StoryImporter.Get("opening-passed")),
                 ("failed", StoryImporter.Get("opening-failed")),
                 ("gaveUp", StoryImporter.Get("opening-gave-up")),
                 ("couldntRun", StoryImporter.Get("opening-couldnt-run")),
-                ("morningCard", StoryImporter.Get("opening-morning-card")),
-                ("morning", StoryImporter.Get("opening-morning")),
-                ("archive", StoryImporter.Get("opening-archive")));
-            archive.gameObject.SetActive(false);
-            card.gameObject.SetActive(false);
+                ("mute", StoryImporter.Get("opening-mute")));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, OpeningScenePath);
         }
+
+        // ---------- Workplace (script v2) ----------
+
+        /// <summary>Desk positions of the office's rows (world units); his is HisDesk, the empty one two down is EmptyDesk.</summary>
+        private static readonly Vector2[] Desks =
+        {
+            new Vector2(-5.4f, 1.2f), new Vector2(-2.7f, 1.2f), new Vector2(0f, 1.2f), new Vector2(2.7f, 1.2f), new Vector2(5.4f, 1.2f),
+            new Vector2(-5.4f, -1.3f), new Vector2(-2.7f, -1.3f), new Vector2(0f, -1.3f), new Vector2(2.7f, -1.3f), new Vector2(5.4f, -1.3f),
+        };
+        private const int HisDesk = 6, EmptyDesk = 8;
+
+        public static void BuildWorkplace()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            UiTheme theme = UiFactory.Theme();
+            ProgressionData progression = MetaAssetBuilder.Load();
+            Camera(ArtApplier.TintOf("work.void"), 5.5f, pixelPerfect: true);
+            Light();
+
+            // The office: carpet, a wall of windows (pale sky, the data centers by day), rows of identical desks.
+            var size = new Vector2(16f, 9f);
+            Tiled("Floor", "work.floor", new Vector2(0f, -0.5f), size, -10);
+            Shape("Sky", PlaceholderShape.Square, new Vector2(0f, 4.3f), new Vector2(size.x, 1.6f), ArtApplier.TintOf("work.sky"), SortingOrders.Walls);
+            for (int i = 0; i < 9; i++)
+                Prop($"DataCenter{i}", "work.skyline", new Vector2(-7.2f + i * 1.8f, 4.0f + (i % 3) * 0.12f), 0.9f, SortingOrders.Walls + 1);
+            Tiled("Windows", "work.window", new Vector2(0f, 4.3f), new Vector2(size.x, 1.6f), SortingOrders.Walls + 2);
+            Tiled("WallBottom", "work.wall", new Vector2(0f, -5.4f), new Vector2(size.x + 2f, 1f), SortingOrders.Walls);
+            Tiled("WallLeft", "work.wall", new Vector2(-8.5f, -0.5f), new Vector2(1f, size.y), SortingOrders.Walls);
+            Tiled("WallRight", "work.wall", new Vector2(8.5f, -0.5f), new Vector2(1f, size.y), SortingOrders.Walls);
+            Prop("WallScreen", "work.screen", new Vector2(6.6f, 3.0f), 1.3f, SortingOrders.Walls + 3);
+            Prop("PlantLeft", "work.plant", new Vector2(-7.4f, 3.0f), 1.1f, 2);
+            Prop("PlantRight", "work.plant", new Vector2(7.4f, -4.2f), 1.1f, 2);
+            for (int i = 0; i < 3; i++)
+                Prop($"Cabinet{i}", "work.cabinet", new Vector2(-7.4f, -0.6f - i * 1.1f), 1f, 1);
+
+            GameObject emptyChair = null;
+            for (int i = 0; i < Desks.Length; i++)
+            {
+                Vector2 at = Desks[i];
+                Prop($"Desk{i}", "work.desk", at, 1.6f, 0);
+                Prop($"Monitor{i}", "work.monitor", at + new Vector2(0f, 0.45f), 0.9f, 1);
+                GameObject chair = Prop($"Chair{i}", "work.chair", at + new Vector2(0f, -0.85f), 0.9f, 1);
+                if (i == HisDesk)
+                    Prop("Him", "player.body", at + new Vector2(0f, -0.75f), 1f, 3);
+                else if (i == EmptyDesk)
+                    emptyChair = chair; // two desks down from his: nobody sits here
+                else
+                    Prop($"Coworker{i}", "work.coworker", at + new Vector2(0f, -0.75f), 1f, 3);
+            }
+
+            UiFactory.EventSystem();
+            SoundBankBuilder.AddToScene(playMusic: false); // quiet: offices are silent
+            Canvas canvas = UiFactory.Canvas("WorkplaceUi", 5, theme);
+            var center = new Vector2(0.5f, 0.5f);
+            // His monitor, close up: the archived game's title flickers on when he opens a file (first morning).
+            RectTransform monitor = UiFactory.Rect(canvas.transform, "MonitorTitle", center, center, center, new Vector2(0f, 170f),
+                new Vector2(900f, 360f));
+            UiFactory.Image(monitor, new Color(0.03f, 0.02f, 0.05f, 0.96f));
+            var monitorGroup = monitor.gameObject.AddComponent<CanvasGroup>();
+            UiFactory.Label(UiFactory.Rect(monitor, "Title", center, center, center, new Vector2(0f, 30f), new Vector2(860f, 140f)),
+                "CYBERJUNK 2177", theme.titleSize - 30, ArtApplier.TintOf("l1.enemy.melee"), TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiFactory.Label(UiFactory.Rect(monitor, "Path", center, center, center, new Vector2(0f, -100f), new Vector2(860f, 50f)),
+                "archive/cyberjunk_2177", theme.bodySize, theme.comment, TextAnchor.MiddleCenter);
+            monitorGroup.alpha = 0f;
+            Text skip = UiFactory.Label(
+                UiFactory.Rect(canvas.transform, "SkipHint", Vector2.one, Vector2.one, Vector2.one, new Vector2(-30f, -24f), new Vector2(400f, 40f)),
+                "// [Esc] skip", theme.smallSize, theme.comment, TextAnchor.UpperRight);
+            skip.gameObject.SetActive(false);
+
+            DialogueRunner runner = Game.Story.EditorTools.DialogueUiBuilder.Build(theme);
+            var work = new GameObject("WorkplaceSequence").AddComponent<WorkplaceSequence>();
+            EditorAssetUtil.Set(work,
+                ("runner", runner), ("progression", progression), ("monitorTitle", monitorGroup), ("skipHint", skip.gameObject),
+                ("emptyChair", emptyChair),
+                ("firstMorning", StoryImporter.Get("work-first-morning")),
+                ("firstArchive", StoryImporter.Get("work-first-archive")),
+                ("nextDayCard", StoryImporter.Get("work-next-day")),
+                ("details", StoryImporter.GetAll("work-detail-train", "work-detail-lunch", "work-detail-screen", "work-detail-desk")),
+                ("laterDetail", StoryImporter.Get("work-detail-dragon")),
+                ("tiers", WorkTiers()),
+                ("coreDeathLine", StoryImporter.Get("work-after-core-death")),
+                ("emptyChairCard", StoryImporter.Get("work-empty-chair")));
+
+            BuildChurnGuard.SaveSceneIfChanged(scene, WorkplaceScenePath);
+        }
+
+        /// <summary>
+        /// ASSIST's work-day lines by tier (script v2): polite for runs 1-3, firm from run 4 or once a run reaches Elden
+        /// Necklace, threatening from run 8 or once a run reaches the Core.
+        /// </summary>
+        private static List<WorkplaceSequence.WorkTier> WorkTiers() => new List<WorkplaceSequence.WorkTier>
+        {
+            new WorkplaceSequence.WorkTier
+            {
+                name = "polite", minRuns = 0, minLevel = 0,
+                lines = StoryImporter.GetAll("work-polite-1", "work-polite-2", "work-polite-3"),
+            },
+            new WorkplaceSequence.WorkTier
+            {
+                name = "firm", minRuns = 4, minLevel = 2,
+                lines = StoryImporter.GetAll("work-firm-1", "work-firm-2", "work-firm-3"),
+            },
+            new WorkplaceSequence.WorkTier
+            {
+                name = "threatening", minRuns = 8, minLevel = 3,
+                lines = StoryImporter.GetAll("work-threat-1", "work-threat-2", "work-threat-3"),
+            },
+        };
 
         // ---------- Hub ----------
 
@@ -174,9 +265,8 @@ namespace Game.Tools.EditorTools
                 ("deskMenu", deskMenu), ("leetGrind", leetGrind), ("leetGrindScreen", leetGrindScreen),
                 ("promptPanel", promptPanel.gameObject), ("promptText", prompt), ("creditsText", credits),
                 ("levelSelect", levelSelect), ("levelButtons", levelButtons), ("levelSelectBack", back), ("levelSelectNote", note),
-                ("firstReturn", StoryImporter.Get("hub-first-return")),
-                ("returnLines", StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4")),
-                ("returnTiers", ReturnTiers()));
+                ("firstEvening", StoryImporter.Get("hub-first-evening")),
+                ("evening", StoryImporter.Get("hub-evening")));
 
             BuildChurnGuard.SaveSceneIfChanged(scene, HubScenePath);
         }
@@ -229,28 +319,6 @@ namespace Game.Tools.EditorTools
             return shop;
         }
 
-        /// <summary>
-        /// ASSIST's later-return lines by tier (#4): polite at first, firm after 4 runs or once a run reaches Level 2,
-        /// threatening after 8 runs or once a run reaches the Core (docs/story.md).
-        /// </summary>
-        private static List<HubDirector.ReturnTier> ReturnTiers() => new List<HubDirector.ReturnTier>
-        {
-            new HubDirector.ReturnTier
-            {
-                name = "polite", minRuns = 0, minLevel = 0,
-                lines = StoryImporter.GetAll("hub-return-1", "hub-return-2", "hub-return-3", "hub-return-4"),
-            },
-            new HubDirector.ReturnTier
-            {
-                name = "firm", minRuns = 4, minLevel = 2,
-                lines = StoryImporter.GetAll("hub-return-firm-1", "hub-return-firm-2", "hub-return-firm-3"),
-            },
-            new HubDirector.ReturnTier
-            {
-                name = "threatening", minRuns = 8, minLevel = 3,
-                lines = StoryImporter.GetAll("hub-return-threat-1", "hub-return-threat-2", "hub-return-threat-3"),
-            },
-        };
 
         /// <summary>A Hub window: dark overlay, a centred window of the given size with a tab bar. Returns the window.</summary>
         private static RectTransform HubWindow(UiTheme theme, string canvasName, string tab, Vector2 size, out GameObject root)

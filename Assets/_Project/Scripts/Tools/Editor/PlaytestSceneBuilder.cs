@@ -108,9 +108,14 @@ namespace Game.Tools.EditorTools
             // The 9 floors (3 per level): last, so they can take everything above from their level asset.
             FloorAssetBuilder.BuildFloors();
 
-            var paths = new List<string> { TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.HubScenePath, MetaSceneBuilder.EndingScenePath };
+            var paths = new List<string>
+            {
+                TitleScenePath, MetaSceneBuilder.OpeningScenePath, MetaSceneBuilder.WorkplaceScenePath, MetaSceneBuilder.HubScenePath,
+                MetaSceneBuilder.EndingScenePath,
+            };
             EditorAssetUtil.EnsureFolder(ScenesFolder);
             MetaSceneBuilder.BuildOpening();
+            MetaSceneBuilder.BuildWorkplace();
             MetaSceneBuilder.BuildHub();
             MetaSceneBuilder.BuildEnding();
             foreach (FloorAssetBuilder.Level level in FloorAssetBuilder.Levels)
@@ -319,9 +324,9 @@ namespace Game.Tools.EditorTools
             EditorAssetUtil.Set(new GameObject("BestiaryTracker").AddComponent<Game.Meta.BestiaryTracker>(), ("bestiary", bestiary));
             PauseMenuBuilder.Build(theme, build, MetaAssetBuilder.Load(), StoryImporter.Get("controls"),
                 bestiary: Game.Meta.EditorTools.BestiaryBuilder.BuildScreen(theme, bestiary)); // Esc (#51)
-            // Death and win both go back to the Hub (credits are already saved).
+            // A death goes to sleep: the next work day, then the Hub (credits are already saved).
             RunEndScreen endScreen = PlaytestUiBuilder.BuildRunEndScreen(theme, System.IO.Path.GetFileNameWithoutExtension(TitleScenePath),
-                System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.HubScenePath));
+                System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.WorkplaceScenePath));
             // After ASSIST, continue() plays the ending (#49).
             EditorAssetUtil.Set(endScreen, ("endingScene", System.IO.Path.GetFileNameWithoutExtension(MetaSceneBuilder.EndingScenePath)));
         }

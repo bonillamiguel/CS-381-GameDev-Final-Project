@@ -106,6 +106,7 @@ namespace Game.Tools.EditorTools
             LevelLookBuilder.Build(); // Data/Art/Look: each level's lights and post-processing (S8)
             FloorDressingBuilder.Build(); // Data/Art/Dressing: each floor's room set and landmark room (S8)
             FloorAtmosphereBuilder.Build(); // Data/Art/Atmosphere: each floor's weather, motes and backdrops (S8)
+            FeelBuilder.Build(); // Data/Art/Feel: death bursts, sparks, muzzle flash, dash afterimages (S8)
             MetaAssetBuilder.Build();
             SoundBankBuilder.Build(); // Kenney sound packs -> Data/Audio/SoundBank, Level 1-2 music (docs/audio.md)
             // The 9 floors (3 per level): last, so they can take everything above from their level asset.
@@ -315,6 +316,9 @@ namespace Game.Tools.EditorTools
             var dressing = new GameObject("RoomDressing").AddComponent<Game.Art.RoomDressing>();
             EditorAssetUtil.Set(dressing, ("generator", generator), ("notes", notes),
                 ("floors", FloorDressingBuilder.LoadLevel(level.Number)));
+            // Death bursts, hit sparks, muzzle flash, dash afterimages (S8 item 11).
+            var feel = new GameObject("FeelEffects").AddComponent<FeelEffects>();
+            EditorAssetUtil.Set(feel, ("feel", UnityEditor.AssetDatabase.LoadAssetAtPath<FeelData>(FeelBuilder.Path)));
             // Weather, motes, ripples, glitches and the parallax backdrops (S8 item 10).
             var atmosphere = new GameObject("Atmosphere").AddComponent<Game.Art.Atmosphere>();
             EditorAssetUtil.Set(atmosphere, ("generator", generator), ("dressing", dressing),
@@ -476,9 +480,14 @@ namespace Game.Tools.EditorTools
 
             var follow = go.AddComponent<CameraFollow>();
             EditorAssetUtil.Set(follow, ("target", target), ("damping", 0.12f), ("aimLookAhead", 0.15f),
+                ("moveLookAhead", 0.12f), ("maxMoveLookAhead", 1.2f), ("moveLookAheadSmoothing", 0.35f), // S8: lead the movement
                 ("aimSource", target.GetComponent<PlayerAim>()));
             go.AddComponent<CameraRoomSnap>();
-            go.AddComponent<ScreenShake>();
+            // S8: tuned shake (noise wobble, quick falloff; small for hits, big for kills that matter).
+            EditorAssetUtil.Set(go.AddComponent<ScreenShake>(),
+                ("playerHit", new Vector2(0.3f, 0.22f)), ("enemyHit", new Vector2(0.04f, 0.06f)),
+                ("enemyCritHit", new Vector2(0.1f, 0.08f)), ("enemyKilled", new Vector2(0.1f, 0.12f)),
+                ("bossDefeated", new Vector2(0.75f, 0.9f)), ("frequency", 22f), ("falloffPower", 2f));
             return camera;
         }
 

@@ -160,6 +160,28 @@ namespace Game.Tools
                 check(atmosphere.NeonCount > 0, $"{tag} atmosphere: {atmosphere.NeonCount} neon lights can flicker ({atmosphere.NeonCuts} cuts so far)");
         }
 
+        /// <summary>
+        /// Item 11, after the full run: death bursts, hit sparks, muzzle flashes and dash afterimages were played, scenes
+        /// faded in and out, the camera leads the movement, enemies flash when hit.
+        /// </summary>
+        public void Feel(string tag)
+        {
+            check(FeelEffects.Bursts > 0 && FeelEffects.Sparks > 0,
+                $"{tag} feel: {FeelEffects.Bursts} death bursts, {FeelEffects.Sparks} hit sparks");
+            check(FeelEffects.MuzzleFlashes > 0, $"{tag} feel: {FeelEffects.MuzzleFlashes} muzzle flashes");
+            check(FeelEffects.Afterimages > 0, $"{tag} feel: {FeelEffects.Afterimages} dash afterimages");
+            var fader = Game.Meta.SceneFader.Instance;
+            check(fader != null && fader.FadeIns > 0 && fader.FadeOuts > 0 && !fader.Fading,
+                $"{tag} feel: scene fades ({fader?.FadeIns} in, {fader?.FadeOuts} out, alpha {fader?.Alpha:0.00})");
+            var follow = UnityEngine.Object.FindAnyObjectByType<Game.Player.CameraFollow>();
+            check(follow == null || follow.MoveLookAhead > 0f, $"{tag} feel: the camera leads the movement ({follow?.MoveLookAhead})");
+            int noFlash = 0;
+            foreach (Game.Enemies.EnemyBase enemy in UnityEngine.Object.FindObjectsByType<Game.Enemies.EnemyBase>())
+                if (enemy.GetComponentInChildren<DamageFlash>() == null)
+                    noFlash++;
+            log($"{tag} feel: {FeelEffects.FlashesAdded} hit flashes added at runtime; {noFlash} live enemies without one");
+        }
+
         /// <summary>Moves the camera onto a room for a screenshot, then gives it back to the player.</summary>
         public static IEnumerator Peek(Room room, string shot)
         {

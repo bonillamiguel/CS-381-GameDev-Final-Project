@@ -30,6 +30,9 @@ namespace Game.Bosses
         [SerializeField, Min(0f)] private float phaseChangeInvincibility = 1.2f;
         [Tooltip("S12: real seconds to wait for the phase-2 line to start (invulnerable meanwhile) before the transition.")]
         [SerializeField, Min(0f)] private float phaseLineWait = 1f;
+        [Header("S19: Bloodhound's Shuffle")]
+        [Tooltip("Real seconds a boss stays lost when the player hides (the upgrade's full hide is for other enemies). ASSIST ignores it: never.")]
+        [SerializeField, Min(0f)] private float loseTrackSeconds = 0.3f;
         [SerializeField] private Color phase2Tint = new Color(1f, 0.5f, 0.4f);
         [SerializeField, Min(0f)] private float phaseChangeShake = 0.45f;
 
@@ -77,6 +80,7 @@ namespace Game.Bosses
 
         /// <summary>Bosses keep the A* path (EnemyPathfinder), not the room's flow field.</summary>
         protected override bool UsesFlowField => false;
+        protected override float LoseTrackSeconds => loseTrackSeconds;
 
         protected override Vector2 ChaseVelocity() =>
             DistanceToTarget > keepDistance ? ChaseDirection * MoveSpeed : Vector2.zero;

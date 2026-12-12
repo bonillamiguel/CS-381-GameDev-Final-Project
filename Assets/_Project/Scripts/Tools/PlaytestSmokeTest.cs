@@ -608,6 +608,7 @@ namespace Game.Tools
             float phase1Damage = 0f;
             yield return MeasurePressure($"{tag} boss phase 1", d => phase1Damage = d);
             CheckBossThreat(tag, level, 1, phase1Damage, boss);
+            yield return CheckLoseTrack(tag, boss);
             RunBalanceSim(tag, level, boss);
 
             var health = boss.GetComponent<Health>();
@@ -640,6 +641,7 @@ namespace Game.Tools
             CheckBossThreat(tag, level, 2, phase2Damage, boss);
             if (boss is AssistBoss copier)
             {
+                yield return CheckAssistIgnoresSlow(tag, copier);
                 yield return AssistBehaviourChecks(tag, copier);
                 CoreShotOutlines(tag);
             }
@@ -680,6 +682,63 @@ namespace Game.Tools
             Check(measured && damage >= reference * ratio,
                 $"{tag} boss threat, phase {phase}: standing still {PressureSeconds:0} s costs {damage:0}, at least {ratio:0.0}x the " +
                 $"level's reference wave ({(measured ? $"{reference:0} -> {reference * ratio:0}; x{damage / reference:0.00}" : "not measured")}){patterns}");
+        }
+
+        /// <summary>
+        /// S19 item 3: Bloodhound's Shuffle against a boss. Hidden for 1 s: Adam and Godrick lose track at once and find the
+        /// player again after their loseTrackSeconds (0.3 s), while still hidden; ASSIST (in the implant) never loses track.
+        /// </summary>
+        private IEnumerator CheckLoseTrack(string tag, EnemyBase boss)
+        {
+            yield return MetaSmokeFlow.WaitFor(() => boss == null || boss.TracksPlayer, 3f);
+            if (boss == null)
+                yield break;
+            bool before = boss.TracksPlayer;
+            PlayerLocator.HideFor(1f);
+            yield return new WaitForSecondsRealtime(0.1f);
+            bool atFirst = boss != null && boss.TracksPlayer;
+            yield return new WaitForSecondsRealtime(0.4f);
+            bool hidden = PlayerLocator.PlayerHidden;
+            bool after = boss != null && boss.TracksPlayer;
+            if (boss is AssistBoss)
+                Check(before && atFirst && after,
+                    $"{tag} ASSIST never loses track of a hidden player (Bloodhound's Shuffle): tracking before {before}, " +
+                    $"0.1 s in {atFirst}, 0.5 s in {after}");
+            else
+                Check(before && !atFirst && after && hidden,
+                    $"{tag} the boss loses track of a hidden player only briefly (Bloodhound's Shuffle, 1 s hide): tracking before " +
+                    $"{before}, 0.1 s in {atFirst} (want False), 0.5 s in {after} (want True, still hidden: {hidden})");
+            yield return MetaSmokeFlow.WaitFor(() => !PlayerLocator.PlayerHidden, 2f);
+        }
+
+        /// <summary>
+        /// S19 item 3: ASSIST copying Sandwichvistan ignores the slow: in slow motion (x0.5) its clock still runs about one
+        /// second per real second (game time runs half that).
+        /// </summary>
+        private IEnumerator CheckAssistIgnoresSlow(string tag, AssistBoss assist)
+        {
+            UpgradeData sandwich = Resources.FindObjectsOfTypeAll<UpgradeData>().FirstOrDefault(u => u.Effect == UpgradeEffect.DashSlowTime);
+            if (sandwich == null)
+            {
+                Check(false, $"{tag} a Sandwichvistan upgrade for ASSIST to copy");
+                yield break;
+            }
+            assist.CopyFrom(new[] { sandwich });
+            float clockBefore = assist.ClockTime, gameBefore = Time.time, unpaused = 0f;
+            GamePause.SetNormalTimeScale(0.5f);
+            float until = Time.realtimeSinceStartup + 2f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                unpaused += GamePause.RealDeltaTime;
+            }
+            GamePause.SetNormalTimeScale(1f);
+            if (assist == null)
+                yield break;
+            float ran = assist.ClockTime - clockBefore, game = Time.time - gameBefore;
+            Check(assist.IgnoresSlowMotion && unpaused > 0.5f && ran >= unpaused * 0.8f && ran > game * 1.5f,
+                $"{tag} ASSIST copying Sandwichvistan ignores the slow: its clock ran {ran:0.00} s in {unpaused:0.00} real s " +
+                $"(game time {game:0.00} s at x0.5; ignores slow motion: {assist.IgnoresSlowMotion})");
         }
 
         /// <summary>

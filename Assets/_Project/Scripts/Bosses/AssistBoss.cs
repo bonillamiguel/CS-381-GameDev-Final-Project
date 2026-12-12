@@ -223,8 +223,22 @@ namespace Game.Bosses
         /// <summary>S19, smoke test: relocations and gridlocks done.</summary>
         public int Relocations { get; private set; }
         public int Gridlocks { get; private set; }
-        /// <summary>The boss's clock (S19 item 3 may run it on the player's clock).</summary>
-        private float Now => Time.time;
+        /// <summary>
+        /// S19 item 3: its own clock (seconds), which every timer of its attacks uses. Game time, except after it copies a
+        /// slow-time upgrade (IgnoresSlowMotion): then it runs at PlayerClock's speed, so the slow doesn't slow it.
+        /// </summary>
+        private float clock;
+        private float Now => clock;
+        /// <summary>S19 item 3, smoke test: its clock (see Now).</summary>
+        public float ClockTime => clock;
+        /// <summary>
+        /// S19 item 3: it copied Sandwichvistan or Kerenzik-off, so the slow motion doesn't slow it ("it copies your
+        /// build"): timers, movement and bullets run on PlayerClock.
+        /// </summary>
+        public bool IgnoresSlowMotion { get; private set; }
+        protected override float ClockMultiplier => IgnoresSlowMotion ? PlayerClock.Multiplier : 1f;
+        /// <summary>S19 item 3: it's in the player's implant: hiding (Bloodhound's Shuffle) never loses it.</summary>
+        protected override float LoseTrackSeconds => 0f;
 
         // Buffs copied from the player in phase 2 (damage starts at the build's DamageScale).
         private float damageMultiplier = 1f;
@@ -278,6 +292,7 @@ namespace Game.Bosses
 
         protected override void Update()
         {
+            clock += Time.deltaTime * ClockMultiplier;
             base.Update();
             if (Health.IsDead)
                 return;
@@ -476,7 +491,7 @@ namespace Game.Bosses
             {
                 case Attack.Predictive:
                     shotsLeft = volleyShots;
-                    nextShotTime = Time.time;
+                    nextShotTime = Now;
                     break;
 
                 case Attack.Walls:
@@ -503,7 +518,7 @@ namespace Game.Bosses
 
                 case Attack.Spiral:
                     shotsLeft = spiralShots;
-                    nextShotTime = Time.time;
+                    nextShotTime = Now;
                     spiralAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
                     break;
 
@@ -547,7 +562,7 @@ namespace Game.Bosses
                 case Attack.Dash:
                     dashStart = Position;
                     dashHit = dashBlocked = false;
-                    dashEnd = Time.time + dashLength / Mathf.Max(0.1f, dashSpeed * speedMultiplier) * 1.5f + 0.1f;
+                    dashEnd = Now + dashLength / Mathf.Max(0.1f, dashSpeed * speedMultiplier) * 1.5f + 0.1f;
                     Dashes++;
                     break;
 
@@ -590,11 +605,11 @@ namespace Game.Bosses
             {
                 if (!dashHit && DamagePlayerInRadius(Position, dashHitRadius, data.AttackDamage * damageMultiplier * dashDamageMultiplier, dashKnockback))
                     dashHit = true;
-                return dashBlocked || Time.time >= dashEnd || Vector2.Distance(dashStart, Position) >= dashLength;
+                return dashBlocked || Now >= dashEnd || Vector2.Distance(dashStart, Position) >= dashLength;
             }
             if (current == Attack.Spiral)
             {
-                while (shotsLeft > 0 && Time.time >= nextShotTime)
+                while (shotsLeft > 0 && Now >= nextShotTime)
                 {
                     spiralAngle += spiralTurn;
                     var dir = new Vector2(Mathf.Cos(spiralAngle * Mathf.Deg2Rad), Mathf.Sin(spiralAngle * Mathf.Deg2Rad));
@@ -606,7 +621,7 @@ namespace Game.Bosses
             }
             if (current != Attack.Predictive)
                 return true;
-            while (shotsLeft > 0 && Time.time >= nextShotTime)
+            while (shotsLeft > 0 && Now >= nextShotTime)
             {
                 float spread = volleyShots > 1 ? Mathf.Lerp(-volleySpread, volleySpread, (float)(volleyShots - shotsLeft) / (volleyShots - 1)) : 0f;
                 Shoot(Quaternion.Euler(0f, 0f, spread) * aimDirection, bulletSpeed);
@@ -634,6 +649,8 @@ namespace Game.Bosses
             if (critChance > 0f && Random.value < critChance)
                 damage *= 2f;
             Projectile shot = FireProjectile(prefab, Position + direction * 1.5f, direction, speed, damage, bulletLifetime);
+            if (shot != null && IgnoresSlowMotion)
+                shot.UsePlayerClock();
             if (shot != null && (Behaviours & Behaviour.Homing) != 0)
             {
                 shot.SetHoming(copiedHoming); // copied Smart-ish Link: they curve toward the player
@@ -860,18 +877,21 @@ namespace Game.Bosses
             speedMultiplier = 1f;
             cooldownMultiplier = 1f;
             Behaviours = Behaviour.None;
+            IgnoresSlowMotion = false;
             foreach (UpgradeData u in upgrades)
             {
                 if (u == null || u.Pool == UpgradePool.Imagination || copied.Contains(u))
                     continue;
                 copied.Add(u);
+                if (u.Effect == UpgradeEffect.DashSlowTime || u.Effect == UpgradeEffect.LastSecondDodgeSlowTime)
+                    IgnoresSlowMotion = true;
                 foreach (StatModifier m in u.Modifiers)
                     ApplyCopied(m);
                 Behaviours |= BehavioursOf(u);
             }
             Debug.Log($"[AssistBoss] Copied {copied.Count} upgrades: {string.Join(", ", copied.ConvertAll(u => u.DisplayName))} " +
                       $"(attacks: {Behaviours}; damage x{damageMultiplier:0.00}, crit {critChance:P0}, speed x{speedMultiplier:0.00}, " +
-                      $"cooldown x{cooldownMultiplier:0.00}).", this);
+                      $"cooldown x{cooldownMultiplier:0.00}{(IgnoresSlowMotion ? "; ignores slow motion" : "")}).", this);
             GameEvents.RaiseBossCopiedUpgrades(gameObject, copied);
         }
 

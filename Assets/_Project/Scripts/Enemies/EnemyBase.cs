@@ -149,6 +149,18 @@ namespace Game.Enemies
         /// </summary>
         protected virtual bool UsesFlowField => true;
 
+        /// <summary>
+        /// S19 item 3: how many real seconds a hidden player (Bloodhound's Shuffle, PlayerLocator.HideFor) stays lost to
+        /// this enemy. Everything but the bosses: the whole hide. Bosses: a moment (BossBase.loseTrackSeconds); ASSIST: never.
+        /// </summary>
+        protected virtual float LoseTrackSeconds => float.PositiveInfinity;
+
+        /// <summary>
+        /// S19 item 3: how fast this enemy's state timers, cooldowns and movement run against game time. 1 for everything
+        /// but ASSIST after it copies a slow-time upgrade (then PlayerClock.Multiplier: slow motion doesn't slow it).
+        /// </summary>
+        protected virtual float ClockMultiplier => 1f;
+
         /// <summary>Called once when the enemy dies, before EnemyKilled is raised.</summary>
         protected virtual void OnDeath(DamageInfo killingBlow) { }
 
@@ -219,9 +231,12 @@ namespace Game.Enemies
             if (Health.IsDead || data == null)
                 return;
 
-            Target = PlayerLocator.PlayerTargetable ? PlayerLocator.PlayerTransform : null; // hidden = no target
-            stateTimer -= Time.deltaTime;
-            cooldownTimer -= Time.deltaTime;
+            // Hidden = no target, for LoseTrackSeconds of the hide (S19: bosses only briefly, ASSIST never).
+            bool lost = PlayerLocator.PlayerHidden && PlayerLocator.HiddenFor < LoseTrackSeconds;
+            Target = PlayerLocator.PlayerAlive && !lost ? PlayerLocator.PlayerTransform : null;
+            float dt = Time.deltaTime * ClockMultiplier;
+            stateTimer -= dt;
+            cooldownTimer -= dt;
 
             switch (CurrentState)
             {
@@ -268,8 +283,8 @@ namespace Game.Enemies
 
             if (knockbackTimer > 0f)
             {
-                knockbackTimer -= Time.fixedDeltaTime;
-                Body.linearVelocity = knockbackVelocity * Mathf.Clamp01(knockbackTimer / knockbackTime);
+                knockbackTimer -= Time.fixedDeltaTime * ClockMultiplier;
+                Body.linearVelocity = knockbackVelocity * Mathf.Clamp01(knockbackTimer / knockbackTime) * ClockMultiplier;
                 trackingProgress = false; // being knocked about isn't being stuck
                 return;
             }
@@ -279,9 +294,9 @@ namespace Game.Enemies
                 case State.Chase:
                     navigatedThisStep = false;
                     Vector2 velocity = HasTarget ? ChaseVelocity() : Vector2.zero;
-                    Body.linearVelocity = UsesFlowField && HasTarget ? Steer(velocity) : velocity;
+                    Body.linearVelocity = (UsesFlowField && HasTarget ? Steer(velocity) : velocity) * ClockMultiplier;
                     break;
-                case State.Attack: Body.linearVelocity = AttackVelocity(); trackingProgress = false; break;
+                case State.Attack: Body.linearVelocity = AttackVelocity() * ClockMultiplier; trackingProgress = false; break;
                 default: Body.linearVelocity = Vector2.zero; trackingProgress = false; break;
             }
         }
@@ -433,6 +448,8 @@ namespace Game.Enemies
         public void SetDamageMultiplier(float multiplier) => DamageMultiplier = Mathf.Max(0f, multiplier);
 
         protected bool HasTarget => Target != null;
+        /// <summary>S19 item 3, smoke test: it knows where the player is (false while it has lost track or no player).</summary>
+        public bool TracksPlayer => HasTarget;
         protected Vector2 Position => Body != null ? Body.position : (Vector2)transform.position;
         protected Vector2 TargetPosition => Target != null ? (Vector2)Target.position : Position;
         protected float DistanceToTarget => Vector2.Distance(Position, TargetPosition);

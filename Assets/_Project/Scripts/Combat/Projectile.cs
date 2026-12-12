@@ -54,7 +54,19 @@ namespace Game.Combat
         public Team Team => hit.SourceTeam;
 
         /// <summary>How fast this shot's time runs: PlayerClock's for the player's shots, else game time.</summary>
-        private float ClockScale => hit.SourceTeam == Team.Player ? PlayerClock.Multiplier : 1f;
+        private float ClockScale => hit.SourceTeam == Team.Player || onPlayerClock ? PlayerClock.Multiplier : 1f;
+        private bool onPlayerClock;
+
+        /// <summary>
+        /// S19 item 3: this enemy shot runs on PlayerClock too (ASSIST after copying a slow-time upgrade: slow motion
+        /// doesn't slow its bullets). Call after Launch; the next Launch resets it.
+        /// </summary>
+        public void UsePlayerClock()
+        {
+            onPlayerClock = true;
+            appliedScale = ClockScale;
+            body.linearVelocity = hit.Direction * baseSpeed * appliedScale;
+        }
 
         private void Awake()
         {
@@ -70,6 +82,7 @@ namespace Game.Combat
             hit = damage;
             hit.Direction = velocity.sqrMagnitude > 0f ? velocity.normalized : Vector2.right;
             baseSpeed = velocity.magnitude;
+            onPlayerClock = false;
             appliedScale = ClockScale;
             body.linearVelocity = velocity * appliedScale;
             if (rotateToVelocity)

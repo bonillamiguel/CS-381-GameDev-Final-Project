@@ -403,3 +403,11 @@ Numbers: their hits brought level with the level's own enemies (the enemy mix ma
 20, ASSIST 13 -> 22; Godrick's necklaces 7 -> 9 s, a shot every 1.6 s (was 2), full damage (was x0.7); fire x0.5 (was
 x0.35). HP unchanged, so the time-to-kill targets (BALANCE rows) hold. Model (standing still, 0.6 s i-frames): Godrick
 ~193 / ~228 (1.38x / 1.63x), ASSIST with the smoke run's build ~277 / ~324 (1.38x / 1.61x); Adam measured 150 (2x).
+
+## Bloodhound's Shuffle and slow motion against bosses (S19 item 3)
+
+A hide (PlayerLocator.HideFor) still loses every normal enemy for its whole length. Bosses find the player again after
+`loseTrackSeconds` real seconds (0.3, BossBase / AdamSmashedBoss); ASSIST never loses track (it's in the implant).
+When ASSIST copies Sandwichvistan or Kerenzik-off it ignores the slow: its timers, movement and bullets run on
+PlayerClock (AssistBoss.IgnoresSlowMotion). Smoke: "boss loses track ... only briefly", "ASSIST never loses track",
+"ASSIST copying Sandwichvistan ignores the slow".

@@ -23,9 +23,21 @@ namespace Game.Combat
         public static bool PlayerHidden => Time.unscaledTime < hiddenUntil;
 
         private static float hiddenUntil = -1f;
+        private static float hiddenSince = -1f;
+
+        /// <summary>
+        /// S19 item 3: real seconds since the player went hidden (0 when not hidden). Enemies compare it with their own
+        /// EnemyBase.LoseTrackSeconds: most stay lost for the whole hide, bosses only briefly, ASSIST never.
+        /// </summary>
+        public static float HiddenFor => PlayerHidden ? Time.unscaledTime - hiddenSince : 0f;
 
         /// <summary>Enemies lose track of the player for this many real seconds (they stop and wait).</summary>
-        public static void HideFor(float seconds) => hiddenUntil = Mathf.Max(hiddenUntil, Time.unscaledTime + seconds);
+        public static void HideFor(float seconds)
+        {
+            if (!PlayerHidden)
+                hiddenSince = Time.unscaledTime;
+            hiddenUntil = Mathf.Max(hiddenUntil, Time.unscaledTime + seconds);
+        }
 
         // After GameEvents clears its listeners (SubsystemRegistration), before the first scene loads.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
@@ -34,6 +46,7 @@ namespace Game.Combat
             Player = null;
             PlayerHealth = null;
             hiddenUntil = -1f;
+            hiddenSince = -1f;
             GameEvents.PlayerSpawned -= HandlePlayerSpawned;
             GameEvents.PlayerSpawned += HandlePlayerSpawned;
         }

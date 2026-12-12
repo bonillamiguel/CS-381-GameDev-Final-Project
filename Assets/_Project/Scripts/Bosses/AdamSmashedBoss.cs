@@ -105,6 +105,9 @@ namespace Game.Bosses
         [Header("Movement")]
         [Tooltip("Doesn't walk closer than this while chasing.")]
         [SerializeField, Min(0f)] private float keepDistance = 4f;
+        [Header("S19: Bloodhound's Shuffle")]
+        [Tooltip("Real seconds he stays lost when the player hides (the upgrade's full hide is for other enemies).")]
+        [SerializeField, Min(0f)] private float loseTrackSeconds = 0.3f;
         [SerializeField, Min(0f)] private float bulletLifetime = 3f;
 
         private Attack current;
@@ -155,6 +158,8 @@ namespace Game.Bosses
                 (at, radius) => ScreenShake.Shake(0.12f, 0.12f),
                 () => HasTarget ? TargetPosition : (Vector2?)null, () => Time.time);
         }
+
+        protected override float LoseTrackSeconds => loseTrackSeconds;
 
         protected override void Update()
         {

@@ -196,7 +196,7 @@ namespace Game.Tools.EditorTools
             cameraGo.AddComponent<AudioListener>();
 
             UiFactory.EventSystem();
-            SoundBankBuilder.AddToScene(playMusic: true); // title music (the generated loop), button clicks
+            SoundBankBuilder.AddToTitle();
             PlaytestUiBuilder.BuildTitle(UiFactory.Theme(), MetaAssetBuilder.Load(), StoryImporter.Get("controls"));
             LeetGrindSceneSetup.AddCatalog(); // coding problems (the smoke test's Java checks run on this screen)
 

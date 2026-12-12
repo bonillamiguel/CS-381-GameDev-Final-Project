@@ -8,7 +8,8 @@
   build, later levels have fewer but deadlier enemies, and upgrades stack less. The optional Heat modifiers became a
   real challenge for skilled players.
 - **Bosses never landed a hit on a skilled player.** Each boss got new attacks that track you and lock in just before
-  they land, so you have to keep moving. Each boss is now as dangerous as its level's enemies or more.
+  they land, so you have to keep moving. Bosses now hit as hard as their level's enemies
+  and get more dangerous in phase 2, and their aimed attacks land on any player who stands still.
 - **The story explained itself instead of letting you feel it.** We rewrote every line: Daniel says less, ASSIST is
   friendly and quietly menacing, and the final level became something ASSIST forces you into. There is a new ending
   and epilogue.

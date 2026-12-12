@@ -160,6 +160,7 @@ namespace Game.Tools
         private IEnumerator Start()
         {
             Log("start");
+            StorySmokeChecks.StartRecording(); // every line and card as it comes on screen (script v2 checks)
             pauseWatch = new PauseWatchSmokeChecks(Check, Log); // the game is never left paused with nothing on screen
             StartCoroutine(pauseWatch.Run());
             Check(!LaunchFlags.UnlockAll || LaunchFlags.Has(LaunchFlags.UnlockAllFlag),
@@ -255,6 +256,7 @@ namespace Game.Tools
             yield return MetaSmokeFlow.WaitFor(() => dialoguesSeen.Contains("floor-3-3-outro"), 5f);
             Check(dialoguesSeen.Contains("floor-3-3-outro"), "the beat after ASSIST plays before the victory screen");
             CheckProblemAfterRun();
+            new StorySmokeChecks(Check, Log).NoRealNames("run");
             new BestiarySmokeChecks(Check, Log).AfterRun();
             yield return CheckDraftsClearOnNewGame();
 
@@ -301,6 +303,15 @@ namespace Game.Tools
                 heatChecks.PlayerFilter(tag);
             var story = new StorySmokeChecks(Check, Log);
             story.AreaStory(tag, generator.Floor);
+            if (level == 1)
+            {
+                yield return MetaSmokeFlow.WaitFor(() => StorySmokeChecks.Shown.Exists(l => l.Id == "floor-1-1-intro" && !l.Card), 8f);
+                story.Cards(tag);
+            }
+            else if (level == 2)
+            {
+                story.SystemText("L1-3");
+            }
             yield return story.GroundMessagesOnFloor(tag, generator); // Level 2: read one with E
             yield return story.ReadNote(tag, generator);
             new BestiarySmokeChecks(Check, Log).LevelCovered(tag, generator.Floor); // stretch #6

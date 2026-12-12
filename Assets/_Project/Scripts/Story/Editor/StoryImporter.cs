@@ -96,8 +96,18 @@ namespace Game.Story.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
             }
+            // Lines cut from the script leave the game too: a conversation whose id is gone from docs/story.md is deleted.
+            var removed = new List<string>();
+            foreach (string guid in AssetDatabase.FindAssets("t:DialogueData", new[] { Folder }))
+            {
+                string found = AssetDatabase.GUIDToAssetPath(guid);
+                string id = Path.GetFileNameWithoutExtension(found);
+                if (Path.GetDirectoryName(found).Replace('\\', '/') == Folder && !script.ContainsKey(id) && AssetDatabase.DeleteAsset(found))
+                    removed.Add(id);
+            }
             AssetDatabase.SaveAssets();
-            Debug.Log($"[StoryImporter] Imported {script.Count} conversations from docs/story.md.");
+            Debug.Log($"[StoryImporter] Imported {script.Count} conversations from docs/story.md." +
+                      (removed.Count > 0 ? $" Removed {removed.Count} no longer in it: {string.Join(", ", removed)}." : ""));
             return script.Count;
         }
 

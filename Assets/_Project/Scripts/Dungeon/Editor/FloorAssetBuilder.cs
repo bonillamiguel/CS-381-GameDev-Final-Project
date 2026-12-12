@@ -52,19 +52,26 @@ namespace Game.Dungeon.EditorTools
             public int MinRooms, MaxRooms, CombatRoomOffset;
             public bool Boss;
             public string Intro, Outro, BossIntro;
+            /// <summary>Names the floor had before (an existing asset still showing one gets Name, once).</summary>
+            public string[] OldNames = new string[0];
         }
 
+        /// <summary>A room floor. intro / outro: docs/story.md ids, "" = the default id, null = no beat.</summary>
         private static Floor RoomFloor(int level, int number, string file, string name, int min, int max, int offset,
-                                       string intro = null) => new Floor
+                                       string intro = "", string outro = "", params string[] oldNames) => new Floor
         {
             Number = number, Path = $"{Folder}/Floor_L{level}_{number}_{file}.asset", Name = name, MinRooms = min, MaxRooms = max,
-            CombatRoomOffset = offset, Intro = intro ?? $"floor-{level}-{number}-intro", Outro = $"floor-{level}-{number}-outro",
+            CombatRoomOffset = offset, OldNames = oldNames,
+            Intro = intro == "" ? $"floor-{level}-{number}-intro" : intro,
+            Outro = outro == "" ? $"floor-{level}-{number}-outro" : outro,
         };
 
-        private static Floor BossFloor(int level, string file, string name, int offset, string bossIntro) => new Floor
+        private static Floor BossFloor(int level, string file, string name, int offset, string bossIntro, string intro = "",
+                                       params string[] oldNames) => new Floor
         {
             Number = 3, Path = $"{Folder}/Floor_L{level}_3_{file}.asset", Name = name, MinRooms = 0, MaxRooms = 0, Boss = true,
-            CombatRoomOffset = offset, Intro = $"floor-{level}-3-intro", Outro = $"floor-{level}-3-outro", BossIntro = bossIntro,
+            CombatRoomOffset = offset, OldNames = oldNames, Intro = intro == "" ? $"floor-{level}-3-intro" : intro,
+            Outro = $"floor-{level}-3-outro", BossIntro = bossIntro,
         };
 
         public static readonly Level L1 = new Level
@@ -74,8 +81,8 @@ namespace Game.Dungeon.EditorTools
             Floors = new[]
             {
                 RoomFloor(1, 1, "Streets", "the streets", 2, 3, 0),
-                RoomFloor(1, 2, "CorpoPlaza", "the corpo plaza", 2, 3, 2),
-                BossFloor(1, "AdamSmashed", "Adam Smashed", 4, "boss-adam"),
+                RoomFloor(1, 2, "CorpoPlaza", "Konbini Plaza", 2, 3, 2, oldNames: new[] { "the corpo plaza" }),
+                BossFloor(1, "AdamSmashed", "Arasnacka Tower", 4, "boss-adam", oldNames: new[] { "Adam Smashed" }),
             },
         };
 
@@ -85,9 +92,9 @@ namespace Game.Dungeon.EditorTools
             CardText = "Welcome to the Lands Between Meetings", Currency = "Runes (Expired)", MinRooms = 5, MaxRooms = 6,
             Floors = new[]
             {
-                RoomFloor(2, 1, "Field", "the field", 2, 3, 0, intro: "level-2-intro"),
-                RoomFloor(2, 2, "StormfailCastle", "Stormfail Castle", 3, 3, 2),
-                BossFloor(2, "Godrick", "Godrick", 5, "boss-godrick"),
+                RoomFloor(2, 1, "Field", "Limpgrave", 2, 3, 0, intro: "level-2-intro", outro: null, oldNames: new[] { "the field" }),
+                RoomFloor(2, 2, "StormfailCastle", "Stormfail Castle", 3, 3, 2, outro: null),
+                BossFloor(2, "Godrick", "Godrick", 5, "boss-godrick", intro: null),
             },
         };
 
@@ -99,7 +106,7 @@ namespace Game.Dungeon.EditorTools
             {
                 RoomFloor(3, 1, "DataLake", "Data Lake", 2, 3, 0, intro: "level-3-intro"),
                 RoomFloor(3, 2, "TrainingSet", "the Training Set", 3, 4, 2),
-                BossFloor(3, "Assist", "ASSIST", 5, "boss-assist"),
+                BossFloor(3, "Assist", "ASSIST", 5, "boss-assist", intro: null),
             },
         };
 
@@ -172,13 +179,47 @@ namespace Game.Dungeon.EditorTools
             CopyIfEmpty(shared, floor, SharedFields);
             AddMissing(floor, "fragmentUpgrades", shared.FragmentUpgrades);
 
-            if (def.Intro != null)
-                SetIfEmpty(floor, "introDialogue", Game.Story.EditorTools.StoryImporter.Get(def.Intro));
-            if (def.Outro != null)
-                SetIfEmpty(floor, "outroDialogue", Game.Story.EditorTools.StoryImporter.Get(def.Outro));
-            if (def.BossIntro != null)
-                SetIfEmpty(floor, "bossIntroDialogue", Game.Story.EditorTools.StoryImporter.Get(def.BossIntro));
+            RenameFromOld(def, floor);
+            SetStoryBeats(def, floor);
             return floor;
+        }
+
+        /// <summary>
+        /// The floor's story beats always follow docs/story.md (the script, not tuning): each beat field is written
+        /// directly, even on an existing asset, and a beat the script no longer has is cleared.
+        /// </summary>
+        private static void SetStoryBeats(Floor def, FloorData floor)
+        {
+            var so = new SerializedObject(floor);
+            bool changed = false;
+            foreach ((string field, string id) in new[] { ("introDialogue", def.Intro), ("outroDialogue", def.Outro), ("bossIntroDialogue", def.BossIntro) })
+            {
+                Object beat = string.IsNullOrEmpty(id) ? null : Game.Story.EditorTools.StoryImporter.Get(id);
+                SerializedProperty p = EditorAssetUtil.Prop(so, field);
+                if (p.objectReferenceValue == beat)
+                    continue;
+                p.objectReferenceValue = beat;
+                changed = true;
+            }
+            if (!changed)
+                return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(floor);
+        }
+
+        /// <summary>
+        /// A floor made before its rename (script v2: Konbini Plaza, Arasnacka Tower, Limpgrave) still shows an old name.
+        /// Create-only keeps existing assets, so this one field is written directly when it still holds an old name.
+        /// </summary>
+        private static void RenameFromOld(Floor def, FloorData floor)
+        {
+            if (def.OldNames == null || System.Array.IndexOf(def.OldNames, floor.FloorName) < 0)
+                return;
+            var so = new SerializedObject(floor);
+            EditorAssetUtil.Prop(so, "floorName").stringValue = def.Name;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(floor);
+            Debug.Log($"[FloorAssetBuilder] {floor.name}: renamed to \"{def.Name}\".", floor);
         }
 
         /// <summary>Where a floor begins: the start room on a level's first floor, the landing on its later room floors

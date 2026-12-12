@@ -64,6 +64,18 @@ namespace Game.Story.EditorTools
                     new Vector2(420f, 36f)),
                 "// [Space] continue", theme.smallSize, theme.comment, TextAnchor.LowerRight);
 
+            // Cards (`card` / `title` lines): full screen, over the box; the runner hides the box while one shows.
+            var center = new Vector2(0.5f, 0.5f);
+            RectTransform card = UiFactory.Fill(screen, "Card");
+            UiFactory.Image(card, new Color(0.01f, 0.01f, 0.02f, 0.96f), raycast: true);
+            var cardGroup = card.gameObject.AddComponent<CanvasGroup>();
+            Text cardTitle = UiFactory.Label(UiFactory.Rect(card, "Title", center, center, center, new Vector2(0f, 70f), new Vector2(1700f, 160f)),
+                "", theme.titleSize - 20, theme.text, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text cardText = UiFactory.Label(UiFactory.Rect(card, "Text", center, center, center, new Vector2(0f, -50f), new Vector2(1500f, 220f)),
+                "", theme.headingSize, theme.text, TextAnchor.MiddleCenter);
+            cardText.lineSpacing = 1.2f;
+            card.gameObject.SetActive(false);
+
             var runner = canvas.gameObject.AddComponent<DialogueRunner>();
             EditorAssetUtil.Set(runner,
                 ("root", screen.gameObject),
@@ -75,6 +87,9 @@ namespace Game.Story.EditorTools
                 ("textBlock", textBlock),
                 ("textLeftWithPortrait", withPortrait),
                 ("textLeftWithoutPortrait", Pad),
+                ("box", box.gameObject), ("cardRoot", card.gameObject), ("cardGroup", cardGroup),
+                ("cardText", cardText), ("cardTitle", cardTitle),
+                ("systemColor", theme.comment), ("lineColor", theme.text),
                 ("debugDialogue", AssetDatabase.LoadAssetAtPath<DialogueData>(PlaceholderPath)));
             screen.gameObject.SetActive(false);
             return runner;

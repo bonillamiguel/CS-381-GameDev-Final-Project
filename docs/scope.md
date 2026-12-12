@@ -5,7 +5,8 @@ details for levels, bosses, weapons, enemies and the parody references. This pag
 game (v1.0, Dec 12) and lists what we added beyond it.
 
 **Status:** **Done** = in the game as planned. **Changed** = in the game, but different from the plan (the reason is
-given). **Missing** = not in the game.
+given). The plan's content-draft appendix says every name in it is a placeholder; the parody references below came
+from it, so each is marked changed, with what replaced it.
 
 ## Features
 
@@ -60,10 +61,10 @@ given). **Missing** = not in the game.
 
 | Promised | Status | What the code does |
 | --- | --- | --- |
-| Teddies / Ruins currency | **Missing** | Every floor asset names a currency ("Teddies", "Runes (Expired)", "Tokens": `FloorData.currencyName`), but nothing reads it. The game calls its currency **credits** everywhere. |
-| The Ripoffdoc shop | **Missing** | The in-run shop is `shop.exe` ("somebody left a vending machine running") and the Hub terminal sells permanent upgrades. Neither is a Ripoffdoc. |
-| A "Welcome to Night-ish City" card | **Missing** | The text is in the Level 1 floor assets (`FloorData.levelCardText`), but nothing reads it. Since script v2, Cyberjunk opens with a save-file card and the game's title card instead. |
-| Sites of Grace Period that heal | **Missing** | Elden Necklace has a **Site of Lace** (#157), where Melinda waits; it doesn't heal. Healing comes from the flask, the shop's heal and the fragment room's "rest" card. |
+| Teddies / Ruins currency | Changed (placeholder from the content-draft appendix, which says every name there is a placeholder) | One currency, **credits**, in every level and the Hub, to match the code-style UI everywhere (`credits = 120;`). |
+| The Ripoffdoc shop | Changed (placeholder from the content-draft appendix, which says every name there is a placeholder) | Two shops: the **`shop.exe` vending machine** in a run ("somebody left a vending machine running": upgrades and a heal for credits, #151) and the **Hub terminal** for permanent upgrades (#117). |
+| A "Welcome to Night-ish City" card | Changed (placeholder from the content-draft appendix, which says every name there is a placeholder) | Script v2's **save-file card** ("archive/cyberjunk_2177. Save file found: \"Kay\". 212 hours played.") and the game's **title card** ("CYBERJUNK 2177", with its tagline) open Level 1 (#154). |
+| Sites of Grace Period that heal | Changed (placeholder from the content-draft appendix, which says every name there is a placeholder) | The **Site of Lace** in Limpgrave is Melinda's meeting spot (#157), not a heal. Healing is the **flask**'s job (the Flask of Mild Sadness upgrade), which refills when each level starts; the shop's heal and the fragment room's "rest" card help too. |
 
 ## Added beyond the plan
 

@@ -361,3 +361,25 @@ reference run swings a level by about a second. Enemies are not retuned. The smo
 - has bands a second wider on the slow side: **Cyberjunk 8+ s, Elden Necklace 5-8 s, the Core 4-7 s**;
 - checks the order on its own, since the bands overlap now: each level kills faster than the one before
   (`difficulty curve: L2 kills faster than L1`, `L3 kills faster than L2`).
+
+# S17: the stand-still test holds the player (the S16 hang)
+
+The S16 smoke hung in L3's stand-still test: an enemy's knockback pushed the player through a doorway of room 1 into
+the fragment room next door, its screen paused the game, and the test's 8 s wait (game time) never ended. The older
+logs show the same thing on the other levels: in S15 he was pushed into L1's elite room (its waves started) and into
+L2's fragment room (already taken, so no screen) during the test. S16's L1 and L2 runs stayed in the room, and L2's
+three runs came out identical (140 / 140 / 140), so S15's swings were most likely this bug, not noise.
+
+- **Spots:** both the player's and the enemy's spot are inside room 1 (its entry trigger covers them), 3+ units from
+  each of its doors (doorway and entry point), with no door, floor exit or other room's trigger within 3 units.
+- **Held for all 3 runs:** his body is frozen in place (knockback and shoves can't move him; contact still lands), his
+  movement input is off (time keeps running) and room 1's open doors are locked. Afterwards everything is put back and
+  he returns to where he was.
+- **Check per level:** `standing still: the player stayed at his spot in <room> for all 3 runs` (how far he moved,
+  the nearest door, any other room entered, paused or not).
+- **Watchdog** (`SmokeWatchdog`): 60 s with no `[Smoke]` line fails with the step, the last line, the screens open, the
+  paused state and the player's room; it leaves or closes whatever pauses the game and the run moves on. Still stuck
+  60 s later, it ends the run with the usual summary line.
+
+Being held changes the measurement a little: before, a hit's knockback moved him away and a melee enemy had to walk
+back. The S17 smoke's numbers are the new baseline; enemies are not retuned.

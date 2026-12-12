@@ -1165,6 +1165,13 @@ namespace Game.Tools
         /// <summary>Reference spots keep this far inside the room's walls.</summary>
         private const float ReferenceWallMargin = 1.5f;
         /// <summary>
+        /// S17: both reference spots keep this far from every door of room 1 (its doorway and entry point) and from any
+        /// door, floor exit or other room's trigger. S16 hung when the player ended up in the fragment room next door.
+        /// </summary>
+        private const float ReferenceDoorClearance = 3f;
+        /// <summary>S17: the held player may be this far from his spot after a run (he is frozen in place, so ~0).</summary>
+        private const float ReferenceHoldTolerance = 0.25f;
+        /// <summary>
         /// S14 targets, seconds a mid build (no Heat) takes to die standing still against the level's reference first wave:
         /// Cyberjunk 8+, Elden Necklace ~6, the Core ~5 (a second either way). S16: a second more on the slow side
         /// (Elden Necklace 5-8, the Core 4-7), for run-to-run noise; CheckStandingStill also wants each level faster.
@@ -1191,12 +1198,23 @@ namespace Game.Tools
             Vector2 playerAt = default, at = default;
             bool spots = room != null && player != null && ReferenceSpots(room, player, out playerAt, out at);
             Check(mix != null && entries.Count > 0 && spots,
-                $"{tag} standing still: the level's mix has first-wave enemies ({entries.Count}) and room 1 has a clear spot {ReferenceSpawnDistance:0} units from the player");
+                $"{tag} standing still: the level's mix has first-wave enemies ({entries.Count}) and room 1 has a clear spot {ReferenceSpawnDistance:0} units from the player, " +
+                $"both inside the room and {ReferenceDoorClearance:0}+ units from its doors");
             if (mix == null || entries.Count == 0 || !spots)
                 yield break;
             if (PlayerSimInputs(level - 1, out BalanceSim.Inputs inputs))
                 midMaxHealth[level] = new BalanceSim(inputs).ExpectedMaxHealth(BalanceSim.Tier.Mid);
             Vector2 playerWas = player.position;
+            string stepWas = currentStep;
+            float nearestDoor = NearestDoor(room, playerAt);
+            // S17: held for all the runs: frozen in place (a hit's knockback can't move him), no movement input, room 1's
+            // doors locked. In S15 the knockback walked him through doors (L1 into the elite room, L2 into the fragment
+            // room) and in S16 into L3's fragment room, whose screen paused the game.
+            Hold hold = HoldPlayer(room);
+            float maxDrift = 0f;
+            var roomsEntered = new List<string>();
+            System.Action<GameObject> onEntered = r => { if (r != room.gameObject) roomsEntered.Add(r != null ? r.name : "?"); };
+            GameEvents.RoomEntered += onEntered;
             float totalWeight = entries.Sum(e => e.Weight);
             float waveSize = ReferenceWaveSize * mix.EnemyCountMultiplier;
             var runs = new List<float>();
@@ -1208,6 +1226,7 @@ namespace Game.Tools
                 for (int e = 0; e < entries.Count; e++)
                 {
                     EnemyMixData.Entry entry = entries[e];
+                    currentStep = $"{tag} standing still: reference run {run + 1} of {ReferenceRuns}, {entry.Enemy.name}";
                     PlacePlayer(playerAt);
                     GameObject enemy = Instantiate(entry.Enemy, at, Quaternion.identity, room.transform);
                     string name = enemy.TryGetComponent(out EnemyBase ai) && ai.Data != null ? ai.Data.DisplayName : entry.Enemy.name;
@@ -1220,6 +1239,7 @@ namespace Game.Tools
                         health.SetMaxHealth(health.Max * mix.HealthMultiplier);
                     Stood stood = default;
                     yield return StandStill(s => stood = s, enemy);
+                    maxDrift = Mathf.Max(maxDrift, Vector2.Distance(player.position, playerAt));
                     if (enemy != null)
                         Destroy(enemy); // quietly: no kill, no credits
                     yield return null;
@@ -1232,7 +1252,14 @@ namespace Game.Tools
                 runs.Add(perEnemy * waveSize);
                 Log($"DIFFICULTY {tag} reference run {run + 1} of {ReferenceRuns}: {perEnemy * waveSize:0} damage; one at a time: {string.Join(", ", parts)}");
             }
+            GameEvents.RoomEntered -= onEntered;
             PlacePlayer(playerWas);
+            Release(hold);
+            currentStep = stepWas;
+            Check(maxDrift <= ReferenceHoldTolerance && roomsEntered.Count == 0 && !GamePause.IsPaused,
+                $"{tag} standing still: the player stayed at his spot in {room.name} for all {ReferenceRuns} runs (moved at most " +
+                $"{maxDrift:0.00} units, nearest door {nearestDoor:0.0} units away, other rooms entered: " +
+                $"{(roomsEntered.Count > 0 ? string.Join(", ", roomsEntered) : "none")}, paused: {GamePause.IsPaused})");
             standingStillRuns[level] = runs;
             standingStill[level] = Median(runs);
             Log($"DIFFICULTY {tag} standing still {PressureSeconds:0} s vs the reference first wave ({waveSize:0.##} enemies by mix weight, " +
@@ -1266,6 +1293,86 @@ namespace Game.Tools
                     $"({median:0}; x{(median > 0f ? damage / median : 0f):0.00})");
         }
 
+        /// <summary>S17: what HoldPlayer changed, so Release can put it back.</summary>
+        private sealed class Hold
+        {
+            public Rigidbody2D Body;
+            public RigidbodyConstraints2D Constraints;
+            public readonly List<Door> Locked = new List<Door>();
+        }
+
+        /// <summary>
+        /// S17: holds the player still for the reference runs: his body frozen (knockback and shoves can't move him; enemy
+        /// contact still lands), his movement input off (GamePause.LockPlayerInput: time keeps running) and room 1's open
+        /// doors locked (their doorways can't take him to the next room).
+        /// </summary>
+        private Hold HoldPlayer(Room room)
+        {
+            var hold = new Hold();
+            GameObject player = PlayerLocator.Player;
+            if (player != null && player.TryGetComponent(out Rigidbody2D body))
+            {
+                hold.Body = body;
+                hold.Constraints = body.constraints;
+                body.linearVelocity = Vector2.zero;
+                body.constraints = RigidbodyConstraints2D.FreezeAll;
+            }
+            foreach (Door door in room.Doors)
+                if (door != null && !door.IsLocked)
+                {
+                    door.Lock();
+                    hold.Locked.Add(door);
+                }
+            GamePause.LockPlayerInput(this);
+            return hold;
+        }
+
+        private void Release(Hold hold)
+        {
+            GamePause.UnlockPlayerInput(this);
+            foreach (Door door in hold.Locked)
+                if (door != null)
+                    door.Unlock();
+            if (hold.Body != null)
+            {
+                hold.Body.constraints = hold.Constraints;
+                hold.Body.linearVelocity = Vector2.zero;
+            }
+        }
+
+        /// <summary>S17: distance from the point to room's nearest door (its doorway or its entry point).</summary>
+        private static float NearestDoor(Room room, Vector2 point)
+        {
+            float nearest = float.PositiveInfinity;
+            foreach (Door door in room.Doors)
+                if (door != null)
+                    nearest = Mathf.Min(nearest, Vector2.Distance(point, door.transform.position),
+                        Vector2.Distance(point, door.EntryPoint.position));
+            return nearest;
+        }
+
+        /// <summary>
+        /// S17: inside the room (its own entry trigger covers the point), ReferenceDoorClearance from its doors, and no door,
+        /// floor exit or other room's trigger within that distance.
+        /// </summary>
+        private static bool SafeSpot(Room room, Collider2D inside, Vector2 point, Transform player)
+        {
+            if (inside != null && !inside.OverlapPoint(point))
+                return false;
+            if (NearestDoor(room, point) < ReferenceDoorClearance)
+                return false;
+            foreach (Collider2D col in Physics2D.OverlapCircleAll(point, ReferenceDoorClearance))
+            {
+                if (col == null || !col.isTrigger || col.transform.IsChildOf(player))
+                    continue;
+                if (col.GetComponentInParent<Door>() != null || col.GetComponentInParent<FloorExit>() != null)
+                    return false;
+                if (col.TryGetComponent(out RoomEntryTrigger trigger) && trigger.GetComponentInParent<Room>() != room)
+                    return false;
+            }
+            return true;
+        }
+
         private static void PlacePlayer(Vector2 at)
         {
             GameObject player = PlayerLocator.Player;
@@ -1289,20 +1396,23 @@ namespace Game.Tools
             Bounds bounds = room.WorldBounds;
             Vector2 centre = bounds.center;
             float hx = bounds.extents.x - ReferenceWallMargin, hy = bounds.extents.y - ReferenceWallMargin;
+            RoomEntryTrigger own = room.GetComponentInChildren<RoomEntryTrigger>();
+            Collider2D inside = own != null ? own.GetComponent<Collider2D>() : null;
             var spots = new List<Vector2>();
             for (float x = -Mathf.Floor(hx); x <= hx; x += 1f)
                 for (float y = -Mathf.Floor(hy); y <= hy; y += 1f)
                     spots.Add(centre + new Vector2(x, y));
             foreach (Vector2 p in spots.OrderBy(s => (s - centre).sqrMagnitude))
             {
-                if (!FreeAt(p, 0.7f, player))
+                if (!FreeAt(p, 0.7f, player) || !SafeSpot(room, inside, p, player))
                     continue;
                 for (int i = 0; i < 16; i++)
                 {
                     float angle = i * Mathf.PI / 8f;
                     var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                     Vector2 q = p + direction * ReferenceSpawnDistance;
-                    if (Mathf.Abs(q.x - centre.x) > hx || Mathf.Abs(q.y - centre.y) > hy || !FreeAt(q, 0.9f, player))
+                    if (Mathf.Abs(q.x - centre.x) > hx || Mathf.Abs(q.y - centre.y) > hy || !FreeAt(q, 0.9f, player) ||
+                        !SafeSpot(room, inside, q, player))
                         continue;
                     bool clear = true;
                     foreach (RaycastHit2D hit in Physics2D.CircleCastAll(p, 0.6f, direction, ReferenceSpawnDistance))

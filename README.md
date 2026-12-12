@@ -15,6 +15,8 @@ finds an archive of games people made for fun and copies it home. At night he di
 The game runs on days: work by day, the archive by night. Every run is one night, and every death means he wakes
 up, goes to work, and comes home to try again. The longer it goes on, the less polite ASSIST gets at work.
 
+What our Nov 17 plan promised and what shipped (done, changed or missing, with PRs, plus what we added): [`docs/scope.md`](docs/scope.md).
+
 ## Play it
 
 Windows 10 or 11, 64-bit. Nothing to install: unzip the build anywhere and run **`Unprompted.exe`**. Java is

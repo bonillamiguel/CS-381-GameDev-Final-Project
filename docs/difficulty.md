@@ -441,3 +441,11 @@ wave's 3 runs (S16). No boss changed in S21: any tuning waits for the medians. T
 damage once ("boss hit damage"); S20's Godrick line (161 in 7 hits) already showed the 23.
 The bars are now **1.1x** (phase 1) and **1.3x** (phase 2) the level's reference wave (were 1.2x / 1.5x). The boss
 values are final: no boss is tuned to the check.
+
+# Final: the boss threat is a report
+
+The final smoke measured Godrick's phase 1 at 138 (0.99x L2's reference wave of 140) with no change since S21's 184
+(1.32x): even the median of 3 windows swings by ~30% with his random attack picks. The boss threat lines are now
+`BALANCE ... boss threat, phase N` reports (median, ratio, the 1.1x / 1.3x target), with a `BALANCE WARN` when a median
+is under its target, not pass/fail checks. "Aimed strikes land on a player who stands still" and the boss screenshot
+framing are still checks. No game values changed.

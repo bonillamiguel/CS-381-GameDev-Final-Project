@@ -604,7 +604,7 @@ namespace Game.Tools
             }
             CheckEnemyArt(tag);
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 1); // look pass 3 item 6
-            yield return Screenshot($"level{level}_boss");
+            yield return BossScreenshot(tag, $"level{level}_boss", boss);
             float phase1Damage = 0f;
             yield return MeasurePressure($"{tag} boss phase 1", d => phase1Damage = d);
             CheckBossThreat(tag, level, 1, phase1Damage, boss);
@@ -631,7 +631,7 @@ namespace Game.Tools
             int beatsBefore = audioManager != null ? audioManager.HeartbeatsPlayed : 0;
             yield return new WaitForSecondsRealtime(0.8f); // the phase-2 piece has popped on
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 2);
-            yield return Screenshot($"level{level}_boss_phase2");
+            yield return BossScreenshot(tag, $"level{level}_boss_phase2", boss);
             yield return new WaitForSecondsRealtime(4.2f); // let it use phase-2 attacks
             new LookSmokeChecks(Check, Log).Boss(tag, boss.gameObject, 3);
             if (boss is AssistBoss && audioManager != null)
@@ -662,6 +662,78 @@ namespace Game.Tools
                 Check(dialoguesSeen.Contains(outro), $"{tag} the beat after the boss (`{outro}`) plays before the next level");
             }
             done(true);
+        }
+
+        /// <summary>S20: world units kept clear around the boss and the player in a boss screenshot (the HUD's bars too).</summary>
+        private const float BossShotMargin = 2f;
+
+        /// <summary>
+        /// S20 (S19's phase-2 shots cut Godrick off at the right edge and ASSIST at the top): a boss screenshot frames the
+        /// boss and the player together. The camera stops following and centres on both; only if they don't fit in the
+        /// pixel-perfect view does it zoom out (pixel-perfect off for that one shot). Checks both are fully in view, then
+        /// puts the camera back on the player.
+        /// </summary>
+        private IEnumerator BossScreenshot(string tag, string name, EnemyBase boss)
+        {
+            Camera cam = Camera.main;
+            GameObject player = PlayerLocator.Player;
+            if (cam == null || boss == null || player == null)
+            {
+                yield return Screenshot(name);
+                yield break;
+            }
+            var follow = cam.GetComponent<CameraFollow>();
+            var ppc = cam.GetComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
+            bool followOn = follow != null && follow.enabled, ppcOn = ppc != null && ppc.enabled;
+            if (follow != null)
+                follow.enabled = false;
+            Bounds both = SpriteExtent(player);
+            both.Encapsulate(SpriteExtent(boss.gameObject));
+            cam.transform.position = new Vector3(both.center.x, both.center.y, cam.transform.position.z);
+            yield return null;
+            float size = cam.orthographicSize;
+            float need = Mathf.Max(both.extents.y, both.extents.x / Mathf.Max(0.1f, cam.aspect)) + BossShotMargin;
+            bool zoomed = need > size;
+            if (zoomed)
+            {
+                if (ppc != null)
+                    ppc.enabled = false;
+                cam.orthographicSize = need;
+            }
+            yield return null;
+            Bounds bossNow = SpriteExtent(boss.gameObject), playerNow = SpriteExtent(player);
+            Check(InView(cam, bossNow) && InView(cam, playerNow),
+                $"{tag} {name} frames the boss and the player (camera size {cam.orthographicSize:0.0}{(zoomed ? $", zoomed out from {size:0.0}" : "")}; " +
+                $"boss {(InView(cam, bossNow) ? "in view" : "cut off")}, player {(InView(cam, playerNow) ? "in view" : "cut off")})");
+            yield return Screenshot(name);
+            if (zoomed)
+            {
+                cam.orthographicSize = size;
+                if (ppc != null)
+                    ppc.enabled = ppcOn;
+            }
+            if (follow != null)
+            {
+                follow.enabled = followOn;
+                follow.SnapToTarget();
+            }
+        }
+
+        /// <summary>The visible sprites of an object and its children (nothing over 10 units: no stray giant overlays).</summary>
+        private static Bounds SpriteExtent(GameObject go)
+        {
+            var bounds = new Bounds(go.transform.position, Vector3.one);
+            foreach (SpriteRenderer sr in go.GetComponentsInChildren<SpriteRenderer>())
+                if (sr.enabled && sr.sprite != null && sr.color.a > 0.01f && sr.bounds.size.x < 10f && sr.bounds.size.y < 10f)
+                    bounds.Encapsulate(sr.bounds);
+            return bounds;
+        }
+
+        /// <summary>The bounds lie inside the camera's view, with a little room at the top for the HUD's boss bar.</summary>
+        private static bool InView(Camera cam, Bounds b)
+        {
+            Vector3 min = cam.WorldToViewportPoint(b.min), max = cam.WorldToViewportPoint(b.max);
+            return min.x >= 0f && min.y >= 0f && max.x <= 1f && max.y <= 0.92f;
         }
 
         /// <summary>S19 item 2: standing still against a boss deals at least this times its level's reference wave.</summary>

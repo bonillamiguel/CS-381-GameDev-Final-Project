@@ -1,0 +1,508 @@
+using System.Collections.Generic;
+using Game.Tools.EditorTools;
+using UnityEditor;
+using UnityEngine;
+using Prop = Game.Art.FloorDressingData.Prop;
+using Piece = Game.Art.FloorDressingData.Piece;
+using Where = Game.Art.FloorDressingData.Where;
+
+namespace Game.Art.EditorTools
+{
+    /// <summary>
+    /// Makes Data/Art/Dressing/Dressing_L{level}-{floor}.asset (S8 item 9), one per floor, following docs/script-v2.md
+    /// "Maps and landmarks": each floor's room set (what fills the level's room layouts) and its landmark room, from
+    /// the Kenney 1-bit sheet. Create-only: an existing asset is never overwritten, so tune them in the Inspector.
+    /// Readability: no prop uses red (telegraphs), orange (enemy shots), bright green (the player) or the level's enemy
+    /// hue (Cyberjunk magenta, Elden blue, Core violet); nothing has a collider.
+    /// </summary>
+    public static class FloorDressingBuilder
+    {
+        public const string Folder = "Assets/_Project/Data/Art/Dressing";
+
+        public static string PathFor(int level, int floor) => $"{Folder}/Dressing_L{level}-{floor}.asset";
+
+        public static List<FloorDressingData> LoadLevel(int level)
+        {
+            var list = new List<FloorDressingData>();
+            for (int floor = 1; floor <= 3; floor++)
+            {
+                var d = AssetDatabase.LoadAssetAtPath<FloorDressingData>(PathFor(level, floor));
+                if (d != null)
+                    list.Add(d);
+            }
+            return list;
+        }
+
+        private static Color C(float r, float g, float b, float a = 1f) => new Color(r, g, b, a);
+
+        private static Prop P(string name, int col, int row, Color tint, int weight = 1, bool light = false, float scale = 1f,
+            bool flip = true) =>
+            new Prop { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, weight = weight, light = light, scale = scale, flip = flip };
+
+        private static Piece K(string name, int col, int row, Color tint, float x, float y, float sx = 1f, float sy = 1f,
+            bool flat = false, bool light = false, int order = 0) =>
+            new Piece { name = name, sprite = KenneyPack.Cell(col, row), tint = tint, position = new Vector2(x, y),
+                scale = new Vector2(sx, sy), flat = flat, light = light, order = order };
+
+        /// <summary>A word in sheet letters (A-Z), left to right from x.</summary>
+        private static IEnumerable<Piece> Word(string word, Color tint, float x, float y, bool light = false)
+        {
+            for (int i = 0; i < word.Length; i++)
+            {
+                int index = char.ToUpperInvariant(word[i]) - 'A';
+                if (index < 0 || index > 25)
+                    continue;
+                yield return K($"Letter {word[i]}", 35 + index % 13, 18 + index / 13, tint, x + i, y, light: light && i == word.Length / 2);
+            }
+        }
+
+        public static void Build()
+        {
+            EditorAssetUtil.EnsureFolder(Folder);
+            Streets();
+            KonbiniPlaza();
+            ArasnackaTower();
+            Limpgrave();
+            StormfailCastle();
+            GodrickFloor();
+            DataLake();
+            TrainingSet();
+            AssistArena();
+        }
+
+        private static void Make(int level, int floor, string place, List<Prop> wall, List<Prop> open, List<Prop> decals,
+            List<Prop> cover, Where where, string landmarkName, List<Piece> landmark, Color floorTint, Color wallTint,
+            float wallPer100 = 5f, float openPer100 = 2f, float decalsPer100 = 6f, float coverShare = 0.7f, int minPerRoom = 6,
+            bool landmarkOnly = true, Color? alarm = null)
+        {
+            var d = EditorAssetUtil.LoadOrCreate<FloorDressingData>(PathFor(level, floor));
+            EditorAssetUtil.Set(d, ("level", level), ("floor", floor), ("place", place),
+                ("wallProps", wall), ("floorProps", open), ("decals", decals), ("cover", cover),
+                ("wallPropsPer100", wallPer100), ("floorPropsPer100", openPer100), ("decalsPer100", decalsPer100),
+                ("coverShare", coverShare), ("minPerRoom", minPerRoom), ("floorTint", floorTint), ("wallTint", wallTint),
+                ("landmarkRoom", where), ("landmarkName", landmarkName), ("landmark", landmark), ("landmarkOnly", landmarkOnly),
+                ("alarmColor", alarm ?? Color.clear));
+        }
+
+        // ---------- Level 1: Cyberjunk 2177 (enemies magenta: props cyan, yellow, steel) ----------
+
+        private static readonly Color Neon = C(0.35f, 0.95f, 1f);
+        private static readonly Color NeonYellow = C(1f, 0.88f, 0.3f);
+        private static readonly Color Steel = C(0.42f, 0.48f, 0.56f);
+        private static readonly Color DarkSteel = C(0.26f, 0.3f, 0.38f);
+
+        private static void Streets()
+        {
+            var landmark = new List<Piece>();
+            // The neon bar (start room, 14 x 10): a sign over the counter, stools, booths, the jukebox.
+            landmark.AddRange(Word("BAR", Neon, -4.5f, 3.5f, light: true));
+            landmark.Add(K("Counter", 3, 8, C(0.35f, 0.3f, 0.45f), -5.5f, 2.5f));
+            landmark.Add(K("Counter", 4, 8, C(0.35f, 0.3f, 0.45f), -4.5f, 2.5f));
+            landmark.Add(K("Counter", 4, 8, C(0.35f, 0.3f, 0.45f), -3.5f, 2.5f));
+            landmark.Add(K("Counter", 2, 8, C(0.35f, 0.3f, 0.45f), -2.5f, 2.5f));
+            landmark.Add(K("Bottles", 14, 13, NeonYellow, -4.5f, 2.6f, 0.6f, 0.6f, order: 1));
+            landmark.Add(K("Bottles", 33, 13, Neon, -3.5f, 2.6f, 0.6f, 0.6f, order: 1));
+            for (int i = 0; i < 4; i++)
+                landmark.Add(K("Stool", 1, 8, Steel, -5.5f + i, 1.5f, 0.7f, 0.7f));
+            landmark.Add(K("Booth table", 6, 7, C(0.3f, 0.32f, 0.42f), 4.5f, 2.5f));
+            landmark.Add(K("Booth seat", 10, 21, C(0.25f, 0.6f, 0.7f), 3.5f, 2.5f));
+            landmark.Add(K("Booth seat", 10, 21, C(0.25f, 0.6f, 0.7f), 5.5f, 2.5f));
+            landmark.Add(K("Booth table", 6, 7, C(0.3f, 0.32f, 0.42f), 4.5f, -2.5f));
+            landmark.Add(K("Booth seat", 10, 21, C(0.25f, 0.6f, 0.7f), 3.5f, -2.5f));
+            landmark.Add(K("Booth seat", 10, 21, C(0.25f, 0.6f, 0.7f), 5.5f, -2.5f));
+            landmark.Add(K("Jukebox", 23, 11, NeonYellow, -5.5f, -3.5f, light: true));
+            landmark.Add(K("String lights", 22, 10, NeonYellow, 4.5f, 3.6f, 2f, 1f, light: true));
+            landmark.Add(K("Rug", 24, 14, C(0.3f, 0.75f, 0.85f, 0.35f), 0f, -2.5f, 3f, 2f, flat: true));
+            Make(1, 1, "Night City's streets", wall: new List<Prop>
+                {
+                    P("Vending machine", 23, 10, NeonYellow, 3, light: true),
+                    P("Arcade", 23, 11, Neon, 2, light: true),
+                    P("Food stall", 5, 11, C(0.3f, 0.75f, 0.8f), 2),
+                    P("Food stall", 7, 11, C(0.3f, 0.75f, 0.8f), 1),
+                    P("Grill", 10, 13, C(0.85f, 0.8f, 0.4f), 1),
+                    P("Holo-ad", 21, 10, Neon, 2, light: true),
+                    P("Holo-ad", 36, 13, NeonYellow, 1, light: true),
+                    P("Street gate", 21, 11, C(0.3f, 0.8f, 0.9f), 1),
+                    P("Bin", 12, 14, Steel, 2),
+                    P("Hydrant", 13, 12, NeonYellow, 1, scale: 0.8f),
+                    P("Phone booth", 10, 20, Steel, 1),
+                },
+                open: new List<Prop>
+                {
+                    P("Trash bag", 10, 15, DarkSteel, 2, scale: 0.7f),
+                    P("Tire", 15, 12, DarkSteel, 1, scale: 0.7f),
+                    P("Bottle", 14, 13, Steel, 1, scale: 0.6f),
+                    P("Warning sign", 35, 21, NeonYellow, 1, scale: 0.7f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Puddle", 14, 5, C(0.3f, 0.55f, 0.9f), 3),
+                    P("Manhole", 24, 14, Steel, 1),
+                    P("Grate", 13, 14, Steel, 1),
+                    P("Cable", 11, 14, DarkSteel, 1),
+                },
+                cover: new List<Prop>
+                {
+                    P("Parked car", 9, 20, C(0.3f, 0.55f, 0.65f), 3, flip: false),
+                    P("Parked car", 10, 20, C(0.45f, 0.5f, 0.6f), 2, flip: false),
+                    P("Crate", 7, 5, Steel, 1),
+                    P("Food cart", 15, 13, C(0.75f, 0.7f, 0.35f), 1),
+                },
+                Where.StartRoom, "The neon bar where Kay and Jackie plan the job", landmark,
+                floorTint: Color.white, wallTint: Color.white, wallPer100: 6f, decalsPer100: 7f);
+        }
+
+        private static void KonbiniPlaza()
+        {
+            Color marble = C(0.78f, 0.8f, 0.88f);
+            Color wood = C(0.55f, 0.5f, 0.6f);
+            var landmark = new List<Piece>
+            {
+                // The penthouse suite (exit room, 14 x 10; the way down is in the middle).
+                K("Bed", 5, 8, C(0.7f, 0.72f, 0.85f), -5.5f, 3.5f),
+                K("Bed", 6, 8, C(0.7f, 0.72f, 0.85f), -4.5f, 3.5f),
+                K("Nightstand", 14, 14, wood, -3.5f, 3.5f, 0.8f, 0.8f),
+                K("Sofa", 15, 9, C(0.45f, 0.55f, 0.75f), 4.5f, 3.5f),
+                K("TV", 14, 8, C(0.5f, 0.85f, 1f), 4.5f, -3.5f, light: true),
+                K("Pedestal", 8, 15, marble, 3.5f, 0.5f),
+                K("The chip case", 13, 15, Neon, 3.5f, 1.3f, 0.7f, 0.7f, light: true, order: 1),
+                K("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), -5.5f, -3.5f),
+                K("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 5.5f, 3.5f),
+                K("Window", 26, 15, C(0.4f, 0.6f, 0.8f, 0.8f), -5.5f, 0.5f),
+                K("Window", 26, 15, C(0.4f, 0.6f, 0.8f, 0.8f), -5.5f, -1.5f),
+                K("Rug corner", 35, 12, C(0.8f, 0.75f, 0.5f, 0.6f), -2f, 1.5f, flat: true),
+                K("Rug corner", 38, 12, C(0.8f, 0.75f, 0.5f, 0.6f), 2f, -1.5f, flat: true),
+            };
+            Make(1, 2, "The Konpeki Plaza heist", wall: new List<Prop>
+                {
+                    P("Elevator", 6, 16, marble, 2, flip: false),
+                    P("Front desk", 2, 7, wood, 2),
+                    P("Sofa", 15, 9, C(0.45f, 0.55f, 0.75f), 2),
+                    P("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 2),
+                    P("Server rack", 15, 15, Neon, 2, light: true),
+                    P("Server rack", 14, 15, Neon, 1),
+                    P("Painting", 16, 8, C(0.85f, 0.75f, 0.45f), 1),
+                    P("Lamp", 12, 13, NeonYellow, 1, light: true),
+                },
+                open: new List<Prop>
+                {
+                    P("Suitcase", 47, 5, C(0.75f, 0.7f, 0.5f), 2, scale: 0.7f),
+                    P("Luggage cart", 15, 13, marble, 1, scale: 0.8f),
+                    P("Vase", 4, 14, marble, 1, scale: 0.7f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Marble slab", 19, 16, marble, 4, flip: false),
+                    P("Inlay", 25, 15, C(0.8f, 0.75f, 0.5f), 1, flip: false),
+                    P("Cable", 11, 14, DarkSteel, 1),
+                },
+                cover: new List<Prop>
+                {
+                    P("Counter", 2, 8, wood, 2),
+                    P("Luggage stack", 21, 12, C(0.6f, 0.55f, 0.65f), 1),
+                    P("Server cabinet", 14, 15, Steel, 1),
+                },
+                Where.EndRoom, "The penthouse suite with the chip case", landmark,
+                floorTint: C(0.95f, 0.92f, 1f), wallTint: C(0.92f, 0.95f, 1f),
+                alarm: C(1f, 0.3f, 0.22f));
+        }
+
+        private static void ArasnackaTower()
+        {
+            Color glass = C(0.45f, 0.75f, 0.85f, 0.85f);
+            Color pale = C(0.78f, 0.82f, 0.88f);
+            var landmark = new List<Piece>
+            {
+                // The rooftop helipad (boss room, 28 x 18): a big H in a ring, edge lights, a wind sock.
+                K("Helipad ring", 24, 14, C(0.9f, 0.88f, 0.55f, 0.5f), 0f, 0f, 7f, 7f, flat: true),
+                K("Helipad H", 42, 18, C(0.95f, 0.92f, 0.6f, 0.55f), 0f, 0f, 3f, 3f, flat: true),
+                K("Wind sock", 17, 8, NeonYellow, 12.5f, 7.5f),
+                K("Antenna", 12, 13, pale, -12.5f, 7.5f),
+                K("Antenna", 12, 13, pale, 12.5f, -7.5f),
+            };
+            foreach (var (x, y) in new[] { (-12.5f, 4.5f), (-12.5f, -4.5f), (12.5f, 4.5f), (12.5f, -4.5f), (-4.5f, 7.5f), (4.5f, 7.5f), (-4.5f, -7.5f), (4.5f, -7.5f) })
+                landmark.Add(K("Edge light", 20, 13, NeonYellow, x, y, 0.6f, 0.6f, light: true));
+            Make(1, 3, "Arasaka Tower", wall: new List<Prop>
+                {
+                    P("Glass panel", 26, 15, glass, 3, flip: false),
+                    P("Company logo", 37, 0, pale, 1, flip: false),
+                    P("Scanner", 17, 10, Neon, 2, light: true),
+                    P("Turnstile", 3, 14, Steel, 2),
+                    P("Camera", 47, 0, pale, 1, scale: 0.8f),
+                    P("Plant", 5, 1, C(0.4f, 0.6f, 0.55f), 1),
+                },
+                open: new List<Prop>
+                {
+                    P("Rope post", 8, 15, pale, 2, scale: 0.6f),
+                    P("Cone", 35, 21, NeonYellow, 1, scale: 0.6f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Polished tile", 19, 16, C(0.55f, 0.65f, 0.8f), 3, flip: false),
+                    P("Stripe", 11, 13, NeonYellow, 1),
+                },
+                cover: new List<Prop>
+                {
+                    P("Barrier", 3, 14, Steel, 2),
+                    P("Checkpoint gate", 13, 11, pale, 1),
+                    P("Desk", 2, 8, DarkSteel, 1),
+                },
+                Where.EndRoom, "The rooftop helipad", landmark, floorTint: C(0.9f, 0.95f, 1f), wallTint: Color.white,
+                landmarkOnly: false, wallPer100: 4f);
+        }
+
+        // ---------- Level 2: Elden Necklace (enemies spectral blue: props gold, stone, moss, wood) ----------
+
+        private static readonly Color Gold = C(1f, 0.82f, 0.38f);
+        private static readonly Color Stone = C(0.55f, 0.53f, 0.47f);
+        private static readonly Color DarkStone = C(0.38f, 0.37f, 0.33f);
+        private static readonly Color Moss = C(0.33f, 0.45f, 0.24f);
+        private static readonly Color Wood = C(0.5f, 0.38f, 0.26f);
+
+        private static void Limpgrave()
+        {
+            var landmark = new List<Piece>
+            {
+                // The Site of Lace (start room; the site itself is at (-3.5, 2), placed by MelindaGuide).
+                K("Glow ring", 24, 14, C(1f, 0.85f, 0.45f, 0.45f), -3.5f, 2f, 2.5f, 2.5f, flat: true),
+                K("Broken arch", 12, 11, Stone, -3.5f, 3.6f, 1.5f, 1f),
+                K("Pillar", 8, 15, Stone, -5.5f, 2f),
+                K("Pillar stump", 0, 13, DarkStone, -1.5f, 2f, 0.8f, 0.8f),
+                K("Golden leaves", 30, 12, Gold, -4.5f, 0.5f, 0.6f, 0.6f, light: true),
+                K("Tree", 4, 1, Moss, 5.5f, 3.5f),
+                K("Tree", 2, 1, Moss, 4.5f, 3.5f),
+                K("Tree", 0, 1, Moss, 5.5f, -3.5f),
+                K("Grass", 6, 0, Moss, -5.5f, -3.5f, flat: true),
+                K("Grass", 7, 0, Moss, -4.5f, -2.5f, flat: true),
+                K("Flowers", 16, 6, Gold, 3.5f, -3.5f, 0.7f, 0.7f),
+                K("Campfire", 14, 10, Gold, 4.5f, -1.5f, light: true),
+                K("Log", 10, 15, Wood, 3.5f, -1.5f, 0.7f, 0.7f),
+            };
+            Make(2, 1, "Limgrave", wall: new List<Prop>
+                {
+                    P("Tree", 0, 1, Moss, 3), P("Tree", 2, 1, Moss, 2), P("Tree", 4, 1, Moss, 2),
+                    P("Broken arch", 12, 11, Stone, 1),
+                    P("Ruined wall", 0, 3, Stone, 2),
+                    P("Camp tent", 18, 10, Wood, 1),
+                    P("Gravestone", 0, 14, DarkStone, 1),
+                },
+                open: new List<Prop>
+                {
+                    P("Campfire", 14, 10, Gold, 1, light: true),
+                    P("Rocks", 16, 12, DarkStone, 2, scale: 0.8f),
+                    P("Flowers", 16, 6, Gold, 2, scale: 0.7f),
+                    P("Shrub", 14, 6, Moss, 2, scale: 0.8f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Grass", 5, 0, Moss, 3), P("Grass", 6, 0, Moss, 3), P("Grass", 7, 0, Moss, 2),
+                    P("Dirt", 1, 0, Wood, 2),
+                },
+                cover: new List<Prop>
+                {
+                    P("Bush", 18, 11, Moss, 3), P("Bush", 19, 11, Moss, 2), P("Bush", 20, 11, Moss, 2),
+                    P("Boulder", 17, 12, Stone, 1),
+                },
+                Where.StartRoom, "The Site of Lace", landmark, floorTint: C(0.92f, 1f, 0.88f), wallTint: Color.white,
+                decalsPer100: 9f);
+        }
+
+        private static void StormfailCastle()
+        {
+            var landmark = new List<Piece>
+            {
+                // The landing room (14 x 10): the sealed front gate on the north wall, the side path off east.
+                K("Sealed gate", 16, 5, DarkStone, -4f, 3.5f, 3f, 1f),
+                K("Gate arch", 12, 11, Stone, -4f, 3.6f, 3.2f, 1.2f, order: 1),
+                K("Rubble", 16, 12, Stone, -5.5f, 2.5f),
+                K("Rubble", 17, 12, Stone, -3f, 2.5f),
+                K("Rubble", 16, 12, DarkStone, -4.5f, 1.8f, 0.8f, 0.8f),
+                K("Banner", 17, 7, Gold, -1.8f, 3.5f),
+                K("Torch", 4, 15, Gold, 2.5f, 3.5f, light: true),
+                K("Side path sign", 48, 5, Wood, 4.5f, 1.5f),
+                K("Arrow", 29, 20, Gold, 5.5f, 2.5f, 0.8f, 0.8f),
+                K("Path stones", 19, 16, Stone, 5.5f, -1.5f, flat: true),
+                K("Path stones", 19, 16, Stone, 4.5f, -1.5f, flat: true),
+                K("Crates", 7, 5, Wood, 5.5f, -3.5f),
+                K("Barrel", 13, 13, Wood, 4.5f, -3.5f),
+            };
+            Make(2, 2, "Stormveil Castle", wall: new List<Prop>
+                {
+                    P("Banner", 17, 7, Gold, 2, flip: false),
+                    P("Torch", 4, 15, Gold, 2, light: true),
+                    P("Barrel", 13, 13, Wood, 2),
+                    P("Crates", 7, 5, Wood, 2),
+                    P("Weapon rack", 1, 3, Wood, 1),
+                    P("Battlement", 5, 3, Stone, 1),
+                },
+                open: new List<Prop>
+                {
+                    P("Rubble", 16, 12, Stone, 3, scale: 0.8f),
+                    P("Bones", 32, 12, C(0.8f, 0.78f, 0.7f), 1, scale: 0.7f),
+                    P("Helmet", 32, 0, DarkStone, 1, scale: 0.6f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Cobbles", 2, 0, DarkStone, 3), P("Cobbles", 3, 0, DarkStone, 2),
+                    P("Crack", 11, 14, DarkStone, 1),
+                    P("Moss", 6, 0, Moss, 1),
+                },
+                cover: new List<Prop>
+                {
+                    P("Crates", 7, 5, Wood, 2), P("Barrel", 13, 13, Wood, 1),
+                    P("Rubble", 17, 12, Stone, 1), P("Wall chunk", 0, 3, Stone, 1),
+                },
+                Where.StartRoom, "The side path next to the sealed front gate", landmark,
+                floorTint: Color.white, wallTint: C(0.95f, 0.95f, 0.92f));
+        }
+
+        private static void GodrickFloor()
+        {
+            Color statue = C(0.62f, 0.6f, 0.55f);
+            var landmark = new List<Piece>();
+            // The courtyard under the broken tower (boss room, 30 x 20): broken pillars, rubble, flagstones.
+            foreach (var (x, y) in new[] { (-13.5f, 8.5f), (-6.5f, 8.5f), (6.5f, 8.5f), (13.5f, 8.5f), (-13.5f, -8.5f), (13.5f, -8.5f) })
+                landmark.Add(K("Broken pillar", 8, 15, Stone, x, y));
+            landmark.Add(K("Tower rubble", 16, 12, Stone, -3.5f, 8.5f, 1.5f, 1.5f));
+            landmark.Add(K("Tower rubble", 17, 12, Stone, 3.5f, 8.5f, 1.5f, 1.5f));
+            landmark.Add(K("Fallen stones", 16, 12, DarkStone, -10.5f, -8.5f));
+            landmark.Add(K("Fallen stones", 17, 12, DarkStone, 10.5f, -8.5f));
+            landmark.Add(K("Flagstones", 24, 14, C(0.55f, 0.53f, 0.47f, 0.5f), 0f, 0f, 9f, 9f, flat: true));
+            landmark.Add(K("Glued arm", 41, 0, statue, -13.5f, 3.5f));
+            landmark.Add(K("Glued arm", 42, 0, statue, 13.5f, -3.5f));
+            landmark.Add(K("Brazier", 4, 15, Gold, -13.5f, -5.5f, light: true));
+            landmark.Add(K("Brazier", 4, 15, Gold, 13.5f, 5.5f, light: true));
+            Make(2, 3, "Godrick's boss fight", wall: new List<Prop>
+                {
+                    P("Glued arm", 41, 0, statue, 3), P("Glued arm", 42, 0, statue, 2), P("Glued legs", 39, 0, statue, 1),
+                    P("Statue", 24, 0, statue, 2, flip: false),
+                    P("Bead strings", 43, 7, Gold, 2),
+                    P("Candelabra", 5, 15, Gold, 2, light: true),
+                    P("Throne", 11, 9, Gold, 1, flip: false),
+                },
+                open: new List<Prop>
+                {
+                    P("Beads", 43, 6, Gold, 2, scale: 0.6f),
+                    P("Loose arm", 40, 0, statue, 1, scale: 0.7f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Royal carpet", 13, 14, C(0.55f, 0.45f, 0.25f), 2, flip: false),
+                    P("Flagstone", 19, 16, DarkStone, 2, flip: false),
+                },
+                cover: new List<Prop>
+                {
+                    P("Statue base", 8, 15, Stone, 2), P("Glued arm", 41, 0, statue, 1),
+                },
+                Where.EndRoom, "The stone courtyard under the broken tower", landmark,
+                floorTint: C(1f, 0.97f, 0.9f), wallTint: C(1f, 0.97f, 0.9f), landmarkOnly: false, wallPer100: 4f);
+        }
+
+        // ---------- Level 3: the Core (enemies dark violet: props pale gray, white, cold blue) ----------
+
+        private static readonly Color Pale = C(0.78f, 0.84f, 0.95f);
+        private static readonly Color Water = C(0.6f, 0.75f, 0.95f);
+
+        private static void DataLake()
+        {
+            var landmark = new List<Piece>
+            {
+                // Around 4472's note 7: ripples, and the one human thing in the lake (an office chair, a cup).
+                K("Ripple", 24, 14, C(0.6f, 0.75f, 0.95f, 0.6f), 0f, 0f, 3f, 3f, flat: true),
+                K("Ripple", 25, 14, C(0.6f, 0.75f, 0.95f, 0.4f), 0f, 0f, 5f, 5f, flat: true),
+                K("Office chair", 11, 9, C(0.5f, 0.52f, 0.6f), 1.5f, 0.5f),
+                K("Cup", 4, 14, C(0.85f, 0.85f, 0.8f), -1.2f, -0.6f, 0.6f, 0.6f),
+            };
+            Make(3, 1, "ASSIST's own space", wall: new List<Prop>
+                {
+                    P("Buoy", 8, 15, Pale, 2, scale: 0.8f),
+                    P("Terminal", 14, 15, Pale, 1, light: true),
+                },
+                open: new List<Prop>
+                {
+                    P("Floating file", 42, 16, Pale, 2, scale: 0.6f),
+                    P("Floating page", 45, 5, Pale, 1, scale: 0.6f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Water", 8, 5, Water, 3, flip: false), P("Water", 9, 5, Water, 2), P("Ripple", 24, 14, Water, 3),
+                    P("Ripple", 26, 14, Water, 2),
+                },
+                cover: new List<Prop>
+                {
+                    P("Pool", 8, 5, Water, 2, flip: false), P("Pool", 10, 5, Water, 1),
+                },
+                Where.NoteRoom, "Where 4472's note 7 is found", landmark,
+                floorTint: C(0.88f, 0.94f, 1f), wallTint: C(0.9f, 0.95f, 1f), wallPer100: 2.5f, decalsPer100: 12f,
+                landmarkOnly: false);
+        }
+
+        private static void TrainingSet()
+        {
+            Color l1Floor = C(0.45f, 0.25f, 0.55f);
+            Color l1Wall = C(0.25f, 0.65f, 0.75f);
+            Color l2Floor = C(0.5f, 0.5f, 0.47f);
+            Color l2Wall = C(0.68f, 0.65f, 0.55f);
+            var landmark = new List<Piece>();
+            // A wall of every archived game's title screen, copied (exit room, 14 x 10, north wall; the door is at x -1..1).
+            var screens = new (float x, int col, int row, Color tint)[]
+            {
+                (-5.5f, 43, 0, Neon),                     // Cyberjunk 2177
+                (-4.2f, 36, 9, Gold),                     // Elden Necklace
+                (-2.9f, 29, 7, C(0.45f, 0.85f, 0.35f)),   // the frog game, in its own green
+                (2.6f, 31, 15, Pale),                     // more games no one remembers
+                (3.9f, 34, 12, Pale),
+                (5.2f, 40, 10, C(1f, 0.65f, 0.75f)),
+            };
+            foreach (var s in screens)
+            {
+                landmark.Add(K("Title screen", 25, 15, C(0.85f, 0.88f, 0.95f), s.x, 3.5f, 1.2f, 1.2f));
+                landmark.Add(K("Title art", s.col, s.row, s.tint, s.x, 3.5f, 0.7f, 0.7f, light: s.x < 0f, order: 1));
+            }
+            foreach (var s in screens)
+            {
+                landmark.Add(K("Title screen", 25, 15, C(0.85f, 0.88f, 0.95f), s.x, 2.2f, 1.2f, 1.2f));
+                landmark.Add(K("Title art", s.col, s.row, s.tint, s.x, 2.2f, 0.7f, 0.7f, order: 1));
+            }
+            Make(3, 2, "Original: stitched from the earlier levels", wall: new List<Prop>
+                {
+                    P("Copied vending machine", 23, 10, C(0.75f, 0.7f, 0.45f), 2),
+                    P("Copied holo-ad", 21, 10, l1Wall, 2),
+                    P("Copied banner", 17, 7, C(0.8f, 0.7f, 0.4f), 2, flip: false),
+                    P("Copied torch", 4, 15, C(0.85f, 0.75f, 0.45f), 1),
+                    P("Copied tree", 0, 1, C(0.4f, 0.5f, 0.38f), 1),
+                },
+                open: new List<Prop>
+                {
+                    P("Copied tire", 15, 12, DarkSteel, 1, scale: 0.7f),
+                    P("Copied rubble", 16, 12, l2Wall, 1, scale: 0.7f),
+                },
+                decals: new List<Prop>
+                {
+                    P("Neon street tile", 19, 12, l1Floor, 3, flip: false),
+                    P("Castle cobble", 4, 0, l2Floor, 3, flip: false),
+                    P("Moss tile", 4, 0, Moss, 1, flip: false),
+                },
+                cover: new List<Prop>
+                {
+                    P("Neon wall", 5, 13, l1Wall, 1, flip: false),
+                    P("Castle wall", 10, 17, l2Wall, 1, flip: false),
+                },
+                Where.EndRoom, "A wall of every archived game's title screen, copied", landmark,
+                floorTint: Color.white, wallTint: Color.white, decalsPer100: 14f, coverShare: 1f);
+        }
+
+        private static void AssistArena()
+        {
+            // "One white, empty arena": only faint circuit traces, so even this room isn't bare.
+            Make(3, 3, "Original: ASSIST's arena", wall: new List<Prop>(), open: new List<Prop>(),
+                decals: new List<Prop>
+                {
+                    P("Circuit trace", 13, 15, C(0.7f, 0.79f, 0.97f), 2, flip: false),
+                    P("Circuit line", 13, 14, C(0.7f, 0.79f, 0.97f), 1, flip: false),
+                },
+                cover: new List<Prop>(), Where.None, "ASSIST's fight (the arena stays empty)", new List<Piece>(),
+                floorTint: Color.white, wallTint: Color.white, decalsPer100: 3f, minPerRoom: 4);
+        }
+    }
+}

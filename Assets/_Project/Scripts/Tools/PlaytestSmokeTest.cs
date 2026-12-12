@@ -225,6 +225,7 @@ namespace Game.Tools
                 if (!ok)
                     break;
                 yield return new WaitForSecondsRealtime(1.5f);
+                yield return new LookSmokeChecks(Check, Log).Dressing($"L{level}-2", level, 2, FindAnyObjectByType<FloorGenerator>()); // S8 item 9
                 var elden2 = new EldenSmokeChecks(Check, Log, dialoguesSeen); // S8 item 4
                 if (level == 2)
                     yield return elden2.MelindaFloorLine("L2-2", 2);
@@ -358,6 +359,7 @@ namespace Game.Tools
             yield return story.ReadNote(tag, generator);
             new BestiarySmokeChecks(Check, Log).LevelCovered(tag, generator.Floor); // stretch #6
             CheckRoomsWalkable(tag, generator);
+            yield return new LookSmokeChecks(Check, Log).Dressing($"{tag}-1", level, 1, generator); // S8 item 9
             CheckDoorIconsAndMinimap(tag, generator, before: level == 1); // later levels: the map taken in Level 1 carries over
             CheckLevelArt(tag, generator);
             if (level == 1)
@@ -518,6 +520,7 @@ namespace Game.Tools
                 elden.BossDoorMessage($"{tag}-3", generator);
             }
             yield return new StorySmokeChecks(Check, Log).ReadNote($"{tag}-3", generator);
+            yield return new LookSmokeChecks(Check, Log).Dressing($"{tag}-3", level, 3, generator); // S8 item 9
             if (generator.BossRoom == null)
             {
                 done(false);

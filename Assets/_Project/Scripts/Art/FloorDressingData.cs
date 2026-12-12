@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Serializable = System.SerializableAttribute;
+
+namespace Game.Art
+{
+    /// <summary>
+    /// One floor's room set and landmark (S8 item 9, docs/script-v2.md "Maps and landmarks"). The room layouts are the
+    /// level's; this is what fills them on this floor: props along the walls, small things on the open floor, flat decals
+    /// (cracks, puddles, stitched tiles), sprites drawn over the obstacle blocks (cars, crates, ruins), a tint for the
+    /// floor and walls, and one landmark room built from fixed pieces. RoomDressing places it all at runtime (decoration
+    /// only: nothing here has a collider, so the rooms play exactly as before).
+    /// Data/Art/Dressing/Dressing_L{level}-{floor}.asset, made create-only by FloorDressingBuilder.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Game/Floor Dressing", fileName = "Dressing_")]
+    public class FloorDressingData : ScriptableObject
+    {
+        public enum Where
+        {
+            /// <summary>The floor's first room (start or landing, or the boss floor's antechamber).</summary>
+            StartRoom,
+            /// <summary>The floor's last room (exit room or boss room).</summary>
+            EndRoom,
+            /// <summary>The room 4472's note is in on this floor.</summary>
+            NoteRoom,
+            None,
+        }
+
+        [Serializable]
+        public class Prop
+        {
+            public string name;
+            public Sprite sprite;
+            public Color tint = Color.white;
+            [Min(0.1f)] public float scale = 1f;
+            [Min(1)] public int weight = 1;
+            [Tooltip("A small coloured light on it (neon signs, fires, screens).")]
+            public bool light;
+            [Tooltip("Flip it at random.")]
+            public bool flip = true;
+        }
+
+        [Serializable]
+        public class Piece
+        {
+            public string name;
+            public Sprite sprite;
+            public Color tint = Color.white;
+            [Tooltip("Room-local position (the room's centre is 0, 0; for a NoteRoom landmark: from the note).")]
+            public Vector2 position;
+            public Vector2 scale = Vector2.one;
+            [Tooltip("Flat on the floor (under props), like a decal.")]
+            public bool flat;
+            public bool light;
+            [Tooltip("Drawn over pieces with a lower number (an icon inside a frame).")]
+            [Range(0, 1)] public int order;
+        }
+
+        [Header("Which floor")]
+        [Min(1)] public int level = 1;
+        [Min(1)] public int floor = 1;
+        [Tooltip("What the place is modelled on (docs only).")]
+        public string place;
+
+        [Header("Room set")]
+        [Tooltip("Against the walls: machines, shelves, stalls, banners.")]
+        public List<Prop> wallProps = new List<Prop>();
+        [Tooltip("Small things in the open (never big enough to look like cover).")]
+        public List<Prop> floorProps = new List<Prop>();
+        [Tooltip("Flat on the floor, snapped to the tiles: cracks, puddles, other tiles.")]
+        public List<Prop> decals = new List<Prop>();
+        [Tooltip("Drawn over the rooms' obstacle blocks, which already block movement and shots.")]
+        public List<Prop> cover = new List<Prop>();
+        [Tooltip("Per 100 floor tiles.")] [Min(0f)] public float wallPropsPer100 = 5f;
+        [Min(0f)] public float floorPropsPer100 = 2f;
+        [Min(0f)] public float decalsPer100 = 6f;
+        [Tooltip("Share of obstacle tiles that get a cover sprite.")]
+        [Range(0f, 1f)] public float coverShare = 0.6f;
+        [Tooltip("No room ends up with fewer pieces than this (props + decals + cover).")]
+        [Min(0)] public int minPerRoom = 6;
+
+        [Header("Tiles")]
+        [Tooltip("Multiplies the floor tiles' colour on this floor.")]
+        public Color floorTint = Color.white;
+        public Color wallTint = Color.white;
+
+        [Header("Landmark room")]
+        public Where landmarkRoom = Where.None;
+        [Tooltip("What the landmark is (shown in the smoke log).")]
+        public string landmarkName;
+        public List<Piece> landmark = new List<Piece>();
+        [Tooltip("The landmark room gets no random props, only its pieces (and decals).")]
+        public bool landmarkOnly = true;
+
+        [Header("Alarm lights")]
+        [Tooltip("Pulsing lights in every combat room (Konbini Plaza after the heist goes wrong). Clear = none.")]
+        public Color alarmColor = Color.clear;
+        [Min(0f)] public float alarmPulseSpeed = 2.5f;
+    }
+}

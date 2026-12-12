@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Game.Art;
 using Game.Combat;
 using Game.Dungeon;
@@ -9,7 +10,7 @@ using UnityEngine.Rendering.Universal;
 namespace Game.Tools
 {
     /// <summary>
-    /// S8 look items: each level's lights and post-processing (item 8).
+    /// S8 look items: each level's lights and post-processing (item 8), each floor's room set and landmark (item 9).
     /// </summary>
     public class LookSmokeChecks
     {
@@ -63,6 +64,86 @@ namespace Game.Tools
             check(look.accentColors.Count == 0 || lighting.Accents.Count == expected,
                 $"{tag} look: {lighting.Accents.Count} accent lights in {generator?.AllRooms.Count} rooms (expected {expected})");
             log($"{tag} look: {look.name} global {look.globalColor} bloom {look.bloomIntensity} vignette {look.vignetteIntensity}");
+        }
+
+        /// <summary>
+        /// Item 9: this floor's dressing is on, no room is empty, the landmark room has its pieces, nothing added collides,
+        /// Konbini Plaza's alarms are on. Screenshots of the landmark room and of a combat room (camera moved, then back).
+        /// </summary>
+        public IEnumerator Dressing(string tag, int level, int floor, FloorGenerator generator)
+        {
+            var dressing = UnityEngine.Object.FindAnyObjectByType<RoomDressing>();
+            float end = Time.realtimeSinceStartup + 3f;
+            while (dressing != null && !dressing.Dressed && Time.realtimeSinceStartup < end)
+                yield return null;
+            check(dressing != null && dressing.Dressed && dressing.Current != null &&
+                  dressing.Current.level == level && dressing.Current.floor == floor,
+                $"{tag} maps: dressed as L{level}-{floor} ({(dressing != null && dressing.Current != null ? dressing.Current.place : "none")})");
+            if (dressing == null || dressing.Current == null || generator == null)
+                yield break;
+            FloorDressingData data = dressing.Current;
+
+            int empty = 0, fewest = int.MaxValue;
+            foreach (Room room in generator.AllRooms)
+            {
+                int n = dressing.CountIn(room);
+                fewest = Mathf.Min(fewest, n);
+                if (n < data.minPerRoom)
+                    empty++;
+            }
+            check(empty == 0, $"{tag} maps: every room dressed (fewest pieces {fewest}, minimum {data.minPerRoom}, {empty} short)");
+
+            int colliders = 0;
+            foreach (DressingRoot root in UnityEngine.Object.FindObjectsByType<DressingRoot>())
+                colliders += root.GetComponentsInChildren<Collider2D>(true).Length;
+            check(colliders == 0, $"{tag} maps: dressing adds no colliders ({colliders})");
+
+            if (data.landmarkRoom != FloorDressingData.Where.None)
+                check(dressing.LandmarkRoom != null && dressing.LandmarkPieces >= Mathf.Min(3, data.landmark.Count),
+                    $"{tag} maps: landmark \"{data.landmarkName}\" in {dressing.LandmarkRoom?.name} ({dressing.LandmarkPieces} pieces)");
+            if (data.alarmColor.a > 0f)
+            {
+                int combat = 0;
+                foreach (Room room in generator.AllRooms)
+                    if (room != null && room.Type == RoomType.Combat)
+                        combat++;
+                check(dressing.Alarms.Count == combat * 2, $"{tag} maps: alarm lights in every combat room ({dressing.Alarms.Count})");
+            }
+
+            Room landmark = dressing.LandmarkRoom;
+            if (landmark != null)
+                yield return Peek(landmark, $"landmark_L{level}-{floor}");
+            Room combatRoom = null;
+            foreach (Room room in generator.Rooms)
+                if (room != null && room.Type == RoomType.Combat && room != landmark)
+                {
+                    combatRoom = room;
+                    break;
+                }
+            if (combatRoom != null)
+                yield return Peek(combatRoom, $"rooms_L{level}-{floor}");
+        }
+
+        /// <summary>Moves the camera onto a room for a screenshot, then gives it back to the player.</summary>
+        public static IEnumerator Peek(Room room, string shot)
+        {
+            Camera camera = Camera.main;
+            if (camera == null || room == null)
+                yield break;
+            var follow = camera.GetComponent<Game.Player.CameraFollow>();
+            var snap = camera.GetComponent<Game.Player.CameraRoomSnap>();
+            bool followOn = follow != null && follow.enabled, snapOn = snap != null && snap.enabled;
+            if (follow != null) follow.enabled = false;
+            if (snap != null) snap.enabled = false;
+            Vector3 before = camera.transform.position;
+            Vector3 at = room.transform.position;
+            camera.transform.position = new Vector3(at.x, at.y, before.z);
+            yield return null;
+            yield return null;
+            yield return PlaytestSmokeTest.Screenshot(shot);
+            camera.transform.position = before;
+            if (follow != null) follow.enabled = followOn;
+            if (snap != null) snap.enabled = snapOn;
         }
     }
 }

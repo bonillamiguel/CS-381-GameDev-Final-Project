@@ -44,6 +44,33 @@ vignette, colour adjustments) is built from the look. The level camera renders p
 Readability: the player's sprites and every telegraph use URP's `Sprite-Unlit-Default` material (lights never darken
 them; `Telegraph.DefaultMaterial` is set by the lighting), and the player carries the strongest light.
 
+## Room sets and landmarks (S8)
+
+Each floor has a dressing asset, `Data/Art/Dressing/Dressing_L{level}-{floor}` (`FloorDressingData`, made create-only
+by `FloorDressingBuilder` from Kenney cells: tune it in the Inspector), following docs/script-v2.md "Maps and
+landmarks". The room layouts stay the level's (docs/rooms.md); the dressing is what fills them on that floor, placed
+at runtime by `RoomDressing` (object "RoomDressing" in each level scene) a frame after the floor is generated:
+
+- **Wall props** on the tiles along the outer walls, **open props** (small, so they never read as cover) on the
+  open floor, **decals** snapped to tiles (translucent: cracks, puddles, other tiles), **cover** sprites drawn over the
+  obstacle blocks (which already block movement and shots), and per-floor floor / wall tile tints.
+- Kept clear: doorways, enemy spawn points, the middle of start / exit / fragment / shop rooms, the Site of Lace.
+- Every room gets at least the floor's minimum number of pieces (no empty rooms). Nothing added has a collider, and it
+  uses its own random numbers (seeded from the floor's seed), so play and the run's randomness are unchanged.
+- Readability: no prop uses red, orange, bright green or the level's enemy hue (see the rules below).
+
+| Floor | Room set | Landmark room |
+| --- | --- | --- |
+| 1-1 streets | vending machines, arcades, food stalls, holo-ads, parked cars over obstacles, puddles | start: the neon bar (BAR sign, counter, stools, booths, jukebox) |
+| 1-2 Konbini Plaza | elevators, front desks, sofas, server racks, marble slabs; pulsing red alarm lights in combat rooms | exit: the penthouse suite with the chip case |
+| 1-3 Arasnacka Tower | glass panels, company logo, scanners, turnstiles, barriers over obstacles | boss: the rooftop helipad (H, ring, edge lights) |
+| 2-1 Limpgrave | trees, broken arches, ruined walls, camps, campfires, grass, bushes over obstacles | start: the Site of Lace (glow ring, arch, pillars) |
+| 2-2 Stormfail Castle | banners, torches, barrels, crates, rubble, bones | landing: the sealed front gate and the side-path sign |
+| 2-3 Godrick | glued-on statue arms, statues, bead strings, candelabras | boss: the courtyard under the broken tower |
+| 3-1 Data Lake | water tiles and ripples, floating files, pools over obstacles | the room with 4472's note 7 (ripples, an office chair, a cup) |
+| 3-2 Training Set | Cyberjunk and Elden tiles, walls and props stitched together | exit: a wall of every archived game's title screen |
+| 3-3 ASSIST | faint circuit traces only (the arena stays white and empty) | none |
+
 ## Readability rules
 
 | Rule | How |

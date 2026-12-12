@@ -71,7 +71,7 @@ namespace Game.Upgrades.EditorTools
 
             // ---------- #39: Cyberjunk 2177 ----------
             yield return Tech("Sandwichvistan", "Sandwichvistan", "if (dashed) Time.scale = 0.5f;",
-                "Dashing slows time to half speed for 1.5 s. You don't slow down.",
+                SandwichvistanDescription,
                 UpgradeRarity.Epic).With(UpgradeEffect.DashSlowTime, 0.5f, 1.5f).Stacks(1);
             yield return Tech("MonoWiFi", "Mono-Wi-Fi", "hit.Chain(targets: 2);",
                 "Hits jump to 2 more enemies nearby for half damage. A second copy: 4 enemies.",
@@ -91,7 +91,7 @@ namespace Game.Upgrades.EditorTools
                 "+1 flask charge. Press E to drink: heals 35% of max HP. Refills every level.",
                 UpgradeRarity.Common, Mod(StatType.HealCharges, ModifierType.Flat, 1f)).Stacks(3);
             yield return Tech("BloodhoundsShuffle", "Bloodhound's Shuffle", "if (dashed) enemies.Forget(1f);",
-                "After a dash, enemies lose track of you for 1 s. +0.5 dash distance. Each extra copy: +0.5 s, +0.5 distance.",
+                BloodhoundDescription,
                 UpgradeRarity.Rare, Mod(StatType.DashDistance, ModifierType.Flat, 0.5f)).With(UpgradeEffect.DashHidden, 0.5f, 1f).Stacks(3);
             yield return Tech("CreeksOfKetchup", "Creeks of Ketchup", "hit.Bleed(4, stacks: 5);",
                 KetchupDescription,
@@ -160,6 +160,17 @@ namespace Game.Upgrades.EditorTools
         private const string KetchupDescriptionBefore =
             "Hits make enemies bleed: 4 damage a second per stack for 3 s, up to 5 stacks. A second copy: up to 10.";
 
+        // S19: bosses find you again almost at once, ASSIST never loses you, and chained dashes give less of both effects
+        // (PlayerUpgradeEffects' diminishing returns). Two lines on the card at most.
+        private const string SandwichvistanDescription =
+            "Dashing slows time to half speed for 1.5 s, less if chained. You don't slow down.";
+        private const string SandwichvistanDescriptionBefore = "Dashing slows time to half speed for 1.5 s. You don't slow down.";
+        private const string BloodhoundDescription =
+            "After a dash, enemies lose track of you for 1 s (bosses briefly, ASSIST never); less if chained. " +
+            "+0.5 dash distance per copy; extra copies +0.5 s.";
+        private const string BloodhoundDescriptionBefore =
+            "After a dash, enemies lose track of you for 1 s. +0.5 dash distance. Each extra copy: +0.5 s, +0.5 distance.";
+
         /// <summary>
         /// S12 fix 4: power creep. The S11 run held 31 upgrades with crit, Lucky Dice and homing stacked; the damage
         /// upgrades now stack to 2 (crit chance tops out at 40% instead of 60%), homing and bleed are unique. Existing
@@ -179,6 +190,10 @@ namespace Game.Upgrades.EditorTools
                     ("maxStacks", before, now));
             EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_CreeksOfKetchup.asset"),
                 ("description", KetchupDescriptionBefore, KetchupDescription));
+            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_Sandwichvistan.asset"),
+                ("description", SandwichvistanDescriptionBefore, SandwichvistanDescription));
+            EditorAssetUtil.Migrate(AssetDatabase.LoadAssetAtPath<UpgradeData>($"{Folder}/Upgrade_BloodhoundsShuffle.asset"),
+                ("description", BloodhoundDescriptionBefore, BloodhoundDescription));
         }
 
         /// <summary>One-time migration: an existing fragment asset still showing its old line gets the script v2 one.</summary>

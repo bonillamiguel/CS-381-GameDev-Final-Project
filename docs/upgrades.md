@@ -96,13 +96,13 @@ existing, possibly tuned, upgrade assets are kept; Reset Assets to Defaults writ
 | Ruin Arc | Tech | Epic | `damage *= 1.15;` | +15% damage |
 | Shard of the Jar Guy | Tech | Rare | `special.damage *= 1.3;` | +30% special damage |
 | Hot-Swap Holster | Tech | Common | `reload.time *= 0.75;` | reload 25% faster |
-| **Sandwichvistan** | Tech | Epic | `if (dashed) Time.scale = 0.5f;` | **dashing slows time** to 50% for 1.5 s; you don't slow down: movement, attacks, reload, specials and your bullets keep full speed (`PlayerClock`) (`DashSlowTime`, value = time scale, duration) |
+| **Sandwichvistan** | Tech | Epic | `if (dashed) Time.scale = 0.5f;` | **dashing slows time** to 50% for 1.5 s; you don't slow down: movement, attacks, reload, specials and your bullets keep full speed (`PlayerClock`); less if chained (S19: past 3 s of slow in the last 12 s each dash gets less, none at 5 s) (`DashSlowTime`, value = time scale, duration) |
 | **Mono-Wi-Fi** | Tech | Rare | `hit.Chain(targets: 2);` | **hits chain** to 2 more enemies within 4 units for 50% damage (`ChainHit`, value = targets) |
 | **Smart-ish Link** | Tech | Rare | `bullets.homing += 0.5;` | **bullets home** in on the nearest enemy (`ProjectileHoming` stat) |
 | Overclocked Trigger Finger | Tech | Common | `attackSpeed *= 1.2;` | +20% attack speed |
 | Discount Synapse Booster | Tech | Common | `dash.cooldown *= 0.75;` | dash charges refill 25% faster |
 | **Flask of Mild Sadness** | Tech | Common | `flask.charges += 1;` | **+1 flask charge**: press **E** to heal 35% of max HP; refills every level (`HealCharges` stat, `PlayerFlask`) |
-| **Bloodhound's Shuffle** | Tech | Rare | `if (dashed) enemies.Forget(1f);` | after a dash **enemies lose track of you** for 1 s (you fade out), +0.5 dash distance (`DashHidden`, duration = first copy's seconds, value = +seconds per extra copy) |
+| **Bloodhound's Shuffle** | Tech | Rare | `if (dashed) enemies.Forget(1f);` | after a dash **enemies lose track of you** for 1 s (you fade out), +0.5 dash distance; S19: bosses only for 0.3 s, ASSIST never, and less if chained (same falloff as Sandwichvistan) (`DashHidden`, duration = first copy's seconds, value = +seconds per extra copy) |
 | **Creeks of Ketchup** | Tech | Rare | `hit.Bleed(4, stacks: 5);` | **hits make enemies bleed**: 4 damage/s per stack for 3 s, up to 5 stacks (`BuildBleed`, value = max stacks, duration) |
 | **Assassin's Crimson Spork** | Tech | Rare | `if (crit) hp += 3;` | **critical hits heal 3 HP**, +5% crit chance (`HealOnCrit`, value = HP) |
 | Twinblade Coupon | Tech | Common | `ranged.damage *= 1.25;` | +25% ranged damage |
